@@ -54,6 +54,7 @@ vi.mock("./kronterm-tool-server", () => ({
 let bridge: BotDesktopBridge;
 afterEach(() => {
     bridge?.stop();
+    vi.restoreAllMocks();
 });
 it("authenticates the backend and attaches each bot's tools to its own durable desktop", async () => {
     bridge = new BotDesktopBridge(async () => [
@@ -77,4 +78,63 @@ it("authenticates the backend and attaches each bot's tools to its own durable d
     bridge.stop();
     expect(fixture.scopes.get("bot:first")()).toBeNull();
     expect(fixture.revoked).toContain("bot:first");
+});
+
+it("does not provision a desktop when its roster request finishes after shutdown", async () => {
+    let resolveRoster: (bots: { id: string; name: string }[]) => void;
+    bridge = new BotDesktopBridge(() => new Promise((resolve) => (resolveRoster = resolve)));
+    const pending = bridge.ensure("late");
+    bridge.stop();
+    resolveRoster([{ id: "late", name: "Late" }]);
+    await expect(pending).rejects.toThrow("Agent workspace is stopping");
+    expect(fixture.workspaces.some((workspace) => workspace.name === "Late")).toBe(false);
+});
+
+it("does not reactivate a desktop when provisioning finishes after shutdown", async () => {
+    const { WorkspaceService } = await import("@/app/store/services");
+    let release: () => void;
+    const blocked = new Promise<void>((resolve) => (release = resolve));
+    const original = WorkspaceService.ListWorkspaces;
+    const listing = vi.spyOn(WorkspaceService, "ListWorkspaces").mockImplementationOnce(async () => {
+        await blocked;
+        return original();
+    });
+    bridge = new BotDesktopBridge(async () => [{ id: "late-provision", name: "Late provision" }]);
+    const pending = bridge.ensure("late-provision");
+    await vi.waitFor(() => expect(listing).toHaveBeenCalled());
+    bridge.stop();
+    release();
+    await expect(pending).rejects.toThrow("Agent workspace is stopping");
+    expect((bridge as any).active.size).toBe(0);
+    listing.mockRestore();
+});
+
+it("does not synchronize a late roster after shutdown", async () => {
+    let resolveRoster: (bots: { id: string; name: string }[]) => void;
+    bridge = new BotDesktopBridge(() => new Promise((resolve) => (resolveRoster = resolve)));
+    bridge.synchronize();
+    bridge.stop();
+    resolveRoster([{ id: "late-sync", name: "Late sync" }]);
+    await vi.waitFor(() => expect((bridge as any).syncing).toBe(false));
+    expect(fixture.workspaces.some((workspace) => workspace.name === "Late sync")).toBe(false);
+    expect((bridge as any).active.size).toBe(0);
+});
+
+it("does not retain synchronized desktops that finish provisioning after shutdown", async () => {
+    const { WorkspaceService } = await import("@/app/store/services");
+    let release: () => void;
+    const blocked = new Promise<void>((resolve) => (release = resolve));
+    const original = WorkspaceService.ListWorkspaces;
+    const listing = vi.spyOn(WorkspaceService, "ListWorkspaces").mockImplementationOnce(async () => {
+        await blocked;
+        return original();
+    });
+    bridge = new BotDesktopBridge(async () => [{ id: "late-sync-provision", name: "Late sync provision" }]);
+    bridge.synchronize();
+    await vi.waitFor(() => expect(listing).toHaveBeenCalled());
+    bridge.stop();
+    release();
+    await vi.waitFor(() => expect((bridge as any).syncing).toBe(false));
+    expect((bridge as any).active.size).toBe(0);
+    listing.mockRestore();
 });

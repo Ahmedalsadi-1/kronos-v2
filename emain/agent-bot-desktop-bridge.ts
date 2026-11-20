@@ -43,9 +43,12 @@ export class BotDesktopBridge {
     constructor(private bots: () => Promise<WorkspaceBot[]>) {}
 
     async ensure(botId: string): Promise<BotDesktop> {
+        if (this.stopped) throw new Error("Agent workspace is stopping");
         const bot = (await this.bots()).find((item) => item.id === botId);
+        if (this.stopped) throw new Error("Agent workspace is stopping");
         if (!bot) throw new Error("Bot no longer exists");
         const desktop = await Registry.ensure(bot);
+        if (this.stopped) throw new Error("Agent workspace is stopping");
         this.active.set(botId, desktop);
         return desktop;
     }
@@ -89,7 +92,10 @@ export class BotDesktopBridge {
                               },
                     `bot:${botId}`
                 );
-                if (this.stopped) throw new Error("Agent workspace is stopping");
+                if (this.stopped) {
+                    revokeKronTermToolCaller(`bot:${botId}`);
+                    throw new Error("Agent workspace is stopping");
+                }
                 response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
                 response.end(JSON.stringify({ ...desktop, tools: { url: tools.url, token: tools.token } }));
             } catch (error) {
@@ -112,6 +118,7 @@ export class BotDesktopBridge {
         this.syncing = true;
         void this.bots()
             .then(async (bots) => {
+                if (this.stopped) return;
                 const ids = new Set(bots.map((bot) => bot.id));
                 for (const id of this.active.keys()) {
                     if (ids.has(id)) continue;
@@ -122,7 +129,11 @@ export class BotDesktopBridge {
                     if (this.stopped) break;
                     // Project desktops are shared and provisioned only when a teammate needs tools.
                     if (bot.room || bot.id.startsWith("project-")) continue;
-                    if (!this.active.has(bot.id)) this.active.set(bot.id, await Registry.ensure(bot));
+                    if (!this.active.has(bot.id)) {
+                        const desktop = await Registry.ensure(bot);
+                        if (this.stopped) break;
+                        this.active.set(bot.id, desktop);
+                    }
                 }
             })
             .catch((error) => console.log("Bot desktop synchronization failed", error.message))
@@ -139,6 +150,7 @@ export class BotDesktopBridge {
         this.stopped = true;
         clearInterval(this.syncTimer);
         for (const botId of this.active.keys()) revokeKronTermToolCaller(`bot:${botId}`);
+        this.active.clear();
         this.server?.close();
     }
 }

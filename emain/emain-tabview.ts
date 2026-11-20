@@ -220,6 +220,15 @@ export class WaveTabView extends WebContentsView {
     }
 
     positionTabOffScreen(winBounds: Rectangle) {
+        const curBounds = this.getBounds();
+        if (
+            curBounds.x == -15000 &&
+            curBounds.y == -15000 &&
+            curBounds.width == winBounds.width &&
+            curBounds.height == winBounds.height
+        ) {
+            return;
+        }
         this.setBounds({
             x: -15000,
             y: -15000,

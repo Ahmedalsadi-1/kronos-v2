@@ -82,3 +82,23 @@ describe("tab renderer cache", () => {
         expect(vi.getTimerCount()).toBe(0);
     });
 });
+
+describe("tab positioning", () => {
+    it("does not reapply unchanged offscreen bounds during the window poll", async () => {
+        const { WaveTabView } = await import("./emain-tabview");
+        const bounds = { x: -15000, y: -15000, width: 1440, height: 900 };
+        const tab = { getBounds: () => bounds, setBounds: vi.fn() };
+        WaveTabView.prototype.positionTabOffScreen.call(tab, { x: 100, y: 100, width: 1440, height: 900 });
+        expect(tab.setBounds).not.toHaveBeenCalled();
+    });
+
+    it("updates hidden renderer dimensions when the window size changes", async () => {
+        const { WaveTabView } = await import("./emain-tabview");
+        const tab = {
+            getBounds: () => ({ x: -15000, y: -15000, width: 1440, height: 900 }),
+            setBounds: vi.fn(),
+        };
+        WaveTabView.prototype.positionTabOffScreen.call(tab, { x: 100, y: 100, width: 1280, height: 800 });
+        expect(tab.setBounds).toHaveBeenCalledExactlyOnceWith({ x: -15000, y: -15000, width: 1280, height: 800 });
+    });
+});

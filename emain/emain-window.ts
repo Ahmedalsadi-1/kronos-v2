@@ -611,7 +611,7 @@ export class WaveBrowserWindow extends BaseWindow {
                                 this.workspaceId,
                                 this.waveWindowId
                             );
-                            return;
+                            continue;
                         }
                         this.removeTabViewLater(tabId, 1000);
                         if (rtn.closewindow) {
@@ -619,7 +619,7 @@ export class WaveBrowserWindow extends BaseWindow {
                             return;
                         }
                         if (!rtn.newactivetabid) {
-                            return;
+                            continue;
                         }
                         tabId = rtn.newactivetabid;
                         break;
@@ -627,7 +627,7 @@ export class WaveBrowserWindow extends BaseWindow {
                     case "switchworkspace": {
                         const newWs = await WindowService.SwitchWorkspace(this.waveWindowId, entry.workspaceId);
                         if (!newWs) {
-                            return;
+                            continue;
                         }
                         console.log("processActionQueue switchworkspace newWs", newWs);
                         this.removeAllChildViews();
@@ -639,7 +639,7 @@ export class WaveBrowserWindow extends BaseWindow {
                     }
                 }
                 if (tabId == null) {
-                    return;
+                    continue;
                 }
                 const [tabView, tabInitialized] = await getOrCreateWebViewForTab(this.waveWindowId, tabId);
                 const primaryStartupTabFlag = entry.op === "switchtab" ? (entry.primaryStartupTab ?? false) : false;

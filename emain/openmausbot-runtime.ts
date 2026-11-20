@@ -9,6 +9,7 @@ import path from "node:path";
 import { BotDesktopBridge } from "./agent-bot-desktop-bridge";
 import { grantManagedRuntimeRequests, revokeManagedRuntimeRequests } from "./authkey";
 import { getKronosCodeBinaryCandidates } from "./kronoscode-runtime";
+import { loadBotWorkspaceRoster } from "./openmausbot-roster";
 import { ProjectRoomService, validateProjectRoomCommand } from "./project-room-service";
 
 export type OpenMausBotConnection = { origin: string; parentOrigin: string };
@@ -101,26 +102,7 @@ async function start(parentOrigin: string): Promise<OpenMausBotConnection> {
     }
     const port = await freePort();
     const origin = `http://127.0.0.1:${port}`;
-    desktopBridge = new BotDesktopBridge(async () => {
-        const response = await fetch(`${origin}/api/bots`, {
-            headers: { [OwnerHeader]: ownerToken },
-            signal: AbortSignal.timeout(10_000),
-        });
-        if (!response.ok) throw new Error(`Agent roster unavailable (${response.status})`);
-        const state = await response.json();
-        return state.bots.map((bot: { id: string; name: string; cwd?: string }) => {
-            const room = state.groups?.find(
-                (group: { id: string; name: string; section?: string; dm?: boolean; memberIds: string[] }) =>
-                    !group.dm && group.section?.startsWith("KronOS Project ") && group.memberIds.includes(bot.id)
-            );
-            return {
-                id: bot.id,
-                name: bot.name,
-                cwd: room?.cwd ?? bot.cwd,
-                ...(room ? { room: { id: room.id, name: room.name } } : {}),
-            };
-        });
-    });
+    desktopBridge = new BotDesktopBridge(() => loadBotWorkspaceRoster(origin, ownerToken));
     const bridge = await desktopBridge.start();
     const running = utilityProcess.fork(entry, [], {
         cwd: root,

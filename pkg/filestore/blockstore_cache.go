@@ -1,4 +1,4 @@
-// Copyright 2025, Command Line Inc.
+// Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
 package filestore
@@ -211,11 +211,13 @@ func (entry *CacheEntry) readAt(ctx context.Context, offset int64, size int64, r
 	if err != nil {
 		return 0, nil, err
 	}
-	if readFull {
-		size = file.Size - offset
+	if offset >= file.Size {
+		return offset, nil, nil
 	}
-	if offset+size > file.Size {
-		size = file.Size - offset
+	remaining := file.Size - offset
+	// Compare lengths before adding offsets so oversized reads cannot overflow.
+	if readFull || size > remaining {
+		size = remaining
 	}
 	if file.Opts.Circular {
 		realDataOffset := int64(0)
@@ -230,6 +232,9 @@ func (entry *CacheEntry) readAt(ctx context.Context, offset int64, size int64, r
 		if size <= 0 {
 			return realDataOffset, nil, nil
 		}
+	}
+	if size == 0 {
+		return offset, nil, nil
 	}
 	partMap := file.computePartMap(offset, size)
 	dataEntryMap, err := entry.loadDataPartsForRead(ctx, getPartIdxsFromMap(partMap))

@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect } from "react";
+import { type CSSProperties, type ReactNode, useContext, useEffect } from "react";
 import { createPortal } from "react-dom";
 
 import { TITLEBAR_HEIGHT } from "@hermes/app/shell/titlebar";
@@ -9,6 +9,7 @@ import { ESCAPE_PRIORITY, isTopEscapeLayer, pushEscapeLayer } from "@hermes/lib/
 import { triggerHaptic } from "@hermes/lib/haptics";
 import { isKronTermWidgetHost, useHermesShellMode } from "@hermes/lib/kronterm-host";
 import { cn } from "@hermes/lib/utils";
+import { EmbeddedToolContext } from "./embedded-tool-context";
 
 // Shared top clearance for overlay content that sits *beside* the floating
 // close button (which is absolute at `0.1875rem + titlebar/2`, -translate-y-1/2,
@@ -38,6 +39,7 @@ export function OverlayView({
     compact = false,
 }: OverlayViewProps) {
     const { hudMode, embedded } = useHermesShellMode();
+    const embeddedTool = useContext(EmbeddedToolContext);
     const workspaceOverlay = embedded || isKronTermWidgetHost();
     const closeOverlay = () => {
         triggerHaptic("close");
@@ -67,6 +69,14 @@ export function OverlayView({
             releaseLayer();
         };
     }, [onClose]);
+
+    if (embeddedTool) {
+        return (
+            <div className={cn("kronos-embedded-tool h-full min-h-0", rootClassName)}>
+                <div className={cn("hud-panel-content flex h-full min-h-0 flex-col", contentClassName)}>{children}</div>
+            </div>
+        );
+    }
 
     const overlay = (
         <div

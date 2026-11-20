@@ -1,39 +1,22 @@
+import { normalizeChatAppearance } from "./os-chat-appearance-model";
 import { useWindowFrame } from "./os-window-frame-settings";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { RpcApi } from "@/app/store/wshclientapi";
-import { TabRpcClient } from "@/app/store/wshrpcutil";
-import { BrowserPinnedPages } from "@/app/view/webview/browser-library-menu";
-import { BrowserWorkspaceSearch } from "@/app/view/webview/browser-workspace-search";
 import type { WorkbenchPresentation, WorkbenchSection } from "@/app/view/workbench/workbench-sections";
 import { SystemCenterOpenEvent } from "@/app/workspace/command-center-events";
-import {
-    ArrowDownToLine,
-    CalendarDays,
-    Eye,
-    EyeOff,
-    FolderOpen,
-    Globe,
-    GripHorizontal,
-    Inbox,
-    ListTodo,
-    MessageCircle,
-    MoreHorizontal,
-    PanelRight,
-    Plus,
-    Settings,
-    Terminal,
-    Workflow,
-    X,
-} from "lucide-react";
+import { ArrowDownToLine, Eye, EyeOff, GripHorizontal, PanelRight, PanelsTopLeft, Settings } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
+import { OSChatSessionsSidebar } from "./os-chat-sessions-sidebar";
 import { KronosMarkStyles, KronosSidebarMark, setKronosMarkOrigin } from "./os-kronos-mark";
 import { transitionOSPanels } from "./os-panel-motion";
 import type { PenChatDockTab } from "./os-pen-chat-dock-model";
 import workspaceStyles from "./os-pen-workspace-chrome.css?inline";
+import { clampSessionsSidebarWidth, resolveSessionsSidebarResize } from "./os-sessions-sidebar";
 import { OSWebDownloads } from "./os-web-navbar";
+import { OSWorkspaceApps } from "./os-workspace-apps";
+import workspaceAppStyles from "./os-workspace-apps.css?inline";
 
 type Slots = {
     title?: HTMLElement;
@@ -63,7 +46,6 @@ export function OSPenWorkspaceChrome({
     onMedia,
     onFloating,
     onSidebarWidth,
-    onBrowserToolbarTarget,
 }: {
     editorDocument: Document;
     visible: boolean;
@@ -80,19 +62,30 @@ export function OSPenWorkspaceChrome({
     onMedia: () => void;
     onFloating: () => void;
     onSidebarWidth: (width: number) => void;
-    onBrowserToolbarTarget: (element: HTMLDivElement | null) => void;
 }) {
     const windowFrame = useWindowFrame();
+    const appearance = windowFrame.chat ?? normalizeChatAppearance();
     const root = editorDocument.documentElement;
     const view = editorDocument.defaultView;
     const [slots, setSlots] = useState<Slots>({});
     const [threadVisible, setThreadVisible] = useState(true);
-    const [sidebarWidth, setSidebarWidth] = useState(272);
+    const [sidebarWidth, setSidebarWidth] = useState(appearance.sidebarwidth);
+    const [sidebarCompact, setSidebarCompact] = useState(false);
+    const [chatVisible, setChatVisible] = useState(root.hasAttribute("data-kronos-full-chat"));
+    const [replacementHost, setReplacementHost] = useState<HTMLElement>();
+    const [replacementFooter, setReplacementFooter] = useState<HTMLDivElement>();
+    const [headerFooter, setHeaderFooter] = useState<HTMLDivElement>();
+    const footerTarget =
+        chatVisible && windowFrame.enabled
+            ? appearance.controlsposition === "sidebar" && replacementFooter
+                ? replacementFooter
+                : headerFooter
+            : (replacementFooter ?? slots.footer);
+    useEffect(() => setSidebarWidth(appearance.sidebarwidth), [appearance.sidebarwidth]);
     const [islandWidth, setIslandWidth] = useState(800);
     const [threadHeight, setThreadHeight] = useState(180);
     const [position, setPosition] = useState<FloatingPosition>();
     const [viewport, setViewport] = useState({ width: root.clientWidth || 1000, height: root.clientHeight || 800 });
-    const [bookmarks, setBookmarks] = useState<SuggestionType[]>([]);
     const drag = useRef<{
         kind: "move" | "resize" | "sidebar";
         x: number;
@@ -101,9 +94,16 @@ export function OSPenWorkspaceChrome({
         bottom: number;
         width: number;
         height: number;
+        compact?: boolean;
     }>(null);
     const sidebarOpen = Boolean(slots.rail);
-    const sidebarInset = sidebarOpen ? Math.min(sidebarWidth, viewport.width * 0.42) : 0;
+    const replaceSidebar = windowFrame.enabled && visible && chatVisible && sidebarOpen;
+    const sidebarInset =
+        sidebarOpen && chatVisible
+            ? sidebarCompact
+                ? appearance.compactwidth
+                : clampSessionsSidebarWidth(sidebarWidth, viewport.width)
+            : 0;
     const browser = showMedia
         ? tabs.find(({ id, app, mobilePreview }) => id === activeTab && app === "browser" && !mobilePreview)
         : undefined;
@@ -115,6 +115,11 @@ export function OSPenWorkspaceChrome({
         bottom: Math.max(16, Math.min(viewport.height - 160 - (threadVisible ? height + 8 : 0), next.bottom)),
     });
     const move = (x: number, bottom: number) => setPosition(clampPosition({ x, bottom }));
+    const resizeSidebar = (requested: number) => {
+        const next = resolveSessionsSidebarResize(requested, viewport.width, appearance.compactwidth);
+        setSidebarCompact(next.compact);
+        if (!next.compact) setSidebarWidth(next.width);
+    };
     const startDrag = (event: React.PointerEvent<HTMLElement> | PointerEvent, kind: "move" | "resize" | "sidebar") => {
         if (event.button !== 0) return;
         const island = editorDocument.querySelector<HTMLElement>("[data-agent-spotlight]");
@@ -128,8 +133,9 @@ export function OSPenWorkspaceChrome({
             y: event.screenY,
             left: box?.left ?? 0,
             bottom: box ? viewport.height - box.bottom : 20,
-            width: kind === "sidebar" ? sidebarWidth : width,
+            width: kind === "sidebar" ? sidebarInset : width,
             height,
+            compact: kind === "sidebar" && sidebarCompact,
         };
         (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     };
@@ -139,13 +145,21 @@ export function OSPenWorkspaceChrome({
         const dx = event.screenX - start.x;
         const dy = event.screenY - start.y;
         if (start.kind === "sidebar") {
-            setSidebarWidth(
-                Math.max(Math.min(220, viewport.width * 0.42), Math.min(380, viewport.width * 0.42, start.width + dx))
+            resizeSidebar(
+                start.compact && dx >= 12 ? clampSessionsSidebarWidth(0, viewport.width) + dx - 12 : start.width + dx
             );
         } else if (start.kind === "resize") {
             setIslandWidth(Math.max(280, Math.min(800, viewport.width - sidebarInset - 24, start.width + dx * 2)));
             setThreadHeight(Math.max(96, Math.min(viewport.height - 230, start.height - dy)));
         } else move(start.left + dx, start.bottom - dy);
+    };
+    const openCanvas = () => {
+        const nativeButton = [...editorDocument.querySelectorAll<HTMLButtonElement>("button")].find(
+            (button) =>
+                button.getAttribute("aria-label") === "Open canvas" || button.textContent.trim() === "Open canvas"
+        );
+        nativeButton?.click();
+        view?.dispatchEvent(new Event("kronos:canvas-chat"));
     };
     const stopDrag = () => {
         drag.current = null;
@@ -153,16 +167,43 @@ export function OSPenWorkspaceChrome({
     const dragProps = { onPointerMove: moveDrag, onPointerUp: stopDrag, onLostPointerCapture: stopDrag };
 
     useLayoutEffect(() => {
+        if (!replaceSidebar) return;
+        const host = editorDocument.createElement("aside");
+        host.className = "kronos-sessions-sidebar";
+        host.setAttribute("aria-label", "Sessions sidebar");
+        editorDocument.body.append(host);
+        // Keep the native owner mounted for conversation state and existing actions, but remove its UI.
+        const nativeDisplay = slots.rail.style.getPropertyValue("display");
+        const nativePriority = slots.rail.style.getPropertyPriority("display");
+        const nativeAriaHidden = slots.rail.getAttribute("aria-hidden");
+        slots.rail.style.setProperty("display", "none", "important");
+        slots.rail.setAttribute("aria-hidden", "true");
+        root.setAttribute("data-kronos-sidebar-replaced", "");
+        setReplacementHost(host);
+        return () => {
+            root.removeAttribute("data-kronos-sidebar-replaced");
+            if (nativeDisplay) slots.rail.style.setProperty("display", nativeDisplay, nativePriority);
+            else slots.rail.style.removeProperty("display");
+            if (nativeAriaHidden == null) slots.rail.removeAttribute("aria-hidden");
+            else slots.rail.setAttribute("aria-hidden", nativeAriaHidden);
+            host.remove();
+            setReplacementHost(undefined);
+            setReplacementFooter(undefined);
+        };
+    }, [replaceSidebar, editorDocument, root, slots.rail]);
+
+    useLayoutEffect(() => {
         root.style.setProperty(
             "--kronos-window-controls-inset",
             view?.navigator.platform.startsWith("Mac") ? "72px" : "0px"
         );
         const style = editorDocument.createElement("style");
-        style.textContent = workspaceStyles + KronosMarkStyles;
+        style.textContent = workspaceStyles + KronosMarkStyles + workspaceAppStyles;
         editorDocument.head.append(style);
         const title = editorDocument.createElement("span");
         title.dataset.kronosSidebarToggle = "";
         const sync = () => {
+            setChatVisible(root.hasAttribute("data-kronos-full-chat"));
             const left = editorDocument.querySelector<HTMLElement>("[data-titlebar-left]");
             if (left && title.parentElement !== left) left.append(title);
             const rail = editorDocument.querySelector<HTMLElement>("[data-kronos-history-docked]");
@@ -192,6 +233,7 @@ export function OSPenWorkspaceChrome({
             attributes: true,
             attributeFilter: ["data-kronos-history-docked"],
         });
+        observer.observe(root, { attributes: true, attributeFilter: ["data-kronos-full-chat"] });
         const resizeViewport = () => setViewport({ width: root.clientWidth || 1000, height: root.clientHeight || 800 });
         view?.addEventListener("resize", resizeViewport);
         sync();
@@ -205,18 +247,20 @@ export function OSPenWorkspaceChrome({
     }, [editorDocument, root, view]);
 
     useLayoutEffect(() => {
-        root.toggleAttribute("data-kronos-sidebar-open", visible && sidebarOpen);
+        root.toggleAttribute("data-kronos-sidebar-open", visible && chatVisible && sidebarOpen);
+        root.toggleAttribute("data-kronos-sidebar-compact", visible && chatVisible && sidebarOpen && sidebarCompact);
         root.style.setProperty("--kronos-sidebar-width", sidebarInset + "px");
         onSidebarWidth(sidebarInset);
         return () => {
             root.removeAttribute("data-kronos-sidebar-open");
+            root.removeAttribute("data-kronos-sidebar-compact");
             root.style.removeProperty("--kronos-sidebar-width");
         };
-    }, [onSidebarWidth, root, sidebarInset, sidebarOpen, visible]);
+    }, [onSidebarWidth, root, sidebarInset, sidebarOpen, sidebarCompact, chatVisible, visible]);
 
     useLayoutEffect(() => {
         const left = slots.titlebar;
-        if (sidebarOpen || !left) return;
+        if (!left) return;
         let frame: number;
         const measure = () => {
             // Native width caps can leave the sidebar toggle outside the group's box.
@@ -228,6 +272,9 @@ export function OSPenWorkspaceChrome({
                 )
             );
             root.style.setProperty("--kronos-titlebar-start", (right > 0 ? Math.ceil(right) + 8 : 228) + "px");
+            const controls = editorDocument.querySelector<HTMLElement>("[data-titlebar-right]");
+            const controlsWidth = controls?.scrollWidth || controls?.getBoundingClientRect().width || 0;
+            root.style.setProperty("--kronos-titlebar-end", Math.ceil(controlsWidth + 16) + "px");
         };
         const schedule = () => {
             if (frame != null) return;
@@ -239,6 +286,8 @@ export function OSPenWorkspaceChrome({
         const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(schedule);
         resize?.observe(left);
         resize?.observe(slots.title);
+        const controls = editorDocument.querySelector<HTMLElement>("[data-titlebar-right]");
+        if (controls) resize?.observe(controls);
         const mutations = new MutationObserver(schedule);
         mutations.observe(left, {
             childList: true,
@@ -257,6 +306,7 @@ export function OSPenWorkspaceChrome({
             view?.removeEventListener("resize", schedule);
             editorDocument.fonts?.removeEventListener("loadingdone", schedule);
             root.style.removeProperty("--kronos-titlebar-start");
+            root.style.removeProperty("--kronos-titlebar-end");
         };
     }, [editorDocument, root, sidebarOpen, slots.title, slots.titlebar, view]);
 
@@ -374,159 +424,145 @@ export function OSPenWorkspaceChrome({
         },
         [view]
     );
-    useEffect(() => {
-        let current = true;
-        void RpcApi.FetchSuggestionsCommand(TabRpcClient, {
-            suggestiontype: "bookmark",
-            query: "",
-            widgetid: "pen-sidebar-bookmarks",
-            reqnum: 1,
-        })
-            .then(({ suggestions }) => {
-                if (current) setBookmarks(suggestions ?? []);
-            })
-            .catch(() => {});
-        return () => {
-            current = false;
+    useLayoutEffect(() => {
+        const rail = slots.rail;
+        if (!rail) return;
+        const histories = new Set<HTMLElement>();
+        const decorateTools = () => {
+            const tools = rail.querySelector<HTMLElement>('nav[aria-label="KronOS tools"]');
+            const history = tools?.parentElement;
+            if (history) {
+                history.setAttribute("data-kronos-sessions-content", "");
+                histories.add(history);
+            }
+            for (const button of tools?.querySelectorAll<HTMLButtonElement>("button") ?? []) {
+                const label = button.textContent?.trim();
+                if (!label) continue;
+                button.title = label;
+                button.setAttribute("aria-label", label);
+            }
         };
-    }, []);
+        decorateTools();
+        const observer = new MutationObserver(decorateTools);
+        observer.observe(rail, { childList: true, subtree: true });
+        return () => {
+            observer.disconnect();
+            histories.forEach((history) => history.removeAttribute("data-kronos-sessions-content"));
+        };
+    }, [slots.rail]);
+
+    useLayoutEffect(() => {
+        if (!chatVisible || !windowFrame.enabled) return;
+        const titlebar = editorDocument.querySelector<HTMLElement>("[data-titlebar-right]");
+        if (!titlebar) return;
+        const account = titlebar.querySelector<HTMLButtonElement>(
+            'button[aria-label^="KronOS account:"], button[aria-label="Sign in to KronOS"]'
+        );
+        const host = editorDocument.createElement("div");
+        host.className = "pen-chat-header-actions";
+        if (account) account.before(host);
+        else titlebar.prepend(host);
+        setHeaderFooter(host);
+        return () => {
+            setHeaderFooter(undefined);
+            host.remove();
+        };
+    }, [chatVisible, editorDocument, windowFrame.enabled, slots.footer]);
+
+    useLayoutEffect(() => {
+        if (!chatVisible || !windowFrame.enabled || appearance.controlsposition !== "sidebar" || !replacementFooter)
+            return;
+        const account = editorDocument.querySelector<HTMLButtonElement>(
+            '[data-titlebar-right] button[aria-label^="KronOS account:"], [data-titlebar-right] button[aria-label="Sign in to KronOS"]'
+        );
+        if (!account) return;
+        const anchor = editorDocument.createComment("Account header position");
+        const host = editorDocument.createElement("div");
+        host.dataset.kronosSidebarAccount = "";
+        account.before(anchor);
+        replacementFooter.append(host);
+        host.append(account);
+        return () => {
+            anchor.replaceWith(account);
+            host.remove();
+        };
+    }, [chatVisible, windowFrame.enabled, appearance.controlsposition, replacementFooter, editorDocument]);
+
     const toggleSidebar = () => {
+        if (!chatVisible) {
+            view?.dispatchEvent(new Event("kronos:toggle-sidebar"));
+            return;
+        }
         void transitionOSPanels(editorDocument, () => {
-            flushSync(() => {
-                view?.dispatchEvent(new Event("kronos:toggle-sidebar"));
-            });
+            view?.dispatchEvent(new Event("kronos:toggle-sidebar"));
         });
     };
     return (
         <>
+            {replacementHost &&
+                slots.rail &&
+                createPortal(
+                    <OSChatSessionsSidebar
+                        appearance={appearance}
+                        nativeRail={slots.rail}
+                        compact={sidebarCompact}
+                        onExpand={() =>
+                            void transitionOSPanels(editorDocument, () => {
+                                flushSync(() => setSidebarCompact(false));
+                            })
+                        }
+                        onOpenWorkbench={onOpenWorkbench}
+                        onCanvas={openCanvas}
+                        footerRef={setReplacementFooter}
+                    />,
+                    replacementHost
+                )}
             {visible &&
                 slots.title &&
                 createPortal(
                     <button
                         type="button"
-                        aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+                        aria-label={!chatVisible ? "Open chat" : !sidebarOpen ? "Open sidebar" : "Close sidebar"}
+                        title={
+                            !chatVisible
+                                ? "Open chat"
+                                : !sidebarOpen
+                                  ? sidebarCompact
+                                      ? "Open compact sessions sidebar"
+                                      : "Open expanded sessions sidebar"
+                                  : "Close sessions sidebar"
+                        }
                         aria-expanded={sidebarOpen}
                         onClick={(event) => {
                             setKronosMarkOrigin(event, !sidebarOpen);
                             toggleSidebar();
                         }}
                     >
-                        <KronosSidebarMark expanded={sidebarOpen} />
+                        <KronosSidebarMark expanded={false} />
                     </button>,
                     slots.title
                 )}
             {slots.browser &&
+                !replacementHost &&
                 createPortal(
                     <>
-                        {browser ? (
-                            <div ref={onBrowserToolbarTarget} className="pen-sidebar-browser-toolbar" />
-                        ) : (
-                            <BrowserWorkspaceSearch onOpen={onOpenBrowser} />
-                        )}
-                        {bookmarks.length > 0 && (
-                            <nav className="pen-sidebar-pinned" aria-label="Pinned websites">
-                                {bookmarks.slice(0, 6).map((item) => (
-                                    <button
-                                        type="button"
-                                        key={item.suggestionid}
-                                        title={item.display}
-                                        aria-label={"Open " + item.display}
-                                        onClick={() => onOpenBrowser(item["url:url"])}
-                                    >
-                                        {item.iconsrc ? (
-                                            <img src={item.iconsrc} alt="" />
-                                        ) : (
-                                            item.display.slice(0, 1).toUpperCase()
-                                        )}
-                                    </button>
-                                ))}
-                            </nav>
+                        <button
+                            type="button"
+                            className="pen-sidebar-canvas"
+                            title="canvas"
+                            aria-label="canvas"
+                            onClick={() => view?.dispatchEvent(new Event("kronos:canvas-chat"))}
+                        >
+                            <PanelsTopLeft size={15} />
+                            <span>canvas</span>
+                        </button>
+                        {onOpenWorkbench && root.hasAttribute("data-kronos-full-chat") && (
+                            <OSWorkspaceApps onOpen={onOpenWorkbench} />
                         )}
                     </>,
                     slots.browser
                 )}
-            {slots.tabs &&
-                createPortal(
-                    <nav className="pen-sidebar-tabs" aria-label="Workspace tabs">
-                        {onOpenWorkbench && root.hasAttribute("data-kronos-full-chat") && (
-                            <nav className="pen-sidebar-work-apps" aria-label="Workspace apps">
-                                {(
-                                    [
-                                        { section: "mail", label: "Inbox", icon: Inbox, presentation: "panel" },
-                                        {
-                                            section: "channels",
-                                            label: "Conversations",
-                                            icon: MessageCircle,
-                                            presentation: "widget",
-                                        },
-                                        { section: "tasks", label: "Work", icon: ListTodo, presentation: "panel" },
-                                        {
-                                            section: "files",
-                                            label: "Library",
-                                            icon: FolderOpen,
-                                            presentation: "widget",
-                                        },
-                                        {
-                                            section: "calendar",
-                                            label: "Calendar",
-                                            icon: CalendarDays,
-                                            presentation: "panel",
-                                        },
-                                        {
-                                            section: "databases",
-                                            label: "KronFlow data",
-                                            icon: Workflow,
-                                            presentation: "widget",
-                                        },
-                                        {
-                                            section: "skills",
-                                            label: "More apps",
-                                            icon: MoreHorizontal,
-                                            presentation: "popup",
-                                        },
-                                    ] as const
-                                ).map(({ section, label, icon: Icon, presentation }) => (
-                                    <button
-                                        type="button"
-                                        key={section}
-                                        title={label}
-                                        aria-label={label}
-                                        onClick={() => onOpenWorkbench(section, presentation)}
-                                    >
-                                        <Icon size={15} />
-                                        <span>{label}</span>
-                                    </button>
-                                ))}
-                            </nav>
-                        )}
-                        <BrowserPinnedPages />
-                        <div className="pen-sidebar-label">Workspace</div>
-                        {tabs.map((tab) => (
-                            <div key={tab.id} data-active={showMedia && activeTab === tab.id}>
-                                <button
-                                    type="button"
-                                    aria-pressed={showMedia && activeTab === tab.id}
-                                    onClick={() => onSelectTab(tab.id)}
-                                >
-                                    {tab.app === "terminal" ? <Terminal size={15} /> : <Globe size={15} />}
-                                    <span>{tab.title || tab.app}</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    aria-label={"Close " + (tab.title || tab.app)}
-                                    onClick={() => onCloseTab(tab.id)}
-                                >
-                                    <X size={12} />
-                                </button>
-                            </div>
-                        ))}
-                        <button type="button" onClick={onNewTab}>
-                            <Plus size={15} /> New tab
-                        </button>
-                    </nav>,
-                    slots.tabs
-                )}
-            {slots.footer &&
+            {footerTarget &&
                 createPortal(
                     <div className="pen-sidebar-footer">
                         <button
@@ -542,37 +578,48 @@ export function OSPenWorkspaceChrome({
                         >
                             <Settings size={16} />
                         </button>
-                        <button type="button" aria-label="Regular chat" onClick={onRegular}>
-                            <MessageCircle size={16} />
-                        </button>
-                        <button type="button" aria-label="Chat + media panel" onClick={onMedia}>
-                            <PanelRight size={16} />
-                        </button>
-                        <button type="button" aria-label="Floating chat" onClick={onFloating}>
-                            <GripHorizontal size={16} />
-                        </button>
+                        {!(chatVisible && windowFrame.enabled) && (
+                            <>
+                                <button type="button" aria-label="Chat + media panel" onClick={onMedia}>
+                                    <PanelRight size={16} />
+                                </button>
+                                <button type="button" aria-label="Floating chat" onClick={onFloating}>
+                                    <GripHorizontal size={16} />
+                                </button>
+                            </>
+                        )}
                         <OSWebDownloads blockId={browser?.id ?? tabs.find(({ app }) => app === "browser")?.id} />
                     </div>,
-                    slots.footer
+                    footerTarget
                 )}
             {slots.rail &&
                 createPortal(
                     <button
                         type="button"
                         className="pen-sidebar-resize"
-                        aria-label="Resize sidebar"
+                        aria-label="Resize sessions sidebar"
+                        title="Drag to resize sidebar; double-click to expand"
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-valuemin={appearance.compactwidth}
+                        aria-valuemax={Math.min(320, Math.round(viewport.width * 0.28))}
+                        aria-valuenow={Math.round(sidebarInset)}
+                        onDoubleClick={() => resizeSidebar(appearance.sidebarwidth)}
                         onPointerDown={(event) => startDrag(event, "sidebar")}
                         {...dragProps}
                         onKeyDown={(event) => {
                             if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
                                 event.preventDefault();
-                                setSidebarWidth((value) =>
-                                    Math.max(220, Math.min(380, value + (event.key === "ArrowRight" ? 12 : -12)))
+                                resizeSidebar(
+                                    sidebarCompact && event.key === "ArrowRight"
+                                        ? clampSessionsSidebarWidth(0, viewport.width)
+                                        : sidebarInset +
+                                              (event.key === "ArrowRight" ? 8 : -8) * (event.shiftKey ? 3 : 1)
                                 );
                             }
                         }}
                     />,
-                    slots.rail
+                    replacementHost ?? slots.rail
                 )}
             {floating &&
                 slots.controls &&

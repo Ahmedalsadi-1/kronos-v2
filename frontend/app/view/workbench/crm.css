@@ -1,13 +1,13 @@
 /* Macro company-grid, company-board, record-detail and database saved-view geometry; crm-provenance.md. */
 .kw-crm {
-    --color-ink: var(--main-text-color, #e4e4e7);
-    --color-ink-muted: color-mix(in srgb, var(--color-ink) 70%, transparent);
-    --color-ink-extra-muted: color-mix(in srgb, var(--color-ink) 50%, transparent);
-    --color-surface: var(--block-bg-color, #181818);
-    --color-surface-2: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
-    --color-edge-muted: color-mix(in srgb, var(--color-ink) 12%, transparent);
-    --color-hover: color-mix(in srgb, var(--color-ink) 7%, transparent);
-    --color-accent: var(--accent-color, #a9bca1);
+    --color-ink: var(--wb-text);
+    --color-ink-muted: var(--wb-muted);
+    --color-ink-extra-muted: var(--wb-muted);
+    --color-surface: var(--wb-bg);
+    --color-surface-2: var(--wb-raised);
+    --color-edge-muted: var(--wb-edge);
+    --color-hover: var(--wb-hover);
+    --color-accent: var(--wb-accent);
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -48,7 +48,7 @@
 .kw-crm input:focus-visible,
 .kw-crm select:focus-visible,
 .kw-crm textarea:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
 .kw-crm input,
@@ -150,7 +150,7 @@
     font-size: 12px;
 }
 .kw-crm-error {
-    color: #f1b4a7;
+    color: var(--wb-danger);
 }
 .kw-crm-notice {
     color: var(--color-ink-muted);
@@ -210,22 +210,22 @@
     background: var(--color-ink-muted);
 }
 .kw-crm-stage[data-stage="Qualified"] {
-    background: #d5b16c;
+    background: var(--wb-warning);
 }
 .kw-crm-stage[data-stage="Demo"] {
-    background: #91b7db;
+    background: var(--wb-accent);
 }
 .kw-crm-stage[data-stage="Trial"] {
-    background: #bb9eda;
+    background: var(--wb-accent);
 }
 .kw-crm-stage[data-stage="Negotiation"] {
-    background: #d59abd;
+    background: var(--wb-accent);
 }
 .kw-crm-stage[data-stage="Customer"] {
-    background: #8db7a1;
+    background: var(--wb-success);
 }
 .kw-crm-stage[data-stage="Churned"] {
-    background: #d4a27d;
+    background: var(--wb-danger);
 }
 .kw-crm-stage[data-stage="No stage"] {
     border: 1px dashed var(--color-ink-muted);
@@ -242,7 +242,7 @@
     margin: 0;
     text-align: left;
     font-size: 14px;
-    box-shadow: 0 1px 2px #0001;
+    box-shadow: 0 1px 2px var(--wb-shadow-soft-color);
     min-width: 0;
 }
 .kw-crm .sample-company-card:hover {

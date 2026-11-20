@@ -1,8 +1,9 @@
+import { EmbeddedToolContext } from "../overlays/embedded-tool-context";
 import { createCronTriggerController, type CronTriggerController } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import type * as React from 'react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { PageLoader } from '@hermes/components/page-loader'
@@ -296,6 +297,7 @@ interface CronViewProps extends React.ComponentProps<'section'> {
 }
 
 export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setStatusbarItemGroup }: CronViewProps) {
+  const embeddedTool = useContext(EmbeddedToolContext)
   const navigate = useNavigate()
   const { t } = useI18n()
   const c = t.cron
@@ -651,7 +653,7 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
       compact
       onClose={onClose}
     >
-      <PanelHeader subtitle={c.count(totalCount)} title={c.title} />
+      {!embeddedTool && <PanelHeader subtitle={c.count(totalCount)} title={c.title} />}
       <div className="px-4 py-2">
         <Button className="cursor-pointer" onClick={() => navigate('/workflows')} size="sm" variant="outline">
           Workspace workflows
@@ -660,7 +662,7 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
 
       {loading && jobs.length === 0 ? (
         <PageLoader label={c.loading} />
-      ) : totalCount === 0 && visibleBlueprints.length === 0 ? (
+      ) : !embeddedTool && totalCount === 0 && visibleBlueprints.length === 0 ? (
         <PanelEmpty
           action={
             <Button onClick={() => setEditor({ mode: 'create' })} size="sm">

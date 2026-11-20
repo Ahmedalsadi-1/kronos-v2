@@ -43,7 +43,7 @@ export async function connectAccess(surface: AccessSurface): Promise<AccessBridg
                 timeoutMs: 100000,
             }),
     };
-    await bridge.command("open", { surface });
+    await bridge.command("connect");
     return bridge;
 }
 
@@ -134,11 +134,11 @@ export function accessCredentials(value: unknown): AccessCredential[] {
 
 export async function handoffAccess(
     bridge: AccessBridge,
-    surface: AccessSurface,
+    surface: Exclude<AccessSurface, "credentials">,
     context: {
         tabId: string;
         hasHost: boolean;
-        activate: (tabId: string, surface: AccessSurface) => void;
+        activate: (tabId: string, surface: Exclude<AccessSurface, "credentials">) => void;
         dismiss: () => void;
         isCurrent?: () => boolean;
     }
@@ -156,7 +156,7 @@ export async function handoffAccess(
 
 export async function openAccessManager(
     bridge: AccessBridge,
-    surface: AccessSurface,
+    surface: Exclude<AccessSurface, "credentials">,
     scope: string,
     isCurrent?: () => boolean
 ) {

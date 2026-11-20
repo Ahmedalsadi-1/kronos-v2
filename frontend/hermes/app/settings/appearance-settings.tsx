@@ -325,6 +325,7 @@ export function AppearanceSettings() {
         </p>
 
         <div className="mt-2">
+          {kronTermSettings?.renderStartupView?.()}
           <ListRow
             action={<LanguageSwitcher />}
             description={isSavingLocale ? t.language.saving : t.language.description}

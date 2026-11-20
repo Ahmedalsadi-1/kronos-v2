@@ -1,7 +1,7 @@
 /* Source-derived geometry and presentation: channels-provenance.md. */
 .kronos-workbench .channels-native {
-    --ch-edge: var(--border-color, #ffffff16);
-    --ch-muted: var(--secondary-text-color, #999);
+    --ch-edge: var(--wb-edge);
+    --ch-muted: var(--wb-muted);
     height: 100%;
     min-height: 0;
     display: flex;
@@ -15,7 +15,7 @@
     font: inherit;
 }
 .channels-native button:hover {
-    background: #8882;
+    background: var(--wb-hover);
 }
 .channels-native input,
 .channels-native textarea {
@@ -87,12 +87,12 @@
     white-space: nowrap;
 }
 .channels-native-rail button[aria-pressed="true"] {
-    background: #8882;
+    background: var(--wb-hover);
 }
 .channels-native-unread {
     width: 6px;
     height: 6px;
-    background: var(--accent-color, #a895ff);
+    background: var(--wb-accent);
     flex-shrink: 0;
     border-radius: 50%;
 }
@@ -143,7 +143,7 @@
     margin-bottom: 12px;
 }
 .channels-native-message:hover {
-    background: #8881;
+    background: var(--wb-fill);
 }
 .channels-native-avatar {
     display: inline-flex;
@@ -151,7 +151,7 @@
     justify-content: center;
     width: 32px;
     height: 32px;
-    background: #8881;
+    background: var(--wb-fill);
     border: 1px solid var(--ch-edge);
     color: var(--ch-muted);
 }
@@ -170,7 +170,7 @@
 }
 .channels-native-agent {
     display: inline-flex;
-    background: #8882;
+    background: var(--wb-hover);
     padding: 2px 6px;
     font-size: 10px;
     line-height: 1;
@@ -194,8 +194,8 @@
     gap: 4px;
     padding: 6px;
     border: 1px solid var(--ch-edge);
-    background: var(--main-bg-color, #202020);
-    box-shadow: 0 4px 14px #0004;
+    background: var(--wb-bg);
+    box-shadow: 0 4px 14px var(--wb-shadow-color);
 }
 .channels-native-actions button {
     display: flex;
@@ -244,8 +244,8 @@
     color: inherit;
 }
 .channels-native-composer-footer button[type="submit"] {
-    color: var(--main-text-color, #eee);
-    background: #8882;
+    color: var(--wb-text);
+    background: var(--wb-hover);
 }
 .channels-native-composer-footer button:disabled {
     opacity: 0.5;
@@ -258,8 +258,8 @@
 .channels-native-error {
     margin: 8px 14px;
     padding: 8px;
-    border: 1px solid #d9828255;
-    color: #e9a9a9;
+    border: 1px solid color-mix(in srgb, var(--wb-danger) 35%, transparent);
+    color: var(--wb-danger);
     font-size: 12px;
 }
 .channels-native-empty {
@@ -270,7 +270,7 @@
     color: var(--ch-muted);
 }
 .channels-native-empty h3 {
-    color: var(--main-text-color, #dedede);
+    color: var(--wb-text);
     font-size: 16px;
     font-weight: 500;
 }
@@ -300,7 +300,7 @@
     gap: 4px;
     border: 1px solid var(--ch-edge) !important;
     padding: 1px 6px;
-    color: var(--accent-color, #bdadff) !important;
+    color: var(--wb-accent) !important;
     font-size: 0.9em !important;
 }
 .channels-native-mention-menu {
@@ -314,10 +314,10 @@
     flex-direction: column;
     overflow: auto;
     padding: 8px 0 6px;
-    background: var(--main-bg-color, #202020);
-    color: var(--main-text-color, #fff);
+    background: var(--wb-bg);
+    color: var(--wb-text);
     border: 1px solid var(--ch-edge);
-    box-shadow: 0 12px 36px #0006;
+    box-shadow: 0 12px 36px var(--wb-shadow-color);
     font-size: 13px;
 }
 .channels-native-mention-menu h4 {
@@ -338,7 +338,7 @@
     text-align: left;
 }
 .channels-native-mention-menu button[aria-selected="true"] {
-    background: #8882;
+    background: var(--wb-hover);
 }
 .channels-native-mention-menu button span {
     overflow: hidden;
@@ -408,7 +408,7 @@
     inset: 0;
     z-index: 30;
     width: 100%;
-    background: var(--main-bg-color, #181818);
+    background: var(--wb-bg);
 }
 @media (max-width: 850px) {
     .channels-native-rail {
@@ -419,7 +419,7 @@
         inset: 0;
         z-index: 30;
         width: 100%;
-        background: var(--main-bg-color, #181818);
+        background: var(--wb-bg);
     }
     .channels-native-tabs .channels-native-handoff button {
         font-size: 10px;

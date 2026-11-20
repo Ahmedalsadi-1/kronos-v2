@@ -20,10 +20,18 @@ import type { WorkbenchSectionProps, WorkRecord } from "./workbench-types";
 
 type ReviewSettings = WorkRecord & { repoPath: string };
 
-export function ReviewSection({ scope, compact, recordId, onOpen }: WorkbenchSectionProps) {
+export function ReviewSection({
+    scope,
+    compact,
+    recordId,
+    onOpen,
+    repoPath: requestedPath,
+    reviewContext,
+}: WorkbenchSectionProps) {
     const drafts = useWorkRecords<ReviewDraft>("review-drafts", scope);
     const settings = useWorkRecords<ReviewSettings>("review-settings", scope);
-    const savedPath = settings.records.find((item) => item.id === "repository")?.repoPath || "";
+    const savedPath =
+        requestedPath?.trim() || settings.records.find((item) => item.id === "repository")?.repoPath || "";
     const [repoPath, setRepoPath] = useState(savedPath);
     const [pathInput, setPathInput] = useState(savedPath);
     const [bridge, setBridge] = useState<ReviewConnection>();
@@ -48,7 +56,7 @@ export function ReviewSection({ scope, compact, recordId, onOpen }: WorkbenchSec
         setPathInput(savedPath);
         setDraftId(recordId);
         setTab(recordId ? "drafts" : "changes");
-    }, [scope]);
+    }, [scope, requestedPath]);
     useEffect(() => {
         if (recordId) {
             setDraftId(recordId);
@@ -59,7 +67,7 @@ export function ReviewSection({ scope, compact, recordId, onOpen }: WorkbenchSec
         let active = true;
         setBridge(undefined);
         setError("");
-        void connectReview()
+        void connectReview(reviewContext)
             .then(({ bridge: next, cwd }) => {
                 if (!active) return;
                 setBridge(next);
@@ -74,7 +82,7 @@ export function ReviewSection({ scope, compact, recordId, onOpen }: WorkbenchSec
         return () => {
             active = false;
         };
-    }, [scope, connectionAttempt]);
+    }, [scope, connectionAttempt, reviewContext?.tabId, reviewContext?.blockId, requestedPath]);
 
     const refresh = async () => {
         if (!bridge || !repoPath) return;

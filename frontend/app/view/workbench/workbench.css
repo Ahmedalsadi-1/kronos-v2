@@ -1,13 +1,42 @@
 /* Layout adaptation of Macro workspace/frozen/DetailPanel.tsx and dummy-workspace.css.
    Source, revision and upstream notices: docs/macro-source-provenance.md. */
+:where(.kronos-workbench, .workbench-overlay, .workbench-modal-backdrop, .workbench-panel-layer) {
+    --wb-text: var(--foreground, var(--main-text-color, var(--kt-label, CanvasText)));
+    --wb-muted: var(
+        --muted-foreground,
+        var(--secondary-text-color, var(--kt-label-secondary, color-mix(in srgb, var(--wb-text) 65%, var(--wb-bg))))
+    );
+    --wb-bg: var(--background, var(--main-bg-color, var(--kt-content, Canvas)));
+    --wb-raised: var(
+        --card,
+        var(--surface-raised-color, var(--kt-window, color-mix(in srgb, var(--wb-text) 4%, var(--wb-bg))))
+    );
+    --wb-popover: var(--popover, var(--surface-overlay-color, var(--kt-popover, var(--wb-raised))));
+    --wb-surface: var(--wb-raised);
+    --wb-edge: var(
+        --border,
+        var(--border-color, var(--kt-separator, color-mix(in srgb, var(--wb-text) 14%, transparent)))
+    );
+    --wb-edge-strong: var(--input, color-mix(in srgb, var(--wb-text) 24%, transparent));
+    --wb-accent: var(--primary, var(--accent-color, var(--kt-focus-ring, Highlight)));
+    --wb-accent-contrast: var(--primary-foreground, var(--hermes-primary-foreground, HighlightText));
+    --wb-focus: var(--ring, var(--wb-accent));
+    --wb-hover: var(--surface-hover-color, var(--kt-fill-hover, color-mix(in srgb, var(--wb-text) 6%, var(--wb-bg))));
+    --wb-selected: var(--accent, color-mix(in srgb, var(--wb-accent) 14%, var(--wb-bg)));
+    --wb-fill-subtle: color-mix(in srgb, var(--wb-text) 2%, var(--wb-bg));
+    --wb-fill: color-mix(in srgb, var(--wb-text) 4%, var(--wb-bg));
+    --wb-fill-strong: color-mix(in srgb, var(--wb-text) 14%, var(--wb-bg));
+    --wb-danger: var(--destructive, var(--error-color, var(--kt-danger, var(--wb-accent))));
+    --wb-warning: var(--warning-color, var(--hermes-warning, var(--wb-accent)));
+    --wb-success: var(--success-color, var(--hermes-success, var(--wb-accent)));
+    --wb-danger-fill: color-mix(in srgb, var(--wb-danger) 12%, var(--wb-bg));
+    --wb-success-fill: color-mix(in srgb, var(--wb-success) 12%, var(--wb-bg));
+    --wb-shadow-color: rgb(0 0 0 / 0.24);
+    --wb-shadow-soft-color: rgb(0 0 0 / 0.1);
+    --wb-scrim: var(--overlay-backdrop-color, rgb(0 0 0 / 0.36));
+    color-scheme: inherit;
+}
 .kronos-workbench {
-    color-scheme: dark;
-    --wb-text: var(--main-text-color, #dedee3);
-    --wb-muted: var(--secondary-text-color, #a0a0aa);
-    --wb-bg: var(--main-bg-color, #161619);
-    --wb-surface: color-mix(in srgb, var(--wb-text) 4%, var(--wb-bg));
-    --wb-edge: color-mix(in srgb, var(--wb-text) 12%, transparent);
-    --wb-accent: var(--accent-color, #a6b6e6);
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -40,7 +69,7 @@
 }
 
 .kronos-workbench :is(button, input, select, textarea, a, summary):focus-visible {
-    outline: 2px solid var(--wb-accent);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
 
@@ -228,7 +257,7 @@
 
 .kronos-workbench .wb-error {
     padding: 8px 12px;
-    color: var(--error-color, #ffb4ab);
+    color: var(--wb-danger);
     overflow-wrap: anywhere;
 }
 
@@ -240,7 +269,7 @@
         min-width: 0;
         max-width: 100%;
         z-index: 3;
-        box-shadow: -12px 0 32px #0003;
+        box-shadow: -12px 0 32px var(--wb-shadow-color);
     }
 }
 

@@ -1,7 +1,7 @@
 /* Guest layout and source CSS adapted from Macro BookingLinkStories; provenance in booking-provenance.md. */
 .kw-booking {
-    --color-panel: var(--main-bg-color, #171717);
-    --color-ink: var(--main-text-color, #ddd);
+    --color-panel: var(--wb-bg);
+    --color-ink: var(--wb-text);
     height: 100%;
     overflow: auto;
     color: var(--color-ink);
@@ -18,14 +18,14 @@
     cursor: pointer;
     color: inherit;
     background: transparent;
-    border: 1px solid #8884;
+    border: 1px solid var(--wb-edge-strong);
     border-radius: 5px;
     padding: 6px 9px;
     font: inherit;
 }
 .kw-booking button:hover,
 .kw-booking button[aria-pressed="true"] {
-    background: #8882;
+    background: var(--wb-hover);
 }
 .kw-booking button:disabled {
     opacity: 0.4;
@@ -34,7 +34,7 @@
 .kw-booking input:focus-visible,
 .kw-booking textarea:focus-visible,
 .kw-booking select:focus-visible {
-    outline: 2px solid var(--accent-color, #b1a1f4);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
 .kw-booking input,
@@ -43,7 +43,7 @@
     padding: 7px;
     background: var(--color-panel);
     color: inherit;
-    border: 1px solid #8884;
+    border: 1px solid var(--wb-edge-strong);
     border-radius: 4px;
     min-width: 0;
     font: inherit;
@@ -53,7 +53,7 @@
     align-items: center;
     gap: 15px;
     padding: 12px 16px;
-    border-bottom: 1px solid #8883;
+    border-bottom: 1px solid var(--wb-edge);
 }
 .kw-booking-toolbar nav {
     display: flex;
@@ -82,7 +82,7 @@
 }
 .kw-booking-error {
     padding: 8px 16px;
-    color: #e9a99f;
+    color: var(--wb-danger);
 }
 .kw-booking-pages,
 .kw-booking-rows {
@@ -93,7 +93,7 @@
     display: flex;
     align-items: center;
     gap: 15px;
-    border-bottom: 1px solid #8883;
+    border-bottom: 1px solid var(--wb-edge);
     padding: 16px 4px;
 }
 .kw-booking-pages article > div,
@@ -143,7 +143,7 @@
     min-width: 0;
 }
 .kw-booking-editor fieldset {
-    border: 1px solid #8883;
+    border: 1px solid var(--wb-edge);
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
@@ -242,7 +242,7 @@
     color: var(--color-ink);
     box-shadow:
         var(--glass-shadow),
-        0 24px 60px -24px #0006;
+        0 24px 60px -24px var(--wb-shadow-color);
     font-family: "Inter Variable", sans-serif;
     font-size: 14px;
     line-height: 1.6;

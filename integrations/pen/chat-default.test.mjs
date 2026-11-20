@@ -11,12 +11,12 @@ const source = `function render(tW,tU,tw){
   return label;
 }`;
 
-function mount(v2) {
+function mount(v2, startupView) {
   const changes = [];
   const started = { current: false };
   const listeners = new Map();
   const sidebar = [];
-  const window = { __kronosV2: v2, addEventListener: (name, handler) => listeners.set(name, handler), removeEventListener() {} };
+  const window = { __kronosStartupView: startupView, __kronosV2: v2, addEventListener: (name, handler) => listeners.set(name, handler), removeEventListener() {} };
   const render = runInNewContext(patchPenChatDefault(source) + "\nrender", {
     window,
     X: { useRef: () => started, useState: () => [false, () => {}], useEffect: (effect) => effect() },
@@ -68,3 +68,20 @@ test("canvas chat closes full chat and the sidebar so the composer becomes a pil
   assert.deepEqual(changes, [true, false]);
   assert.deepEqual(sidebar, [false]);
 });
+
+for (const mode of ["chat", "new-tab", "canvas", undefined, "invalid"]) {
+  test(`startup ${mode} waits for readiness and does not reapply after navigation`, () => {
+    const {render, changes, sidebar, window} = mount(true, mode);
+    render(false, false, false);
+    assert.deepEqual(changes, []);
+    render(true, false, false);
+    assert.deepEqual(changes, [mode !== "canvas"]);
+    assert.deepEqual(sidebar, mode === "canvas" ? [false] : []);
+    window.__kronosStartupView = mode === "canvas" ? "chat" : "canvas";
+    render(false, false, false);
+    render(true, false, false);
+    assert.deepEqual(changes, [mode !== "canvas"]);
+    window.__kronosShowFullChat();
+    assert.equal(changes.at(-1), true);
+  });
+}

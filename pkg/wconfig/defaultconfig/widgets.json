@@ -106,17 +106,6 @@
             }
         }
     },
-    "defwidget@workbench-channels": {
-        "display:order": 3,
-        "icon": "comments",
-        "label": "Conversations",
-        "blockdef": {
-            "meta": {
-                "view": "workbench",
-                "workbench:section": "channels"
-            }
-        }
-    },
     "defwidget@workbench-documents": {
         "display:order": 3,
         "icon": "file-lines",
@@ -213,17 +202,6 @@
             "meta": {
                 "view": "workbench",
                 "workbench:section": "routines"
-            }
-        }
-    },
-    "defwidget@workbench-skills": {
-        "display:order": 3,
-        "icon": "bolt",
-        "label": "Skills & capabilities",
-        "blockdef": {
-            "meta": {
-                "view": "workbench",
-                "workbench:section": "skills"
             }
         }
     },

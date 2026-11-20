@@ -1,3 +1,4 @@
+import { capabilityLabel, capabilityDocumentation } from "./capability-copy";
 import { reloadInstalledSkills } from '@hermes/store/reload-installed-skills'
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
@@ -59,10 +60,11 @@ import { TerminalBackendPanel } from '../settings/terminal-backend-panel'
 import { ToolsetConfigPanel } from '../settings/toolset-config-panel'
 import type { SetStatusbarItemGroup } from '../shell/statusbar-controls'
 
-import { EmbeddedHubPicker } from './embedded-hub-picker'
 import { WorkflowPacksPicker } from './workflow-packs'
 import { McpTab } from './mcp-tab'
 import { $skillsSortDesc, $toolsetsSortDesc } from './store'
+import { filterCapabilityStatus, type CapabilityStatus } from './capability-status'
+import { CapabilityStatusFilters } from './capability-status-filters'
 
 // 'hub' is gone as a top-level tab — the Skills Hub browser lives inside the
 // Skills tab now (EmbeddedHubPicker below the installed list). Legacy
@@ -140,7 +142,7 @@ function filteredSkills(skills: SkillInfo[], query: string, desc: boolean): Skil
   return skills
     .filter(
       skill =>
-        !q || includesQuery(skill.name, q) || includesQuery(skill.description, q) || includesQuery(skill.category, q)
+        !q || includesQuery(capabilityLabel(skill.name), q) || includesQuery(capabilityLabel(asText(skill.description)), q) || includesQuery(skill.category, q)
     )
     .sort((a, b) => sign * (usageOf(b) - usageOf(a)) || asText(a.name).localeCompare(asText(b.name)))
 }
@@ -169,8 +171,8 @@ function filteredToolsets(
 
       return (
         includesQuery(toolset.name, q) ||
-        includesQuery(toolsetDisplayLabel(toolset), q) ||
-        includesQuery(toolset.description, q) ||
+        includesQuery(capabilityLabel(toolsetDisplayLabel(toolset)), q) ||
+        includesQuery(capabilityLabel(asText(toolset.description)), q) ||
         toolNames(toolset).some(name => includesQuery(name, q))
       )
     })
@@ -212,6 +214,7 @@ export function SkillsView({
   const gateway = useStoreSelector($gateway, g => (mode === 'mcp' ? g : null))
 
   const [query, setQuery] = useState('')
+  const [capabilityStatus, setCapabilityStatus] = useState<CapabilityStatus>('all')
 
   // Capabilities profile-scope selector: which profile's Tools/MCP config we're
   // editing. Defaults to the app-wide active profile; overriding it here lets
@@ -338,13 +341,17 @@ export function SkillsView({
   })
 
   const visibleSkills = useMemo(
-    () => (skills ? filteredSkills(skills, query, skillsSortDesc) : []),
-    [query, skills, skillsSortDesc]
+    () =>
+      skills ? filterCapabilityStatus(filteredSkills(skills, query, skillsSortDesc), capabilityStatus) : [],
+    [query, skills, skillsSortDesc, capabilityStatus]
   )
 
   const visibleToolsets = useMemo(
-    () => (toolsets ? filteredToolsets(toolsets, query, toolCalls ?? {}, toolsetsSortDesc) : []),
-    [query, toolCalls, toolsets, toolsetsSortDesc]
+    () =>
+      toolsets
+        ? filterCapabilityStatus(filteredToolsets(toolsets, query, toolCalls ?? {}, toolsetsSortDesc), capabilityStatus)
+        : [],
+    [query, toolCalls, toolsets, toolsetsSortDesc, capabilityStatus]
   )
 
   // Bulk actions ("All" master switch, "Disable unused") and the master-switch
@@ -659,7 +666,10 @@ export function SkillsView({
       {...props}
       activeTab={mode}
       onSearchChange={setQuery}
-      onTabChange={id => setMode(id as (typeof SKILLS_MODES)[number])}
+      onTabChange={id => {
+        setMode(id as (typeof SKILLS_MODES)[number])
+        setCapabilityStatus('all')
+      }}
       // MCP manages a handful of entries with the editor right there —
       // searching it is noise.
       searchHidden={mode === 'mcp'}
@@ -677,6 +687,16 @@ export function SkillsView({
           profile. */}
       <div className="flex h-full flex-col">
         {profileScopeSelector}
+        {mode !== 'mcp' && (
+          <CapabilityStatusFilters
+            items={mode === 'skills' ? bulkSkills : bulkToolsets}
+            status={capabilityStatus}
+            onChange={setCapabilityStatus}
+            profile={scopeProfile || 'default'}
+            tools={mode === 'toolsets'}
+            loading={!skills || !toolsets}
+          />
+        )}
         <div className="min-h-0 flex-1">
           {mode === 'mcp' ? (
             <McpTab gateway={gateway} key={`mcp-${scopeKey}`} profile={scopeProfile} />
@@ -734,8 +754,8 @@ export function SkillsView({
                           onSelect={() => setSelectedSkill(skill.name)}
                           onToggle={enabled => void handleToggleSkill(skill, enabled)}
                           subtitle={skillSubtitle(skill)}
-                          title={skill.name}
-                          toggleLabel={skill.name}
+                          title={capabilityLabel(skill.name)}
+                          toggleLabel={capabilityLabel(skill.name)}
                         />
                       ))}
                     </ListColumn>
@@ -753,11 +773,7 @@ export function SkillsView({
                 )}
               </div>
               <WorkflowPacksPicker installedNames={installedSkillNames} profile={scopeProfile} key={`workflow-packs-${scopeKey}`} />
-              <EmbeddedHubPicker
-                installedNames={installedSkillNames}
-                key={`picker-${scopeKey}`}
-                profile={scopeProfile}
-              />
+
             </div>
           ) : visibleToolsets.length === 0 ? (
             capabilityEmpty('tools')
@@ -772,7 +788,7 @@ export function SkillsView({
                 }
               >
                 {visibleToolsets.map(toolset => {
-                  const label = toolsetDisplayLabel(toolset)
+                  const label = capabilityLabel(toolsetDisplayLabel(toolset))
                   const calls = toolCalls ? toolsetCalls(toolset, toolCalls) : null
 
                   return (
@@ -792,7 +808,7 @@ export function SkillsView({
                       }
                       onSelect={() => setSelectedToolset(toolset.name)}
                       onToggle={checked => void handleToggleToolset(toolset, checked)}
-                      subtitle={asText(toolset.description)}
+                      subtitle={capabilityLabel(asText(toolset.description))}
                       title={label}
                       toggleLabel={t.skills.toggleToolset(label, !toolset.enabled)}
                     />
@@ -937,7 +953,7 @@ function SkillDetail({
   return (
     <>
       <DetailHeader
-        description={asText(skill.description) || t.skills.noDescription}
+        description={capabilityLabel(asText(skill.description) || t.skills.noDescription)}
         pills={
           <>
             <PanelPill>{prettyName(categoryFor(skill))}</PanelPill>
@@ -948,7 +964,7 @@ function SkillDetail({
             )}
           </>
         }
-        title={skill.name}
+        title={capabilityLabel(skill.name)}
       />
       {editable && (
         <div className="flex items-center gap-2">
@@ -964,8 +980,8 @@ function SkillDetail({
         <div className="grid gap-1 rounded-lg border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-3">
           {parsed.meta.map(([key, value]) => (
             <div className="flex gap-2 text-[0.68rem] leading-4" key={key}>
-              <span className="w-24 shrink-0 font-medium text-(--ui-text-tertiary)">{key}</span>
-              <span className="min-w-0 whitespace-pre-wrap break-words text-(--ui-text-secondary)">{value}</span>
+              <span className="w-24 shrink-0 font-medium text-(--ui-text-tertiary)">{capabilityLabel(key)}</span>
+              <span className="min-w-0 whitespace-pre-wrap break-words text-(--ui-text-secondary)">{capabilityDocumentation(value)}</span>
             </div>
           ))}
         </div>
@@ -977,7 +993,7 @@ function SkillDetail({
           className="overflow-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-3 font-mono text-[0.68rem] leading-relaxed"
           data-selectable-text="true"
         >
-          {parsed.body.trim() || t.skills.noDescription}
+          {capabilityDocumentation(parsed.body.trim() || t.skills.noDescription)}
         </pre>
       ) : null}
     </>
@@ -998,13 +1014,13 @@ function ToolsetDetail({
   const { t } = useI18n()
   const navigate = useNavigate()
   const tools = toolNames(toolset)
-  const label = toolsetDisplayLabel(toolset)
+  const label = capabilityLabel(toolsetDisplayLabel(toolset))
 
   return (
     <>
       {/* "Configured" as a resting state is noise — only the warn state earns a pill. */}
       <DetailHeader
-        description={asText(toolset.description) || t.skills.noDescription}
+        description={capabilityLabel(asText(toolset.description) || t.skills.noDescription)}
         pills={!toolset.configured && <PanelPill tone="warn">{t.skills.needsKeys}</PanelPill>}
         title={label}
       />

@@ -58,6 +58,40 @@ class WorkflowImportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing"):
                 packs.stage_pack("diagram-design", root, root / "result")
 
+    def test_macro_adaptations_keep_actual_instruction_source_and_license(self):
+        for name, skill_name in packs.MACRO_SKILLS.items():
+            with self.subTest(pack=name), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                source = root / packs.PACKS[name][2]
+                source.parent.mkdir(parents=True)
+                original = "Pinned upstream instruction source for " + name
+                source.write_text(original)
+                (root / "LICENSE.txt").write_text("GNU AFFERO GENERAL PUBLIC LICENSE")
+                target = root / "adapted"
+                packs.stage_pack(name, root, target)
+                source_copy = source.name + ".txt" if source.name == "SKILL.md" else source.name
+                self.assertEqual((target / "upstream" / source_copy).read_text(), original)
+                self.assertEqual(list(target.rglob("SKILL.md")), [target / "SKILL.md"])
+                self.assertTrue((target / "LICENSE.txt").exists())
+                adapted = (target / "SKILL.md").read_text()
+                self.assertIn("name: " + skill_name, adapted)
+                self.assertIn("KronOS", adapted)
+                self.assertIn("tool_search", adapted)
+                metadata = json.loads((target / "kronterm-provenance.json").read_text())
+                self.assertEqual(metadata["sourcePath"], packs.PACKS[name][2])
+                self.assertFalse(metadata["importedTools"])
+                self.assertFalse(metadata["defaultEnabled"])
+                self.assertEqual(metadata["adapter"], "kronos-instruction-adaptation")
+
+    def test_macro_adaptation_requires_pinned_license(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / packs.PACKS["macro-catch-up"][2]
+            source.parent.mkdir(parents=True)
+            source.write_text("actual source fixture")
+            with self.assertRaisesRegex(ValueError, "license"):
+                packs.stage_pack("macro-catch-up", root, root / "result")
+
 
 if __name__ == "__main__":
     unittest.main()

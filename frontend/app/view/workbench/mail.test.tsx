@@ -36,8 +36,10 @@ function button(label: string): HTMLButtonElement {
 
 it("persists a local draft and reopens the same record in a second presentation", () => {
     act(() => root.render(<MailSection scope={Scope} />));
+    expect(container.querySelector(".kw-mail-location")).toBeNull();
     expect(container.textContent).toContain("No messages here");
     act(() => button("Compose").click());
+    expect(container.querySelector('[aria-label="Back to mail list"]')).not.toBeNull();
     const store = getWorkCollectionStore<MailMessage>("mail", Scope);
     const draft = store.snapshot().records[0];
     expect(draft.folder).toBe("drafts");

@@ -13,7 +13,19 @@ export type TaskFields = {
     projectId: string;
     dueDate: string;
 };
-export type TaskRecord = WorkRecord & TaskFields;
+export type TaskSource = {
+    kind: "agent-todo" | "agent-work";
+    id: string;
+    label: string;
+    phase: string;
+    sessionId?: string;
+    runId?: string;
+    blockId?: string;
+    profile?: string;
+    summary?: string;
+    seenAt: number;
+};
+export type TaskRecord = WorkRecord & TaskFields & { source?: TaskSource };
 export type ProjectRecord = TaskRecord;
 export type TaskView = {
     layout: "List" | "Board";

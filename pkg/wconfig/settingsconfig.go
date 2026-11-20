@@ -132,6 +132,7 @@ type SettingsType struct {
 	AppDisableCtrlShiftDisplay    bool   `json:"app:disablectrlshiftdisplay,omitempty"`
 	AppFocusFollowsCursor         string `json:"app:focusfollowscursor,omitempty" jsonschema:"enum=off,enum=on,enum=term"`
 	AppTabBar                     string `json:"app:tabbar,omitempty" jsonschema:"enum=top,enum=left"`
+	AppStartupView                string `json:"app:startupview,omitempty" jsonschema:"enum=chat,enum=new-tab,enum=canvas"`
 	AppLayoutMode                 string `json:"app:layoutmode,omitempty" jsonschema:"enum=os,enum=widgets,enum=tabs,enum=canvas,enum=web"`
 	AppQuickComposer              *bool  `json:"app:quickcomposer,omitempty"`
 	AppMinimalUi                  bool   `json:"app:minimalui,omitempty"`

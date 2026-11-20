@@ -6,6 +6,28 @@ import { useState } from "react";
 
 const WorkflowPacks = [
     {
+        id: "macro-catch-up",
+        name: "KronOS catch-up",
+        skill: "kronos-catch-up",
+        repo: "macro-inc/macro",
+        revision: "5cff5f5fc4b2af805ff53a92203245e5be651609",
+        source: "crates/system_skills/src/catch_me_up.rs",
+        description:
+            "Macro's prioritized briefing adapted to available KronOS workspace/history tools. Installed disabled.",
+        license: "AGPL 3.0",
+    },
+    {
+        id: "macro-coding-workflow",
+        name: "KronOS coding workflow",
+        skill: "kronos-coding-workflow",
+        repo: "macro-inc/macro",
+        revision: "5cff5f5fc4b2af805ff53a92203245e5be651609",
+        source: "nix/macro-box/skills/coding-workflow/SKILL.md",
+        description:
+            "Macro's coding checklist adapted to this repository, native tools and actual checks. Installed disabled.",
+        license: "AGPL 3.0",
+    },
+    {
         id: "diagram-design",
         name: "Diagram Design",
         skill: "diagram-design",
@@ -65,7 +87,9 @@ export function WorkflowPacksPicker({
             notify({
                 kind: "success",
                 title: `${pack.name} installed`,
-                message: "Skills reloaded and ready to use. Use the controls above to enable or disable them.",
+                message: pack.id.startsWith("macro-")
+                    ? "Installed disabled. Review its instructions, then enable it in the existing Skills list when you want to use it."
+                    : "Skills reloaded and ready to use. Use the controls above to enable or disable them.",
             });
             setSelected(undefined);
         } catch (error) {

@@ -7,6 +7,8 @@ export function transitionOSPanels(doc: Document, update: () => void | Promise<u
     if (
         !doc?.startViewTransition ||
         doc.hidden ||
+        (doc.documentElement.hasAttribute("data-kronos-full-chat") &&
+            doc.documentElement.style.getPropertyValue("--kronos-chat-motionduration") === "0") ||
         doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
         doc.documentElement.closest('[data-reduced-motion="true"]')
     ) {

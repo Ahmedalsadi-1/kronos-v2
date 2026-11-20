@@ -11,6 +11,7 @@ import {
     DropdownMenuTrigger,
 } from "@hermes/components/ui/dropdown-menu";
 import { useEffect, useRef, useState } from "react";
+import { requestWorkflowManagement } from "@hermes/shared/workflow-management";
 import { N8nSurfaces, type N8nSurface, type N8nWorkspaceState } from "../../../types/n8n-workspace";
 import { runN8nWorkspaceCommand as command, type N8nRuntimeState } from "./n8n-workspace-client";
 import { useWorkflowContext } from "./workflow-context";
@@ -118,6 +119,7 @@ export function N8nWorkflows({ active = true }: { active?: boolean } = {}) {
     };
     const open = (surface: N8nSurface, workflowId = state.selectedWorkflowId) =>
         perform(async () => {
+            if (requestWorkflowManagement(surface, context)) return;
             await command("open", { surface, workflowId });
             window.dispatchEvent(
                 new CustomEvent("kronterm:workflow-open", {

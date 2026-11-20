@@ -83,7 +83,8 @@ export function patchPenChatDefault(source) {
       (0,X.useEffect)(()=>{
         if(window.__kronosV2&&tW&&!kronosChatStarted.current){
           kronosChatStarted.current=true;
-          tk(true);
+          tk(window.__kronosStartupView!=="canvas");
+          if(window.__kronosStartupView==="canvas")ti(false);
         }
       },[tW]);
     `);

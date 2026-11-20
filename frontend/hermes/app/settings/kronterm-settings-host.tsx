@@ -8,6 +8,7 @@ export interface KronTermSettingsSectionDescriptor {
 export interface KronTermSettingsHost {
     appearance?: { reducedMotion: boolean };
     renderAppearance?: () => ReactNode;
+    renderStartupView?: () => ReactNode;
     renderWindowFrame?: () => ReactNode;
     renderSection: (sectionId: string) => ReactNode;
     sections: readonly KronTermSettingsSectionDescriptor[];

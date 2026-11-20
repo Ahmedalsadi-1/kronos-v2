@@ -1,8 +1,8 @@
 /* Macro TeamMembers / passwords ItemList and ItemDetail geometry. See sharing-provenance.md. */
 .kw-access {
-    --access-text: var(--main-text-color, #dedee3);
-    --access-muted: color-mix(in srgb, var(--access-text) 58%, transparent);
-    --access-border: color-mix(in srgb, var(--access-text) 12%, transparent);
+    --access-text: var(--wb-text);
+    --access-muted: var(--wb-muted);
+    --access-border: var(--wb-edge);
     height: 100%;
     min-width: 0;
     min-height: 0;
@@ -36,7 +36,7 @@
     opacity: 0.45;
 }
 .kw-access :is(button, input):focus-visible {
-    outline: 2px solid var(--accent-color, #b1bce7);
+    outline: 2px solid var(--wb-focus);
     outline-offset: -2px;
 }
 .kw-access input {
@@ -152,7 +152,7 @@
 }
 .kw-access-error {
     margin: 8px 20px;
-    color: #f0b4a9;
+    color: var(--wb-danger);
     font-size: 12px;
 }
 .kw-member-columns,

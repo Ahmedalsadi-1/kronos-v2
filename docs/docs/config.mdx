@@ -401,3 +401,13 @@ The integrated KronOS frame is available in Settings → Window frame. Changes a
 | `window:frameopacity` | `85` | Frame material opacity, from 0 to 100 percent. Content stays opaque. |
 | `window:frameinset` | `9` | Frame inset, from 0 to 24 pixels. |
 | `window:frametransparency` | `true` | Allow translucent frame material. Disable for solid chrome. System Reduce Transparency takes precedence. |
+
+### Startup view
+
+`app:startupview` selects the initial KronOS view on launch or refresh: `chat` (full-screen chat), `new-tab` (the existing default), or `canvas`. Changing it does not switch the current view or create a widget. Existing tabs, conversations, and canvas contents remain saved. Invalid or missing values fall back to `new-tab`.
+
+### Non-canvas chat layout
+
+Appearance → Chat layout saves preferences locally on this desktop (`kronos:chat-layout:v1`). It controls the non-canvas frame height, inset, opacity and corner radius; expanded and compact sidebar widths; sidebar text, icons, row height, padding and section spacing; chat/media width; and layout animation duration. Sidebar widths are constrained to fit the available viewport. A zero animation duration disables the layout animation, and system Reduce Motion takes precedence.
+
+`sectionorder` orders `search`, `tools`, `apps`, and `history`; `hiddensections` hides selected sections. `controlsposition` is `header` (top right) or `sidebar` (sidebar footer, returning to the header when closed). Tabs remain above the content. Restore chat layout defaults resets only these preferences. Native canvas controls and geometry are unaffected.

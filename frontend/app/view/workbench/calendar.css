@@ -1,10 +1,10 @@
 /* Grid geometry adapted from Macro WorkspaceCalendar and dummy-workspace.css; upstream provenance in calendar-provenance.md. */
 .kw-calendar {
-    --color-ink: var(--main-text-color, #ddd);
-    --color-ink-muted: #999;
-    --color-panel: var(--main-bg-color, #171717);
-    --color-edge-muted: #8883;
-    --color-accent: var(--accent-color, #b1a1f4);
+    --color-ink: var(--wb-text);
+    --color-ink-muted: var(--wb-muted);
+    --color-panel: var(--wb-bg);
+    --color-edge-muted: var(--wb-edge);
+    --color-accent: var(--wb-accent);
     height: 100%;
     min-height: 0;
     display: flex;
@@ -22,7 +22,7 @@
     align-items: center;
     color: inherit;
     background: transparent;
-    border: 1px solid #8883;
+    border: 1px solid var(--wb-edge);
     border-radius: 4px;
     padding: 5px 8px;
     font: inherit;
@@ -31,13 +31,13 @@
     opacity: 0.4;
 }
 .kw-calendar button:hover {
-    background: #8882;
+    background: var(--wb-hover);
 }
 .kw-calendar button:focus-visible,
 .kw-calendar input:focus-visible,
 .kw-calendar textarea:focus-visible,
 .kw-calendar select:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
 .kw-calendar input,
@@ -46,7 +46,7 @@
     font: inherit;
     color: inherit;
     background: var(--color-panel);
-    border: 1px solid #8884;
+    border: 1px solid var(--wb-edge-strong);
     border-radius: 4px;
     padding: 6px;
     min-width: 0;
@@ -57,11 +57,11 @@
     justify-content: space-between;
     gap: 10px;
     padding: 8px 14px;
-    border-bottom: 1px solid #8883;
+    border-bottom: 1px solid var(--wb-edge);
 }
 .kw-calendar-toolbar {
     flex-wrap: wrap;
-    border-bottom: 1px solid #8883;
+    border-bottom: 1px solid var(--wb-edge);
 }
 .kw-calendar-zone {
     font-size: 10px;
@@ -69,7 +69,7 @@
     margin-right: auto;
 }
 .kw-calendar-error {
-    color: #edaa9d;
+    color: var(--wb-danger);
     padding: 8px 14px;
     margin: 0;
 }
@@ -109,7 +109,7 @@
 .kw-calendar-agenda > button {
     width: 100%;
     border: 0;
-    border-bottom: 1px solid #8882;
+    border-bottom: 1px solid var(--wb-hover);
     border-radius: 0;
     display: grid;
     grid-template-columns: 170px 1fr 100px;
@@ -126,7 +126,7 @@
     max-width: 100%;
     padding: 14px;
     overflow: auto;
-    border-left: 1px solid #8883;
+    border-left: 1px solid var(--wb-edge);
     flex-shrink: 0;
 }
 .kw-calendar-detail > header {
@@ -154,7 +154,7 @@
 }
 .kw-calendar-detail small {
     font-size: 10px;
-    color: #999;
+    color: var(--wb-muted);
 }
 .kw-calendar-detail footer {
     display: flex;
@@ -256,16 +256,16 @@
     align-items: flex-start;
     padding: 2px 6px;
     border-radius: 4px;
-    background: #36b5c0;
-    color: #093c46;
+    background: var(--wb-selected);
+    color: var(--wb-text);
     overflow: hidden;
     text-align: left;
     font-size: 11px;
     line-height: 14px;
 }
 .kw-calendar-event[data-personal="true"] {
-    background: #68aadd;
-    color: #133b50;
+    background: var(--wb-fill-strong);
+    color: var(--wb-text);
 }
 .kw-calendar-event strong {
     font-weight: 500;

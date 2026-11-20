@@ -10,6 +10,11 @@ import { WidgetConnectionDialog } from "@hermes/app/workflows/widget-connection-
 import { useSystemAppearance } from "@/app/components/system-ui";
 import { getApi } from "@/store/global";
 import type { N8nSurface } from "@/types/n8n-workspace";
+import { openWorkflowManagementWidget } from "@/app/workspace/workflow-management";
+import { WorkbenchOverlay } from "@/app/view/workbench/workbench-overlay";
+import { requestWorkbench } from "@/app/view/workbench/workbench-sections";
+import type { CredentialIntent } from "@/app/view/workbench/workbench-types";
+import { WorkflowManagementOpenEvent, workflowManagementPath, workflowManagementTarget, type WorkflowManagementRequest } from "@hermes/shared/workflow-management";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -60,6 +65,7 @@ type WorkflowHost = {
     moveNode?: (id: string, position: { x: number; y: number }) => void;
     removeNode?: (id: string) => void;
     refreshDocument?: (draft?: unknown) => Promise<unknown>;
+    openManagementSurface?: (surface: string, options?: { recordId?: string; credentialIntent?: CredentialIntent }) => boolean;
     getDocumentState?: () => { dirty: boolean; workflowId?: string; versionId?: string };
 };
 
@@ -246,6 +252,20 @@ export function OSOriginalWorkflow({
     const dirtySequence = useRef(0);
     const [state, setState] = useState<RuntimeState>({});
     const [error, setError] = useState("");
+    const managementTargetId = `workflow-access:${tabId}`;
+    const visibleRef = useRef(visible);
+    visibleRef.current = visible;
+    const redirectedManagement = useRef("");
+    const routeManagement = (surface: string, options: { recordId?: string; credentialIntent?: CredentialIntent } = {}) => {
+        const target = workflowManagementTarget(surface);
+        if (!target) return false;
+        redirectedManagement.current = surface;
+        if (target.presentation === "popup") requestWorkbench({ blockId: managementTargetId, ...target, recordId: options.recordId || options.credentialIntent?.id, credentialIntent: options.credentialIntent });
+        else void openWorkflowManagementWidget({ ...target, recordId: options.recordId }, tabId, workspaceId).catch((failure) => setError(String(failure)));
+        return true;
+    };
+    const routeManagementRef = useRef(routeManagement);
+    routeManagementRef.current = routeManagement;
     const [loading, setLoading] = useState(false);
     const [pickerOpening, setPickerOpening] = useState(false);
     const pickerRequest = useRef<Promise<unknown>>(null);
@@ -293,8 +313,14 @@ export function OSOriginalWorkflow({
             if (pending) return;
             pending = true;
             try {
-                const next = await request("state");
+                let next = await request("state");
                 if (!active) return;
+                const legacySurface = workflowManagementTarget(next.desktop?.surface) ? next.desktop.surface : next.desktop?.url ? workflowManagementPath(new URL(next.desktop.url).pathname) : undefined;
+                if (legacySurface) {
+                    if (visibleRef.current && redirectedManagement.current !== legacySurface) routeManagementRef.current(legacySurface);
+                    const previousDesktop = stateRef.current.desktop;
+                    next = { ...next, desktop: previousDesktop && !workflowManagementTarget(previousDesktop.surface) ? previousDesktop : undefined };
+                } else redirectedManagement.current = "";
                 stateRef.current = next;
                 setState((previous) =>
                     previous.desktop?.url === next.desktop?.url &&
@@ -378,6 +404,7 @@ export function OSOriginalWorkflow({
         const surface = (event: Event) => {
             const value = (event as CustomEvent).detail;
             if (!workflowEventMatchesTab(value, tabId)) return;
+            if (workflowManagementTarget(value?.surface)) { routeManagementRef.current(value.surface, value); return; }
             if (value?.surface !== "executions") return;
             if (!value.target && value.previousTarget && executionTarget.current !== value.previousTarget) return;
             executionTarget.current = value.target;
@@ -447,10 +474,17 @@ export function OSOriginalWorkflow({
         const activate = (event: Event) => {
             const detail = (event as CustomEvent).detail;
             if (!workflowEventMatchesTab(detail, tabId)) return;
+            if (workflowManagementTarget(detail?.surface)) { routeManagementRef.current(detail.surface, detail); return; }
             callbacks.current.onActivate();
             if (detail?.focusWorkflow && detail.workflowId === bridge.current?.workflowId)
                 bridge.current?.fitWorkflow?.();
         };
+        const management = (event: CustomEvent<WorkflowManagementRequest>) => {
+            const detail = event.detail;
+            if (!detail || detail.handled || !workflowEventMatchesTab(detail, tabId) || (detail.workspaceId && detail.workspaceId !== workspaceId) || (!detail.tabId && !visibleRef.current)) return;
+            detail.handled = routeManagementRef.current(detail.surface, detail);
+        };
+        window.addEventListener(WorkflowManagementOpenEvent, management);
         window.addEventListener("kronterm:workflow-insert-widget", insertWidget);
         window.addEventListener("kronterm:workflow-open", activate);
         window.addEventListener("kronterm:original-node-picker", picker);
@@ -459,6 +493,7 @@ export function OSOriginalWorkflow({
         window.addEventListener("kronterm:workflow-object-command", objectCommand);
         return () => {
             active = false;
+            window.removeEventListener(WorkflowManagementOpenEvent, management);
             widgetConnectionRef.current?.respond("The workflow tab changed.");
             widgetConnectionRef.current = null;
             setWidgetConnection(null);
@@ -512,6 +547,7 @@ export function OSOriginalWorkflow({
             const panels = currentPanelMounts();
             const host = {
                 ...session,
+                ...(workflowManagementPath(session.path || "") ? { path: `/workflow/${session.workflowId || "new"}` } : {}),
                 tabId,
                 workspaceId,
                 camera: cameraRef.current,
@@ -527,6 +563,7 @@ export function OSOriginalWorkflow({
                 logsTarget: nativeMount(logs.current, "chrome"),
                 panelFrame: panelFrame.current,
                 dockedPanels: true,
+                openManagementSurface: (surface: string, options?: { recordId?: string; credentialIntent?: CredentialIntent }) => routeManagementRef.current(surface, options),
                 onDetailExpanded: (expanded: boolean) => setDetailExpanded(expanded),
                 onPanelLayout: (layout: WorkflowPanelInsets) => {
                     if (!active) return;
@@ -607,6 +644,8 @@ export function OSOriginalWorkflow({
                 },
                 onRoute: (path: string, workflowId: string) => {
                     if (!active || !initialNavigationSettled) return;
+                    const replacement = workflowManagementPath(path);
+                    if (replacement) { routeManagementRef.current(replacement); return; }
                     const nextWorkflowId = workflowId || host.workflowId || "";
                     contextRef.current = {
                         ...contextRef.current,
@@ -845,6 +884,7 @@ export function OSOriginalWorkflow({
     };
     return (
         <div ref={panelFrame} className="absolute inset-0 pointer-events-none">
+            <WorkbenchOverlay editorDocument={document} scope={workspaceId || tabId} targetId={managementTargetId} onExpand={(request) => openWorkflowManagementWidget(request, tabId, workspaceId)} />
             {pickerSource && visible && (
                 <OriginalNodePicker
                     tabId={tabId}

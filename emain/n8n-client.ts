@@ -42,6 +42,37 @@ export function n8nRequestUrl(origin: string, route: string): URL {
     return url;
 }
 
+export function validateN8nCredentialRequest(url: URL, method: string) {
+    const pathname = decodeURIComponent(url.pathname);
+    if (pathname.startsWith("/types/credentials")) {
+        if (pathname !== "/types/credentials.json" || method !== "GET")
+            throw new Error("Unsupported credential API route or method.");
+        return;
+    }
+    if (/^\/rest\/oauth[12]-credential(?:\/|$)/.test(pathname)) {
+        if (!/^\/rest\/oauth[12]-credential\/auth$/.test(pathname) || method !== "GET")
+            throw new Error("Unsupported credential API route or method.");
+        return;
+    }
+    if (!/^\/rest\/credentials(?:\/|$)/.test(pathname)) return;
+    const rules: [RegExp, string[]][] = [
+        [/^\/rest\/credentials\/?$/, ["GET", "POST"]],
+        [/^\/rest\/credentials\/(?:new|for-workflow)$/, ["GET"]],
+        [/^\/rest\/credentials\/test$/, ["POST"]],
+        [/^\/rest\/credentials\/options\/(?:instance|projects\/[a-zA-Z0-9_-]{1,128})$/, ["POST"]],
+        [/^\/rest\/credentials\/[a-zA-Z0-9_-]{1,128}\/(?:options|probe)$/, ["POST"]],
+        [/^\/rest\/credentials\/[a-zA-Z0-9_-]{1,128}\/(?:my-connection|oauth-token)$/, ["DELETE"]],
+        [/^\/rest\/credentials\/[a-zA-Z0-9_-]{1,128}\/(?:share|transfer)$/, ["PUT"]],
+        [/^\/rest\/credentials\/[a-zA-Z0-9_-]{1,128}\/transfer-preview$/, ["GET"]],
+        [
+            /^\/rest\/credentials\/(?!new$|for-workflow$|test$|options$)[a-zA-Z0-9_-]{1,128}$/,
+            ["GET", "PATCH", "DELETE"],
+        ],
+    ];
+    const rule = rules.find(([route]) => route.test(pathname));
+    if (!rule || !rule[1].includes(method)) throw new Error("Unsupported credential API route or method.");
+}
+
 function requestBody(input: N8nEditorRequest): { body?: BodyInit; contentType?: string } {
     if (input.form) {
         if (!Array.isArray(input.form)) throw new Error("Invalid workflow upload.");
@@ -102,6 +133,7 @@ async function performN8nRequest(origin: string, input: N8nEditorRequest, signal
     const method = input.method || "GET";
     if (!["GET", "POST", "PATCH", "PUT", "DELETE", "HEAD"].includes(method))
         throw new Error("Unsupported editor method.");
+    validateN8nCredentialRequest(url, method);
     const payload = requestBody(input);
     if (["GET", "HEAD"].includes(method) && payload.body != null)
         throw new Error("Read requests cannot include a body.");

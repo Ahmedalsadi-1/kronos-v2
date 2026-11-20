@@ -1,9 +1,9 @@
 /* Adapted question/response/settings geometry from Macro form-stories.css at 5cff5f5; see forms-provenance.md. */
 .kw-forms {
-    --forms-ink: var(--main-text-color, #e4e4e7);
-    --forms-muted: color-mix(in srgb, var(--forms-ink) 57%, transparent);
-    --forms-edge: color-mix(in srgb, var(--forms-ink) 12%, transparent);
-    --forms-accent: #e98276;
+    --forms-ink: var(--wb-text);
+    --forms-muted: var(--wb-muted);
+    --forms-edge: var(--wb-edge);
+    --forms-accent: var(--wb-accent);
     height: 100%;
     min-height: 0;
     display: flex;
@@ -29,20 +29,20 @@
     font: inherit;
 }
 .kw-forms button:hover {
-    background: #ffffff08;
+    background: var(--wb-hover);
 }
 .kw-forms button:disabled {
     opacity: 0.45;
 }
 .kw-forms :is(button, input, textarea, select):focus-visible {
-    outline: 2px solid var(--forms-accent);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
 .kw-forms input,
 .kw-forms textarea,
 .kw-forms select {
     color: inherit;
-    background: #ffffff04;
+    background: var(--wb-fill-subtle);
     border: 1px solid var(--forms-edge);
     border-radius: 6px;
     padding: 8px 10px;
@@ -50,7 +50,7 @@
     max-width: 100%;
 }
 .kw-forms select option {
-    background: var(--main-bg-color, #202022);
+    background: var(--wb-bg);
     color: var(--forms-ink);
 }
 .kw-forms textarea {
@@ -84,7 +84,7 @@
     font-size: 12px;
 }
 .kw-form-mode-tabs button[aria-pressed="true"] {
-    background: #ffffff0c;
+    background: var(--wb-selected);
 }
 .kw-form-toolbar-actions {
     margin-left: auto;
@@ -114,7 +114,7 @@
     align-items: flex-start;
 }
 .kw-form-library > button[aria-pressed="true"] {
-    background: #ffffff0b;
+    background: var(--wb-hover);
 }
 .kw-form-library > button > svg {
     flex-shrink: 0;
@@ -160,7 +160,7 @@
 }
 .kw-forms .kw-form-primary {
     background: color-mix(in srgb, var(--forms-accent) 85%, transparent);
-    color: #1e1514;
+    color: var(--wb-accent-contrast);
     border-color: transparent;
 }
 .kw-form-editor-columns {
@@ -174,10 +174,10 @@
     min-width: 0;
     padding: 30px;
     border-radius: 26px;
-    background: linear-gradient(140deg, #ffffff0d, #ffffff04);
+    background: linear-gradient(140deg, var(--wb-edge), var(--wb-fill-subtle));
     box-shadow:
-        inset 0 1px 0 #ffffff20,
-        inset 0 0 0 1px #ffffff0d;
+        inset 0 1px 0 var(--wb-edge-strong),
+        inset 0 0 0 1px var(--wb-edge);
     font: 370 15px/1.6 var(--default-font, system-ui);
 }
 .kw-form-card-label {
@@ -225,7 +225,7 @@
 }
 .kw-form-question-preview[aria-pressed="true"] {
     border-color: var(--forms-accent) !important;
-    background: #ffffff04 !important;
+    background: var(--wb-fill-subtle) !important;
 }
 .kw-form-question-preview > span,
 .kw-form-question-preview > small {
@@ -241,8 +241,8 @@
     padding: 10px 14px;
     margin-top: 8px;
     color: var(--forms-muted);
-    background: #ffffff06;
-    border: 1px solid #ffffff0f;
+    background: var(--wb-fill);
+    border: 1px solid var(--wb-edge);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -331,8 +331,8 @@
     width: 100%;
     border-radius: 10px;
     padding: 10px 14px;
-    background: #ffffff06;
-    border: 1px solid #ffffff0f;
+    background: var(--wb-fill);
+    border: 1px solid var(--wb-edge);
 }
 .kw-form-question fieldset {
     border: 0;
@@ -353,7 +353,7 @@
     border-radius: 22px;
     padding: 8px 18px;
     background: var(--forms-accent);
-    color: #1e1514;
+    color: var(--wb-accent-contrast);
     border-color: transparent;
     font-size: 13px;
 }
@@ -376,7 +376,7 @@
 }
 .kw-form-response-card {
     width: 100%;
-    background-color: #0b0b0b77;
+    background-color: var(--wb-scrim);
 }
 .kw-form-response-card table {
     width: 100%;
@@ -387,7 +387,7 @@
 }
 .kw-form-response-card :is(th, td) {
     padding: 12px 8px;
-    border-bottom: 1px solid #ffffff0c;
+    border-bottom: 1px solid var(--wb-selected);
     max-width: 350px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -411,7 +411,7 @@
     font-size: 11px;
 }
 .kw-form-error {
-    color: #f0a9a2;
+    color: var(--wb-danger);
     font-size: 12px;
     display: block;
 }

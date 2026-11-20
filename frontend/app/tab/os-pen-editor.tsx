@@ -1,15 +1,16 @@
 import { notifyError } from "@hermes/store/notifications";
-import { useWindowFrame } from "./os-window-frame-settings";
 import { useEditorWindowFrame } from "./os-window-frame";
+import { useWindowFrame } from "./os-window-frame-settings";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
 import { makeSurfaceClipPath } from "@/app/block/persistent-block-geometry";
 import { useSystemAppearance } from "@/app/components/system-ui";
+import { globalStore } from "@/app/store/jotaiStore";
 import { BrowserChatSelectionEvent, type BrowserChatSelectionRequest } from "@/app/view/webview/browser-chat-selection";
 import { SystemCenterOpenEvent } from "@/app/workspace/command-center-events";
 import { usePenPaletteCommands, type PenCanvasCommand } from "@/app/workspace/kronterm-pen-palette";
-import { getApi } from "@/store/global";
+import { getApi, getSettingsKeyAtom } from "@/store/global";
 import { PenVoiceEvent, type PenVoiceRequest } from "@hermes/app/contrib/pen-composer-voice";
 import type { PenDialogRequest } from "@hermes/app/contrib/pen-dialogs";
 import { PenHistoryToolEvent } from "@hermes/app/contrib/pen-history-tools";
@@ -66,6 +67,7 @@ import { penToolOutput } from "./os-pen-tool-output";
 import { penVoiceSynthesizer } from "./os-pen-voice";
 import { capturePenWidgetPreview } from "./os-pen-widget-preview";
 import { makePenWidgetSync, type PenLiveWidget, type PenWidgetSnapshot } from "./os-pen-widgets";
+import { normalizeStartupView } from "./os-startup-view";
 import { updatePenTask, type PenTaskAction, type PenTaskGroup } from "./pen-task-history";
 import { getWorkspaceSurfaceModeProvider } from "./workspace-surface-runtime";
 
@@ -231,6 +233,10 @@ export function OSPenEditor({
         const url = new URL("./pen/editor/index.html", document.baseURI);
         url.searchParams.set("workspace", kronosV2 ? `kronos-v2:${tabId}` : tabId);
         url.searchParams.set("theme", appearance.colorScheme);
+        url.searchParams.set(
+            "startupView",
+            normalizeStartupView(globalStore.get(getSettingsKeyAtom("app:startupview")))
+        );
         if (import.meta.env.DEV) {
             const launch = new URLSearchParams(location.search);
             for (const key of ["compareAgent", "compareStart", "compareProject"]) {
@@ -779,7 +785,11 @@ export function OSPenEditor({
             if (current.current.visible && type === "history-cron-open") {
                 const { jobId } = event.data;
                 if ($cronJobs.get().some(({ id }) => id === jobId))
-                    window.dispatchEvent(new CustomEvent(PenHistoryToolEvent, { detail: { tool: "cron", jobId, frame: current.current.toolFrame } }));
+                    window.dispatchEvent(
+                        new CustomEvent(PenHistoryToolEvent, {
+                            detail: { tool: "cron", jobId, frame: current.current.toolFrame },
+                        })
+                    );
             }
             if (current.current.visible && type === "history-telegram-open") {
                 const { sessionId, requestId } = event.data;
@@ -802,15 +812,19 @@ export function OSPenEditor({
                         setSidebarOpen(true);
                         window.dispatchEvent(new CustomEvent("kronterm:workflow-prepare", { detail: { tabId } }));
                         await runN8nWorkspaceCommand("open", { surface: "canvas" });
-                        window.dispatchEvent(new CustomEvent("kronterm:workflow-open", { detail: { tabId, surface: "canvas" } }));
+                        window.dispatchEvent(
+                            new CustomEvent("kronterm:workflow-open", { detail: { tabId, surface: "canvas" } })
+                        );
                         return;
                     }
                     current.current.onPresentation?.(false);
                     current.current.onFullChat?.(true);
                     await client.request("show_full_chat");
-                    window.dispatchEvent(new CustomEvent(PenHistoryToolEvent, {
-                        detail: { tool, frame: current.current.toolFrame },
-                    }));
+                    window.dispatchEvent(
+                        new CustomEvent(PenHistoryToolEvent, {
+                            detail: { tool, frame: current.current.toolFrame },
+                        })
+                    );
                 })().catch((error) => notifyError(error, "Could not open this workspace tool."));
             }
             if (type === "workspace-navigation" && current.current.visible) {
@@ -1918,9 +1932,52 @@ export function OSPenEditor({
         let lastRects = "";
         let clippedPlane: HTMLElement;
         let clippedDock: HTMLElement;
+        let geometryDirty = true;
+        let settleUntil = 0;
+        const invalidateGeometry = () => {
+            geometryDirty = true;
+            settleUntil = performance.now() + 400;
+        };
+        const geometryMutations = new MutationObserver(invalidateGeometry);
+        geometryMutations.observe(editorDocument.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["style", "class", "hidden"],
+        });
+        geometryMutations.observe(editorDocument.documentElement, { attributes: true });
+        const geometryResize = new ResizeObserver(invalidateGeometry);
+        const geometryElements = new Set<Element>([engine]);
+        geometryResize.observe(engine);
+        const geometryEvents = ["pointerdown", "pointermove", "pointerup", "scroll", "transitionrun", "animationstart"];
+        for (const name of geometryEvents) {
+            editorDocument.addEventListener(name, invalidateGeometry, true);
+            document.addEventListener(name, invalidateGeometry, true);
+        }
         const update = () => {
+            // Non-canvas chrome only needs fresh clipping after a layout change or while it is moving.
+            // Preserve the canvas's continuous tracking of native tools and floating chat.
+            if (
+                editorDocument.documentElement.hasAttribute("data-kronos-full-chat") &&
+                !geometryDirty &&
+                performance.now() > settleUntil
+            ) {
+                frame = requestAnimationFrame(update);
+                return;
+            }
+            geometryDirty = false;
+            for (const element of geometryElements) {
+                if (!element.isConnected) {
+                    geometryResize.unobserve(element);
+                    geometryElements.delete(element);
+                }
+            }
             const offset = engine.getBoundingClientRect();
             const rects = Array.from(editorDocument.querySelectorAll(selector)).flatMap((element) => {
+                if (!geometryElements.has(element)) {
+                    geometryResize.observe(element);
+                    geometryElements.add(element);
+                }
                 const rect = element.getBoundingClientRect();
                 const computed = editorWindow.getComputedStyle(element);
                 if (!rect.width || !rect.height || computed.visibility === "hidden" || computed.opacity === "0")
@@ -1992,6 +2049,12 @@ export function OSPenEditor({
         update();
         return () => {
             cancelAnimationFrame(frame);
+            geometryMutations.disconnect();
+            geometryResize.disconnect();
+            for (const name of geometryEvents) {
+                editorDocument.removeEventListener(name, invalidateGeometry, true);
+                document.removeEventListener(name, invalidateGeometry, true);
+            }
             compactChatStyle.remove();
             if (clippedPlane) clippedPlane.style.clipPath = "";
             if (clippedDock) clippedDock.style.clipPath = "";
@@ -2134,6 +2197,7 @@ export function OSPenEditor({
             {editorDocument && onFullChat && (
                 <Suspense fallback={null}>
                     <OSPenChatDock
+                        startupView={normalizeStartupView(new URL(src).searchParams.get("startupView"))}
                         workspaceId={tabId}
                         sources={sourcesByConversation}
                         editorDocument={editorDocument}

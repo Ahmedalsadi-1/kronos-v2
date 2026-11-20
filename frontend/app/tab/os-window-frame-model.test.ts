@@ -18,9 +18,16 @@ describe("window frame preferences", () => {
         expect(narrow).not.toContain("Q210");
         expect(narrow).not.toMatch(/NaN|Infinity/);
     });
+    it("keeps split media flat at the top while rounding both content surfaces", () => {
+        const path = windowFramePath(1200, 800, 9, 440, 940, 0, 209, 500);
+        expect(path).not.toContain("Q440");
+        expect(path).toContain("M229 44");
+        expect(path).toContain("M520 44");
+        expect(path).not.toMatch(/NaN|Infinity/);
+    });
     it("curves the open gap and joins the zoom shelf to the bottom edge", () => {
         const path = windowFramePath(1200, 800, 9, 440, 940, 160);
-        expect(path).toContain("Q440 13 462 13");
+        expect(path).toContain("Q440 5 458 5");
         expect(path).toContain("V755 H1031 q-20 0 -20 20 q0 16 -20 16");
     });
 });

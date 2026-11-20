@@ -44,6 +44,70 @@ vi.mock("@hermes/store/session", async () => {
     const { atom } = await import("nanostores");
     return { $currentCwd: atom("/") };
 });
+
+it("opens the shared Review tab from both Changes actions and removes the old Changes page", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    const frame = document.createElement("iframe");
+    document.body.append(host, frame);
+    const doc = frame.contentDocument;
+    doc.body.innerHTML =
+        "<div data-titlebar-left></div><div data-titlebar-right></div><div data-chat-fullscreen></div>";
+    vi.spyOn(doc.querySelector("[data-chat-fullscreen]"), "getClientRects").mockReturnValue({
+        length: 1,
+    } as DOMRectList);
+    const root = createRoot(host);
+    createBlock.mockClear();
+    try {
+        await act(async () =>
+            root.render(<OSPenChatDock editorDocument={doc} visible tabs={[]} onFullChat={vi.fn()} />)
+        );
+        const startChanges = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
+            (button) => button.textContent?.trim() === "Changes"
+        );
+        await act(async () => startChanges.click());
+        expect(createBlock).toHaveBeenLastCalledWith(
+            {
+                meta: expect.objectContaining({
+                    view: "workbench",
+                    "workbench:section": "review",
+                    "frame:title": "Review",
+                    "review:cwd": "/",
+                }),
+            },
+            expect.any(Object)
+        );
+        await act(async () => doc.querySelector<HTMLButtonElement>('[aria-label="Mini Reviews"]').click());
+        await act(async () => host.querySelector<HTMLButtonElement>(".pen-chat-review > button").click());
+        expect(createBlock).toHaveBeenCalledTimes(2);
+        expect(createBlock.mock.calls.every(([definition]) => definition.meta["workbench:section"] === "review")).toBe(
+            true
+        );
+        await act(async () =>
+            root.render(
+                <OSPenChatDock
+                    editorDocument={doc}
+                    visible
+                    tabs={[
+                        {
+                            id: "local-browser",
+                            app: "workbench",
+                            section: "review",
+                            title: "Review",
+                        },
+                    ]}
+                    onFullChat={vi.fn()}
+                />
+            )
+        );
+        expect(doc.querySelector('[aria-label="Widget tabs"]').textContent).toContain("Review");
+        expect(host.querySelector(".pen-chat-changes")).toBeNull();
+    } finally {
+        await act(async () => root.unmount());
+        host.remove();
+        frame.remove();
+    }
+});
 vi.mock("./os-web-navbar", () => ({
     OSWebNavBar: ({ downloadsTarget }: { downloadsTarget?: HTMLElement }) =>
         downloadsTarget ? <div aria-label="Sidebar browser navigation" /> : null,
@@ -621,3 +685,45 @@ it("routes Files to the new explorer from either document with the panel closed"
         env.IS_REACT_ACT_ENVIRONMENT = previous;
     }
 });
+
+it.each(["chat", "new-tab", "canvas"] as const)(
+    "applies %s startup once without creating a widget",
+    async (startupView) => {
+        (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+        const host = document.createElement("div");
+        const frame = document.createElement("iframe");
+        document.body.append(host, frame);
+        const doc = frame.contentDocument;
+        doc.body.innerHTML = "<div data-titlebar-right></div><div data-chat-fullscreen></div>";
+        vi.spyOn(doc.querySelector("[data-chat-fullscreen]"), "getClientRects").mockReturnValue({
+            length: 1,
+        } as DOMRectList);
+        const root = createRoot(host);
+        const onFullChat = vi.fn();
+        const onActiveTab = vi.fn();
+        const render = (view: typeof startupView) =>
+            root.render(
+                <OSPenChatDock
+                    startupView={view}
+                    editorDocument={doc}
+                    visible
+                    tabs={[]}
+                    onFullChat={onFullChat}
+                    onActiveTab={onActiveTab}
+                />
+            );
+        try {
+            await act(async () => render(startupView));
+            const dock = host.querySelector<HTMLElement>(".pen-chat-dock");
+            expect(dock.hidden).toBe(startupView !== "new-tab");
+            expect(onActiveTab).not.toHaveBeenCalledWith(expect.any(String));
+            await act(async () => render(startupView === "new-tab" ? "chat" : "new-tab"));
+            expect(dock.hidden).toBe(startupView !== "new-tab");
+        } finally {
+            await act(async () => root.unmount());
+            host.remove();
+            frame.remove();
+            vi.restoreAllMocks();
+        }
+    }
+);

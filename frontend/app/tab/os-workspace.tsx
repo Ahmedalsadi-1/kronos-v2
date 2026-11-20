@@ -33,7 +33,8 @@ import {
 import { getKronOSV2Widget, keepKronOSV2View, updateKronOSV2Widgets } from "./os-kronos-v2-widgets";
 import { samePenCamera, type PenCamera, type PenViewport } from "./os-pen-camera";
 import { type PenLiveWidget, type PenWidgetGeometry, type PenWidgetSnapshot } from "./os-pen-widgets";
-import { getMobilePreviewPlatform, isPenChatDockApp, PenChatDockMeta } from "./os-pen-chat-dock-model";
+import { getMobilePreviewPlatform, getPenChatDockTitle, isPenChatDockApp, PenChatDockMeta } from "./os-pen-chat-dock-model";
+import { resolveWorkbenchSection, workbenchSectionInfo } from "@/app/view/workbench/workbench-sections";
 import { usePenChatPresentation } from "./os-pen-chat-presentation";
 import { OSPenEditor } from "./os-pen-editor";
 import { activePenCanvasTabAtom, requestPenEditor, type PenEditorMethod } from "./os-pen-editor-bridge";
@@ -399,7 +400,7 @@ function makeBlockDescriptor(blockId: string, block: Block | undefined): BlockDe
         blockId,
         view,
         resolved: block != null,
-        title: String(block?.meta?.["frame:title"] ?? "").trim() || blockViewToName(view),
+        title: view === "workbench" ? workbenchSectionInfo(block?.meta?.["workbench:section"]).title : String(block?.meta?.["frame:title"] ?? "").trim() || blockViewToName(view),
         subtitle: describeBlockContext(view, block?.meta),
         icon: hasViewIcon(view) ? viewIconId(view) : resolveBlockIcon(view, block?.meta),
         appStreamAppId: block?.meta?.["appstream:appid"] != null ? String(block.meta["appstream:appid"]) : undefined,
@@ -1177,10 +1178,8 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
         const app = block?.meta?.[PenChatDockMeta];
         if (!isPenChatDockApp(app)) return [];
         const meta = block.meta as MetaType & { "web:title"?: string };
-        const title = app === "browser"
-            ? meta["web:title"]?.trim() || meta.url
-            : app === "files" ? meta.file?.split("/").filter(Boolean).at(-1) : undefined;
-        return [{ id, app, title, url: app === "browser" ? meta.url : undefined, partition: app === "browser" ? meta["web:partition"] as string : undefined, path: app === "files" ? meta.file : undefined, mobilePreview: app === "browser" ? getMobilePreviewPlatform(meta.url) : undefined }];
+        const title = getPenChatDockTitle(app, meta);
+        return [{ id, app, title, section: app === "workbench" ? resolveWorkbenchSection(meta["workbench:section"]) : undefined, url: app === "browser" ? meta.url : undefined, partition: app === "browser" ? meta["web:partition"] as string : undefined, path: app === "files" ? meta.file : undefined, mobilePreview: app === "browser" ? getMobilePreviewPlatform(meta.url) : undefined }];
     })), [allBlockIds]);
     const dedicatedChatDockTabs = useAtomValue(chatDockTabsAtom);
     const blockIds = allBlockIds.filter((blockId) =>

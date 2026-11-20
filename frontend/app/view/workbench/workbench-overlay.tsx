@@ -170,6 +170,7 @@ export function WorkbenchOverlay({
                         scope={scope}
                         section={request.section}
                         recordId={request.recordId}
+                        credentialIntent={request.credentialIntent}
                         presentation={popup ? "popup" : "panel"}
                         onNavigate={(section, recordId) =>
                             setRequest((previous) => ({ ...previous, section, recordId }))

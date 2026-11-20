@@ -85,6 +85,18 @@ export function setSessionTodos(sid: string, todos: TodoItem[]) {
   cancelScheduledClear(sid)
   $todosBySession.set({ ...$todosBySession.get(), [sid]: todos })
 
+  if (typeof window !== 'undefined') {
+    const detail = { sessionId: $sessionStates.get()[sid]?.storedSessionId ?? sid, todos, timestamp: Date.now() }
+    window.dispatchEvent(new CustomEvent('kronos:task-source-todos', { detail }))
+    try {
+      if (window.parent !== window) {
+        window.parent.dispatchEvent(new CustomEvent('kronos:task-source-todos', { detail }))
+      }
+    } catch {
+      // Standalone agent hosts can run in a different origin from the workspace.
+    }
+  }
+
   if (!todoListActive(todos)) {
     clearTimers.set(
       sid,

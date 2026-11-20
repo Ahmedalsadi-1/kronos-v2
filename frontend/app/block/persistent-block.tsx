@@ -15,6 +15,7 @@ import {
     useRef,
     useState,
     useSyncExternalStore,
+    type Context,
     type PointerEventHandler,
     type ReactNode,
     type WheelEventHandler,
@@ -80,7 +81,11 @@ function makeRegistry() {
 }
 
 type Registry = ReturnType<typeof makeRegistry>;
-const RegistryContext = createContext<Registry>(null);
+// Lazy dock consumers must keep the provider's context identity across hot module replacements.
+const HotContextData = import.meta.hot?.data;
+const RegistryContext: Context<Registry> = HotContextData
+    ? (HotContextData.registryContext ??= createContext<Registry>(null))
+    : createContext<Registry>(null);
 const GeometrySubscribers = new Set<(root: HTMLElement) => void>();
 
 // Native canvas updates must move detached live surfaces before the same browser paint.

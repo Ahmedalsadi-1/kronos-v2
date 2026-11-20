@@ -1,0 +1,64 @@
+/* Macro workspace-feature-page.css skills scene adapted to the existing KronOS Settings manager. */
+.capability-status {
+    padding: 0 12px;
+    color: var(--ui-text-secondary);
+}
+.capability-status-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    padding-top: 10px;
+    color: var(--ui-text-tertiary);
+}
+.capability-status-toolbar strong {
+    font-weight: 500;
+    color: var(--ui-text-secondary);
+}
+.capability-status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 0 12px;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.capability-status-filters button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    padding: 4px 8px;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+.capability-status-filters button:hover {
+    background: var(--ui-bg-quinary);
+}
+.capability-status-filters button[aria-pressed="true"] {
+    background: var(--ui-bg-quinary);
+    border-color: var(--ui-stroke-secondary);
+    color: var(--ui-text-primary);
+}
+.capability-status-filters button:disabled {
+    opacity: 0.55;
+}
+.capability-status-filters button:focus-visible {
+    outline: 2px solid var(--ring, currentColor);
+    outline-offset: 2px;
+}
+.capability-status-count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.65;
+    font-size: 10px;
+}
+@media (max-width: 640px) {
+    .capability-status-toolbar {
+        flex-wrap: wrap;
+        gap: 3px;
+    }
+}

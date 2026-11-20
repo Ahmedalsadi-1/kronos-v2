@@ -111,7 +111,9 @@ export function filterSettingsNavigation(groups: OverlayNavGroup[], search: stri
                             ? "image media generation models workflows"
                             : id === "kronflow"
                               ? "automation workflows credentials executions"
-                              : "";
+                              : id === "skills"
+                                ? "capabilities tools toolsets mcp instructions enable disabled setup installer"
+                                : "";
         const text = `${label} ${id} ${settingsCategory(id)} ${aliases}`.toLowerCase();
         return terms.every((term) => text.includes(term));
     };

@@ -19,6 +19,7 @@ const (
 	ConfigKey_AppDisableCtrlShiftDisplay     = "app:disablectrlshiftdisplay"
 	ConfigKey_AppFocusFollowsCursor          = "app:focusfollowscursor"
 	ConfigKey_AppTabBar                      = "app:tabbar"
+	ConfigKey_AppStartupView                 = "app:startupview"
 	ConfigKey_AppLayoutMode                  = "app:layoutmode"
 	ConfigKey_AppQuickComposer               = "app:quickcomposer"
 	ConfigKey_AppMinimalUi                   = "app:minimalui"

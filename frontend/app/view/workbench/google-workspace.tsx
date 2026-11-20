@@ -99,7 +99,7 @@ export function GoogleConnection({
             className="kw-google-connection"
             data-compact={compact || undefined}
         >
-            <style>{`.kw-google-connection{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;border-bottom:1px solid #8883;font-size:12px}.kw-google-connection strong{font-size:12px;font-weight:550}.kw-google-connection small{opacity:.65}.kw-google-connection button{cursor:pointer;color:inherit;background:transparent;border:1px solid #8885;border-radius:4px;padding:4px 8px}.kw-google-connection button:disabled{opacity:.5}.kw-google-connection [role=alert]{width:100%;color:#f1b9a9;margin:0}.kw-google-connection[data-compact] small{display:none}`}</style>
+            <style>{`.kw-google-connection{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;border-bottom:1px solid var(--wb-edge);font-size:12px}.kw-google-connection strong{font-size:12px;font-weight:550}.kw-google-connection small{opacity:.65}.kw-google-connection button{cursor:pointer;color:inherit;background:transparent;border:1px solid var(--wb-edge);border-radius:4px;padding:4px 8px}.kw-google-connection button:disabled{opacity:.5}.kw-google-connection [role=alert]{width:100%;color:var(--wb-danger);margin:0}.kw-google-connection[data-compact] small{display:none}`}</style>
             <strong>{status?.connected ? status.email || "Google connected" : "Google Gmail + Calendar"}</strong>
             {!compact && (
                 <small>

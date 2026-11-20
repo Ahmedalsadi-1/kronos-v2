@@ -98,6 +98,7 @@
         if (!next || next === scene) return;
         disposeScene?.();
         scene = next;
+        frame.contentWindow.__kronosStartupView = new URLSearchParams(location.search).get("startupView");
         frame.contentWindow.__kronosV2 = includeWidgetSlides;
         frame.contentWindow.__kronosSubmitAgent = ({ prompt, files, conversationId, ...options }, reply) => {
             const id = crypto.randomUUID();

@@ -19,8 +19,9 @@ beforeEach(() => {
     backend.mockReset();
     localStorage.clear();
     backend.mockImplementation(async (request) => {
-        if (request.body.operation === "open") return { running: true };
+        if (request.body.operation === "connect") return { running: true };
         const input = request.body.input;
+        if (input.route === "/types/credentials.json") return { status: 200, data: [] };
         if (input.route === "/rest/users")
             return {
                 status: 200,
@@ -89,7 +90,7 @@ it("connects real workflow members/roles after an explicit click and keeps permi
     await act(async () => root.render(<SharingSection scope="sharing-ui" />));
     expect(backend).not.toHaveBeenCalled();
     await act(async () => button("Connect KronFlow").click());
-    expect(backend).toHaveBeenCalledWith(expect.objectContaining({ body: { operation: "open", surface: "users" } }));
+    expect(backend).toHaveBeenCalledWith(expect.objectContaining({ body: { operation: "connect" } }));
     expect(host.textContent).toContain("Local workspace documents and tasks are not published");
     await act(async () => button("View member Ada").click());
     expect(host.querySelector('[aria-label="Access details"]').textContent).toContain("project:editor");
@@ -98,7 +99,7 @@ it("connects real workflow members/roles after an explicit click and keeps permi
     expect(host.querySelector('[aria-label="Access details"]').textContent).toContain("workflow:update");
     expect(
         backend.mock.calls.every(
-            ([request]) => request.body.operation === "open" || request.body.input.method === "GET"
+            ([request]) => request.body.operation === "connect" || request.body.input.method === "GET"
         )
     ).toBe(true);
 });
@@ -119,7 +120,7 @@ it("renders credential metadata without requesting, persisting or displaying sec
 
 it("surfaces denied team access instead of showing a fabricated team", async () => {
     backend.mockImplementation(async (request) =>
-        request.body.operation === "open"
+        request.body.operation === "connect"
             ? { running: true }
             : { status: 403, data: { message: "Forbidden by current role" } }
     );

@@ -5,8 +5,8 @@
     flex-direction: column;
     height: 100%;
     min-height: 0;
-    color: var(--wb-text, #dedee3);
-    background: var(--wb-bg, #161619);
+    color: var(--wb-text);
+    background: var(--wb-bg);
     font:
         13px/1.5 system-ui,
         sans-serif;
@@ -22,20 +22,20 @@
     justify-content: center;
     gap: 6px;
     cursor: pointer;
-    border: 1px solid var(--wb-edge, #ffffff20);
+    border: 1px solid var(--wb-edge);
     border-radius: 5px;
     background: transparent;
     padding: 5px 9px;
 }
 .kw-documents button:hover,
 .kw-documents button[aria-pressed="true"] {
-    background: color-mix(in srgb, var(--wb-text, #dedee3) 8%, transparent);
+    background: color-mix(in srgb, var(--wb-text) 8%, transparent);
 }
 .kw-documents button:disabled {
     opacity: 0.5;
 }
 .kw-documents :is(button, input, textarea):focus-visible {
-    outline: 2px solid var(--wb-accent, #a6b6e6);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
 .kw-documents-toolbar {
@@ -45,7 +45,7 @@
     min-height: 48px;
     padding: 8px 16px;
     flex-shrink: 0;
-    border-bottom: 1px solid var(--wb-edge, #ffffff20);
+    border-bottom: 1px solid var(--wb-edge);
 }
 .kw-documents-toolbar-title {
     overflow: hidden;
@@ -55,7 +55,7 @@
     flex: 1;
 }
 .kw-documents-local {
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
     font-size: 11px;
     margin-right: auto;
 }
@@ -63,11 +63,11 @@
     margin: 0;
     padding: 9px 16px;
     font-size: 12px;
-    background: var(--wb-surface, #ffffff08);
-    border-bottom: 1px solid var(--wb-edge, #ffffff20);
+    background: var(--wb-surface);
+    border-bottom: 1px solid var(--wb-edge);
 }
 .kw-documents-notice[role="alert"] {
-    color: #edacac;
+    color: var(--wb-danger);
 }
 .kw-documents-search {
     display: flex;
@@ -79,7 +79,7 @@
 }
 .kw-documents-search input {
     width: 100%;
-    border: 1px solid var(--wb-edge, #ffffff20);
+    border: 1px solid var(--wb-edge);
     border-radius: 5px;
     padding: 8px 10px;
     background: transparent;
@@ -102,7 +102,7 @@
     text-align: left;
 }
 .kw-document-row > svg {
-    color: #a17fda;
+    color: var(--wb-accent);
     flex-shrink: 0;
 }
 .kw-document-row > span:first-of-type {
@@ -115,12 +115,12 @@
 .kw-document-row > time,
 .kw-document-row > span:last-of-type:not(:first-of-type) {
     font-size: 11px;
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
     white-space: nowrap;
 }
 .kw-document-tag {
-    background: var(--wb-surface, #ffffff08);
-    border: 1px solid var(--wb-edge, #ffffff20);
+    background: var(--wb-surface);
+    border: 1px solid var(--wb-edge);
     font-size: 10px;
     padding: 2px 6px;
     border-radius: 4px;
@@ -134,10 +134,10 @@
     justify-content: center;
     text-align: center;
     padding: 60px 24px;
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
 }
 .kw-documents-empty h3 {
-    color: var(--wb-text, #dedee3);
+    color: var(--wb-text);
     font-size: 15px;
     font-weight: 500;
     margin: 0;
@@ -181,11 +181,11 @@
     width: 100%;
     background: transparent;
     border: 0;
-    border-bottom: 1px solid var(--wb-edge, #ffffff20);
+    border-bottom: 1px solid var(--wb-edge);
     padding: 6px 0;
     margin-bottom: 22px;
     font-size: 12px;
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
 }
 .kw-document-mode {
     display: flex;
@@ -201,7 +201,7 @@
 .kw-document-mode span {
     font-size: 11px;
     margin-left: auto;
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
 }
 .kw-documents textarea.kw-document-body {
     display: block;
@@ -212,14 +212,14 @@
     box-sizing: border-box;
     min-height: 360px;
     padding: 0;
-    color: var(--wb-text, #dedee3);
+    color: var(--wb-text);
     background: transparent;
     font-size: 15px;
     line-height: 1.6;
     overflow-wrap: break-word;
 }
 .kw-document-markdown {
-    color: var(--wb-text, #dedee3);
+    color: var(--wb-text);
     font-size: 15px;
     line-height: 1.6;
     overflow-wrap: break-word;
@@ -254,10 +254,10 @@
 }
 .kw-document-markdown li.checked {
     text-decoration: line-through;
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
 }
 .kw-document-markdown code {
-    background: var(--wb-surface, #ffffff08);
+    background: var(--wb-surface);
     border-radius: 2px;
     padding: 2px 4px;
     font:
@@ -269,13 +269,13 @@
     min-width: 260px;
     overflow: auto;
     padding: 12px;
-    border-left: 1px solid var(--wb-edge, #ffffff20);
+    border-left: 1px solid var(--wb-edge);
     font-size: 12px;
 }
 .kw-document-details details {
     padding-bottom: 14px;
     margin-bottom: 12px;
-    border-bottom: 1px solid var(--wb-edge, #ffffff20);
+    border-bottom: 1px solid var(--wb-edge);
 }
 .kw-document-details summary {
     cursor: pointer;
@@ -284,7 +284,7 @@
     margin-bottom: 9px;
 }
 .kw-document-details p {
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
     font-size: 11px;
 }
 .kw-document-details dl {
@@ -294,7 +294,7 @@
     font-size: 11px;
 }
 .kw-document-details dt {
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
 }
 .kw-document-details dd {
     margin: 0;
@@ -309,7 +309,7 @@
 .kw-document-details input {
     width: 100%;
     min-width: 0;
-    border: 1px solid var(--wb-edge, #ffffff20);
+    border: 1px solid var(--wb-edge);
     border-radius: 4px;
     padding: 6px;
     background: transparent;
@@ -320,10 +320,10 @@
     align-items: flex-start;
     gap: 4px;
     padding: 10px 0;
-    border-top: 1px solid var(--wb-edge, #ffffff20);
+    border-top: 1px solid var(--wb-edge);
 }
 .kw-document-version time {
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
     font-size: 10px;
 }
 .kw-document-version button {
@@ -338,7 +338,7 @@
     flex: 1;
     min-width: 0;
     background: transparent;
-    border: 1px solid var(--wb-edge, #ffffff20);
+    border: 1px solid var(--wb-edge);
     border-radius: 4px;
     padding: 6px 8px;
 }
@@ -347,17 +347,17 @@
     align-items: center;
     gap: 6px;
     font-size: 11px;
-    color: var(--wb-muted, #a0a0aa);
+    color: var(--wb-muted);
     padding: 10px 16px;
-    border-top: 1px solid var(--wb-edge, #ffffff20);
+    border-top: 1px solid var(--wb-edge);
 }
 @container document-workspace (max-width:650px) {
     .kw-document-details {
         position: absolute;
         inset: 0 0 0 auto;
         max-width: calc(100% - 30px);
-        background: var(--wb-bg, #161619);
-        box-shadow: -12px 0 40px #0005;
+        background: var(--wb-bg);
+        box-shadow: -12px 0 40px var(--wb-shadow-color);
     }
     .kw-documents-toolbar {
         flex-wrap: wrap;

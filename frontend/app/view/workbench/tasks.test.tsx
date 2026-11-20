@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { ProjectsSection, TasksSection } from "./tasks";
 import { normalizeTask, type TaskRecord } from "./tasks-model";
 import { WorkbenchRecordStateProvider, type WorkbenchRecordState } from "./workbench-record-state";
 import { getWorkRecords, upsertWorkRecord } from "./workbench-store";
+
+beforeEach(() => {
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent("storage", { key: null, storageArea: localStorage }));
+});
 
 function changeInput(input: HTMLInputElement | HTMLSelectElement, value: string) {
     const prototype = input.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;

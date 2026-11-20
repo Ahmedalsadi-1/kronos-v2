@@ -64,6 +64,14 @@ it("loads real bridge diffs and stages only the selected file on explicit click"
     expect(container.querySelector('a[href="https://github.com/acme/app/pull/12"]')).not.toBeNull();
 });
 
+it("reviews the repository requested by the KronOS tab instead of the global current directory", async () => {
+    await act(async () =>
+        root.render(<ReviewSection scope={`review-context-${crypto.randomUUID()}`} repoPath="/tab/repo" />)
+    );
+    expect(bridge.list).toHaveBeenCalledWith("/tab/repo", "uncommitted", null);
+    expect(bridge.list).not.toHaveBeenCalledWith("/selected/repo", "uncommitted", null);
+});
+
 it("reopens the same persisted local PR draft in a compact presentation", async () => {
     const scope = `review-drafts-${crypto.randomUUID()}`;
     const store = getWorkCollectionStore<ReviewDraft>("review-drafts", scope);

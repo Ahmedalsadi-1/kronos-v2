@@ -4,9 +4,23 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const PackNames = new Set(["diagram-design", "product-management", "productivity"]);
+const PackNames = new Set([
+    "diagram-design",
+    "product-management",
+    "productivity",
+    "macro-catch-up",
+    "macro-coding-workflow",
+]);
+const DisabledPackSkills: Record<string, string> = {
+    "macro-catch-up": "kronos-catch-up",
+    "macro-coding-workflow": "kronos-coding-workflow",
+};
 
-export async function installHermesWorkflowPack(body: unknown, hermesHome: string): Promise<{ installed: string }> {
+export async function installHermesWorkflowPack(
+    body: unknown,
+    hermesHome: string,
+    disableSkill?: (name: string) => Promise<void>
+): Promise<{ installed: string }> {
     const input = body as { pack?: string; reviewed?: boolean };
     if (!input || !PackNames.has(input.pack) || input.reviewed !== true) {
         throw new Error("Choose a supported workflow pack and review its source and license before installing.");
@@ -24,11 +38,26 @@ export async function installHermesWorkflowPack(body: unknown, hermesHome: strin
     if (!importer) {
         throw new Error("The workflow importer is missing from this installation.");
     }
+    const disabledSkill = DisabledPackSkills[input.pack];
+    if (disabledSkill) {
+        if (fs.existsSync(path.join(hermesHome, "skills", disabledSkill)))
+            throw new Error("This optional skill is already installed. No changes were made.");
+        if (!disableSkill)
+            throw new Error("Install this skill through KronOS Settings so it remains disabled until you enable it.");
+        await disableSkill(disabledSkill);
+    }
     try {
         const stdout = await new Promise<string>((resolve, reject) => {
             execFile(
                 "python3",
-                [importer, input.pack, "--reviewed", "--skills-dir", path.join(hermesHome, "skills")],
+                [
+                    importer,
+                    input.pack,
+                    "--reviewed",
+                    ...(disabledSkill ? ["--profile-skill-disabled"] : []),
+                    "--skills-dir",
+                    path.join(hermesHome, "skills"),
+                ],
                 { timeout: 120_000, maxBuffer: 1024 * 1024 },
                 (error, output, stderr) => {
                     if (error) {

@@ -6,6 +6,14 @@
 
 ## Product Model
 
+### Chat frame scope
+
+- Keep the native canvas unchanged when implementing chat frame or sidebar designs. Do not reroute its Sidebar button,
+  alter its tool rail, side chat, floating chat, movement, or zoom/folder controls without an explicit canvas request.
+- The approved expanded and icon-only sessions sidebar designs apply only to full-screen chat, chat + sidebar,
+  and curved sidebar + chat + media. Use `design-references/kronos-frame-preview/review-connected.html` as the reference.
+- Preserve the existing Settings implementation.
+
 KronOS is the user-facing product name. It combines terminal, browser, file, preview, sandbox, remote, native-app, and
 AI surfaces in one persistent workspace. KronOS Agent is the current agent and chat surface, backed by the managed
 Hermes runtime. KronosCode is retired; its remaining paths and identifiers are legacy compatibility code.

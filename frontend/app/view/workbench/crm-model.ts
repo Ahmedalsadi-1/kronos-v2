@@ -124,7 +124,7 @@ export async function connectFlowData(): Promise<FlowBridge> {
                 timeoutMs: 100000,
             }),
     };
-    await bridge.command("open", { surface: "data-tables" });
+    await bridge.command("connect");
     return bridge;
 }
 

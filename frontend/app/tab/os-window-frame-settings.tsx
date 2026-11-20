@@ -1,16 +1,18 @@
+import { useChatAppearance } from "./os-chat-appearance-store";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { Switch } from "@hermes/components/ui/switch";
 import { useSystemAppearance } from "@/app/components/system-ui";
 import { getSettingsKeyAtom } from "@/app/store/global";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { Switch } from "@hermes/components/ui/switch";
 import { useAtomValue } from "jotai";
 import { useRef, useState, type CSSProperties } from "react";
 import { normalizeWindowFrame } from "./os-window-frame-model";
 
 export function useWindowFrame() {
+    const chat = useChatAppearance();
     const enabled = useAtomValue(getSettingsKeyAtom("window:frameenabled"));
     const opacity = useAtomValue(getSettingsKeyAtom("window:frameopacity"));
     const inset = useAtomValue(getSettingsKeyAtom("window:frameinset"));
@@ -25,7 +27,7 @@ export function useWindowFrame() {
         "--kronos-frame-inset": `${frame.enabled ? frame.inset : 0}px`,
         "--kronos-frame-blur": translucent ? "24px" : "0px",
     } as CSSProperties;
-    return { ...frame, style, reducedTransparency: appearance.reducedTransparency };
+    return { ...frame, chat, style, reducedTransparency: appearance.reducedTransparency };
 }
 
 export function WindowFrameSettings() {
@@ -48,10 +50,7 @@ export function WindowFrameSettings() {
         if (saveQueue.current === request) setSaving(false);
     }
     return (
-        <section
-            className="kronos-frame-settings w-full space-y-4 py-4"
-            aria-labelledby="window-frame-title"
-        >
+        <section className="kronos-frame-settings w-full space-y-4 py-4" aria-labelledby="window-frame-title">
             <div>
                 <h2 id="window-frame-title" className="text-sm font-medium">
                     Window frame

@@ -3,8 +3,8 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    color: var(--main-text-color, #dedede);
-    background: var(--main-bg-color, #141414);
+    color: var(--wb-text);
+    background: var(--wb-bg);
     font: 13px/1.45 var(--sys-font, system-ui);
 }
 .workbench-shell button {
@@ -12,32 +12,18 @@
 }
 .workbench-shell button:focus-visible,
 .workbench-shell input:focus-visible {
-    outline: 2px solid var(--accent-color, #9b8afb);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
-.workbench-shell-header {
+.workbench-surface-actions {
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 10px 14px;
-    border-bottom: 1px solid #8883;
-    min-height: 45px;
+    justify-content: flex-end;
+    padding: 4px 10px;
+    flex-shrink: 0;
 }
-.workbench-shell-header h2 {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 13px;
-    font-weight: 550;
-    margin: 0;
-}
-.workbench-shell-tools {
-    margin-left: auto;
-    display: flex;
-    gap: 6px;
-}
-.workbench-shell-tools button {
+.workbench-surface-actions button {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -47,8 +33,8 @@
     background: transparent;
     color: inherit;
 }
-.workbench-shell-tools button:hover {
-    background: #8882;
+.workbench-surface-actions button:hover {
+    background: var(--wb-hover);
 }
 .workbench-shell-body {
     min-height: 0;
@@ -60,7 +46,7 @@
     flex-shrink: 0;
     overflow: auto;
     padding: 12px 8px;
-    border-right: 1px solid #8883;
+    border-right: 1px solid var(--wb-edge);
 }
 .workbench-nav-search {
     display: flex;
@@ -68,7 +54,7 @@
     gap: 6px;
     padding: 5px 7px;
     margin: 0 2px 14px;
-    border: 1px solid #8883;
+    border: 1px solid var(--wb-edge);
     border-radius: 5px;
 }
 .workbench-nav-search input {
@@ -85,7 +71,7 @@
 }
 .workbench-nav-group > span {
     display: block;
-    color: #999;
+    color: var(--wb-muted);
     font-size: 10px;
     padding: 0 8px 5px;
 }
@@ -109,7 +95,7 @@
 }
 .workbench-nav-group button:hover,
 .workbench-nav-group button[aria-current="page"] {
-    background: #8882;
+    background: var(--wb-hover);
 }
 .workbench-shell-content {
     min-width: 0;
@@ -138,16 +124,16 @@
     z-index: 1800;
     inset: 70px 12px 14px auto;
     width: min(560px, calc(100vw - 24px));
-    border: 1px solid #8885;
+    border: 1px solid var(--wb-edge-strong);
     border-radius: 8px;
-    box-shadow: 0 12px 60px #0008;
+    box-shadow: 0 12px 60px var(--wb-shadow-color);
     overflow: hidden;
 }
 .workbench-modal-backdrop {
     position: fixed;
     z-index: 1800;
     inset: 0;
-    background: #0007;
+    background: var(--wb-scrim);
     display: grid;
     place-items: center;
     padding: 24px;
@@ -155,8 +141,9 @@
 .workbench-modal-backdrop .workbench-overlay {
     position: relative;
     inset: auto;
-    width: min(1060px, 100%);
-    height: min(760px, 90vh);
+    width: min(var(--kronos-settings-dialog-width, 1280px), 100%);
+    height: min(var(--kronos-settings-dialog-height, 900px), calc(100vh - 48px));
+    border-radius: 12px;
 }
 @media (max-width: 700px) {
     .workbench-shell:not([data-presentation="popup"]) .workbench-shell-nav {
@@ -168,9 +155,6 @@
     .workbench-shell-nav .workbench-nav-group button span {
         display: none;
     }
-    .workbench-modal-backdrop {
-        padding: 8px;
-    }
 }
 @media (prefers-reduced-motion: reduce) {
     .kronos-workbench * {
@@ -178,10 +162,10 @@
     }
 }
 .workbench-shell-tools .workbench-recording-status {
-    color: #ee938c;
+    color: var(--wb-danger);
 }
 .workbench-unsaved-label {
-    color: #c8b68b;
+    color: var(--wb-warning);
     font-size: 11px;
     align-self: center;
 }
@@ -189,11 +173,11 @@
     margin: 0;
     padding: 7px 14px;
     font-size: 12px;
-    color: #c8b68b;
-    border-bottom: 1px solid #8883;
+    color: var(--wb-warning);
+    border-bottom: 1px solid var(--wb-edge);
 }
 .workbench-shell-nav button[data-dirty] {
-    color: #c8b68b;
+    color: var(--wb-warning);
 }
 .workbench-modal-backdrop[hidden],
 .workbench-panel-layer[hidden] {

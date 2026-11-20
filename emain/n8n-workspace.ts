@@ -12,8 +12,8 @@ import { grantManagedRuntimeRequests } from "./authkey";
 import type { HermesSurfaceContext } from "./hermes-runtime";
 import { KronTermNativeToolBridge } from "./kronterm-native-tool-bridge";
 import { editN8nDraft, type N8nWorkflowDraft } from "./n8n-builder";
-import { makeN8nExecutionDraft } from "./n8n-execution-draft";
 import { requestN8n, type N8nEditorRequest } from "./n8n-client";
+import { makeN8nExecutionDraft } from "./n8n-execution-draft";
 import type { N8nRuntime } from "./n8n-runtime";
 import { selectWorkflowWorkerTarget } from "./n8n-worker-scope";
 import { n8nScopeKey, N8nWorkspaceStore } from "./n8n-workspace-store";
@@ -29,6 +29,7 @@ export type N8nWorkspaceCommand = {
         | "account"
         | "state"
         | "runtime-status"
+        | "connect"
         | "open"
         | "switch-workspace"
         | "folders"
@@ -291,7 +292,7 @@ export class N8nWorkspace {
                 if (
                     initialOrigin &&
                     this.runtime.status().url !== initialOrigin &&
-                    !["state", "open", "account", "hide-desktop"].includes(input.operation)
+                    !["state", "connect", "open", "account", "hide-desktop"].includes(input.operation)
                 )
                     throw new Error("The workflow runtime changed. Retry in the current workspace.");
                 return this.execute(input, context, signal);
@@ -310,6 +311,7 @@ export class N8nWorkspace {
                 "create-workflow",
                 "reproduce-execution",
                 "open",
+                "connect",
                 "hide-desktop",
                 "switch-workspace",
             ].includes(input.operation);
@@ -336,6 +338,13 @@ export class N8nWorkspace {
             if (!context?.workspaceId || !context.tabId) throw new Error("Open a workspace tab first.");
             const { running, occupiedGeneration } = this.runtime.status(context);
             return { running, occupied: occupiedGeneration != null };
+        }
+        if (input.operation === "connect") {
+            if (!context?.workspaceId || !context.tabId) throw new Error("Open a workspace tab first.");
+            if (context.n8nWorkerId) throw new Error("Workflow workers must use the scoped workflow tools.");
+            await this.ensureConnected(context);
+            signal?.throwIfAborted();
+            return { connected: true, running: true };
         }
         const bridge = new KronTermNativeToolBridge(() => context);
         const state = this.store.read(context);
@@ -796,7 +805,11 @@ export class N8nWorkspace {
                 if (!["error", "crashed"].includes(execution.status)) throw new Error("Choose a failed execution.");
                 await this.savedCanvases(context, workflowId);
                 return this.withEditorLease(context, workflowId, async () => {
-                    const { draft, ...details } = makeN8nExecutionDraft(input.executionId, execution.workflowData, execution.data);
+                    const { draft, ...details } = makeN8nExecutionDraft(
+                        input.executionId,
+                        execution.workflowData,
+                        execution.data
+                    );
                     const created = await this.request(context, "/rest/workflows", "POST", draft);
                     return { ...details, workflowId: created.id };
                 });

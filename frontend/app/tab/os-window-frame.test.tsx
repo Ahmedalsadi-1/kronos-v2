@@ -13,6 +13,10 @@ const frame = vi.hoisted(() => ({
     style: { "--kronos-frame-solid": "#464646", "--kronos-frame-inset": "9px" },
 }));
 vi.mock("./os-window-frame-settings", () => ({ useWindowFrame: () => frame }));
+vi.mock("./os-window-frame.css?inline", async () => {
+    const { readFileSync } = await import("node:fs");
+    return { default: readFileSync("frontend/app/tab/os-window-frame.css", "utf8") };
+});
 
 it("updates frame material without replacing canvas controls and removes its additions when disabled", async () => {
     const host = document.createElement("div");
@@ -20,9 +24,13 @@ it("updates frame material without replacing canvas controls and removes its add
     document.body.append(host, iframe);
     const doc = iframe.contentDocument;
     doc.body.innerHTML =
-        '<main><header><div data-titlebar-left>File</div><div data-titlebar-right>Account</div></header><canvas></canvas><div class="zoom-controls"><button>Zoom</button></div></main>';
+        '<main><header><div data-titlebar-left>File</div><div data-titlebar-right>Account</div></header><aside data-pencil-allow-canvas-clipboard style="width:var(--left-panel-width)"><div data-left-sidebar>Layers</div><div class="tools-panel"><button aria-label="Sidebar">Chat</button><button aria-label="Rectangle">Rectangle</button></div></aside><canvas></canvas><div class="zoom-controls"><button>Zoom</button></div></main>';
     const canvas = doc.querySelector("canvas");
     const zoom = doc.querySelector(".zoom-controls button");
+    const sessions = doc.createElement("aside");
+    sessions.dataset.kronosHistoryDocked = "";
+    sessions.innerHTML = '<div><nav aria-label="KronOS tools"><button>Capabilities</button></nav></div>';
+    doc.body.append(sessions);
     const click = vi.fn();
     zoom.addEventListener("click", click);
     vi.stubGlobal(
@@ -41,6 +49,53 @@ it("updates frame material without replacing canvas controls and removes its add
     try {
         await act(async () => root.render(<Harness />));
         expect(doc.querySelectorAll("[data-kronos-frame-shell]")).toHaveLength(1);
+        expect(doc.head.querySelector("style").textContent).toContain("[data-kronos-chat-frame]");
+        expect(doc.documentElement.hasAttribute("data-kronos-frame")).toBe(true);
+        const computed = (selector: string) => doc.defaultView.getComputedStyle(doc.querySelector(selector));
+        expect(computed("[data-pencil-allow-canvas-clipboard]").display).not.toBe("none");
+        expect(computed("[data-left-sidebar]").display).not.toBe("none");
+        expect(computed('[aria-label="Sidebar"]').display).not.toBe("none");
+        expect(computed('[aria-label="Rectangle"]').display).not.toBe("none");
+        expect(doc.documentElement.hasAttribute("data-kronos-chat-frame")).toBe(false);
+        const refreshFrame = async () => {
+            await act(async () => {
+                await new Promise((resolve) => doc.defaultView.requestAnimationFrame(resolve));
+            });
+        };
+        doc.documentElement.setAttribute("data-kronos-full-chat", "");
+        doc.documentElement.setAttribute("data-kronos-sidebar-open", "");
+        doc.documentElement.style.setProperty("--kronos-sidebar-width", "200px");
+        await refreshFrame();
+        expect(doc.documentElement.hasAttribute("data-kronos-chat-frame")).toBe(true);
+        expect(computed("[data-kronos-history-docked]").position).toBe("fixed");
+        expect(computed('nav[aria-label="KronOS tools"] button').fontSize).not.toBe("0px");
+        const headerMeasure = vi.spyOn(doc.querySelector("[data-titlebar-left]"), "getBoundingClientRect");
+        const streamingText = doc.createElement("p");
+        doc.body.append(streamingText);
+        for (let index = 0; index < 100; index++) {
+            streamingText.className = `stream-${index}`;
+            streamingText.textContent = `Token ${index}`;
+        }
+        await refreshFrame();
+        expect(headerMeasure).not.toHaveBeenCalled();
+        doc.documentElement.style.setProperty("--kronos-sidebar-width", "210px");
+        await refreshFrame();
+        expect(headerMeasure).toHaveBeenCalledOnce();
+        headerMeasure.mockRestore();
+        streamingText.remove();
+        doc.documentElement.setAttribute("data-kronos-sidebar-compact", "");
+        expect(computed('nav[aria-label="KronOS tools"] button').width).toBe("28px");
+        expect(computed('nav[aria-label="KronOS tools"] button').fontSize).toBe("0px");
+        doc.documentElement.setAttribute("data-kronos-floating-chat", "");
+        await refreshFrame();
+        expect(doc.documentElement.hasAttribute("data-kronos-chat-frame")).toBe(false);
+        expect(computed("[data-kronos-history-docked]").position).not.toBe("fixed");
+        expect(computed('nav[aria-label="KronOS tools"] button').fontSize).not.toBe("0px");
+        doc.documentElement.removeAttribute("data-kronos-floating-chat");
+        doc.documentElement.removeAttribute("data-kronos-full-chat");
+        doc.documentElement.removeAttribute("data-kronos-sidebar-open");
+        doc.documentElement.removeAttribute("data-kronos-sidebar-compact");
+        await refreshFrame();
         frame.inset = 16;
         await act(async () => root.render(<Harness />));
         expect(doc.querySelector("canvas")).toBe(canvas);

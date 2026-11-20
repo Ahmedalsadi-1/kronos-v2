@@ -1,11 +1,11 @@
 /* Macro review-stories.css @ 5cff5f5, namespaced for KronOS. See review-provenance.md. */
 .kw-review {
-    --color-edge: var(--border-color, #ffffff20);
-    --color-edge-muted: #ffffff14;
-    --color-ink-muted: var(--secondary-text-color, #aaa);
-    --color-hover: #ffffff0a;
-    --color-surface: var(--main-bg-color, #161616);
-    --color-panel: var(--main-bg-color, #161616);
+    --color-edge: var(--wb-edge);
+    --color-edge-muted: var(--wb-edge);
+    --color-ink-muted: var(--wb-muted);
+    --color-hover: var(--wb-hover);
+    --color-surface: var(--wb-bg);
+    --color-panel: var(--wb-bg);
     --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     display: flex;
     flex-direction: column;
@@ -49,7 +49,7 @@
     min-width: 0;
 }
 .kw-review :is(button, input, textarea, a):focus-visible {
-    outline: 2px solid var(--accent-color, #a595ee);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
 .kw-review-toolbar {
@@ -118,11 +118,11 @@
     padding: 2px;
 }
 .kw-review-add {
-    color: #7cb991;
+    color: var(--wb-success);
     font-weight: 400;
 }
 .kw-review-remove {
-    color: #d48c8c;
+    color: var(--wb-danger);
     font-weight: 400;
 }
 .kw-review-file {
@@ -198,10 +198,10 @@
     padding-left: 10px;
 }
 .kw-review-line-add {
-    background: #26493755;
+    background: var(--wb-success-fill);
 }
 .kw-review-line-remove {
-    background: #62323255;
+    background: var(--wb-danger-fill);
 }
 .kw-review-line-meta {
     color: var(--color-ink-muted);
@@ -294,7 +294,7 @@
     margin: 0;
 }
 .kw-review-error {
-    color: #e6a0a0;
+    color: var(--wb-danger);
     padding: 8px 12px;
     margin: 0;
     border-bottom: 1px solid var(--color-edge);

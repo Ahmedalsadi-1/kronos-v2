@@ -66,3 +66,21 @@ it("completes state updates while capture has paused animation frames", async ()
     expect(update).toHaveBeenCalledOnce();
     expect(paint).not.toHaveBeenCalled();
 });
+
+it("skips expensive snapshots when chat animations are disabled without affecting canvas transitions", async () => {
+    const { start } = installTransitions();
+    document.documentElement.setAttribute("data-kronos-full-chat", "");
+    document.documentElement.style.setProperty("--kronos-chat-motionduration", "0");
+    try {
+        const update = vi.fn();
+        await transitionOSPanels(document, update);
+        expect(update).toHaveBeenCalledOnce();
+        expect(start).not.toHaveBeenCalled();
+        document.documentElement.removeAttribute("data-kronos-full-chat");
+        await transitionOSPanels(document, update);
+        expect(start).toHaveBeenCalledOnce();
+    } finally {
+        document.documentElement.removeAttribute("data-kronos-full-chat");
+        document.documentElement.style.removeProperty("--kronos-chat-motionduration");
+    }
+});

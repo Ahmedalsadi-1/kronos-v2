@@ -12,7 +12,18 @@ export type WorkbenchSectionProps = {
     scope: string;
     recordId?: string;
     compact?: boolean;
+    repoPath?: string;
+    reviewContext?: { tabId?: string; blockId: string };
+    credentialIntent?: CredentialIntent;
     onOpen?: (section: string, id?: string) => void;
+};
+
+export type CredentialIntent = {
+    kind: "create" | "edit";
+    requestId?: string;
+    id?: string;
+    type?: string;
+    projectId?: string;
 };
 
 export type WorkRecords<T extends WorkRecord> = {

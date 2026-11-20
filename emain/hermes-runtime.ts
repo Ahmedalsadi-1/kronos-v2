@@ -681,8 +681,17 @@ class ManagedHermesRuntime extends EventEmitter {
             if (request.method !== "POST" || request.upload != null) {
                 throw new Error("Workflow pack installation requires a JSON POST request.");
             }
+            const pack = (request.body as { pack?: string })?.pack;
+            if (["macro-catch-up", "macro-coding-workflow"].includes(pack) && !request.profile?.trim())
+                throw new Error("Choose an explicit agent profile before installing a Macro workflow adaptation.");
             const status = await this.api<{ hermes_home: string }>({ path: "/api/status", profile: request.profile });
-            return (await installHermesWorkflowPack(request.body, status.hermes_home)) as T;
+            return (await installHermesWorkflowPack(request.body, status.hermes_home, async (name) => {
+                const disabled = await this.api<{ ok: boolean; enabled: boolean }>({
+                    path: "/api/skills/toggle", method: "PUT", profile: request.profile, body: { name, enabled: false },
+                });
+                if (disabled.ok !== true || disabled.enabled !== false)
+                    throw new Error("The optional skill could not be kept disabled. Nothing was installed.");
+            })) as T;
         }
         const connection = await this.ensure();
         const url = makeHermesApiUrl(connection.baseUrl, request.path, request.profile);

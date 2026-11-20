@@ -324,23 +324,16 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
         >
             <style>{styles}</style>
             <header className="kw-mail-topbar">
-                <div className="kw-mail-location">
-                    {selected && (
-                        <button
-                            type="button"
-                            className="kw-mail-icon"
-                            aria-label="Back to mail list"
-                            onClick={() => setSelectedId(undefined)}
-                        >
-                            <ArrowLeft size={16} />
-                        </button>
-                    )}
-                    <Mail size={16} />
-                    <strong>{selected ? selected.subject || "New draft" : "Mail"}</strong>
-                    <span className="kw-mail-local">
-                        {source === "gmail" ? account.email || "Gmail" : "Local archive"}
-                    </span>
-                </div>
+                {selected && (
+                    <button
+                        type="button"
+                        className="kw-mail-icon"
+                        aria-label="Back to mail list"
+                        onClick={() => setSelectedId(undefined)}
+                    >
+                        <ArrowLeft size={16} />
+                    </button>
+                )}
                 <div className="kw-mail-actions">
                     {compact && onOpen && (
                         <button type="button" onClick={() => onOpen("mail", selectedId)}>

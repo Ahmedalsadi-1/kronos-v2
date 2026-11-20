@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { Dialog, DialogContent, DialogTitle } from "@hermes/components/ui/dialog";
+import { DesktopModalPortalContainerContext } from "@hermes/components/ui/dialog-portal-context";
 import { useContributions } from "@hermes/contrib";
 import { setCronFocusJobId } from "@hermes/store/cron";
 import { type CSSProperties, lazy, Suspense, useEffect, useState } from "react";
+import { EmbeddedToolContext } from "../overlays/embedded-tool-context";
 import { setStatusbarItemGroup } from "./panes";
 import "./pen-history-tools.css";
 
@@ -29,6 +31,7 @@ export function PenHistoryTools({ onOpenSession }: { onOpenSession: (id: string)
     const panes = useContributions("panes");
     const [frame, setFrame] = useState<{ enabled?: boolean; style?: CSSProperties }>({});
     const close = () => setTool(undefined);
+    const [portal, setPortal] = useState<HTMLDivElement>(null);
 
     useEffect(() => {
         const open = (event: Event) => {
@@ -59,6 +62,7 @@ export function PenHistoryTools({ onOpenSession }: { onOpenSession: (id: string)
         <Dialog open onOpenChange={(open) => !open && close()}>
             <DialogContent
                 data-hermes-app=""
+                data-tool={tool}
                 className="kronos-tool-dialog h-[min(680px,85vh)] max-w-[min(960px,92vw)]"
                 data-integrated-frame={frame.enabled ? "true" : undefined}
                 style={frame.style}
@@ -67,10 +71,15 @@ export function PenHistoryTools({ onOpenSession }: { onOpenSession: (id: string)
             >
                 <DialogTitle className="kronos-tool-title">{Tools[tool]}</DialogTitle>
                 <div className="kronos-tool-content min-h-0 flex-1 overflow-auto">
-                    <Suspense fallback={<p role="status">Loading…</p>}>
-                        {content() ?? <p role="status">This workspace tool is unavailable.</p>}
-                    </Suspense>
+                    <EmbeddedToolContext.Provider value>
+                        <DesktopModalPortalContainerContext.Provider value={portal ?? undefined}>
+                            <Suspense fallback={<p role="status">Loading…</p>}>
+                                {content() ?? <p role="status">This workspace tool is unavailable.</p>}
+                            </Suspense>
+                        </DesktopModalPortalContainerContext.Provider>
+                    </EmbeddedToolContext.Provider>
                 </div>
+                <div className="kronos-tool-portals" ref={setPortal} />
             </DialogContent>
         </Dialog>
     );

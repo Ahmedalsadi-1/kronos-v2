@@ -11,6 +11,7 @@ import { ClientModel } from "@/app/store/client-model";
 import { GlobalModel } from "@/app/store/global-model";
 import { globalStore } from "@/app/store/jotaiStore";
 import { getTabModelByTabId, TabModelContext } from "@/app/store/tab-model";
+import { startAppTaskIntegration } from "@/app/view/workbench/tasks-integration";
 import { WaveEnvContext } from "@/app/waveenv/waveenv";
 import { makeWaveEnvImpl } from "@/app/waveenv/waveenvimpl";
 import { Workspace } from "@/app/workspace/workspace";
@@ -18,6 +19,7 @@ import { getLayoutModelForStaticTab } from "@/layout/lib/layoutModelHooks";
 import { ContextMenuModel } from "@/store/contextmenu";
 import { atoms, createBlock, getSettingsPrefixAtom } from "@/store/global";
 import { appHandleKeyDown, keyboardMouseDownHandler } from "@/store/keymodel";
+import { installClientDiagnostics } from "@/util/client-diagnostics";
 import { getElemAsStr } from "@/util/focusutil";
 import * as keyutil from "@/util/keyutil";
 import { PLATFORM } from "@/util/platformutil";
@@ -32,7 +34,6 @@ import { DndProvider } from "react-dnd";
 import { AppBackground } from "./app-bg";
 import { CenteredDiv } from "./element/quickelems";
 import { MinimalUiController } from "./minimal-ui";
-import { installClientDiagnostics } from "@/util/client-diagnostics";
 
 import "./app.scss";
 
@@ -48,6 +49,7 @@ const App = ({ onFirstRender }: { onFirstRender: () => void }) => {
     const tabId = useAtomValue(atoms.staticTabId);
     const waveEnvRef = useRef(makeWaveEnvImpl());
     useEffect(installClientDiagnostics, []);
+    useEffect(startAppTaskIntegration, []);
     useEffect(() => {
         onFirstRender();
     }, []);

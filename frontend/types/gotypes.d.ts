@@ -2165,6 +2165,7 @@ declare global {
         "app:disablectrlshiftdisplay"?: boolean;
         "app:focusfollowscursor"?: string;
         "app:tabbar"?: string;
+        "app:startupview"?: string;
         "app:layoutmode"?: string;
         "app:quickcomposer"?: boolean;
         "app:minimalui"?: boolean;

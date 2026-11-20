@@ -22,3 +22,10 @@ it("keeps matching nested destinations discoverable", () => {
     expect(filterSettingsNavigation(groups, "API")[0].children[0].id).toBe("pview:keys");
     expect(filterSettingsNavigation(groups, "nonsense")).toEqual([]);
 });
+
+it("finds the existing Skills settings destination through tools and capability terms", () => {
+    const skills = { id: "skills", label: "Skills & tools", active: false, icon: () => null, onSelect: vi.fn() };
+    for (const term of ["capabilities", "toolsets", "MCP", "instructions"]) {
+        expect(filterSettingsNavigation([...groups, skills], term).map((group) => group.id)).toEqual(["skills"]);
+    }
+});

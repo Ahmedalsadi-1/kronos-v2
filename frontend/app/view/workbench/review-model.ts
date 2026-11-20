@@ -38,7 +38,10 @@ export async function readReview(bridge: ReviewConnection, repoPath: string): Pr
     };
 }
 
-export async function connectReview(): Promise<{ bridge: ReviewConnection; cwd: string }> {
+export async function connectReview(context?: {
+    tabId?: string;
+    blockId: string;
+}): Promise<{ bridge: ReviewConnection; cwd: string }> {
     const [{ getApi }, shim, { desktopGit }, session] = await Promise.all([
         import("@/store/global"),
         import("@/app/view/hermes/hermes-desktop-shim"),
@@ -48,7 +51,7 @@ export async function connectReview(): Promise<{ bridge: ReviewConnection; cwd: 
     const api = getApi();
     if (!api?.hermesGetConnection) throw new Error("Repository review requires the KronOS desktop runtime.");
     shim.installHermesDesktopShim();
-    const connection = await api.hermesGetConnection();
+    const connection = await api.hermesGetConnection(context);
     shim.configureHermesDesktopShim({ baseUrl: connection.baseUrl, token: connection.token });
     const bridge = desktopGit()?.review;
     if (!bridge) throw new Error("The repository review bridge is unavailable.");

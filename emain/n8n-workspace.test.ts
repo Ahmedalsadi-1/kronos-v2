@@ -10,6 +10,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { N8nWorkspace } from "./n8n-workspace";
 import { N8nWorkspaceStore } from "./n8n-workspace-store";
+import { workflowAccount } from "./workflow-account";
 
 const mocks = vi.hoisted(() => ({
     account: true,
@@ -79,6 +80,54 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+it("starts and authenticates a headless connection without mounting or changing a workflow surface", async () => {
+    const { workspace, runtime, store } = fixture();
+    let running = false;
+    vi.spyOn(runtime, "status").mockImplementation(() => ({
+        running,
+        ...(running ? { url: "http://127.0.0.1:5678" } : {}),
+    }));
+    runtime.start.mockImplementation(async () => {
+        running = true;
+        return { running: true, url: "http://127.0.0.1:5678" };
+    });
+    store.command(context, { action: "select-workflow", workflowId: "flow1" });
+    expect(await workspace.command({ operation: "connect" }, context)).toEqual({ connected: true, running: true });
+    expect(runtime.start).toHaveBeenCalledOnce();
+    expect(workflowAccount).toHaveBeenCalledWith("http://127.0.0.1:5678");
+    const state = await workspace.command({ operation: "state" }, context);
+    expect(state.desktop).toBeUndefined();
+    expect(store.read(context).selectedWorkflowId).toBe("flow1");
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.focus).not.toHaveBeenCalled();
+    expect(mocks.set).not.toHaveBeenCalled();
+    await workspace.command({ operation: "connect" }, context);
+    expect(runtime.start).toHaveBeenCalledOnce();
+});
+
+it("keeps a headless connection within the existing workspace owner and denies workers", async () => {
+    const { workspace, runtime } = fixture();
+    runtime.assertScope.mockImplementation(() => {
+        throw new Error("Runtime belongs to another workspace.");
+    });
+    await expect(workspace.command({ operation: "connect" }, context)).rejects.toThrow("another workspace");
+    expect(workflowAccount).not.toHaveBeenCalled();
+    expect(mocks.create).not.toHaveBeenCalled();
+    await expect(workspace.command({ operation: "connect" }, { ...context, n8nWorkerId: "worker" })).rejects.toThrow(
+        "scoped workflow tools"
+    );
+    expect(runtime.start).not.toHaveBeenCalled();
+});
+
+it("surfaces headless authentication errors without installing a fallback desktop", async () => {
+    const { workspace } = fixture();
+    vi.mocked(workflowAccount).mockRejectedValueOnce(new Error("Session cannot authenticate."));
+    await expect(workspace.command({ operation: "connect" }, context)).rejects.toThrow("cannot authenticate");
+    expect((await workspace.command({ operation: "state" }, context)).desktop).toBeUndefined();
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.focus).not.toHaveBeenCalled();
+});
+
 it("reproduces only a failed execution from the selected workflow without running it", async () => {
     const { workspace } = fixture();
     const workflow = {
@@ -89,24 +138,30 @@ it("reproduces only a failed execution from the selected workflow without runnin
     };
     const requests = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
         if (init?.method === "POST") return Response.json({ data: { id: "draft1" } });
-        if (String(input).includes("/executions/")) return Response.json({
-            data: {
-                workflowId: "flow1",
-                status: "error",
-                workflowData: { ...workflow, name: "Historical graph" },
+        if (String(input).includes("/executions/"))
+            return Response.json({
                 data: {
-                    resultData: { lastNodeExecuted: "Map" },
-                    executionData: {
-                        nodeExecutionStack: [{ node: { name: "Map" }, data: { main: [[{ json: { captured: true } }]] } }],
+                    workflowId: "flow1",
+                    status: "error",
+                    workflowData: { ...workflow, name: "Historical graph" },
+                    data: {
+                        resultData: { lastNodeExecuted: "Map" },
+                        executionData: {
+                            nodeExecutionStack: [
+                                { node: { name: "Map" }, data: { main: [[{ json: { captured: true } }]] } },
+                            ],
+                        },
                     },
                 },
-            },
-        });
+            });
         return Response.json({ data: workflow });
     });
     const command = { operation: "reproduce-execution", workflowId: "flow1", executionId: "4" } as const;
     await expect(workspace.command(command, context)).resolves.toMatchObject({
-        workflowId: "draft1", nodeId: "map", itemCount: 1, runnable: true,
+        workflowId: "draft1",
+        nodeId: "map",
+        itemCount: 1,
+        runnable: true,
     });
     const writes = requests.mock.calls.filter(([, request]) => request?.method === "POST");
     expect(writes).toHaveLength(1);

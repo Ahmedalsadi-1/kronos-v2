@@ -310,7 +310,7 @@ export function SettingsView({
                 active: activeView === "skills",
                 icon: Zap,
                 id: "skills",
-                label: "Skills installer",
+                label: "Skills & tools",
                 onSelect: () => setActiveView("skills"),
             },
             {

@@ -2,6 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useMemo, useSyncExternalStore } from "react";
+import {
+    AppTaskScope,
+    isSharedTaskCollection,
+    migrateWorkspaceTaskRecords,
+    taskCollectionScope,
+} from "./tasks-storage";
 import type { WorkRecord, WorkRecords } from "./workbench-types";
 
 export type { WorkbenchSectionProps, WorkRecord } from "./workbench-types";
@@ -28,7 +34,7 @@ export function workCollectionPrefix(collection: string, scope = "default"): str
     if (ReservedCollections.test(collection)) {
         throw new Error("Use KronOS credential storage for passwords and secrets, not workspace records.");
     }
-    return `${StoragePrefix}${encodeURIComponent(scope)}:${encodeURIComponent(collection)}:`;
+    return `${StoragePrefix}${encodeURIComponent(taskCollectionScope(collection, scope))}:${encodeURIComponent(collection)}:`;
 }
 
 function message(error: unknown): string {
@@ -66,7 +72,7 @@ export class WorkbenchCollectionStore<T extends WorkRecord = WorkRecord> {
     private readFailed = false;
 
     constructor(
-        collection: string,
+        private collection: string,
         scope = "default",
         private storage: () => WorkStorage = () => window.localStorage,
         private now: () => string = () => new Date().toISOString(),
@@ -94,6 +100,7 @@ export class WorkbenchCollectionStore<T extends WorkRecord = WorkRecord> {
     reload = () => {
         try {
             const storage = this.storage();
+            if (isSharedTaskCollection(this.collection)) migrateWorkspaceTaskRecords(storage);
             const records: T[] = [];
             for (let index = 0; index < storage.length; index++) {
                 const key = storage.key(index);
@@ -165,7 +172,13 @@ function listenForOtherWindows() {
     listening = true;
     window.addEventListener("storage", (event) => {
         for (const store of Stores.values()) {
-            if (event.key == null || event.key.startsWith(store.prefix)) store.reload();
+            if (
+                event.key == null ||
+                event.key.startsWith(store.prefix) ||
+                (store.prefix.startsWith(`${StoragePrefix}${encodeURIComponent(AppTaskScope)}:`) &&
+                    /:(?:tasks|projects|saved-views):/.test(event.key))
+            )
+                store.reload();
         }
     });
 }

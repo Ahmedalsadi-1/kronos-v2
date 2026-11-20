@@ -1,5 +1,6 @@
 import { ChevronDown, Columns3, Layers, List, ListChecks, Plus, Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { openTaskSource, startAppTaskIntegration } from "./tasks-integration";
 import {
     DefaultTaskView,
     filterTasks,
@@ -130,6 +131,30 @@ function TaskEditor({
                     }
                 }}
             >
+                {item.source && (
+                    <div className="tasks-native-feedback">
+                        <p>Agent source · {item.source.phase}</p>
+                        {item.source.summary && <p>{item.source.summary}</p>}
+                        {item.source.sessionId && (
+                            <button
+                                type="button"
+                                className="tasks-native-primary cursor-pointer"
+                                onClick={() => {
+                                    try {
+                                        openTaskSource(item.source);
+                                    } catch (reason) {
+                                        setError(String(reason));
+                                    }
+                                }}
+                            >
+                                Open source conversation
+                            </button>
+                        )}
+                        <p>
+                            Runtime updates refresh this linked task. Planning edits do not control the running agent.
+                        </p>
+                    </div>
+                )}
                 <label>
                     Title
                     <input
@@ -249,9 +274,10 @@ function TaskEditor({
 }
 
 function WorkList({ scope, compact, onOpen, recordId, projectMode = false }: SectionProps & { projectMode?: boolean }) {
+    useEffect(() => startAppTaskIntegration(), []);
     const taskStore = useWorkRecords<TaskRecord>("tasks", scope);
     const projectStore = useWorkRecords<ProjectRecord>("projects", scope);
-    const viewStore = useWorkRecords<SavedTaskView>("saved-views", scope);
+    const viewStore = useWorkRecords<SavedTaskView>("task-saved-views", scope);
     const target = projectMode ? "projects" : "tasks";
     const store = projectMode ? projectStore : taskStore;
     const preferences = viewStore.records.find((item) => item.id === `${target}-preferences`);
@@ -314,7 +340,7 @@ function WorkList({ scope, compact, onOpen, recordId, projectMode = false }: Sec
             <style>{styles}</style>
             <header className="tasks-native-section-heading">
                 <h2>{projectMode ? "Projects" : "All Tasks"}</h2>
-                <span>Local workspace</span>
+                <span>Across KronOS · This device</span>
                 <button
                     type="button"
                     className="tasks-native-primary cursor-pointer"

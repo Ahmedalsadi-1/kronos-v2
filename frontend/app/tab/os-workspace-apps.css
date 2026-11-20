@@ -1,0 +1,66 @@
+.kronos-workspace-apps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 8px 0;
+    color: inherit;
+}
+.kronos-workspace-apps section {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+.kronos-workspace-apps h3 {
+    margin: 0;
+    padding: 4px 10px;
+    color: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.7;
+}
+.kronos-workspace-apps button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    min-height: 30px;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+.kronos-workspace-apps button:hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.kronos-workspace-apps button:focus-visible {
+    outline: 2px solid var(--primary, currentColor);
+    outline-offset: -2px;
+}
+.kronos-workspace-apps button svg {
+    flex-shrink: 0;
+    opacity: 0.75;
+}
+.kronos-workspace-apps button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.kronos-workspace-apps[data-compact] {
+    gap: 9px;
+}
+.kronos-workspace-apps[data-compact] h3,
+.kronos-workspace-apps[data-compact] button span {
+    display: none;
+}
+.kronos-workspace-apps[data-compact] button {
+    justify-content: center;
+    padding-inline: 0;
+}

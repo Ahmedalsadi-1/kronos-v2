@@ -21,3 +21,202 @@
     background: var(--background, #18191c);
     padding: 16px;
 }
+
+.kronos-tool-dialog {
+    max-height: 100%;
+    height: 680px;
+    min-height: 0;
+    overflow: hidden;
+    --sidebar-width: 208px;
+    --titlebar-height: 0px;
+}
+.kronos-tool-content {
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+}
+.kronos-tool-dialog[data-integrated-frame="true"]:is(
+        [data-tool="skills"],
+        [data-tool="messaging"],
+        [data-tool="cron"]
+    ) {
+    background: var(--kronos-frame-material);
+}
+.kronos-tool-dialog[data-integrated-frame="true"]:is([data-tool="skills"], [data-tool="messaging"], [data-tool="cron"])
+    .kronos-tool-content {
+    padding: 0;
+    background: transparent !important;
+    border-radius: 0 !important;
+    --ui-chat-surface-background: transparent;
+    --ui-row-active-background: rgb(255 255 255 / 11%);
+}
+
+.kronos-tool-content [data-page-search-shell] {
+    background: transparent !important;
+}
+.kronos-tool-content [data-page-search-shell] > div:first-child {
+    background: transparent;
+    padding: 0 0 8px;
+}
+.kronos-tool-content [data-page-search-shell] > div:first-child > div {
+    padding: 4px 10px 6px !important;
+    grid-template-columns: 198px 1fr auto !important;
+    gap: 8px;
+}
+.kronos-tool-content [data-page-search-shell] > .flex {
+    min-height: 0;
+}
+.kronos-tool-content .hud-master-detail {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) !important;
+    gap: var(--kronos-frame-inset);
+    height: 100%;
+    min-height: 0;
+}
+.kronos-tool-content .hud-master-detail > aside {
+    background: transparent !important;
+    padding: 4px 8px 8px;
+    min-width: 0;
+    overflow: hidden;
+}
+.kronos-tool-content .hud-master-detail > main,
+.kronos-tool-content .hud-master-detail > div:has(> main) {
+    background: #18191c;
+    border-radius: 13px !important;
+    overflow: hidden;
+    min-width: 0;
+}
+.kronos-tool-content .hud-master-detail main {
+    background: #18191c;
+    min-width: 0;
+}
+.kronos-tool-content aside button {
+    border-radius: 6px !important;
+}
+.kronos-tool-content aside button:hover,
+.kronos-tool-content .hud-panel-list button:hover {
+    background: rgb(255 255 255 / 9%);
+}
+.kronos-tool-content input:not([type="checkbox"]):not([type="range"]) {
+    border-radius: 9px !important;
+    border: 1px solid #ffffff1c;
+    background: #ffffff09;
+    min-width: 0;
+}
+.kronos-tool-content [data-skills-hub] {
+    display: none;
+}
+.kronos-tool-content .hud-panel-content {
+    padding: 0 !important;
+    overflow: hidden;
+}
+.kronos-tool-content [data-panel-header] {
+    padding: 8px 12px;
+    margin: 0;
+}
+.kronos-tool-content .hud-panel-body {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: var(--kronos-frame-inset) !important;
+    min-height: 0;
+    overflow: hidden;
+}
+.kronos-tool-content .hud-panel-list {
+    width: var(--sidebar-width) !important;
+    max-height: none !important;
+    padding: 4px 8px 8px;
+    min-height: 0;
+}
+.kronos-tool-content .hud-panel-body > .hud-panel-list + div {
+    background: #18191c;
+    border-radius: 13px !important;
+    padding: 20px;
+    min-width: 0;
+    overflow: auto;
+}
+@media (max-width: 700px) {
+    .kronos-tool-dialog {
+        --sidebar-width: 160px;
+    }
+    .kronos-tool-content [data-page-search-shell] > div:first-child > div {
+        grid-template-columns: 150px 1fr !important;
+    }
+}
+.kronos-tool-dialog {
+    --muted-foreground: #aeb0b7;
+    --ui-text-tertiary: #b6b8bf;
+    --ui-text-secondary: #d0d2d8;
+}
+.kronos-tool-content [data-page-search-shell] input::placeholder {
+    color: #b4b6bd;
+    opacity: 1;
+}
+
+.kronos-tool-dialog {
+    width: min(960px, 92vw);
+    max-height: min(680px, 85dvh);
+    min-height: 0;
+    overflow: hidden;
+    --sidebar-width: 208px;
+    --titlebar-height: 0px;
+}
+.kronos-tool-dialog .kronos-tool-content {
+    min-height: 0;
+    overflow: hidden;
+}
+.kronos-tool-dialog .kronos-embedded-tool {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+.kronos-tool-dialog .hud-panel-list {
+    overflow: hidden;
+}
+.kronos-tool-dialog .hud-panel-list button {
+    min-height: 29px;
+    font-size: 12px;
+    line-height: 1.35;
+}
+.kronos-tool-portals {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.kronos-tool-portals > * {
+    pointer-events: auto;
+}
+.kronos-tool-portals [role="dialog"] {
+    position: absolute;
+    width: min(680px, calc(100% - 24px));
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 24px);
+    border: 9px solid var(--kronos-frame-solid, #464646);
+    border-radius: 19px;
+    background: var(--background, #18191c);
+    overflow: hidden;
+}
+.kronos-tool-portals [role="dialog"] > div:first-child {
+    max-height: calc(min(680px, 85dvh) - 80px);
+    overflow: auto;
+}
+.kronos-tool-dialog[data-integrated-frame="true"] .kronos-tool-body {
+    position: relative;
+}
+.kronos-tool-dialog[data-integrated-frame="true"] {
+    border-radius: 19px !important;
+}
+.kronos-tool-portals [role="dialog"] {
+    border-radius: 19px !important;
+}
+.kronos-tool-dialog:is([data-tool="artifacts"], [data-tool="bots"], [data-tool="rooms"]) .kronos-tool-content {
+    overflow: auto;
+}
+@media (max-width: 700px) {
+    .kronos-tool-dialog {
+        --sidebar-width: 160px;
+    }
+}

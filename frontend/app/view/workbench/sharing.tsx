@@ -2,6 +2,8 @@
 
 import { ArrowUpRight, KeyRound, LockKeyhole, RefreshCw, Search, Shield, Users, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { CredentialEditor } from "./credentials-native";
+import { credentialRequest, credentialSchemas, type CredentialSchema } from "./credentials-native-model";
 import {
     accessCredentials,
     accessRequest,
@@ -56,7 +58,7 @@ function useAccessConnection(surface: AccessSurface, scope: string) {
             if (current === revision.current) setBusy(false);
         }
     };
-    const open = async (target: AccessSurface) => {
+    const open = async (target: Exclude<AccessSurface, "credentials">) => {
         if (!bridge || working.current) return;
         working.current = true;
         setBusy(true);
@@ -366,9 +368,13 @@ export function SharingSection({ scope, recordId, compact }: WorkbenchSectionPro
     );
 }
 
-export function VaultSection({ scope, recordId, compact }: WorkbenchSectionProps) {
+export function VaultSection({ scope, recordId, compact, credentialIntent }: WorkbenchSectionProps) {
     const connection = useAccessConnection("credentials", scope);
     const [records, setRecords] = useState<AccessCredential[]>([]);
+    const [schemas, setSchemas] = useState<CredentialSchema[]>([]);
+    const [editing, setEditing] = useState(false);
+    const [editorVersion, setEditorVersion] = useState(0);
+    const [dirty, setDirty] = useState(false);
     const [selected, setSelected] = useState(recordId || "");
     const [query, setQuery] = useState("");
     const [shared, setShared] = useState(false);
@@ -381,8 +387,14 @@ export function VaultSection({ scope, recordId, compact }: WorkbenchSectionProps
         setLoading(true);
         setError("");
         try {
-            const value = await accessRequest(connection.bridge, "/rest/credentials?includeScopes=true");
-            if (current === revision.current) setRecords(accessCredentials(value));
+            const [value, types] = await Promise.all([
+                accessRequest(connection.bridge, "/rest/credentials?includeScopes=true"),
+                credentialRequest(connection.bridge, "/types/credentials.json"),
+            ]);
+            if (current === revision.current) {
+                setRecords(accessCredentials(value));
+                setSchemas(credentialSchemas(types));
+            }
         } catch (cause) {
             if (current === revision.current) {
                 setRecords([]);
@@ -394,6 +406,9 @@ export function VaultSection({ scope, recordId, compact }: WorkbenchSectionProps
     };
     useEffect(() => {
         setRecords([]);
+        setSchemas([]);
+        setEditing(false);
+        setDirty(false);
         setSelected(recordId || "");
         setError("");
         if (connection.bridge) void refresh();
@@ -401,13 +416,24 @@ export function VaultSection({ scope, recordId, compact }: WorkbenchSectionProps
             revision.current++;
         };
     }, [connection.bridge, scope]);
-    useEffect(() => setSelected(recordId || ""), [recordId]);
+    useEffect(() => {
+        if (!dirty) {
+            setSelected(recordId || "");
+            setEditing(false);
+        }
+    }, [recordId]);
     const filtered = records.filter(
         (record) =>
             (!shared || record.sharedWith.length > 0) &&
             `${record.name} ${record.type} ${record.project}`.toLowerCase().includes(query.trim().toLowerCase())
     );
     const item = records.find((record) => record.id === selected);
+    useEffect(() => {
+        if (!credentialIntent) return;
+        if (!connection.bridge && !connection.busy) void connection.connect();
+        setSelected(credentialIntent.kind === "edit" ? credentialIntent.id || "" : "");
+        setEditing(credentialIntent.kind === "create");
+    }, [credentialIntent, connection.bridge]);
     return (
         <section
             className="kw-access kw-credential-vault"
@@ -419,9 +445,9 @@ export function VaultSection({ scope, recordId, compact }: WorkbenchSectionProps
                 <div>
                     <h3>
                         <LockKeyhole size={17} />
-                        Integration credentials
+                        Logins & passwords
                     </h3>
-                    <p>Your existing KronFlow credential store</p>
+                    <p>Encrypted integration credentials in KronOS</p>
                 </div>
                 <div className="kw-access-actions">
                     {connection.bridge ? (
@@ -429,18 +455,21 @@ export function VaultSection({ scope, recordId, compact }: WorkbenchSectionProps
                             <button
                                 type="button"
                                 aria-label="Refresh credentials"
-                                disabled={loading || connection.busy}
+                                disabled={loading || connection.busy || dirty}
                                 onClick={() => void refresh()}
                             >
                                 <RefreshCw size={14} />
                             </button>
                             <button
                                 type="button"
-                                disabled={connection.busy}
-                                onClick={() => void connection.open("credentials")}
+                                disabled={connection.busy || dirty || !schemas.length}
+                                onClick={() => {
+                                    setSelected("");
+                                    setEditing(true);
+                                }}
                             >
-                                <ArrowUpRight size={14} />
-                                Manage credentials
+                                <KeyRound size={14} />
+                                New credential
                             </button>
                         </>
                     ) : (
@@ -452,8 +481,8 @@ export function VaultSection({ scope, recordId, compact }: WorkbenchSectionProps
             </header>
             <p className="kw-access-scope">
                 <LockKeyhole size={14} />
-                KronFlow keeps the credential values. This view reads names, types and access metadata; personal
-                password storage is not enabled.
+                Saved values stay encrypted in KronFlow. Edit Basic, Bearer and Header authentication here; stored
+                values are never revealed.
             </p>
             {(connection.error || error) && (
                 <p className="kw-access-error" role="alert">
@@ -495,7 +524,11 @@ export function VaultSection({ scope, recordId, compact }: WorkbenchSectionProps
                                 key={record.id}
                                 aria-label={`View credential ${record.name}`}
                                 aria-current={selected === record.id ? "true" : undefined}
-                                onClick={() => setSelected(record.id)}
+                                disabled={dirty}
+                                onClick={() => {
+                                    setSelected(record.id);
+                                    setEditing(false);
+                                }}
                             >
                                 <span className="kw-vault-logo">
                                     <KeyRound size={18} />
@@ -519,54 +552,35 @@ export function VaultSection({ scope, recordId, compact }: WorkbenchSectionProps
                             </h4>
                             <p>
                                 {connection.bridge
-                                    ? "Create or manage service logins in the existing KronFlow credential editor."
+                                    ? "Create a supported service credential with New credential."
                                     : "Reuse your current integration credentials without migrating secrets into local workspace records."}
                             </p>
                         </div>
                     )}
                 </main>
-                {item && (
-                    <aside className="kw-access-details" aria-label="Credential details">
-                        <header>
-                            <span className="kw-vault-logo">
-                                <KeyRound size={22} />
-                            </span>
-                            <button type="button" aria-label="Close credential details" onClick={() => setSelected("")}>
-                                <X size={15} />
-                            </button>
-                        </header>
-                        <h3>{item.name}</h3>
-                        <p className="kw-credential-kind">{item.type}</p>
-                        <div className="kw-access-properties">
-                            <span>Storage</span>
-                            <strong>KronFlow</strong>
-                            <span>Project</span>
-                            <strong>{item.project || "Not returned"}</strong>
-                            <span>Updated</span>
-                            <strong>
-                                {item.updatedAt ? new Date(item.updatedAt).toLocaleString() : "Not returned"}
-                            </strong>
-                        </div>
-                        <h5>Shared with</h5>
-                        {item.sharedWith.length ? (
-                            item.sharedWith.map((name) => <p key={name}>{name}</p>)
-                        ) : (
-                            <p>No shared project access returned.</p>
-                        )}
-                        <h5>Credential values</h5>
-                        <p className="kw-access-protected">
-                            <LockKeyhole size={16} />
-                            Protected in KronFlow
-                        </p>
-                        <button
-                            type="button"
-                            disabled={connection.busy}
-                            onClick={() => void connection.open("credentials")}
-                        >
-                            <ArrowUpRight size={14} />
-                            Open credential editor
-                        </button>
-                    </aside>
+                {(item || editing) && connection.bridge && !loading && (
+                    <CredentialEditor
+                        key={`${scope}:${item?.id || "new"}:${editorVersion}:${credentialIntent?.type || ""}`}
+                        bridge={connection.bridge}
+                        item={item}
+                        schemas={schemas}
+                        initialType={credentialIntent?.type}
+                        projectId={credentialIntent?.projectId}
+                        requestId={credentialIntent?.requestId}
+                        onDirty={setDirty}
+                        onClose={() => {
+                            setSelected("");
+                            setEditing(false);
+                            setDirty(false);
+                        }}
+                        onSaved={(id) => {
+                            setSelected(id);
+                            setEditing(false);
+                            setDirty(false);
+                            setEditorVersion((value) => value + 1);
+                            void refresh();
+                        }}
+                    />
                 )}
             </div>
         </section>

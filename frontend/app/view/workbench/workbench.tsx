@@ -2,25 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { ErrorBoundary } from "@/element/errorboundary";
-import { ArrowUpRight, LayoutPanelLeft, PanelRight, Search, X } from "lucide-react";
-import {
-    lazy,
-    Suspense,
-    useCallback,
-    useEffect,
-    useId,
-    useLayoutEffect,
-    useRef,
-    useState,
-    type ComponentType,
-} from "react";
+import { ArrowUpRight, X } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import "./workbench-host.css";
 import hostStyles from "./workbench-host.css?inline";
 import { WorkbenchRecordStateProvider, type WorkbenchRecordState } from "./workbench-record-state";
 import {
     resolveWorkbenchSection,
     workbenchSectionInfo,
-    WorkbenchSections,
     type WorkbenchPresentation,
     type WorkbenchSection,
 } from "./workbench-sections";
@@ -32,13 +21,11 @@ const Sections: Record<WorkbenchSection, ComponentType<WorkbenchSectionProps>> =
     tasks: lazy(async () => ({ default: (await import("./tasks")).TasksSection })),
     projects: lazy(async () => ({ default: (await import("./tasks")).ProjectsSection })),
     mail: lazy(async () => ({ default: (await import("./mail")).MailSection })),
-    channels: lazy(async () => ({ default: (await import("./channels")).ChannelsSection })),
     mentions: lazy(async () => ({ default: (await import("./channels")).MentionsSection })),
     documents: lazy(async () => ({ default: (await import("./documents")).DocumentsSection })),
     files: lazy(async () => ({ default: (await import("./documents")).FilesSection })),
     review: lazy(async () => ({ default: (await import("./review")).ReviewSection })),
     routines: lazy(async () => ({ default: (await import("./routines")).RoutinesSection })),
-    skills: lazy(async () => ({ default: (await import("./skills")).SkillsSection })),
     calendar: lazy(async () => ({ default: (await import("./calendar")).CalendarSection })),
     calls: lazy(async () => ({ default: (await import("./calls")).CallsSection })),
     crm: lazy(async () => ({ default: (await import("./crm")).CrmSection })),
@@ -65,6 +52,9 @@ export function WorkbenchSurface({
     section = "tasks",
     scope,
     recordId,
+    repoPath,
+    reviewContext,
+    credentialIntent,
     presentation = "widget",
     onNavigate,
     onPresentation,
@@ -76,6 +66,9 @@ export function WorkbenchSurface({
     section?: WorkbenchSection;
     scope: string;
     recordId?: string;
+    repoPath?: string;
+    reviewContext?: WorkbenchSectionProps["reviewContext"];
+    credentialIntent?: WorkbenchSectionProps["credentialIntent"];
     presentation?: WorkbenchPresentation;
     onNavigate?: (section: WorkbenchSection, recordId?: string) => void;
     onPresentation?: (presentation: WorkbenchPresentation) => void;
@@ -87,7 +80,6 @@ export function WorkbenchSurface({
     const [current, setCurrent] = useState(section);
     const [visited, setVisited] = useState<WorkbenchSection[]>([section]);
     const [selection, setSelection] = useState<Partial<Record<WorkbenchSection, string>>>({ [section]: recordId });
-    const [query, setQuery] = useState("");
     const [recording, setRecording] = useState(false);
     const [attempts, setAttempts] = useState<Partial<Record<WorkbenchSection, number>>>({});
     const [reported, setReported] = useState<{
@@ -122,7 +114,6 @@ export function WorkbenchSurface({
         onDirtyChange?.(dirty);
         if (!dirty) setTransitionError("");
     }, [dirty, onDirtyChange]);
-    const headingId = useId();
     const container = useRef<HTMLDivElement>(null);
     useEffect(() => {
         setCurrent(section);
@@ -163,37 +154,27 @@ export function WorkbenchSurface({
         onNavigate?.(valid, id);
     };
     const info = workbenchSectionInfo(current);
-    const groups = [...new Set(WorkbenchSections.map((entry) => entry.group))];
     return (
         <div className="kronos-workbench workbench-shell" data-presentation={presentation} ref={container}>
             <style>{coreStyles + hostStyles}</style>
-            <header className="workbench-shell-header">
-                <LayoutPanelLeft size={16} aria-hidden="true" />
-                <h2 id={headingId}>{info.title}</h2>
-                <div className="workbench-shell-tools">
+            {(dirty || recording || onClose || (onPresentation && presentation !== "widget")) && (
+                <div className="workbench-surface-actions">
                     {dirty && <span className="workbench-unsaved-label">Unsaved edits</span>}
                     {recording && (
                         <button type="button" className="workbench-recording-status" onClick={() => navigate("calls")}>
                             ● Recording · Open controls
                         </button>
                     )}
-                    {onPresentation && (
-                        <>
-                            <button
-                                type="button"
-                                title={presentation === "panel" ? "Expand to widget" : "Open as side panel"}
-                                aria-label={presentation === "panel" ? "Expand to widget" : "Open as side panel"}
-                                disabled={dirty}
-                                onClick={() => onPresentation(presentation === "panel" ? "widget" : "panel")}
-                            >
-                                {presentation === "panel" ? <ArrowUpRight size={15} /> : <PanelRight size={15} />}
-                            </button>
-                            {info.presentation === "popup" && presentation !== "popup" && (
-                                <button type="button" disabled={dirty} onClick={() => onPresentation("popup")}>
-                                    Open popup
-                                </button>
-                            )}
-                        </>
+                    {onPresentation && presentation !== "widget" && (
+                        <button
+                            type="button"
+                            title="Expand to widget"
+                            aria-label="Expand to widget"
+                            disabled={dirty}
+                            onClick={() => onPresentation("widget")}
+                        >
+                            <ArrowUpRight size={15} />
+                        </button>
                     )}
                     {onClose && (
                         <button type="button" aria-label="Close work panel" onClick={onClose}>
@@ -201,56 +182,14 @@ export function WorkbenchSurface({
                         </button>
                     )}
                 </div>
-            </header>
+            )}
             {transitionError && (
                 <p className="workbench-transition-error" role="status">
                     {transitionError}
                 </p>
             )}
             <div className="workbench-shell-body">
-                <nav aria-label="Workspace apps" className="workbench-shell-nav">
-                    <label className="workbench-nav-search">
-                        <Search size={13} aria-hidden="true" />
-                        <input
-                            aria-label="Find workspace app"
-                            placeholder="Find an app"
-                            value={query}
-                            onChange={(event) => setQuery(event.target.value)}
-                        />
-                    </label>
-                    {groups.map((group) => {
-                        const entries = WorkbenchSections.filter(
-                            (entry) => entry.group === group && entry.title.toLowerCase().includes(query.toLowerCase())
-                        );
-                        return (
-                            entries.length > 0 && (
-                                <div key={group} className="workbench-nav-group">
-                                    <span>{group}</span>
-                                    {entries.map((entry) => (
-                                        <button
-                                            key={entry.id}
-                                            type="button"
-                                            aria-current={current === entry.id ? "page" : undefined}
-                                            data-dirty={recordStates[entry.id]?.dirty || undefined}
-                                            onClick={() => navigate(entry.id)}
-                                        >
-                                            <i className={`fa-solid fa-${entry.icon}`} aria-hidden="true" />
-                                            <span>
-                                                {entry.title}
-                                                {recordStates[entry.id]?.dirty ? " · Unsaved" : ""}
-                                            </span>
-                                        </button>
-                                    ))}
-                                </div>
-                            )
-                        );
-                    })}
-                    {query &&
-                        !WorkbenchSections.some((entry) => entry.title.toLowerCase().includes(query.toLowerCase())) && (
-                            <p>No matching apps.</p>
-                        )}
-                </nav>
-                <main className="workbench-shell-content" aria-labelledby={headingId}>
+                <main className="workbench-shell-content" aria-label={info.title}>
                     {visited.map((id) => {
                         const Section = Sections[id];
                         return (
@@ -284,6 +223,9 @@ export function WorkbenchSurface({
                                                 scope={scope}
                                                 compact={presentation === "panel"}
                                                 recordId={selection[id]}
+                                                repoPath={id === "review" ? repoPath : undefined}
+                                                reviewContext={id === "review" ? reviewContext : undefined}
+                                                credentialIntent={id === "vault" ? credentialIntent : undefined}
                                                 onOpen={navigate}
                                             />
                                         </WorkbenchRecordStateProvider>

@@ -64,7 +64,7 @@ it("loads actual KronFlow tables and updates one real backend row after explicit
         columns: [{ id: "column1", name: "name", type: "string", index: 0 }],
     };
     backend.mockImplementation(async (request) => {
-        if (request.body.operation === "open") return { running: true };
+        if (request.body.operation === "connect") return { connected: true, running: true };
         const operation = request.body.input;
         if (operation.route.startsWith("/rest/data-tables-global"))
             return { status: 200, data: { data: { count: 1, data: [table] } } };
@@ -81,9 +81,8 @@ it("loads actual KronFlow tables and updates one real backend row after explicit
     await act(async () => root.render(<DatabasesSection scope={scope} />));
     expect(backend).not.toHaveBeenCalled();
     await act(async () => button("Connect KronFlow").click());
-    expect(backend).toHaveBeenCalledWith(
-        expect.objectContaining({ body: { operation: "open", surface: "data-tables" } })
-    );
+    expect(backend).toHaveBeenCalledWith(expect.objectContaining({ body: { operation: "connect" } }));
+    expect(backend.mock.calls.some(([request]) => request.body.operation === "open")).toBe(false);
     await act(async () => button("Customers").click());
     expect(host.textContent).toContain("Original");
     await act(async () => button("Edit row 7").click());

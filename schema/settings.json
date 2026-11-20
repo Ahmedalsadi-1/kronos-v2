@@ -239,6 +239,14 @@
             "left"
           ]
         },
+        "app:startupview": {
+          "type": "string",
+          "enum": [
+            "chat",
+            "new-tab",
+            "canvas"
+          ]
+        },
         "app:layoutmode": {
           "type": "string",
           "enum": [

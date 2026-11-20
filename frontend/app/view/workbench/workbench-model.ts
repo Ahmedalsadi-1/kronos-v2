@@ -17,6 +17,7 @@ export class WorkbenchModel implements ViewModel {
     noPadding = atom(true);
     viewComponent = WorkbenchHost;
     blockId: string;
+    tabId: string;
     blockAtom: Atom<Block>;
     scope: Atom<string>;
     section: Atom<ReturnType<typeof resolveWorkbenchSection>>;
@@ -24,8 +25,9 @@ export class WorkbenchModel implements ViewModel {
     viewName: Atom<string>;
     viewIcon: Atom<string>;
 
-    constructor({ blockId }: ViewModelInitType) {
+    constructor({ blockId, tabModel }: ViewModelInitType) {
         this.blockId = blockId;
+        this.tabId = tabModel?.tabId;
         this.blockAtom = WOS.getWaveObjectAtom<Block>(`block:${blockId}`);
         this.section = atom((get) => resolveWorkbenchSection(get(this.blockAtom)?.meta?.["workbench:section"]));
         this.recordId = atom((get) => {

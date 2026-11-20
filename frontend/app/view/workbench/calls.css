@@ -4,10 +4,10 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    color: var(--main-text-color, #e5e5e5);
+    color: var(--wb-text);
     font-size: 13px;
-    --call-edge: color-mix(in srgb, currentColor 12%, transparent);
-    --call-hover: color-mix(in srgb, currentColor 6%, transparent);
+    --call-edge: var(--wb-edge);
+    --call-hover: var(--wb-hover);
 }
 .kw-calls * {
     box-sizing: border-box;
@@ -38,7 +38,7 @@
 .kw-calls input:focus-visible,
 .kw-calls textarea:focus-visible,
 .kw-calls a:focus-visible {
-    outline: 2px solid var(--accent-color, #9b8afb);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
 .kw-calls input,
@@ -74,7 +74,7 @@
     font-size: 11px;
 }
 .kw-call-capturing {
-    color: #f0a7a7;
+    color: var(--wb-danger);
 }
 .kw-call-error,
 .kw-call-notice {
@@ -84,10 +84,10 @@
     border-bottom: 1px solid var(--call-edge);
 }
 .kw-call-error {
-    color: #eeb2a7;
+    color: var(--wb-warning);
 }
 .kw-call-notice {
-    color: #b7cdb2;
+    color: var(--wb-success);
 }
 .kw-call-library {
     overflow: auto;
@@ -197,7 +197,7 @@
     justify-content: center;
     min-height: 100px;
     padding: 20px;
-    background: #0004;
+    background: var(--wb-raised);
     border-radius: 4px;
 }
 .kw-call-player audio,
@@ -339,7 +339,7 @@
     padding: 0 18px 16px;
 }
 .kw-call-confirm {
-    border: 1px solid #c7846544;
+    border: 1px solid color-mix(in srgb, var(--wb-warning) 35%, transparent);
     padding: 12px;
     margin-bottom: 20px;
 }

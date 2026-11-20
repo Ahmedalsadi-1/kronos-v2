@@ -101,9 +101,9 @@ it("activates the native tab only after successful routing and never dismisses a
         activate: (tabId: string, surface: string) => events.push(`${tabId}:${surface}`),
         dismiss: () => events.push("dismissed"),
     };
-    await handoffAccess(bridge, "credentials", context);
-    expect(events).toEqual(["routed", "tab1:credentials", "dismissed"]);
-    expect(bridge.command).toHaveBeenCalledWith("open", { surface: "credentials" });
+    await handoffAccess(bridge, "users", context);
+    expect(events).toEqual(["routed", "tab1:users", "dismissed"]);
+    expect(bridge.command).toHaveBeenCalledWith("open", { surface: "users" });
     const failed = { command: vi.fn().mockRejectedValue(new Error("runtime unavailable")) } as AccessBridge;
     events.length = 0;
     await expect(handoffAccess(failed, "users", context)).rejects.toThrow("runtime unavailable");

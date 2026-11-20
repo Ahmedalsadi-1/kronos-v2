@@ -5,7 +5,7 @@
     display: flex;
     flex-direction: column;
     font-size: 13px;
-    color: var(--main-text-color, #dedede);
+    color: var(--wb-text);
     container-type: inline-size;
 }
 .kw-routines button {
@@ -21,7 +21,7 @@
     font: inherit;
 }
 .kw-routines button:hover {
-    background: #8882;
+    background: var(--wb-hover);
 }
 .kw-routines button:disabled {
     opacity: 0.45;
@@ -30,7 +30,7 @@
 .kw-routines input:focus-visible,
 .kw-routines textarea:focus-visible,
 .kw-routines select:focus-visible {
-    outline: 2px solid var(--accent-color, #a496f9);
+    outline: 2px solid var(--wb-focus);
     outline-offset: 2px;
 }
 .kw-routine-header {
@@ -38,7 +38,7 @@
     align-items: center;
     gap: 12px;
     padding: 12px 16px;
-    border-bottom: 1px solid #8883;
+    border-bottom: 1px solid var(--wb-edge);
     flex-wrap: wrap;
 }
 .kw-routine-header h3 {
@@ -51,10 +51,10 @@
     gap: 3px;
 }
 .kw-routine-tabs button[aria-pressed="true"] {
-    background: #8882;
+    background: var(--wb-hover);
 }
 .kw-routine-tabs span {
-    color: #999;
+    color: var(--wb-muted);
     font-size: 11px;
 }
 .kw-routine-actions {
@@ -66,10 +66,10 @@
 .kw-routines input,
 .kw-routines textarea,
 .kw-routines select {
-    border: 1px solid #8883;
+    border: 1px solid var(--wb-edge);
     border-radius: 5px;
     padding: 7px 8px;
-    background: var(--main-bg-color, #171717);
+    background: var(--wb-bg);
     color: inherit;
     font: inherit;
     min-width: 0;
@@ -107,14 +107,14 @@
 .kw-routine-columns {
     position: sticky;
     top: -8px;
-    background: var(--main-bg-color, #171717);
-    color: #999;
+    background: var(--wb-bg);
+    color: var(--wb-muted);
     font-size: 11px;
     min-height: 32px;
     z-index: 1;
 }
 .kw-routine-group {
-    background: #8881;
+    background: var(--wb-fill);
     border-radius: 12px;
     padding: 6px 12px;
     font-size: 12px;
@@ -125,7 +125,7 @@
 }
 .kw-routine-group span {
     font-weight: 400;
-    color: #999;
+    color: var(--wb-muted);
 }
 .kw-routine-row {
     margin: 0 4px;
@@ -133,7 +133,7 @@
 }
 .kw-routine-row:hover,
 .kw-routine-row[data-selected="true"] {
-    background: #8881;
+    background: var(--wb-fill);
 }
 .kw-routine-row[data-enabled="false"] {
     opacity: 0.65;
@@ -152,7 +152,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: #aaa;
+    color: var(--wb-muted);
 }
 .kw-routine-name-cell {
     display: flex;
@@ -166,44 +166,45 @@
 .kw-routine-state {
     display: block;
     font-size: 11px;
-    color: #999;
+    color: var(--wb-muted);
     margin-top: 2px;
 }
 .kw-routine-state[data-state="running"] {
-    color: #b3a0ff;
+    color: var(--wb-accent);
 }
 .kw-routine-state[data-state="error"] {
-    color: #e09b9b;
+    color: var(--wb-danger);
 }
 .kw-routine-toggle {
     width: 28px !important;
     height: 16px;
     padding: 1px !important;
     border-radius: 10px !important;
-    background: #555 !important;
+    background: var(--wb-fill-strong) !important;
     border: 0 !important;
 }
 .kw-routine-toggle[aria-checked="true"] {
-    background: var(--accent-color, #9b8afb) !important;
+    background: var(--wb-accent) !important;
 }
 .kw-routine-toggle span {
     height: 12px;
     width: 12px;
     border-radius: 50%;
-    background: white;
+    background: var(--wb-text);
     display: block;
     transform: translateX(0);
 }
 .kw-routine-toggle[aria-checked="true"] span {
     transform: translateX(12px);
+    background: var(--wb-accent-contrast);
 }
 .kw-routine-empty {
     padding: 50px 28px;
-    color: #999;
+    color: var(--wb-muted);
 }
 .kw-routine-empty h4 {
     font-size: 14px;
-    color: #ddd;
+    color: var(--wb-text);
     margin: 0 0 8px;
 }
 .kw-routine-empty p {
@@ -213,7 +214,7 @@
 .kw-routine-detail {
     width: min(390px, 48%);
     flex-shrink: 0;
-    border-left: 1px solid #8883;
+    border-left: 1px solid var(--wb-edge);
     padding: 16px;
     overflow: auto;
 }
@@ -238,7 +239,7 @@
     flex-direction: column;
     gap: 6px;
     font-size: 12px;
-    color: #aaa;
+    color: var(--wb-muted);
 }
 .kw-routine-detail textarea {
     resize: vertical;
@@ -251,23 +252,23 @@
     flex-wrap: wrap;
 }
 .kw-routine-primary {
-    border-color: #8884 !important;
-    background: #8882 !important;
+    border-color: var(--wb-edge-strong) !important;
+    background: var(--wb-hover) !important;
 }
 .kw-routine-notice {
     padding: 10px 16px;
-    color: #aaa;
+    color: var(--wb-muted);
     font-size: 12px;
-    border-bottom: 1px solid #8882;
+    border-bottom: 1px solid var(--wb-hover);
 }
 .kw-routine-error {
-    color: #e0a1a1;
+    color: var(--wb-danger);
     padding: 10px 16px;
     font-size: 12px;
 }
 .kw-routine-history {
     margin-top: 24px;
-    border-top: 1px solid #8883;
+    border-top: 1px solid var(--wb-edge);
     padding-top: 14px;
 }
 .kw-routine-history h4 {
@@ -276,31 +277,31 @@
 }
 .kw-routine-run {
     padding: 10px 0;
-    border-bottom: 1px solid #8882;
+    border-bottom: 1px solid var(--wb-hover);
 }
 .kw-routine-run p {
     margin: 4px 0;
     font-size: 12px;
-    color: #aaa;
+    color: var(--wb-muted);
     white-space: pre-wrap;
 }
 .kw-routine-run time {
     font:
         10px ui-monospace,
         monospace;
-    color: #888;
+    color: var(--wb-muted);
 }
 .kw-routine-delete {
-    color: #e0a1a1 !important;
+    color: var(--wb-danger) !important;
 }
 .kw-routine-confirm {
     padding: 12px;
-    border: 1px solid #b8858540;
+    border: 1px solid color-mix(in srgb, var(--wb-warning) 35%, transparent);
     border-radius: 6px;
 }
 .kw-routine-confirm p {
     font-size: 12px;
-    color: #bbb;
+    color: var(--wb-muted);
 }
 @container (max-width:760px) {
     .kw-routine-grid {

@@ -46,6 +46,47 @@ it("rejects external, traversal and malformed API routes before transmitting cre
     expect(fetchMock).not.toHaveBeenCalled();
 });
 
+it("allows verified native credential CRUD/schema/test routes through the existing authenticated bridge", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ data: { id: "credential1" } }));
+    const requests = [
+        ["GET", "/types/credentials.json"],
+        ["GET", "/rest/credentials?includeScopes=true"],
+        ["GET", "/rest/credentials/credential1?includeData=true"],
+        ["POST", "/rest/credentials"],
+        ["PATCH", "/rest/credentials/credential1"],
+        ["DELETE", "/rest/credentials/credential1"],
+        ["POST", "/rest/credentials/test"],
+    ];
+    for (const [method, route] of requests) {
+        expect(await requestN8n(origin, { route, method })).toMatchObject({ status: 200 });
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(requests.length);
+    for (const [url, options] of fetchMock.mock.calls) {
+        expect(new URL(String(url)).origin).toBe(origin);
+        expect(options.headers).toMatchObject({ cookie: "fixture-cookie", "browser-id": "fixture-browser" });
+    }
+});
+
+it("rejects unsupported credential methods and namespace extensions before loading a session", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    for (const [method, route] of [
+        ["POST", "/types/credentials.json"],
+        ["GET", "/types/credentials.json/private"],
+        ["PUT", "/rest/credentials/credential1"],
+        ["DELETE", "/rest/credentials"],
+        ["GET", "/rest/credentials/test"],
+        ["GET", "/rest/credentials/credential1/export"],
+        ["POST", "/rest/credentials/credential1/share"],
+        ["GET", "/rest/credentials/credential1%2Fexport"],
+        ["POST", "/rest/oauth2-credential/auth"],
+        ["GET", "/rest/oauth2-credential/arbitrary"],
+    ]) {
+        await expect(requestN8n(origin, { route, method })).rejects.toThrow("Unsupported credential API");
+    }
+    expect(account.get).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+});
+
 it("preserves raw binary uploads and download content metadata", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
         new Response(new Uint8Array([2, 3]), {

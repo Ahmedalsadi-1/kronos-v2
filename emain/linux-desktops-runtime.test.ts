@@ -16,7 +16,7 @@ it("routes independent registered computers to provider plugins and persists con
     try {
         const file = join(dir, "plugins.json");
         const fleet = new LinuxDesktopFleetRuntime(file, factory);
-        expect((await fleet.list()).map((desktop) => desktop.provider)).toEqual(["cua-qemu", "openmaus-container"]);
+        expect((await fleet.list()).map((desktop) => desktop.provider)).toEqual(["openmaus-container", "cua-qemu"]);
         const state = await fleet.manage({ action: "create", provider: "openmaus-container", name: "Research" });
         const added = state.computers.find((computer) => computer.name === "Research");
         expect(added.id).toMatch(/^linux-container:/);

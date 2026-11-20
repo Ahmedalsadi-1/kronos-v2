@@ -11,6 +11,10 @@ precision mediump float;
 uniform vec2 resolution;
 uniform float time;
 uniform float dark;
+uniform float revealActive;
+uniform float revealFromDark;
+uniform vec2 revealOrigin;
+uniform float revealRadius;
 
 float surface(vec2 p) {
     p += 0.36 * vec2(sin(p.y * 1.5 + time * 0.21), cos(p.x * 1.1 - time * 0.17));
@@ -34,6 +38,12 @@ void main() {
     graphite += edge * 0.35;
     vec3 lavender = mix(vec3(0.25, 0.13, 0.53), vec3(0.77, 0.71, 0.91), silver);
     lavender += edge * vec3(0.23, 0.22, 0.25);
-    gl_FragColor = vec4(mix(lavender, graphite, dark), 1.0);
+    float palette = dark;
+    if (revealActive > 0.5) {
+        vec2 offset = (uv - revealOrigin) * vec2(resolution.x / resolution.y, 1.0);
+        float inside = 1.0 - smoothstep(revealRadius - 0.012, revealRadius + 0.012, length(offset));
+        palette = mix(revealFromDark, dark, inside);
+    }
+    gl_FragColor = vec4(mix(lavender, graphite, palette), 1.0);
 }
 `;

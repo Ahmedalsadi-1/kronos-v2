@@ -24,7 +24,7 @@ export function ComputersSettings() {
     const busyRef = useRef(false);
     const mounted = useRef(false);
     const [name, setName] = useState("");
-    const [provider, setProvider] = useState<ComputerProviderId>("cua-qemu");
+    const [provider, setProvider] = useState<ComputerProviderId>("openmaus-container");
     const enabledProviders = state.plugins.filter((plugin) => plugin.enabled);
     const selectedProvider = enabledProviders.find((plugin) => plugin.id === provider)?.id ?? enabledProviders[0]?.id;
     const refresh = useCallback(async () => {
@@ -101,8 +101,8 @@ export function ComputersSettings() {
     return (
         <SettingsContent>
             <p className="mb-6 max-w-xl text-sm leading-6 text-muted-foreground">
-                Manage isolated computers for your work and your agents. Each computer has its own workspace files and
-                browser profile.
+                Launch isolated computers on your own Mac using Docker Desktop. Each computer has its own local files
+                and browser profile. Computers run on this device, never on the KronOS publisher’s servers.
             </p>
             <div className="mb-7 flex flex-wrap items-center gap-3 border-y border-border py-3 text-xs text-muted-foreground">
                 <span>{state.computers.length} configured</span>
@@ -371,8 +371,8 @@ export function ComputersSettings() {
                 />
             </SettingsSection>
             <p className="text-xs leading-5 text-muted-foreground">
-                Container computers need a running Docker, Podman, or Apple Container service. Ubuntu VMs require QEMU
-                on Apple Silicon. Agent computer control runs through the KronOS sandbox boundary.
+                On macOS, container computers need a running Docker Desktop or Apple Container service. Ubuntu VMs
+                require QEMU on Apple Silicon. Agent computer control runs through the KronOS sandbox boundary.
             </p>
         </SettingsContent>
     );

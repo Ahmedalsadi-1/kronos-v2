@@ -71,8 +71,6 @@ export const CODEX_ACP_BRIDGE_VERSION = "0.9.5";
 export const CODEX_ACP_NPX_PACKAGE = `npx @zed-industries/codex-acp@${CODEX_ACP_BRIDGE_VERSION}`;
 export const CODEBUDDY_ACP_BRIDGE_VERSION = "2.73.0";
 export const CODEBUDDY_ACP_NPX_PACKAGE = `npx @tencent-ai/codebuddy-code@${CODEBUDDY_ACP_BRIDGE_VERSION}`;
-export const KRONOSCODE_DEVELOPMENT_FALLBACK_BIN =
-    "/Users/albsheralsadi/kronterm/kronoscoder/packages/kronoscode/bin/kronoscode";
 
 /**
  * All known ACP backend configurations.
@@ -310,7 +308,6 @@ export const ACP_BACKENDS_ALL: Record<string, AcpBackendConfig> = {
         id: "kronoscode",
         name: "KronosCode",
         cliCommand: "kronoscode",
-        defaultCliPath: KRONOSCODE_DEVELOPMENT_FALLBACK_BIN,
         preferDefaultCliPath: true,
         authRequired: false,
         enabled: true,

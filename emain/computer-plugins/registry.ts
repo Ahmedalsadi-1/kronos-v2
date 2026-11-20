@@ -27,15 +27,15 @@ const Providers = [
     },
     {
         id: "openmaus-container" as const,
-        name: "OpenMausBot local computers",
-        description: "Docker, Podman or Apple Container · Cua 0.37 · 2 CPU · 4 GB · persistent files and live desktop",
+        name: "Local Docker computers",
+        description: "Local containers · Docker Desktop or Apple Container on Mac · Cua 0.37 · 2 CPU · 4 GB",
     },
 ];
 
 export class ComputerPluginRegistry {
     private configs: ComputerInstanceConfig[] = [
+        { id: "linux-container:primary", name: "Your local computer", provider: "openmaus-container", slot: 1 },
         { id: "linux-vm:ubuntu", name: "KronOS Linux", provider: "cua-qemu", slot: 0 },
-        { id: "linux-container:primary", name: "Local computer", provider: "openmaus-container", slot: 1 },
     ];
     private enabled: ComputerProviderId[] = ["cua-qemu", "openmaus-container"];
     private runtimes = new Map<string, ComputerProviderRuntime>();

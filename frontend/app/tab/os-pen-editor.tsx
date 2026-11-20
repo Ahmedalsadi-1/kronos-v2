@@ -1,3 +1,6 @@
+import { notifyError } from "@hermes/store/notifications";
+import { useWindowFrame } from "./os-window-frame-settings";
+import { useEditorWindowFrame } from "./os-window-frame";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -48,6 +51,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { createPortal } from "react-dom";
 import { captureBrowserTab } from "./browser-tab-preview";
 import { KronOSV2AgentFollowPauseEvent } from "./os-kronos-v2-agent-pointer-event";
+import { transitionOSPanels } from "./os-panel-motion";
 import { describePenWorker, OSPenActivityPreview, type PenActivityRun } from "./os-pen-activity-preview";
 import { preparePenAgentPrompt, readPenRunSettings } from "./os-pen-agent-prompt";
 import { penComposerAttachments } from "./os-pen-attachments";
@@ -56,6 +60,7 @@ import type { PenChatDockTab, PenMobileSelection } from "./os-pen-chat-dock-mode
 import { makePenFrameClient, registerPenEditor } from "./os-pen-editor-bridge";
 import "./os-pen-editor.css";
 import { penDownload } from "./os-pen-export";
+import { collectPenSources, type PenSource } from "./os-pen-sources";
 import { makePenSurfaceOccluders, penSurfaceCornerRadius } from "./os-pen-surface-occlusion";
 import { penToolOutput } from "./os-pen-tool-output";
 import { penVoiceSynthesizer } from "./os-pen-voice";
@@ -133,6 +138,32 @@ export function OSPenEditor({
 }) {
     const appearance = useSystemAppearance();
     const [activityRuns, setActivityRuns] = useState(new Map<string, PenActivityRun>());
+    const [sourcesByConversation, setSourcesByConversation] = useState(new Map<string, PenSource[]>());
+    const rememberSources = useCallback(
+        (conversationId: string, messages: Parameters<typeof collectPenSources>[0], append = false) => {
+            if (!conversationId) return;
+            const sources = collectPenSources(messages);
+            setSourcesByConversation((previous) => {
+                const merged = append
+                    ? [
+                          ...new Map(
+                              [...(previous.get(conversationId) ?? []), ...sources].map((source) => [
+                                  source.url,
+                                  source,
+                              ])
+                          ).values(),
+                      ].slice(-40)
+                    : sources;
+                if (JSON.stringify(previous.get(conversationId)) === JSON.stringify(merged)) return previous;
+                const next = new Map(previous);
+                next.delete(conversationId);
+                next.set(conversationId, merged);
+                if (next.size > 20) next.delete(next.keys().next().value);
+                return next;
+            });
+        },
+        []
+    );
     const workerSessions = useRef(new Map<string, string>()).current;
     const [taskGroups, setTaskGroups] = useState<PenTaskGroup[]>([]);
     const dockTabsRef = useRef(chatDockTabs);
@@ -153,7 +184,10 @@ export function OSPenEditor({
     const cameraSyncRef = useRef<ReturnType<typeof makePenCameraSync>>(null);
     const widgetSyncRef = useRef<ReturnType<typeof makePenWidgetSync>>(null);
     const lastSurfaceChange = useRef(0);
+    const toolFrame = useWindowFrame();
     const current = useRef({
+        toolFrame,
+        onFullChat,
         camera,
         visible,
         onCamera,
@@ -173,6 +207,8 @@ export function OSPenEditor({
         onIslandControlsSlot,
     });
     current.current = {
+        toolFrame,
+        onFullChat,
         camera,
         visible,
         onCamera,
@@ -349,6 +385,7 @@ export function OSPenEditor({
                 const runtimeId = await delegate.resumeTile(sessionId);
                 const state = $sessionStates.get()[runtimeId];
                 if (!state) throw new Error("Could not load the Hermes conversation.");
+                rememberSources(conversationId || `hermes:${sessionId}`, state.messages);
                 const messages = state.messages.flatMap((message): object[] => {
                     if (message.hidden) return [];
                     return message.parts.flatMap((part, index): object[] => {
@@ -515,8 +552,13 @@ export function OSPenEditor({
             }
         };
         const syncInspector = () => {
-            if (connected && current.current.visible)
-                void client.request("set_workspace_inspector", { open: $krontermInspectorOpen.get() }).catch(() => {});
+            if (!connected || !current.current.visible) return;
+            const open = $krontermInspectorOpen.get();
+            const editorDocument =
+                frameRef.current?.contentDocument?.querySelector<HTMLIFrameElement>("#pen-editor")?.contentDocument;
+            void transitionOSPanels(editorDocument, () => client.request("set_workspace_inspector", { open })).catch(
+                () => {}
+            );
         };
         const offInspector = $krontermInspectorOpen.listen(syncInspector);
         const resetFileScope = () => {
@@ -737,7 +779,7 @@ export function OSPenEditor({
             if (current.current.visible && type === "history-cron-open") {
                 const { jobId } = event.data;
                 if ($cronJobs.get().some(({ id }) => id === jobId))
-                    window.dispatchEvent(new CustomEvent(PenHistoryToolEvent, { detail: { tool: "cron", jobId } }));
+                    window.dispatchEvent(new CustomEvent(PenHistoryToolEvent, { detail: { tool: "cron", jobId, frame: current.current.toolFrame } }));
             }
             if (current.current.visible && type === "history-telegram-open") {
                 const { sessionId, requestId } = event.data;
@@ -749,8 +791,28 @@ export function OSPenEditor({
                         async () => sessionId
                     );
             }
-            if (type === "history-tool-open" && current.current.visible && typeof event.data.tool === "string")
-                window.dispatchEvent(new CustomEvent(PenHistoryToolEvent, { detail: event.data.tool }));
+            if (type === "history-tool-open" && current.current.visible && typeof event.data.tool === "string") {
+                const tool = event.data.tool;
+                void (async () => {
+                    if (tool === "workflows") {
+                        await client.request("show_canvas");
+                        current.current.onFullChat?.(false);
+                        current.current.onPresentation?.(false);
+                        $workflowSidebarMode.set("workflows");
+                        setSidebarOpen(true);
+                        window.dispatchEvent(new CustomEvent("kronterm:workflow-prepare", { detail: { tabId } }));
+                        await runN8nWorkspaceCommand("open", { surface: "canvas" });
+                        window.dispatchEvent(new CustomEvent("kronterm:workflow-open", { detail: { tabId, surface: "canvas" } }));
+                        return;
+                    }
+                    current.current.onPresentation?.(false);
+                    current.current.onFullChat?.(true);
+                    await client.request("show_full_chat");
+                    window.dispatchEvent(new CustomEvent(PenHistoryToolEvent, {
+                        detail: { tool, frame: current.current.toolFrame },
+                    }));
+                })().catch((error) => notifyError(error, "Could not open this workspace tool."));
+            }
             if (type === "workspace-navigation" && current.current.visible) {
                 const { mode } = event.data;
                 if (mode === "sessions" || mode === "workflows" || mode === "comfy" || mode === "design") {
@@ -1176,6 +1238,7 @@ export function OSPenEditor({
                     const user = messages.findIndex((message) => message.id === userId);
                     if (user < 0) return;
                     sessionId = runtimeId;
+                    rememberSources(conversationId, messages);
                     if (typeof conversationId === "string" && workerSessions.get(conversationId) !== runtimeId) {
                         workerSessions.set(conversationId, runtimeId);
                         if (workerSessions.size > 20) workerSessions.delete(workerSessions.keys().next().value);
@@ -1455,7 +1518,9 @@ export function OSPenEditor({
                         (selection?.platform === "iphone" ||
                             (/\biPhone simulator\b/i.test(prompt) && /\b(start|launch|boot|open)\b/i.test(prompt)))
                     ) {
-                        const result = await getApi().resolveIPhonePreviewTarget();
+                        const result = await getApi().resolveIPhonePreviewTarget(
+                            selection?.platform === "iphone" ? selection.targetId : undefined
+                        );
                         if (controller.signal.aborted) return;
                         selection = {
                             platform: "iphone",
@@ -1564,6 +1629,25 @@ export function OSPenEditor({
                         if (id !== requestId || controller.signal.aborted) return;
                         if (typeof delta !== "string") {
                             reply({ done: false, tool: delta });
+                            if (delta.done && !delta.failed)
+                                rememberSources(
+                                    conversationId,
+                                    [
+                                        {
+                                            role: "assistant",
+                                            parts: [
+                                                {
+                                                    type: "tool-call",
+                                                    toolCallId: delta.id,
+                                                    toolName: delta.name,
+                                                    args: {},
+                                                    result: delta.output,
+                                                },
+                                            ],
+                                        },
+                                    ],
+                                    true
+                                );
                             return;
                         }
                         const start = !output;
@@ -1598,6 +1682,11 @@ export function OSPenEditor({
                             return submit();
                         }
                         if (!output.trim()) throw new Error("The model returned an empty reply.");
+                        rememberSources(
+                            conversationId,
+                            [{ role: "assistant", parts: [{ type: "text", text: output }] }],
+                            true
+                        );
                         experimentTurns.set(
                             historyKey,
                             [...messages, { role: "assistant" as const, content: output.slice(0, 4000) }].slice(-8)
@@ -1760,6 +1849,10 @@ export function OSPenEditor({
     useEffect(() => {
         if (status !== "ready") return;
         const styles = getComputedStyle(frameRef.current);
+        const editorDocument =
+            frameRef.current?.contentDocument?.querySelector<HTMLIFrameElement>("#pen-editor")?.contentDocument;
+        if (appearance.reducedMotion) editorDocument?.documentElement.setAttribute("data-reduced-motion", "true");
+        else editorDocument?.documentElement.removeAttribute("data-reduced-motion");
         void clientRef.current
             ?.request("set_theme", {
                 theme: appearance.colorScheme,
@@ -1943,6 +2036,8 @@ export function OSPenEditor({
             ? frameRef.current?.contentDocument?.querySelector<HTMLIFrameElement>("#pen-editor")?.contentDocument
             : null;
 
+    const windowFrame = useEditorWindowFrame(editorDocument);
+
     const [chatImage, setChatImage] = useState<{
         url: string;
         filename: string;
@@ -2001,6 +2096,8 @@ export function OSPenEditor({
     return (
         <section
             className="os-pen-editor"
+            data-integrated-frame={windowFrame.enabled || undefined}
+            style={windowFrame.style}
             hidden={!visible && camera != null}
             inert={!visible}
             data-pen-inactive={!visible && camera == null ? "" : undefined}
@@ -2038,6 +2135,7 @@ export function OSPenEditor({
                 <Suspense fallback={null}>
                     <OSPenChatDock
                         workspaceId={tabId}
+                        sources={sourcesByConversation}
                         editorDocument={editorDocument}
                         visible={visible}
                         tabs={chatDockTabs ?? []}

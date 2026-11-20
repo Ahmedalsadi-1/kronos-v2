@@ -241,6 +241,10 @@ type SettingsType struct {
 	WindowOpacity                       *float64 `json:"window:opacity,omitempty"`
 	WindowBgColor                       string   `json:"window:bgcolor,omitempty"`
 	WindowWallpaper                     string   `json:"window:wallpaper,omitempty"`
+	WindowFrameEnabled                  *bool    `json:"window:frameenabled,omitempty"`
+	WindowFrameOpacity                  *float64 `json:"window:frameopacity,omitempty"`
+	WindowFrameInset                    *float64 `json:"window:frameinset,omitempty"`
+	WindowFrameTransparency             *bool    `json:"window:frametransparency,omitempty"`
 	WindowSurfaceOpacity                *float64 `json:"window:surfaceopacity,omitempty"`
 	WindowReducedMotion                 bool     `json:"window:reducedmotion,omitempty"`
 	WindowTileGapSize                   *int64   `json:"window:tilegapsize,omitempty"`

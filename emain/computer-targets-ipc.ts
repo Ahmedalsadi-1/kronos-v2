@@ -48,7 +48,10 @@ export function registerComputerTargetsIpc(): void {
             }
         });
     handle("computer-targets:list", () => runtime.list());
-    handle("computer-targets:iphone-preview", () => ensureIPhonePreview());
+    handle("computer-targets:iphone-preview", (targetId) => {
+        if (targetId != null && typeof targetId !== "string") throw new Error("Invalid iPhone simulator ID.");
+        return ensureIPhonePreview(targetId as string);
+    });
     handle("computer-targets:action", (input) => runtime.perform(input));
     handle("computer-targets:pick", (input) => runtime.pickElement(input));
     handle("computer-targets:takeover", (input) => runtime.takeOver(input));

@@ -129,11 +129,15 @@ export function MachineLauncherButton({
                     </DropdownMenuTrigger>
                 </Tip>
                 <DropdownMenuContent align="end" className="w-80">
-                    <DropdownMenuLabel>Sandbox computer</DropdownMenuLabel>
+                    <DropdownMenuLabel>Your local computers</DropdownMenuLabel>
                     <p className="px-2 pb-2 text-xs text-(--ui-text-tertiary)">
-                        Sandbox uses the selected VM. Hybrid also enables this workspace’s widget, terminal, file and
-                        browser tools.
+                        Docker computers run on your own device. Sandbox uses the selected computer; Hybrid also enables
+                        this workspace’s widget, terminal, file and browser tools.
                     </p>
+                    <DropdownMenuItem onSelect={() => navigate("/settings?tab=computers")}>
+                        <Codicon name="add" />
+                        Set up your local Docker computer…
+                    </DropdownMenuItem>
                     {storedId && !access.separateChat && (
                         <DropdownMenuCheckboxItem
                             checked={separateChat}

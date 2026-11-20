@@ -8,17 +8,19 @@ import { mkdir } from "node:fs/promises";
 import path from "path";
 import { sprintf } from "sprintf-js";
 import * as services from "../frontend/app/store/services";
-import { CurrentOnboardingVersion } from "../frontend/types/onboarding-version";
 import { initElectronWshrpc, shutdownWshrpc } from "../frontend/app/store/wshrpcutil-base";
+import { CurrentOnboardingVersion } from "../frontend/types/onboarding-version";
 import { fireAndForget } from "../frontend/util/util";
 import { stopAllAgentManagers } from "./acp";
 import { AuthKey, configureAuthKeyRequestInjection } from "./authkey";
 import { installBackgroundLaunchPolicy } from "./background-launch";
+import { installBrowserElementTool } from "./browser-element-tool";
 import { browserBookmarksDirectory, restoreBrowserExtensions } from "./browser/browser-migration";
 import { watchBrowserSession } from "./browser/browser-site-settings";
 import { registerPrivateBrowserPartition } from "./browser/browser-sessions";
-import { installBrowserElementTool } from "./browser-element-tool";
 import { ensureKronRender, stopKronRender } from "./comfyui-runtime";
+import { initializeComputerAccessPersistence } from "./computer-access-policy";
+import { recordDiagnostic } from "./diagnostics";
 import {
     getActivityState,
     getAndClearTermCommandsDurable,
@@ -66,17 +68,16 @@ import {
     WaveBrowserWindow,
 } from "./emain-window";
 import { ElectronWshClient, initElectronWshClient } from "./emain-wsh";
+import { KronosSetupCompletedKey, needsKronosSetup } from "./first-run-policy";
 import { HermesRuntime } from "./hermes-runtime";
-import { KronosCodeRuntime } from "./kronoscode-runtime";
-import { openKronosSignIn, waitForKronosStartupSignIn } from "./kronos-signin";
 import { isKronosAccountConfigured } from "./kronos-auth";
+import { openKronosSignIn, waitForKronosStartupSignIn } from "./kronos-signin";
+import { KronosCodeRuntime } from "./kronoscode-runtime";
 import { getLaunchSettings } from "./launchsettings";
-import { focusStartupOnboarding, runStartupOnboarding } from "./startup-onboarding";
 import { ensureKronosSkillDirectory } from "./shared-skill-roots";
+import { focusStartupOnboarding, runStartupOnboarding } from "./startup-onboarding";
 import { configureAutoUpdater, updater } from "./updater";
 import { activateExistingWorkspace } from "./workspace-activation";
-import { initializeComputerAccessPersistence } from "./computer-access-policy";
-import { recordDiagnostic } from "./diagnostics";
 
 const electronApp = electron.app;
 installBackgroundLaunchPolicy();
@@ -539,13 +540,6 @@ async function appMain() {
         console.log("error initializing wshrpc", e);
     }
     const fullConfig = await RpcApi.GetFullConfigCommand(ElectronWshClient);
-    fireAndForget(async () => {
-        try {
-            await HermesRuntime.ensure();
-        } catch (error) {
-            console.log("background agent startup failed", error);
-        }
-    });
     checkIfRunningUnderARM64Translation(fullConfig);
     if (fullConfig?.settings?.["app:confirmquit"] != null) {
         confirmQuit = fullConfig.settings["app:confirmquit"];
@@ -556,14 +550,17 @@ async function appMain() {
     if (startupPreviewRoot) {
         try {
             const clientData = await services.ClientService.GetClientData();
-            if (!clientData.tosagreed) {
+            if (needsKronosSetup(clientData)) {
                 const finished = await runStartupOnboarding(startupPreviewRoot, async (parent) => {
                     await waitForKronosStartupSignIn(parent);
+                    await services.ClientService.AgreeTos();
                     await RpcApi.SetMetaCommand(ElectronWshClient, {
                         oref: "client:" + clientData.oid,
-                        meta: { "onboarding:lastversion": CurrentOnboardingVersion },
+                        meta: {
+                            "onboarding:lastversion": CurrentOnboardingVersion,
+                            [KronosSetupCompletedKey]: true,
+                        },
                     });
-                    await services.ClientService.AgreeTos();
                 });
                 if (!finished) {
                     electronApp.quit();
@@ -572,7 +569,10 @@ async function appMain() {
             }
         } catch (error) {
             recordDiagnostic("main", error);
-            electron.dialog.showErrorBox("KronOS setup could not open", "Check the local onboarding files and restart KronOS.");
+            electron.dialog.showErrorBox(
+                "KronOS setup could not open",
+                "Check the local onboarding files and restart KronOS."
+            );
             electronApp.quit();
             return;
         }
@@ -582,6 +582,13 @@ async function appMain() {
         if (!clientData.tosagreed) await waitForKronosStartupSignIn();
     }
     startupWorkspaceReleased = true;
+    fireAndForget(async () => {
+        try {
+            await HermesRuntime.ensure();
+        } catch (error) {
+            console.log("background agent startup failed", error);
+        }
+    });
     ensureHotSpareTab(fullConfig);
     await relaunchBrowserWindows(fullConfig);
     if (process.env.KRONOS_TEST_SIGN_IN === "1") {

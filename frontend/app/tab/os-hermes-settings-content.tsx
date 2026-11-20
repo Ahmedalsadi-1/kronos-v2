@@ -3,6 +3,7 @@ import {
     DesktopSettingsSections,
     isDesktopSettingsSection,
 } from "@/app/view/hermes/desktop-settings-sections";
+import { WindowFrameSettings } from "./os-window-frame-settings";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -22,8 +23,8 @@ import { queryClient } from "@hermes/lib/query-client";
 import "@hermes/styles.css";
 import { ThemeProvider } from "@hermes/themes/context";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
-import { MemoryRouter } from "react-router";
+import { useEffect, useMemo, useRef } from "react";
+import { MemoryRouter, useNavigate } from "react-router";
 import { requestPenEditor } from "./os-pen-editor-bridge";
 import { OSWorkspaceControls } from "./os-system-centers";
 
@@ -36,10 +37,12 @@ export function HermesSettingsContent({
     tabId,
     onClose,
     initialSection,
+    profileRequest = 0,
 }: {
     tabId: string;
     onClose: () => void;
     initialSection?: string;
+    profileRequest?: number;
 }) {
     const { ready, error, retry } = useHermesConnection(tabId);
     useEffect(() => installHermesDesktopShim(), []);
@@ -47,13 +50,19 @@ export function HermesSettingsContent({
         const request = (method: "get_settings" | "set_settings", params?: Record<string, unknown>) =>
             requestPenEditor(tabId, method, params);
         return {
-            sections: [...DesktopSettingsSections, { id: "visual", label: "Desktop controls" }],
+            sections: [
+                ...DesktopSettingsSections,
+                { id: "visual", label: "Desktop controls" },
+            ],
             renderSection: (sectionId: string) =>
-                isDesktopSettingsSection(sectionId) ? (
+                sectionId === "frame" ? (
+                    <WindowFrameSettings />
+                ) : isDesktopSettingsSection(sectionId) ? (
                     <DesktopSettingsSection sectionId={sectionId} canvasRequest={request} />
                 ) : (
                     <OSWorkspaceControls />
                 ),
+            renderWindowFrame: () => <WindowFrameSettings />,
             renderAppearance: () => <WorkspaceWallpaperSettings />,
         };
     }, [tabId]);
@@ -71,6 +80,7 @@ export function HermesSettingsContent({
                                         : "/settings",
                                 ]}
                             >
+                                <ProfileSettingsNavigation request={profileRequest} />
                                 <SettingsView
                                     connectionStatus={!ready && <HermesConnectionState error={error} retry={retry} />}
                                     embedded
@@ -85,4 +95,15 @@ export function HermesSettingsContent({
             </I18nProvider>
         </QueryClientProvider>
     );
+}
+
+function ProfileSettingsNavigation({ request }: { request: number }) {
+    const navigate = useNavigate();
+    const handledRequest = useRef(0);
+    useEffect(() => {
+        if (request <= handledRequest.current) return;
+        handledRequest.current = request;
+        navigate("/settings?tab=kronterm:user", { replace: true });
+    }, [request, navigate]);
+    return null;
 }

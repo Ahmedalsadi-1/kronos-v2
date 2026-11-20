@@ -1,8 +1,7 @@
+import { useWindowFrame } from "./os-window-frame-settings";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import ExpandedLogo from "@/app/asset/logo-expanded.svg?url";
-import CompactLogo from "@/app/asset/logo.svg?url";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { BrowserPinnedPages } from "@/app/view/webview/browser-library-menu";
@@ -22,7 +21,9 @@ import {
     X,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
+import { KronosMarkStyles, KronosSidebarMark, setKronosMarkOrigin } from "./os-kronos-mark";
+import { transitionOSPanels } from "./os-panel-motion";
 import type { PenChatDockTab } from "./os-pen-chat-dock-model";
 import workspaceStyles from "./os-pen-workspace-chrome.css?inline";
 import { OSWebDownloads } from "./os-web-navbar";
@@ -72,6 +73,7 @@ export function OSPenWorkspaceChrome({
     onSidebarWidth: (width: number) => void;
     onBrowserToolbarTarget: (element: HTMLDivElement | null) => void;
 }) {
+    const windowFrame = useWindowFrame();
     const root = editorDocument.documentElement;
     const view = editorDocument.defaultView;
     const [slots, setSlots] = useState<Slots>({});
@@ -147,7 +149,7 @@ export function OSPenWorkspaceChrome({
             view?.navigator.platform.startsWith("Mac") ? "72px" : "0px"
         );
         const style = editorDocument.createElement("style");
-        style.textContent = workspaceStyles;
+        style.textContent = workspaceStyles + KronosMarkStyles;
         editorDocument.head.append(style);
         const title = editorDocument.createElement("span");
         title.dataset.kronosSidebarToggle = "";
@@ -250,7 +252,7 @@ export function OSPenWorkspaceChrome({
     }, [editorDocument, root, sidebarOpen, slots.title, slots.titlebar, view]);
 
     useLayoutEffect(() => {
-        if (!sidebarOpen || !slots.footer) return;
+        if (windowFrame.enabled || !sidebarOpen || !slots.footer) return;
         const titlebar = editorDocument.querySelector<HTMLElement>("[data-titlebar-right]");
         if (!titlebar) return;
         const anchor = editorDocument.createComment("Workspace titlebar");
@@ -259,7 +261,7 @@ export function OSPenWorkspaceChrome({
         return () => {
             anchor.replaceWith(titlebar);
         };
-    }, [editorDocument, sidebarOpen, slots.footer]);
+    }, [editorDocument, sidebarOpen, slots.footer, windowFrame.enabled]);
 
     useLayoutEffect(() => {
         root.toggleAttribute("data-kronos-floating-chat", visible && floating);
@@ -379,7 +381,13 @@ export function OSPenWorkspaceChrome({
             current = false;
         };
     }, []);
-    const toggleSidebar = () => view?.dispatchEvent(new Event("kronos:toggle-sidebar"));
+    const toggleSidebar = () => {
+        void transitionOSPanels(editorDocument, () => {
+            flushSync(() => {
+                view?.dispatchEvent(new Event("kronos:toggle-sidebar"));
+            });
+        });
+    };
     return (
         <>
             {visible &&
@@ -389,15 +397,12 @@ export function OSPenWorkspaceChrome({
                         type="button"
                         aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
                         aria-expanded={sidebarOpen}
-                        onClick={toggleSidebar}
+                        onClick={(event) => {
+                            setKronosMarkOrigin(event, !sidebarOpen);
+                            toggleSidebar();
+                        }}
                     >
-                        <img
-                            src={sidebarOpen ? ExpandedLogo : CompactLogo}
-                            alt=""
-                            width={sidebarOpen ? 58 : 20}
-                            height={20}
-                            draggable={false}
-                        />
+                        <KronosSidebarMark expanded={sidebarOpen} />
                     </button>,
                     slots.title
                 )}

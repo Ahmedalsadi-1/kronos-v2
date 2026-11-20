@@ -66,8 +66,12 @@
 }
 
 .pen-activity-thumbnail img {
-    aspect-ratio: 2.2;
+    aspect-ratio: 1.8;
     object-fit: cover;
+}
+
+.pen-activity-thumbnail .pen-activity-empty {
+    aspect-ratio: 1.8;
 }
 
 .pen-activity-media img {

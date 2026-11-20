@@ -16,7 +16,8 @@ describe("native settings destinations", () => {
     it("exposes supported desktop sections directly and selects the registered native route", () => {
         const select = vi.fn();
         const entries = makeNativeSettingsNavigation(Sections, "kronterm:canvas", select);
-        expect(entries).toHaveLength(Sections.length);
+        expect(entries).toHaveLength(Sections.length - 1);
+        expect(entries.some((entry) => entry.id === "kronterm:theme")).toBe(false);
         expect(entries.find((entry) => entry.active)?.label).toBe("KronCanvas");
         entries.find((entry) => entry.id === "kronterm:browser-sessions").onSelect();
         expect(select).toHaveBeenCalledWith("kronterm:browser-sessions");

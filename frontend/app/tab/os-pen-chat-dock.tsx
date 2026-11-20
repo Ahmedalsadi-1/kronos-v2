@@ -1,3 +1,4 @@
+import { useWindowFrame } from "./os-window-frame-settings";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -59,6 +60,7 @@ import { BrowserTabPreview } from "./browser-tab-preview";
 import { ChatBrowserTab } from "./chat-browser-tab";
 import { nativeStartCanvasChat, nativeStartComposer, nativeStartTool } from "./os-chat-start-native";
 import { OSChatStartPage } from "./os-chat-start-page";
+import { transitionOSPanels } from "./os-panel-motion";
 import { OSPenBrowserToolbar } from "./os-pen-browser-toolbar";
 import {
     PenChatDockMeta,
@@ -68,6 +70,8 @@ import {
 } from "./os-pen-chat-dock-model";
 import "./os-pen-chat-dock.css";
 import { OSPenFiles } from "./os-pen-files";
+import { OSPenSourceLinks } from "./os-pen-source-links";
+import type { PenSource } from "./os-pen-sources";
 import { OSPenWorkspaceChrome } from "./os-pen-workspace-chrome";
 import { PenTaskGroupMenu } from "./pen-task-group-menu";
 import type { PenTaskGroup } from "./pen-task-history";
@@ -131,7 +135,9 @@ function DockBlock({
         const connect = async () => {
             let target: ComputerTarget;
             if (platform === "iphone") {
-                const result = await getApi().resolveIPhonePreviewTarget();
+                const requestedId =
+                    new URL(tab.url || "http://localhost:3200/").searchParams.get("device") || undefined;
+                const result = await getApi().resolveIPhonePreviewTarget(requestedId);
                 if (result.success === false) throw new Error(result.error.message);
                 target = result.data;
             } else {
@@ -144,9 +150,9 @@ function DockBlock({
             if (cancelled) return;
             const url =
                 platform === "iphone"
-                    ? "http://localhost:3200/"
+                    ? `http://localhost:3200/?device=${encodeURIComponent(target.id)}`
                     : `http://127.0.0.1:3201/?target=${encodeURIComponent(target.id)}`;
-            if (tab.app !== "browser") {
+            if (tab.url !== url) {
                 await RpcApi.SetMetaCommand(TabRpcClient, { oref: `block:${tab.id}`, meta: { view: "web", url } });
             }
             if (cancelled) return;
@@ -163,7 +169,7 @@ function DockBlock({
         return () => {
             cancelled = true;
         };
-    }, [active, needsTarget, platform, tab.app, tab.id, reportDevice]);
+    }, [active, needsTarget, platform, tab.app, tab.id, tab.url, reportDevice]);
     if (!active && !visited && tab.app !== "browser") return null;
     const content = (
         <div className="relative min-h-0 flex-1">
@@ -199,8 +205,29 @@ function DockBlock({
                 <OSPenFiles id={tab.id} root={cwd || "~"} path={tab.path}>
                     {content}
                 </OSPenFiles>
-            ) : needsTarget && !deviceReady ? (
+            ) : needsTarget && !deviceReady && !deviceError ? (
                 <p role="status">{deviceError || "Starting device preview…"}</p>
+            ) : needsTarget && !deviceReady ? (
+                <button
+                    type="button"
+                    className="cursor-pointer"
+                    onClick={() => {
+                        void RpcApi.SetMetaCommand(TabRpcClient, {
+                            oref: `block:${tab.id}`,
+                            meta: {
+                                view: "web",
+                                url: platform === "iphone" ? "http://localhost:3200/" : "http://127.0.0.1:3201/",
+                            },
+                        })
+                            .then(() => {
+                                setDeviceError("");
+                                setDeviceReady(true);
+                            })
+                            .catch(() => {});
+                    }}
+                >
+                    Open device picker
+                </button>
             ) : (
                 content
             )}
@@ -215,6 +242,7 @@ export function OSPenChatDock({
     tabs,
     focusRequest,
     workingTabIds = [],
+    sources = new Map<string, PenSource[]>(),
     taskGroups = [],
     onActiveTab,
     onFullChat,
@@ -228,6 +256,7 @@ export function OSPenChatDock({
     tabs: PenChatDockTab[];
     focusRequest?: { id: string; background?: boolean };
     workingTabIds?: string[];
+    sources?: ReadonlyMap<string, PenSource[]>;
     taskGroups?: PenTaskGroup[];
     onActiveTab?: (id: string | undefined) => void;
     onFullChat: (active: boolean) => void;
@@ -264,7 +293,8 @@ export function OSPenChatDock({
     const resizeBounds = useRef<DOMRect>(null);
     const tabRequest = useRef(0);
     const [top, setTop] = useState(48);
-    const contentTop = sidebarWidth > 0 ? 0 : top;
+    const windowFrame = useWindowFrame();
+    const contentTop = windowFrame.enabled ? 52 : sidebarWidth > 0 ? 0 : top;
     const [open, setOpen] = useState(false);
     const [reviewsOpen, setReviewsOpen] = useState(false);
     const [active, setActive] = useState("new");
@@ -676,9 +706,11 @@ export function OSPenChatDock({
     }, [cwd, selected]);
 
     const togglePanel = () => {
-        setReviewsOpen(false);
-        if (open) setExpanded(false);
-        setOpen(!open);
+        void transitionOSPanels(editorDocument, () => {
+            setReviewsOpen(false);
+            if (open) setExpanded(false);
+            setOpen((previous) => !previous);
+        }).catch(() => {});
     };
     const showChanges = () => {
         setReviewsOpen(false);
@@ -997,16 +1029,22 @@ export function OSPenChatDock({
                 }}
                 onOpenBrowser={(url) => void launch("browser", url)}
                 onRegular={() => {
-                    setExpanded(false);
-                    setOpen(false);
+                    void transitionOSPanels(editorDocument, () => {
+                        setExpanded(false);
+                        setOpen(false);
+                    }).catch(() => {});
                 }}
                 onMedia={() => {
-                    setExpanded(false);
-                    setOpen(true);
+                    void transitionOSPanels(editorDocument, () => {
+                        setExpanded(false);
+                        setOpen(true);
+                    }).catch(() => {});
                 }}
                 onFloating={() => {
-                    setExpanded(true);
-                    setOpen(true);
+                    void transitionOSPanels(editorDocument, () => {
+                        setExpanded(true);
+                        setOpen(true);
+                    }).catch(() => {});
                 }}
             />
             {visible &&
@@ -1087,6 +1125,14 @@ export function OSPenChatDock({
                     <div role="status">
                         {review?.error ?? (review ? `${review.files.length} changed files` : "Loading changes…")}
                     </div>
+                    <OSPenSourceLinks
+                        editorDocument={editorDocument}
+                        sources={sources}
+                        onOpen={(url) => {
+                            setReviewsOpen(false);
+                            void launch("browser", url);
+                        }}
+                    />
                 </aside>
             )}
             {sidebarWidth === 0 &&

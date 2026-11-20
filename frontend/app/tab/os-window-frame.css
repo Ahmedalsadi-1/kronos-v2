@@ -1,0 +1,110 @@
+/* Copyright 2026, Command Line Inc. SPDX-License-Identifier: Apache-2.0 */
+[data-kronos-frame-shell] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 150;
+    pointer-events: none;
+    fill: var(--kronos-frame-material);
+    border-radius: 19px;
+    box-shadow: inset 0 0 0 1px #ffffff26;
+}
+:root[data-kronos-frame] :is([data-titlebar-left], [data-titlebar-right]) {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+}
+:root[data-kronos-frame] :is([data-titlebar-left], [data-titlebar-right])::before,
+:root[data-kronos-frame] :is([data-titlebar-left], [data-titlebar-right])::after {
+    display: none !important;
+}
+:root[data-kronos-frame] :is([data-titlebar-left], [data-titlebar-right]) svg {
+    width: 14px;
+    height: 14px;
+}
+:root[data-kronos-frame] [data-file-title] {
+    font-size: 11px;
+}
+:root[data-kronos-frame] [data-kronos-pen-navigation] {
+    font-size: 10px;
+    gap: 2px;
+}
+:root[data-kronos-frame] [data-kronos-pen-navigation] button {
+    padding: 5px 7px;
+}
+:root[data-kronos-frame] [data-kronos-sidebar-toggle] img {
+    width: 23px;
+    height: 23px;
+}
+:root[data-kronos-frame] [data-kronos-history-docked] {
+    background: var(--kronos-frame-solid) !important;
+    border: 0 !important;
+    padding-left: var(--kronos-frame-inset);
+    padding-bottom: var(--kronos-frame-inset);
+}
+:root[data-kronos-frame] [data-chat-fullscreen] {
+    top: 52px !important;
+    bottom: var(--kronos-frame-inset) !important;
+    border-radius: 13px;
+    margin-inline: var(--kronos-frame-inset);
+}
+:root[data-kronos-frame][data-kronos-sidebar-open] [data-titlebar-right] {
+    display: flex !important;
+}
+:root[data-kronos-frame] .zoom-controls {
+    right: calc(var(--kronos-frame-inset) + 40px) !important;
+    bottom: var(--kronos-frame-inset) !important;
+    z-index: 151;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0;
+}
+:root[data-kronos-frame] .zoom-controls::before,
+:root[data-kronos-frame] .zoom-controls::after {
+    display: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+    [data-kronos-frame-shell] {
+        fill: var(--kronos-frame-solid);
+    }
+}
+
+:root[data-kronos-frame] [data-kronos-history-docked] > :first-child {
+    background: var(--kronos-frame-solid) !important;
+}
+:root[data-kronos-frame][data-kronos-sidebar-open] [data-titlebar-right] {
+    position: fixed !important;
+    left: auto !important;
+    right: 12px !important;
+    top: 6px !important;
+    width: auto !important;
+    max-width: calc(100vw - var(--kronos-titlebar-start, 300px) - 24px) !important;
+}
+:root[data-kronos-frame][data-kronos-full-chat] .zoom-controls {
+    visibility: hidden;
+}
+
+:root[data-kronos-frame] :is([data-titlebar-left], [data-titlebar-right], [data-kronos-pen-navigation]) {
+    translate: 0 0 !important;
+}
+:root[data-kronos-frame] [data-kronos-pen-navigation] {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0;
+}
+:root[data-kronos-frame] [data-kronos-pen-navigation]::before {
+    display: none;
+}
+:root[data-kronos-frame] [data-kronos-pen-navigation] button {
+    font-size: 10px !important;
+}
+:root[data-kronos-frame] [data-slot="card"]:has([data-kronos-pen-inspector-slot]) {
+    border: var(--kronos-frame-inset) solid var(--kronos-frame-material);
+    border-radius: 13px;
+    background-clip: padding-box;
+}

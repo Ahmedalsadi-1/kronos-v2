@@ -16,6 +16,8 @@ const listFiles = vi.hoisted(() =>
 );
 const createBlock = vi.hoisted(() => vi.fn(async () => "local-browser"));
 const deleteBlock = vi.hoisted(() => vi.fn(async (_id: string) => {}));
+const setMeta = vi.hoisted(() => vi.fn(async (_client: unknown, _request: unknown) => {}));
+vi.mock("./os-window-frame-settings", () => ({ useWindowFrame: () => ({ enabled: false }) }));
 vi.mock("@/app/block/block", () => ({ Block: () => null }));
 vi.mock("@/app/block/persistent-block", () => ({
     PersistentBlockSlot: ({ blockId }: { blockId: string }) => <div data-canvas-slot={blockId} />,
@@ -25,6 +27,7 @@ vi.mock("@/app/store/services", () => ({ ObjectService: { CreateBlock: createBlo
 vi.mock("@/app/store/wshrpcutil", () => ({ TabRpcClient: {} }));
 vi.mock("@/app/store/wshclientapi", () => ({
     RpcApi: {
+        SetMetaCommand: setMeta,
         FileInfoCommand: async () => ({ isdir: false }),
         FileListCommand: listFiles,
         FetchSuggestionsCommand: async (_client: unknown, request: { widgetid: string }) => ({
@@ -46,6 +49,54 @@ vi.mock("./os-web-navbar", () => ({
         downloadsTarget ? <div aria-label="Sidebar browser navigation" /> : null,
     OSWebDownloads: () => null,
 }));
+
+it("pins the full-chat iPhone web preview to the resolved simulator", async () => {
+    (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+    const previousApi = (window as any).api;
+    const target = { id: "2E94D601-8CDE-4069-9482-A40744CA8A3A", name: "iPhone 17 Pro" };
+    (window as any).api = { resolveIPhonePreviewTarget: async () => ({ success: true, data: target }) };
+    const host = document.createElement("div");
+    const frame = document.createElement("iframe");
+    document.body.append(host, frame);
+    const doc = frame.contentDocument;
+    doc.body.innerHTML =
+        "<div data-titlebar-left></div><div data-titlebar-right></div><div data-chat-fullscreen></div>";
+    vi.spyOn(doc.querySelector("[data-chat-fullscreen]"), "getClientRects").mockReturnValue({
+        length: 1,
+    } as DOMRectList);
+    const selection = vi.fn();
+    const root = createRoot(host);
+    try {
+        setMeta.mockClear();
+        await act(async () =>
+            root.render(
+                <OSPenChatDock
+                    editorDocument={doc}
+                    visible
+                    tabs={[{ id: "phone-preview", app: "iphone", url: "http://localhost:3200/" }]}
+                    focusRequest={{ id: "phone-preview" }}
+                    onFullChat={vi.fn()}
+                    onMobileSelection={selection}
+                />
+            )
+        );
+        expect(setMeta).toHaveBeenCalledWith(
+            {},
+            {
+                oref: "block:phone-preview",
+                meta: { view: "web", url: `http://localhost:3200/?device=${target.id}` },
+            }
+        );
+        expect(selection).toHaveBeenCalledWith({ platform: "iphone", targetId: target.id, name: target.name });
+        expect(host.querySelector(".pen-chat-dock-error")).toBeNull();
+    } finally {
+        await act(async () => root.unmount());
+        host.remove();
+        frame.remove();
+        (window as any).api = previousApi;
+        vi.restoreAllMocks();
+    }
+});
 
 it("opens New Tab while preserving tab order and saved browser profiles", async () => {
     const env = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

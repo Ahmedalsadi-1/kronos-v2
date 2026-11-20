@@ -52,6 +52,7 @@ export function settingsCategory(id: string): Category {
             "quick-entry",
             "companion",
             "kronterm:theme",
+            "kronterm:frame",
         ].includes(id)
     )
         return "General";
@@ -133,14 +134,20 @@ export function SettingsNavigation({ groups, footer }: { groups: OverlayNavGroup
             className="flex min-h-0 flex-col border-r border-border bg-(--ui-sidebar-surface-background) max-[47.5rem]:border-r-0 max-[47.5rem]:border-b"
         >
             <div className="shrink-0 px-4 pb-3 pt-6 max-[47.5rem]:pt-3">
-                <p className="mb-5 text-sm font-semibold tracking-tight max-[47.5rem]:hidden">Settings</p>
-                <label className="flex h-9 items-center gap-2 border border-border bg-background/40 px-2.5 focus-within:ring-1 focus-within:ring-ring">
+
+                <label data-settings-search="" className="flex h-9 items-center gap-2 border border-border bg-background/40 px-2.5 focus-within:ring-1 focus-within:ring-ring">
                     <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" />
                     <input
                         aria-label="Search settings sections"
                         placeholder="Search settings"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
+                        onKeyDown={(event) => {
+                            if (event.key === "Escape" && search) {
+                                event.stopPropagation();
+                                setSearch("");
+                            }
+                        }}
                         className="min-w-0 w-full bg-transparent text-xs outline-none"
                     />
                 </label>
@@ -149,24 +156,14 @@ export function SettingsNavigation({ groups, footer }: { groups: OverlayNavGroup
                 aria-label="Settings sections"
                 className="min-h-0 flex-1 overflow-y-auto px-2 pb-4 max-[47.5rem]:hidden"
             >
-                {Categories.map((category) => {
-                    const entries = filtered.filter((group) => settingsCategory(group.id) === category);
-                    if (!entries.length) return null;
-                    return (
-                        <div className="settings-category mb-4" data-category={category} key={category}>
-                            <h2 className="px-3 py-2 text-[11px] font-medium text-muted-foreground">{category}</h2>
-                            {entries.map((group) => (
-                                <div key={group.id}>
-                                    <NavigationItem item={group} />
-                                    {(group.active || search.trim()) &&
-                                        group.children?.map((child) => (
-                                            <NavigationItem key={child.id} item={child} nested />
-                                        ))}
-                                </div>
-                            ))}
-                        </div>
-                    );
-                })}
+                {filtered.map((group) => (
+                    <div key={group.id}>
+                        <NavigationItem item={group} />
+                        {(group.active || search.trim()) && group.children?.map((child) => (
+                            <NavigationItem key={child.id} item={child} nested />
+                        ))}
+                    </div>
+                ))}
                 {!filtered.length && (
                     <p role="status" className="px-3 py-6 text-xs text-muted-foreground">
                         No matching sections.

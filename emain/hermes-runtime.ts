@@ -18,6 +18,7 @@ import {
     startKronTermToolServer,
     type KronTermToolServerDescriptor,
 } from "./kronterm-tool-server";
+import { managedAgentEnvironment } from "./managed-agent-environment";
 import { prepareWorkflowProfile, runHermesWorkflowWorker } from "./n8n-hermes-worker";
 import { N8nRuntime } from "./n8n-runtime";
 import type { N8nWorkspace, N8nWorkspaceCommand } from "./n8n-workspace";
@@ -142,7 +143,7 @@ async function resolveManagedHermesLauncher(binary: string): Promise<string> {
             encoding: "utf8",
             timeout: 15_000,
             windowsHide: true,
-            env: { ...process.env, HERMES_DISABLE_LAZY_INSTALLS: "1" },
+            env: { ...managedAgentEnvironment(), HERMES_DISABLE_LAZY_INSTALLS: "1" },
         }
     ).catch(() => null);
     const candidate = probe?.stdout.trim().split(/\r?\n/).slice(-1)[0];
@@ -419,7 +420,7 @@ export function makeHermesRuntimeEnvironment(
     } = {}
 ): NodeJS.ProcessEnv {
     return {
-        ...process.env,
+        ...managedAgentEnvironment(),
         HERMES_DASHBOARD_SESSION_TOKEN: token,
         HERMES_DESKTOP: "1",
         HERMES_DISABLE_LAZY_INSTALLS: "1",
@@ -616,7 +617,8 @@ class ManagedHermesRuntime extends EventEmitter {
         context: HermesSurfaceContext,
         signal?: AbortSignal
     ): Promise<unknown> {
-        if (!["state", "runtime-status", "hide-desktop", "editor-cancel"].includes(input.operation)) await this.ensure();
+        if (!["state", "runtime-status", "hide-desktop", "editor-cancel"].includes(input.operation))
+            await this.ensure();
         if (!this.workflowWidgets) {
             const { N8nWorkspace } = await import("./n8n-workspace");
             this.workflowWidgets ??= new N8nWorkspace(
@@ -759,6 +761,8 @@ class ManagedHermesRuntime extends EventEmitter {
         }
         const wshPath = resolveAgentWsh();
         fs.mkdirSync(managedDir, { recursive: true, mode: 0o700 });
+        const agentHome = managedAgentEnvironment().HERMES_HOME;
+        fs.mkdirSync(agentHome, { recursive: true, mode: 0o700 });
         await prepareHermesBundledPlugins(
             binary,
             path.join(managedDir, "plugins"),
@@ -780,6 +784,7 @@ class ManagedHermesRuntime extends EventEmitter {
             }
         );
         const child = spawn(binary, ["serve", "--host", "127.0.0.1", "--port", "0"], {
+            cwd: agentHome,
             env: makeHermesRuntimeEnvironment(binary, token, {
                 managedDir,
                 enableKronTermTools: true,

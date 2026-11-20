@@ -2255,6 +2255,10 @@ declare global {
         "window:opacity"?: number;
         "window:bgcolor"?: string;
         "window:wallpaper"?: string;
+        "window:frameenabled"?: boolean;
+        "window:frameopacity"?: number;
+        "window:frameinset"?: number;
+        "window:frametransparency"?: boolean;
         "window:surfaceopacity"?: number;
         "window:reducedmotion"?: boolean;
         "window:tilegapsize"?: number;

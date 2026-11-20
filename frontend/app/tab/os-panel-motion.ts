@@ -1,0 +1,30 @@
+// Copyright 2026, Command Line Inc.
+// SPDX-License-Identifier: Apache-2.0
+
+const ActiveTransitions = new WeakMap<Document, ViewTransition>();
+
+export function transitionOSPanels(doc: Document, update: () => void | Promise<unknown>): Promise<void> {
+    if (
+        !doc?.startViewTransition ||
+        doc.hidden ||
+        doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+        doc.documentElement.closest('[data-reduced-motion="true"]')
+    ) {
+        return Promise.resolve(update()).then(() => {});
+    }
+    ActiveTransitions.get(doc)?.skipTransition();
+    const transition = doc.startViewTransition(async () => {
+        await update();
+        // Rendering is paused during capture; let React commit without waiting for a paint.
+        await new Promise<void>((resolve) => doc.defaultView.setTimeout(resolve, 0));
+    });
+    ActiveTransitions.set(doc, transition);
+    // A second click can skip the visual transition while its state update still completes.
+    void transition.ready.catch(() => {});
+    void transition.finished
+        .catch(() => {})
+        .finally(() => {
+            if (ActiveTransitions.get(doc) === transition) ActiveTransitions.delete(doc);
+        });
+    return transition.updateCallbackDone;
+}

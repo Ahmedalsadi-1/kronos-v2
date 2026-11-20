@@ -3,13 +3,23 @@
 
 import { useEffect, useRef } from "react";
 import { LiquidChromeFragmentShader, LiquidChromeVertexShader } from "../../util/liquid-chrome-shader";
+import type { ChromeReveal } from "./os-chrome-reveal";
 
 export function makeChromeVariation() {
     return { purple: Math.random() < 0.35, seed: Math.floor(Math.random() * 1000) };
 }
 
-export function ChromeBackground({ variation }: { variation: ReturnType<typeof makeChromeVariation> }) {
+export function ChromeBackground({
+    variation,
+    reveal,
+}: {
+    variation: ReturnType<typeof makeChromeVariation>;
+    reveal?: ChromeReveal;
+}) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const paletteRef = useRef({ purple: variation.purple, reveal });
+    paletteRef.current = { purple: variation.purple, reveal };
+    const redrawRef = useRef<() => void>(undefined);
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas || typeof window.matchMedia !== "function") return;
@@ -50,17 +60,49 @@ export function ChromeBackground({ variation }: { variation: ReturnType<typeof m
         const resolution = gl.getUniformLocation(program, "resolution");
         const time = gl.getUniformLocation(program, "time");
         const dark = gl.getUniformLocation(program, "dark");
+        const revealActive = gl.getUniformLocation(program, "revealActive");
+        const revealFromDark = gl.getUniformLocation(program, "revealFromDark");
+        const revealOrigin = gl.getUniformLocation(program, "revealOrigin");
+        const revealRadius = gl.getUniformLocation(program, "revealRadius");
         const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
         let visible = false;
         let frame = 0;
         let lastFrame = 0;
         let elapsed = variation.seed / 20;
+        let targetPurple = paletteRef.current.purple;
+        let fromPurple = targetPurple;
+        let sequence = paletteRef.current.reveal?.sequence;
+        let started = -Infinity;
         const draw = () => {
             if (gl.isContextLost()) return;
+            const palette = paletteRef.current;
+            const now = performance.now();
+            if (palette.reveal?.sequence !== sequence) {
+                fromPurple = targetPurple;
+                started = now;
+                sequence = palette.reveal?.sequence;
+            }
+            targetPurple = palette.purple;
+            const reduced = motion.matches || Boolean(canvas.closest('[data-reduced-motion="true"]'));
+            const progress = reduced ? 1 : Math.min(1, (now - started) / 650);
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.uniform2f(resolution, canvas.width, canvas.height);
             gl.uniform1f(time, elapsed);
-            gl.uniform1f(dark, variation.purple ? 0 : 1);
+            gl.uniform1f(dark, targetPurple ? 0 : 1);
+            gl.uniform1f(revealActive, palette.reveal && progress < 1 ? 1 : 0);
+            gl.uniform1f(revealFromDark, fromPurple ? 0 : 1);
+            if (palette.reveal && progress < 1) {
+                const bounds = canvas.getBoundingClientRect();
+                const x = palette.reveal.x - bounds.left;
+                const y = palette.reveal.y - bounds.top;
+                const height = Math.max(1, bounds.height);
+                const radius = Math.hypot(
+                    Math.max(Math.abs(x), Math.abs(bounds.width - x)),
+                    Math.max(Math.abs(y), Math.abs(bounds.height - y))
+                );
+                gl.uniform2f(revealOrigin, x / Math.max(1, bounds.width), 1 - y / height);
+                gl.uniform1f(revealRadius, ((radius + height * 0.02) / height) * (1 - Math.pow(1 - progress, 3)));
+            }
             gl.drawArrays(gl.TRIANGLES, 0, 6);
         };
         const tick = (now: number) => {
@@ -75,11 +117,12 @@ export function ChromeBackground({ variation }: { variation: ReturnType<typeof m
         const sync = () => {
             cancelAnimationFrame(frame);
             draw();
-            if (visible && !document.hidden && !motion.matches) {
+            if (visible && !document.hidden && !motion.matches && !canvas.closest('[data-reduced-motion="true"]')) {
                 lastFrame = performance.now();
                 frame = requestAnimationFrame(tick);
             }
         };
+        redrawRef.current = sync;
         const resize = new ResizeObserver(() => {
             canvas.width = Math.max(1, Math.min(1100, Math.round(canvas.clientWidth * 0.8)));
             canvas.height = Math.max(
@@ -105,7 +148,11 @@ export function ChromeBackground({ variation }: { variation: ReturnType<typeof m
             gl.deleteBuffer(buffer);
             shaders.forEach((shader) => gl.deleteShader(shader));
             gl.deleteProgram(program);
+            redrawRef.current = undefined;
         };
-    }, [variation.seed, variation.purple]);
+    }, [variation.seed]);
+    useEffect(() => {
+        redrawRef.current?.();
+    }, [variation.purple, reveal]);
     return <canvas ref={canvasRef} className="concept-chrome-background" aria-hidden="true" />;
 }

@@ -1,3 +1,6 @@
+import { KronOSAccountAvatar } from "@/app/components/ui/kronos-account-avatar";
+import { useKronosAccount } from "@/app/components/ui/use-kronos-account";
+import { useWindowFrame } from "./os-window-frame-settings";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -28,27 +31,45 @@ export function OSHermesSettings({
     initialSection?: string;
 }) {
     const appearance = useSystemAppearance();
+    const frame = useWindowFrame();
+    const { status } = useKronosAccount();
+    const [profileRequest, setProfileRequest] = useState(0);
     const [portalContainer, setPortalContainer] = useState<HTMLDivElement>(null);
 
     return (
         <Dialog.Portal>
             <Dialog.Overlay
                 className="os-hermes-settings-backdrop"
+                data-integrated-frame={frame.enabled || undefined}
                 data-reduced-transparency={appearance.reducedTransparency || undefined}
             />
             <Dialog.Content
                 ref={setPortalContainer}
                 className="kt-system-ui os-hermes-settings-dialog"
                 data-os-hermes-settings=""
+                data-integrated-frame={frame.enabled || undefined}
                 data-color-scheme={appearance.colorScheme}
                 data-contrast={appearance.contrast}
                 data-reduced-motion={appearance.reducedMotion || undefined}
                 data-reduced-transparency={appearance.reducedTransparency || undefined}
                 aria-describedby={undefined}
-                style={systemMaterialVariables(appearance)}
+                style={{ ...systemMaterialVariables(appearance), ...frame.style }}
             >
                 <header className="os-hermes-settings-titlebar">
-                    <Dialog.Title>Hermes Settings</Dialog.Title>
+                    <Dialog.Title className="sr-only">KronOS Agent settings</Dialog.Title>
+                    {(
+                        <>
+                            <span className="mr-auto" />
+                            <button
+                                type="button"
+                                className="cursor-pointer rounded-full p-1"
+                                aria-label="Open user settings"
+                                onClick={() => setProfileRequest((request) => request + 1)}
+                            >
+                                <KronOSAccountAvatar account={status?.account} />
+                            </button>
+                        </>
+                    )}
                     <Dialog.Close asChild>
                         <SystemButton type="button" size="small" aria-label="Close Hermes Settings">
                             <X aria-hidden="true" />
@@ -70,6 +91,7 @@ export function OSHermesSettings({
                                         tabId={tabId}
                                         onClose={onClose}
                                         initialSection={initialSection}
+                                        profileRequest={profileRequest}
                                     />
                                 </Suspense>
                             </HermesLoadBoundary>

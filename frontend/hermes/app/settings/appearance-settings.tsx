@@ -30,7 +30,6 @@ import { $marketplaceInstalls, isUserTheme, removeUserTheme } from '@hermes/them
 
 import { MODE_OPTIONS } from './constants'
 import { useKronTermSettingsHost } from './kronterm-settings-host'
-import { PetSettings } from './pet-settings'
 import { ListRow, SectionHeading, SettingsContent, ToggleRow } from './primitives'
 import { TerminalFontSetting } from './terminal-font-setting'
 
@@ -504,6 +503,8 @@ export function AppearanceSettings() {
             title={a.sessionDensityTitle}
           />
 
+          {kronTermSettings?.renderWindowFrame?.()}
+
           <ListRow
             action={
               <div className="flex items-center gap-3">
@@ -638,7 +639,7 @@ export function AppearanceSettings() {
       </div>
 
       <div className="mt-6">
-        <PetSettings />
+
       </div>
     </SettingsContent>
   )

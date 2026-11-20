@@ -122,3 +122,12 @@
     inset: 0;
     pointer-events: none;
 }
+
+.os-pen-editor[data-integrated-frame] { border-radius: 19px; }
+.os-pen-editor[data-integrated-frame] .pen-chat-dock {
+    right: var(--kronos-frame-inset);
+    bottom: var(--kronos-frame-inset);
+    border-left: var(--kronos-frame-inset) solid var(--kronos-frame-material);
+    border-radius: 13px;
+    background-clip: padding-box;
+}

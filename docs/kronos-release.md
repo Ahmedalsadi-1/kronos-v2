@@ -1,5 +1,33 @@
 # KronOS release handoff
 
+## Unreleased: first-run and local computer isolation
+
+- Packaged startup uses `onboarding:kronos-setup-completed`, independent of legacy
+  terms acceptance. Workspace windows and managed agent startup wait for setup.
+- KronOS Agent uses `~/.kronterm/kronos-agent`, with an allowlist of inherited OS
+  environment variables. Existing `~/.hermes` credentials, API endpoints, and remote
+  computer settings are not imported automatically. Users configure their own providers.
+- The computer menu offers local Docker setup. Docker commands select the current
+  user's local socket explicitly and ignore remote Docker contexts, TLS overrides,
+  and Buildx overrides. macOS Podman does not follow saved remote connections.
+  Docker Desktop or Apple Container is the supported local macOS path.
+  Image builds use `docker build` with builder overrides removed, retaining Docker's
+  [daemon-bound default builder](https://docs.docker.com/build/builders/).
+- Existing compatible managed containers can be reused from that local daemon.
+  No publisher computer registry, container data, or agent profile is packaged.
+- Packaging runs `scripts/audit-release-privacy.mjs` against resources and ASAR
+  contents. It rejects personal profile files, private credential patterns, matching
+  local credential values, and external resource symlinks without printing secrets.
+- Validation: full TypeScript check; 138 targeted tests; production Electron main build; native clean-profile
+  app opened the approved grey onboarding before the workspace; isolated Hermes
+  backend returned HTTP 200 with its test profile; Docker remained on a local Unix
+  socket even with a deliberately invalid inherited remote context.
+- The existing 0.14.5 DMG and the local verification copy each passed a scan of
+  4,185 files against six local credential values, with no findings. This is a scoped
+  privacy check, not a general malware certification or Apple notarization.
+- These changes are not yet included in the public 0.14.5 download. Rebuild and
+  validate a new release before claiming they are distributed.
+
 ## Distribution model
 
 - Private source: `Ahmedalsadi-1/kronterm`.

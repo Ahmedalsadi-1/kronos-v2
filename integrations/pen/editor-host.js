@@ -472,6 +472,11 @@
                     result = { success: true };
                     break;
                 }
+                case "show_canvas": {
+                    frame.contentWindow.dispatchEvent(new frame.contentWindow.CustomEvent("kronos:canvas-chat"));
+                    result = { success: true };
+                    break;
+                }
                 case "show_full_chat": {
                     const show = frame.contentWindow.__kronosShowFullChat;
                     if (!show) throw new Error("Pen chat is still starting.");

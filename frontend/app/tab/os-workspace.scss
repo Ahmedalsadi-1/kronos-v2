@@ -4979,6 +4979,24 @@ kt-system-ui .os-shell {
 // Outside corner fillets join the sidebars to the connected frame.
 .os-agent-sidebar,
 .os-files-inspector {
+    opacity: 1;
+    translate: 0;
+    transition:
+        opacity 180ms cubic-bezier(0.2, 0.82, 0.2, 1),
+        translate 220ms cubic-bezier(0.2, 0.82, 0.2, 1),
+        display 220ms allow-discrete;
+
+    &[hidden] {
+        opacity: 0;
+        translate: var(--os-panel-enter-x) 0;
+        pointer-events: none;
+    }
+
+    @starting-style {
+        opacity: 0;
+        translate: var(--os-panel-enter-x) 0;
+    }
+
     overflow: visible;
     background: var(--os-frame-color);
 
@@ -4997,6 +5015,7 @@ kt-system-ui .os-shell {
 }
 
 .os-files-inspector {
+    --os-panel-enter-x: 20px;
     &::before {
         right: 100%;
         top: 0;
@@ -5018,6 +5037,7 @@ kt-system-ui .os-shell {
 }
 
 .os-agent-sidebar {
+    --os-panel-enter-x: -20px;
     &::before {
         left: 100%;
         top: 0;
@@ -5036,6 +5056,16 @@ kt-system-ui .os-shell {
             var(--os-frame-color) var(--os-frame-content-radius)
         );
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .os-agent-sidebar,
+    .os-files-inspector {
+        transition: none;
+    }
+}
+[data-reduced-motion="true"] :is(.os-agent-sidebar, .os-files-inspector) {
+    transition: none;
 }
 
 .os-mode-root.has-compact-inspector .os-files-inspector {

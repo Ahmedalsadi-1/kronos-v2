@@ -1,0 +1,23 @@
+.kronos-tool-dialog[data-integrated-frame="true"] {
+    border: var(--kronos-frame-inset) solid transparent;
+    border-radius: 19px;
+    background: var(--kronos-frame-material);
+    backdrop-filter: blur(var(--kronos-frame-blur));
+    box-shadow: 0 18px 60px rgb(0 0 0 / 24%);
+    outline: none;
+}
+.kronos-tool-dialog[data-integrated-frame="true"] .kronos-tool-body {
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+}
+.kronos-tool-dialog[data-integrated-frame="true"] .kronos-tool-title {
+    min-height: 36px;
+    padding: 5px 44px 8px 12px;
+    font-size: 13px;
+}
+.kronos-tool-dialog[data-integrated-frame="true"] .kronos-tool-content {
+    border-radius: 13px;
+    background: var(--background, #18191c);
+    padding: 16px;
+}

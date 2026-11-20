@@ -6,6 +6,7 @@ import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
+import { localContainerEnvironment } from "../../local-container-runtime";
 
 import { augmentedPath, resolveCliSpawn, DATA_DIR, SPAWNED_PROXIES } from "./kronterm-adapter";
 
@@ -212,7 +213,7 @@ async function sh(cmd: string, args: string[], timeout = 8000): Promise<{ stdout
     timeout,
     encoding: "utf8",
     maxBuffer: 16 * 1024 * 1024,
-    env: { ...process.env, PATH: augmentedPath() },
+    env: { ...localContainerEnvironment(), PATH: augmentedPath() },
   });
   return { stdout };
 }
@@ -1130,7 +1131,7 @@ const defaultExecRunner: ContainerExecRunner = async (command, args, options) =>
       timeout: options.timeout,
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
-      env: { ...process.env, PATH: augmentedPath() },
+      env: { ...localContainerEnvironment(), PATH: augmentedPath() },
     });
     return { stdout, stderr, code: 0 };
   } catch (error) {

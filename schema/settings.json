@@ -558,6 +558,18 @@
         "window:wallpaper": {
           "type": "string"
         },
+        "window:frameenabled": {
+          "type": "boolean"
+        },
+        "window:frameopacity": {
+          "type": "number"
+        },
+        "window:frameinset": {
+          "type": "number"
+        },
+        "window:frametransparency": {
+          "type": "boolean"
+        },
         "window:surfaceopacity": {
           "type": "number"
         },

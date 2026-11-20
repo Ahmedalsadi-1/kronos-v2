@@ -540,7 +540,7 @@ declare global {
             desktopId: string,
             expectedGeneration: number
         ) => Promise<ComputerTargetsResult<LinuxDesktop>>;
-        resolveIPhonePreviewTarget: () => Promise<ComputerTargetsResult<ComputerTarget>>;
+        resolveIPhonePreviewTarget: (targetId?: string) => Promise<ComputerTargetsResult<ComputerTarget>>;
         listComputerTargets: () => Promise<ComputerTargetsResult<ComputerTarget[]>>;
         startComputerTargetSession: (
             targetId: string,

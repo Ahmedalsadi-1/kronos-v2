@@ -37,6 +37,7 @@ type PenFrameMethod =
     | "stage_chat_selection"
     | "agent_workers"
     | "show_full_chat"
+    | "show_canvas"
     | "composer_voice_update"
     | "composer_agent_timing"
     | "resume_hermes_chat"

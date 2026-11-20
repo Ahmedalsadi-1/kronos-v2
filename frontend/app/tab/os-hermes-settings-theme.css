@@ -51,6 +51,7 @@
     backdrop-filter: blur(24px) saturate(115%);
 }
 .os-hermes-settings-dialog[data-os-hermes-settings] .os-hermes-settings-titlebar {
+    justify-content: flex-end;
     min-height: 42px;
     padding: 0 12px 0 20px;
     background: transparent;
@@ -100,4 +101,332 @@
 }
 .os-hermes-settings-dialog[data-reduced-transparency="true"] .kron-settings-ios [data-settings-navigation] {
     background: var(--settings-sidebar);
+}
+
+.os-hermes-settings-dialog[data-integrated-frame] {
+    border: var(--kronos-frame-inset) solid transparent;
+    border-radius: 19px;
+    background: var(--kronos-frame-material);
+    background-clip: border-box;
+    backdrop-filter: blur(var(--kronos-frame-blur));
+    -webkit-backdrop-filter: blur(var(--kronos-frame-blur));
+}
+.os-hermes-settings-dialog[data-integrated-frame] .os-hermes-settings-titlebar {
+    min-height: 40px;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .os-hermes-settings-body {
+    border-radius: 13px;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .os-hermes-settings-body[hidden] {
+    display: none;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios [data-settings-navigation] {
+    background: var(--kronos-frame-solid);
+    border-right: var(--kronos-frame-inset) solid var(--kronos-frame-solid);
+}
+
+.kronos-frame-settings > div > p,
+.kronos-frame-settings > p[role="status"] {
+    color: var(--dt-muted-foreground);
+}
+.kronos-frame-settings label.kronos-frame-slider {
+    display: block;
+    text-align: left;
+}
+.kronos-frame-slider > span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.kronos-frame-slider input {
+    accent-color: #529df7;
+}
+.kronos-frame-settings input.kronos-frame-switch {
+    appearance: none;
+    width: 36px;
+    height: 22px;
+    border-radius: 12px;
+    background: #55565a;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    border: 0;
+    padding: 0;
+}
+.kronos-frame-settings input.kronos-frame-switch::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    top: 2px;
+    left: 2px;
+}
+.kronos-frame-settings input.kronos-frame-switch:checked {
+    background: #529df7;
+}
+.kronos-frame-settings input.kronos-frame-switch:checked::after {
+    left: 16px;
+}
+.kronos-frame-settings input:focus-visible {
+    outline: 2px solid #8fc1ff;
+    outline-offset: 3px;
+}
+.kronos-frame-settings input:disabled {
+    opacity: 0.5;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios [data-settings-navigation] {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+/* Keep settings compact and centered independently of the frame preference. */
+.os-hermes-settings-dialog[data-os-hermes-settings] {
+    inset: 0;
+    width: min(960px, calc(100% - 48px));
+    height: min(680px, calc(100% - 48px));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    box-sizing: border-box;
+    box-shadow: inset 0 0 0 1px #ffffff30;
+}
+.os-hermes-settings-backdrop[data-integrated-frame] {
+    background: rgb(0 0 0 / 18%);
+    backdrop-filter: none;
+}
+.os-hermes-settings-backdrop[data-integrated-frame]::before {
+    display: none;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .os-hermes-settings-titlebar {
+    min-height: 43px;
+    padding: 0 8px 0 12px;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--kronos-frame-inset);
+    background: transparent;
+}
+.os-hermes-settings-dialog[data-integrated-frame][data-color-scheme="dark"] .kron-settings-ios {
+    --dt-background: #18191c;
+    --dt-foreground: #d9dbe1;
+    --dt-card: #202125;
+    --dt-card-foreground: #d9dbe1;
+    --dt-muted: #202125;
+    --dt-muted-foreground: #9b9ea8;
+    --dt-border: #2c2d31;
+    --dt-input: #2c2d31;
+    --dt-accent: #303135;
+    --dt-accent-foreground: #eeeeef;
+    --background: #18191c;
+    --foreground: #d9dbe1;
+    --card: #202125;
+    --card-foreground: #d9dbe1;
+    --muted: #202125;
+    --muted-foreground: #9b9ea8;
+    --border: #2c2d31;
+    --input: #2c2d31;
+    --accent: #303135;
+    --accent-foreground: #eeeeef;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios > main {
+    background: var(--background);
+    border-radius: 13px;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios [data-settings-navigation] {
+    border: 0;
+    color: var(--dt-foreground);
+}
+.os-hermes-settings-dialog[data-integrated-frame] .settings-category button {
+    font-size: 12px;
+}
+.os-hermes-settings-dialog[data-integrated-frame] [data-settings-page-header] h1 {
+    font-size: 23px;
+    font-weight: 550;
+}
+@media (max-width: 760px) {
+    .os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.os-hermes-settings-backdrop[data-integrated-frame][data-reduced-transparency="true"] {
+    background: rgb(0 0 0 / 18%);
+    backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+    .os-hermes-settings-backdrop[data-integrated-frame] {
+        background: rgb(0 0 0 / 18%);
+        backdrop-filter: none;
+    }
+}
+.os-hermes-settings-dialog[data-integrated-frame] [data-settings-page-header] {
+    max-width: none;
+    margin: 0 0 12px;
+    padding: 36px clamp(22px, 5vw, 74px) 16px;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .settings-content-scroll {
+    max-width: none;
+    padding-inline: clamp(22px, 5vw, 74px);
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kronos-frame-settings {
+    max-width: none;
+    padding: 0 clamp(22px, 5vw, 74px) 24px;
+}
+.os-hermes-settings-dialog[data-integrated-frame] [data-settings-group] {
+    border-radius: 13px;
+    background: var(--card);
+}
+
+/* Match the approved Hermes shell while keeping the live settings components. */
+.os-hermes-settings-dialog .kron-settings-ios [data-settings-search] {
+    border-radius: 10px !important;
+    overflow: hidden;
+}
+.os-hermes-settings-dialog .kron-settings-ios [data-settings-search] input {
+    border-radius: 0 !important;
+}
+.os-hermes-settings-dialog .kron-settings-ios [data-settings-navigation] nav {
+    padding: 4px 8px 12px;
+    mask-image: none;
+    -webkit-mask-image: none;
+}
+.os-hermes-settings-dialog .kron-settings-ios [data-settings-navigation] nav button {
+    min-height: 28px;
+    padding: 3px 8px;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    border: 1px solid transparent;
+}
+.os-hermes-settings-dialog .kron-settings-ios [data-settings-navigation] nav button[aria-current="page"] {
+    border-color: var(--settings-separator);
+    background: var(--settings-highlight);
+}
+.os-hermes-settings-dialog .kron-settings-ios .settings-navigation-icon {
+    width: 16px;
+    height: 16px;
+    background: transparent;
+    box-shadow: none;
+}
+.os-hermes-settings-dialog .kron-settings-ios .settings-navigation-icon > svg {
+    width: 14px;
+    height: 14px;
+}
+.os-hermes-settings-dialog .kron-settings-ios [data-settings-page-header] {
+    margin: 0;
+    padding: 20px clamp(22px, 4vw, 52px) 12px;
+}
+.os-hermes-settings-dialog .kron-settings-ios [data-settings-page-header] h1 {
+    font-size: 18px;
+    font-weight: 500;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .os-hermes-settings-body {
+    overflow: visible;
+    background: transparent;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios {
+    overflow: visible;
+    grid-template-columns: 208px minmax(0, 1fr);
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios [data-settings-navigation] {
+    margin-top: -43px;
+    background: transparent;
+}
+.os-hermes-settings-dialog .kron-settings-ios [data-settings-navigation] > div:first-child {
+    padding: 10px 8px 8px;
+}
+.os-hermes-settings-dialog .kron-settings-ios [data-settings-group] {
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.os-hermes-settings-dialog .os-hermes-settings-titlebar {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+}
+.os-hermes-settings-dialog .os-hermes-settings-titlebar button {
+    pointer-events: auto;
+}
+@media (max-width: 760px) {
+    .os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios [data-settings-navigation] {
+        margin-top: 0;
+    }
+}
+
+.os-hermes-settings-dialog[data-integrated-frame] .kronos-frame-settings {
+    padding: 16px 0;
+}
+.os-hermes-settings-dialog .kronos-frame-settings .kronos-frame-slider {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.os-hermes-settings-dialog .kronos-frame-slider > span {
+    flex: 1;
+    margin-bottom: 0;
+}
+.os-hermes-settings-dialog .kronos-frame-slider input[type="range"] {
+    appearance: none;
+    width: 160px;
+    height: 4px;
+    border: 0;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--ui-stroke-tertiary, #36343f);
+    accent-color: var(--dt-primary);
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios [data-settings-navigation] > div:first-child {
+    padding-top: 34px;
+}
+
+/* The content rises into the titlebar, leaving one connected shoulder for account actions. */
+.os-hermes-settings-dialog[data-os-hermes-settings] {
+    outline: none;
+    box-shadow: 0 18px 60px rgb(0 0 0 / 24%);
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios > main {
+    position: relative;
+    overflow: visible;
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios > main::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: 0;
+    right: 104px;
+    top: -32px;
+    height: 45px;
+    border-radius: 20px 20px 0 0;
+    background: var(--background);
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios > main::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    right: 84px;
+    top: -20px;
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle at 100% 0, transparent 20px, var(--background) 20.5px);
+}
+.os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios > main > * {
+    position: relative;
+}
+@media (max-width: 760px) {
+    .os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios > main::before,
+    .os-hermes-settings-dialog[data-integrated-frame] .kron-settings-ios > main::after {
+        display: none;
+    }
 }

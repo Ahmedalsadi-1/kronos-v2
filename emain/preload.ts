@@ -306,7 +306,7 @@ contextBridge.exposeInMainWorld("api", {
     takeOverLinuxDesktop: (desktopId) => ipcRenderer.invoke("linux-desktops:takeover", desktopId),
     resumeLinuxDesktop: (desktopId, expectedGeneration) =>
         ipcRenderer.invoke("linux-desktops:resume", { desktopId, expectedGeneration }),
-    resolveIPhonePreviewTarget: () => ipcRenderer.invoke("computer-targets:iphone-preview"),
+    resolveIPhonePreviewTarget: (targetId?: string) => ipcRenderer.invoke("computer-targets:iphone-preview", targetId),
     listComputerTargets: () => ipcRenderer.invoke("computer-targets:list"),
     startComputerTargetSession: (targetId: string, expectedGeneration: number) =>
         ipcRenderer.invoke("computer-targets:connect", { targetId, expectedGeneration }),

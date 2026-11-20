@@ -1,7 +1,6 @@
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import KronosLogo from "@/app/asset/logo.svg?url";
 import { BorderBeam } from "border-beam";
 import {
     ArrowUp,
@@ -27,6 +26,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import "./os-chat-start-motion.css";
 import "./os-chat-start-page.css";
 import { ChromeBackground, makeChromeVariation } from "./os-chat-start-visuals";
+import { ChromeRevealEvent, type ChromeReveal } from "./os-chrome-reveal";
+import { KronosGraphiteLogo, KronosPurpleLogo } from "./os-kronos-mark";
 import type { PenChatDockApp } from "./os-pen-chat-dock-model";
 
 type StartAction = "browser" | "task" | "canvas";
@@ -66,7 +67,18 @@ export function OSChatStartPage({
     pending: boolean;
 }) {
     const keyboardHelp = useId();
-    const [chrome] = useState(makeChromeVariation);
+    const [chrome, setChrome] = useState(() => ({ ...makeChromeVariation(), purple: false }));
+    const [chromeReveal, setChromeReveal] = useState<ChromeReveal>();
+    const pageRef = useRef<HTMLElement>(null);
+    useEffect(() => {
+        const reveal = (event: CustomEvent<ChromeReveal>) => {
+            if (event.detail.workspace && !event.detail.workspace.contains(pageRef.current)) return;
+            setChrome((current) => ({ ...current, purple: event.detail.purple }));
+            setChromeReveal(event.detail);
+        };
+        window.addEventListener(ChromeRevealEvent, reveal);
+        return () => window.removeEventListener(ChromeRevealEvent, reveal);
+    }, []);
     const [intent, setIntent] = useState<StartAction | "auto">("auto");
     const [transition, setTransition] = useState<StartAction>();
     const [largeText, setLargeText] = useState(false);
@@ -130,17 +142,23 @@ export function OSChatStartPage({
     );
     return (
         <section
+            ref={pageRef}
             hidden={!active}
             className="os-chat-start-page"
             aria-label="New widget"
             data-widget-preview-id="new"
             data-start-action={transition}
         >
-            {active && <ChromeBackground variation={chrome} />}
+            {active && <ChromeBackground variation={chrome} reveal={chromeReveal} />}
             <div className="os-chat-start-content">
                 <header>
                     <h1>
-                        <img src={KronosLogo} alt="KronOS" width={43} height={43} />
+                        <img
+                            src={chrome.purple ? KronosPurpleLogo : KronosGraphiteLogo}
+                            alt="KronOS"
+                            width={43}
+                            height={43}
+                        />
                         OS is awake
                     </h1>
                     <p>With an active memory that evolves with every action to understand you better.</p>

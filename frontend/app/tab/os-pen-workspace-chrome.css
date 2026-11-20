@@ -1,5 +1,8 @@
 /* Copyright 2026, Command Line Inc. */
 /* SPDX-License-Identifier: Apache-2.0 */
+:root {
+    view-transition-name: none;
+}
 [data-kronos-sidebar-toggle] {
     display: inline-flex;
     margin-inline-start: auto;
@@ -12,6 +15,7 @@
     border-radius: 6px;
     cursor: pointer;
     color: var(--foreground);
+    transition: width 220ms cubic-bezier(0.2, 0.82, 0.2, 1);
 }
 [data-kronos-sidebar-toggle] button:hover {
     background: color-mix(in srgb, currentColor 10%, transparent);
@@ -47,10 +51,97 @@
     display: none;
 }
 [data-kronos-history-docked] {
+    view-transition-name: pen-sidebar;
     left: 0 !important;
     top: 0 !important;
     bottom: 0 !important;
     width: var(--kronos-sidebar-width) !important;
+}
+
+[data-slot="card"]:has([data-kronos-pen-inspector-slot]) {
+    view-transition-name: pen-inspector;
+}
+[data-chat-fullscreen] {
+    view-transition-name: pen-chat-panel;
+}
+[data-agent-spotlight] {
+    view-transition-name: pen-chat-island;
+}
+
+::view-transition {
+    pointer-events: none;
+}
+::view-transition-group(root),
+::view-transition-new(root) {
+    animation: none;
+}
+::view-transition-old(root) {
+    display: none;
+}
+::view-transition-group(pen-sidebar),
+::view-transition-group(pen-inspector) {
+    animation-duration: 220ms;
+    animation-timing-function: cubic-bezier(0.2, 0.82, 0.2, 1);
+}
+::view-transition-new(pen-sidebar) {
+    animation: pen-panel-left-in 220ms cubic-bezier(0.2, 0.82, 0.2, 1) both;
+}
+::view-transition-old(pen-sidebar) {
+    animation: pen-panel-left-in 180ms cubic-bezier(0.2, 0.82, 0.2, 1) reverse both;
+}
+::view-transition-new(pen-inspector) {
+    animation: pen-panel-right-in 220ms cubic-bezier(0.2, 0.82, 0.2, 1) both;
+}
+::view-transition-new(pen-chat-panel),
+::view-transition-new(pen-chat-island) {
+    animation: pen-chat-in 220ms cubic-bezier(0.2, 0.82, 0.2, 1) both;
+}
+::view-transition-old(pen-chat-panel),
+::view-transition-old(pen-chat-island) {
+    animation: pen-chat-in 180ms cubic-bezier(0.2, 0.82, 0.2, 1) reverse both;
+}
+@keyframes pen-chat-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+::view-transition-old(pen-inspector) {
+    animation: pen-panel-right-in 180ms cubic-bezier(0.2, 0.82, 0.2, 1) reverse both;
+}
+@keyframes pen-panel-left-in {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+@keyframes pen-panel-right-in {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-kronos-sidebar-toggle] button {
+        transition: none;
+    }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
+    }
 }
 [data-kronos-history-docked] > :first-child {
     height: 100%;

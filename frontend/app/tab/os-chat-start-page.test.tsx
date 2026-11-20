@@ -3,6 +3,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { OSChatStartPage } from "./os-chat-start-page";
+import { ChromeRevealEvent } from "./os-chrome-reveal";
+import { KronosGraphiteLogo, KronosPurpleLogo } from "./os-kronos-mark";
 
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -60,6 +62,23 @@ it("keeps tools and actions hidden before typing while retaining launcher tiles"
     expect(host.querySelector(".os-chat-start-actions")).toBeNull();
     expect(host.querySelector(".os-chat-start-tools")).toBeNull();
     expect(host.querySelectorAll(".os-chat-start-launchers button")).toHaveLength(6);
+});
+
+it("shares the clicked chrome palette with the logo while preserving the live background canvas", async () => {
+    const { host } = await setup("");
+    const canvas = host.querySelector("canvas");
+    const logo = host.querySelector("h1 img") as HTMLImageElement;
+    for (const purple of [true, false]) {
+        await act(async () => {
+            window.dispatchEvent(
+                new CustomEvent(ChromeRevealEvent, {
+                    detail: { x: 31, y: 18, purple, sequence: performance.now() },
+                })
+            );
+        });
+        expect(logo.getAttribute("src")).toBe(purple ? KronosPurpleLogo : KronosGraphiteLogo);
+        expect(host.querySelector("canvas")).toBe(canvas);
+    }
 });
 
 it("sends a task once and retains its draft on submission failure", async () => {

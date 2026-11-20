@@ -311,6 +311,11 @@ const config = {
                 throw new Error(`KronOS package is missing required runtime resource: ${resource}`);
             }
         }
+        require("node:child_process").execFileSync(
+            process.execPath,
+            [path.join(__dirname, "scripts/audit-release-privacy.mjs"), resourcesDir],
+            { cwd: __dirname, stdio: "inherit" }
+        );
         // This is a workaround to restore file permissions to the wavesrv binaries on macOS after packaging the universal binary.
         if (context.electronPlatformName === "darwin" && context.arch === Arch.universal) {
             const packageBinDir = path.resolve(

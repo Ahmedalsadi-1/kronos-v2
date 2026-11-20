@@ -143,6 +143,20 @@ test("native camera coordinates align with live widgets and host updates do not 
     },
   });
   assert.match(messages.at(-1).error, /Invalid canvas camera/);
+  const navigation = [];
+  frame.contentWindow.CustomEvent = class { constructor(type) { this.type = type; } };
+  frame.contentWindow.dispatchEvent = (event) => navigation.push(event.type);
+  frame.contentWindow.__kronosShowFullChat = () => navigation.push("full-chat");
+  for (const method of ["show_canvas", "show_full_chat"]) {
+    await windowEvents.message({
+      origin: "http://localhost",
+      source: parent,
+      data: { source: "kronos-pen-host", id: method, method, params: {} },
+    });
+    assert.equal(messages.at(-1).result.success, true);
+  }
+  assert.deepEqual(navigation, ["kronos:canvas-chat", "full-chat"]);
+
 });
 
 test("readiness waits for both native port and scene in either startup order", async () => {

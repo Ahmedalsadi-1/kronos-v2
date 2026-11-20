@@ -1,5 +1,5 @@
-import ExpandedLogo from "@/app/asset/logo-expanded.svg?url";
-import Logo from "@/app/asset/logo.svg?url";
+import { useWindowFrame } from "./os-window-frame-settings";
+import { KronosSidebarMark, setKronosMarkOrigin } from "./os-kronos-mark";
 import { WorkspaceService } from "@/app/store/services";
 import { DesktopGrabControl } from "@/app/workspace/kronterm-hud-controls";
 import { $workflowSidebarMode } from "@hermes/app/workflows/workflow-context";
@@ -906,19 +906,15 @@ export function OSModeShell({
                             aria-expanded={sidebarOpen}
                             aria-controls="kronterm-left-sidebar"
                             title={sidebarOpen ? "Hide left workspace panel" : "Show left workspace panel"}
-                            onClick={() => {
+                            onClick={(event) => {
+                                setKronosMarkOrigin(event, !sidebarOpen);
                                 toggleSidebarOpen();
                                 if (!penChat && $sidebarOpen.get() && !$krontermSidebarOwner.get() && !hasComfyPanels) {
                                     hermesSurfaceController.requestOpenHud();
                                 }
                             }}
                         >
-                            <img
-                                src={sidebarOpen ? ExpandedLogo : Logo}
-                                alt=""
-                                className={sidebarOpen ? "h-5 w-auto" : "size-5"}
-                                draggable={false}
-                            />
+                            <KronosSidebarMark expanded={sidebarOpen} />
                         </SystemButton>
                         <nav
                             className="os-workspaces"
@@ -1159,6 +1155,7 @@ function OSGroupFrame({ group, layouts }: { group: OSWindowGroup; layouts: Recor
 }
 
 function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
+    const windowFrame = useWindowFrame();
     const sidebarOpen = useStore($sidebarOpen);
     const inspectorOpen = useStore($krontermInspectorOpen);
     const inspectorExpanded = useStore($krontermInspectorExpanded);
@@ -4589,6 +4586,7 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         <button
                             type="button"
                             className="kronos-v2-add-folder"
+                            style={windowFrame.enabled ? { right: windowFrame.inset + 4, bottom: windowFrame.inset, width: 32, height: 32, background: "transparent", border: 0, borderLeft: "1px solid #ffffff20", borderRadius: 0 } : undefined}
                             aria-label="Add folder to canvas"
                             title="Add folder to canvas"
                             onClick={async () => {

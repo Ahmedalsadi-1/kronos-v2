@@ -24,7 +24,6 @@ import {
     Monitor,
     Network,
     Package,
-    PawPrint,
     RefreshCw,
     Settings2,
     Upload,
@@ -178,13 +177,6 @@ export function SettingsView({
                 icon: Zap,
                 active: activeView === "quick-entry",
                 onSelect: () => setActiveView("quick-entry"),
-            },
-            {
-                id: "companion",
-                label: "Desktop companion",
-                icon: PawPrint,
-                active: activeView === "companion",
-                onSelect: () => setActiveView("companion"),
             },
             ...WorkspaceTools.map((tool) => ({
                 active: activeView === tool.id,

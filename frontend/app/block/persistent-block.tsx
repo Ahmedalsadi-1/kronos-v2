@@ -120,14 +120,26 @@ function LiveBlock({ entry }: { entry: Entry }) {
                 !registry.alternateSlots.has(entry.id) && !hudPreview && !!entry.surfaceInput?.passThrough;
             element.toggleAttribute("data-live-block-pass-through", passThrough);
             element.toggleAttribute("inert", passThrough);
-            if (!slot && !hudPreview) {
+            const slotWidth = slot?.isConnected ? slot.offsetWidth : 0;
+            const slotHeight = slotWidth > 0 ? slot.offsetHeight : 0;
+            if ((!slotWidth || !slotHeight) && !hudPreview) {
                 if (previous !== "display:none") {
                     element.style.cssText = "display:none";
                     previous = "display:none";
                 }
                 return;
             }
-            let visible = slot?.isConnected && slot.offsetWidth > 0 && slot.offsetHeight > 0;
+            // Cache within this measurement only; animated and inherited styles remain fresh on the next pass.
+            const styles = new Map<Element, CSSStyleDeclaration>();
+            const styleFor = (target: Element) => {
+                let style = styles.get(target);
+                if (!style) {
+                    style = getComputedStyle(target);
+                    styles.set(target, style);
+                }
+                return style;
+            };
+            let visible = slotWidth > 0 && slotHeight > 0;
             let zIndex = 0;
             let opacity = 1;
             for (
@@ -135,7 +147,7 @@ function LiveBlock({ entry }: { entry: Entry }) {
                 ancestor && ancestor !== element.parentElement?.parentElement;
                 ancestor = ancestor.parentElement
             ) {
-                const style = getComputedStyle(ancestor);
+                const style = styleFor(ancestor);
                 zIndex = Math.max(zIndex, Number.parseInt(style.zIndex) || 0);
                 opacity *= Number.parseFloat(style.opacity) || (style.opacity === "0" ? 0 : 1);
                 if (style.visibility === "hidden" || style.display === "none") visible = false;
@@ -150,7 +162,7 @@ function LiveBlock({ entry }: { entry: Entry }) {
                     : "widgets";
             if (element.dataset.presentation !== presentation) element.dataset.presentation = presentation;
 
-            const slotStyle = slot ? getComputedStyle(slot) : undefined;
+            const slotStyle = slot ? styleFor(slot) : undefined;
             const rect = visible ? slot.getBoundingClientRect() : undefined;
             const rootRect = rect && !hudPreview ? element.parentElement.getBoundingClientRect() : undefined;
             let clipPath = "none";
@@ -168,7 +180,7 @@ function LiveBlock({ entry }: { entry: Entry }) {
                     ancestor && ancestor !== sceneRoot;
                     ancestor = ancestor.parentElement
                 ) {
-                    const style = getComputedStyle(ancestor);
+                    const style = styleFor(ancestor);
                     if (
                         [style.overflow, style.overflowX, style.overflowY].some((value) =>
                             /hidden|clip|auto|scroll/.test(value)
@@ -177,13 +189,13 @@ function LiveBlock({ entry }: { entry: Entry }) {
                         visibleRect = intersectSurfaceRects(visibleRect, ancestor.getBoundingClientRect());
                     }
                 }
-                const occluders = collectSurfaceOccluders(sceneRoot, slot, ownerWindow, Boolean(osRoot));
-                clipPath = makeSurfaceClipPath(rect, visibleRect, occluders, slot.offsetWidth, slot.offsetHeight);
+                const occluders = collectSurfaceOccluders(sceneRoot, slot, ownerWindow, Boolean(osRoot), styleFor);
+                clipPath = makeSurfaceClipPath(rect, visibleRect, occluders, slotWidth, slotHeight);
             }
             // The live DOM stays in this plane; only its geometry follows the presentation slot.
             if (rect) {
-                previewWidth = slot.offsetWidth;
-                previewHeight = slot.offsetHeight;
+                previewWidth = slotWidth;
+                previewHeight = slotHeight;
             }
             const className = cn(
                 presentation === "os" ? "os-window-surface" : "h-full w-full",
@@ -199,13 +211,13 @@ function LiveBlock({ entry }: { entry: Entry }) {
             const css = hudPreview
                 ? previewCss
                 : rect
-                  ? `position:absolute;pointer-events:${passThrough ? "none" : "auto"};overflow:hidden;left:${rect.x - rootRect.x}px;top:${rect.y - rootRect.y}px;width:${slot.offsetWidth}px;height:${slot.offsetHeight}px;transform-origin:top left;transform:scale(${rect.width / slot.offsetWidth},${rect.height / slot.offsetHeight});z-index:${zIndex};opacity:${surfaceOpacity};clip-path:${clipPath};isolation:isolate`
+                  ? `position:absolute;pointer-events:${passThrough ? "none" : "auto"};overflow:hidden;left:${rect.x - rootRect.x}px;top:${rect.y - rootRect.y}px;width:${slotWidth}px;height:${slotHeight}px;transform-origin:top left;transform:scale(${rect.width / slotWidth},${rect.height / slotHeight});z-index:${zIndex};opacity:${surfaceOpacity};clip-path:${clipPath};isolation:isolate`
                   : "display:none";
             const appearanceProperties = new Map<string, string>();
             if (slotStyle) {
                 appearanceProperties.set("color", slotStyle.color);
                 appearanceProperties.set("font", slotStyle.font);
-                appearanceProperties.set("border-radius", getComputedStyle(slot.parentElement).borderRadius);
+                appearanceProperties.set("border-radius", styleFor(slot.parentElement).borderRadius);
                 for (let index = 0; index < slotStyle.length; index++) {
                     const property = slotStyle.item(index);
                     if (property.startsWith("--")) {

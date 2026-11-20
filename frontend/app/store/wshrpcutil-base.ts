@@ -1,4 +1,4 @@
-// Copyright 2025, Command Line Inc.
+// Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
 import { setWpsRpcClient, wpsReconnectHandler } from "@/app/store/wps";
@@ -20,7 +20,7 @@ async function* rpcResponseGenerator(
     timeout: number,
     signal?: AbortSignal,
     waitForCancelAck = false
-): AsyncGenerator<any, void, boolean> {
+): AsyncGenerator<any, any, boolean> {
     const msgQueue: RpcMessage[] = [];
     let signalFn: () => void;
     let signalPromise = new Promise<void>((resolve) => (signalFn = resolve));
@@ -52,8 +52,8 @@ async function* rpcResponseGenerator(
         command: command,
         msgFn: msgFn,
     });
-    yield null;
     try {
+        const singleResponse = yield null;
         while (true) {
             while (msgQueue.length > 0) {
                 const msg = msgQueue.shift()!;
@@ -62,6 +62,10 @@ async function* rpcResponseGenerator(
                 }
                 if (!msg.cont && msg.data == null) {
                     return;
+                }
+                if (singleResponse) {
+                    if (msg.cont) sendRpcCancel(reqid);
+                    return msg.data;
                 }
                 const shouldTerminate = yield msg.data;
                 if (shouldTerminate) {
@@ -97,14 +101,20 @@ function sendRpcCommand(
     msg: RpcMessage,
     signal?: AbortSignal,
     waitForCancelAck = false
-): AsyncGenerator<RpcMessage, void, boolean> {
+): AsyncGenerator<RpcMessage, any, boolean> {
     if (signal?.aborted) throw new Error("EC-CANCEL: request cancelled before dispatch");
-    DefaultRouter.recvRpcMessage(msg);
     if (msg.reqid == null) {
+        DefaultRouter.recvRpcMessage(msg);
         return null;
     }
     const rtnGen = rpcResponseGenerator(openRpcs, msg.command, msg.reqid, msg.timeout, signal, waitForCancelAck);
     rtnGen.next();
+    try {
+        DefaultRouter.recvRpcMessage(msg);
+    } catch (error) {
+        void rtnGen.return(undefined);
+        throw error;
+    }
     return rtnGen;
 }
 

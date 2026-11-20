@@ -40,6 +40,7 @@ import { TermWrap } from "./termwrap";
 function makeTermWrap() {
     const wrap = Object.create(TermWrap.prototype) as TermWrap;
     Object.assign(wrap, {
+        blockId: "test",
         disposed: false,
         promptMarkers: [],
         toDispose: [],
@@ -174,6 +175,59 @@ describe("terminal lifecycle cleanup", () => {
         await initialization;
         expect(wrap.loaded).toBe(false);
         expect(wrap.pendingWrites.size).toBe(0);
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("finishes cached history at its saved dimensions before restoring the viewport and fetching the tail", async () => {
+        const wrap = makeTermWrap();
+        Object.assign(wrap.terminal, { rows: 24, cols: 80, resize: vi.fn() });
+        mocks.fetchWaveFile
+            .mockResolvedValueOnce({
+                data: new Uint8Array([1]),
+                fileInfo: { meta: { ptyoffset: 42, termsize: { rows: 40, cols: 120 } } },
+            })
+            .mockResolvedValueOnce({ data: new Uint8Array(), fileInfo: null });
+        const loading = wrap.loadInitialTerminalData();
+        await Promise.resolve();
+        expect(wrap.terminal.resize).toHaveBeenCalledExactlyOnceWith(120, 40);
+        expect(mocks.fetchWaveFile).toHaveBeenCalledTimes(1);
+        const completeWrite = vi.mocked(wrap.terminal.write).mock.calls[0][1];
+        completeWrite();
+        await loading;
+        expect(wrap.terminal.resize).toHaveBeenLastCalledWith(80, 24);
+        expect(wrap.ptyOffset).toBe(42);
+        expect(mocks.fetchWaveFile).toHaveBeenLastCalledWith("test", "term", 42);
+    });
+
+    it("does not restore dimensions or fetch the tail if disposed during cached replay", async () => {
+        const wrap = makeTermWrap();
+        Object.assign(wrap.terminal, { rows: 24, cols: 80, resize: vi.fn() });
+        mocks.fetchWaveFile.mockResolvedValue({
+            data: new Uint8Array([1]),
+            fileInfo: { meta: { ptyoffset: 42, termsize: { rows: 40, cols: 120 } } },
+        });
+        const loading = wrap.loadInitialTerminalData();
+        await Promise.resolve();
+        wrap.dispose();
+        await loading;
+        expect(wrap.terminal.resize).toHaveBeenCalledExactlyOnceWith(120, 40);
+        expect(mocks.fetchWaveFile).toHaveBeenCalledTimes(1);
+    });
+
+    it("coalesces resize scroll work and cancels it on disposal", () => {
+        const wrap = makeTermWrap();
+        Object.assign(wrap, {
+            hasResized: true,
+            lastScrollAtBottom: true,
+            fitAddon: { fit: vi.fn() },
+        });
+        Object.assign(wrap.terminal, { rows: 24, cols: 80, scrollToBottom: vi.fn() });
+        for (let index = 0; index < 100; index++) wrap.handleResize();
+        expect(vi.getTimerCount()).toBe(1);
+        vi.advanceTimersByTime(20);
+        expect(wrap.terminal.scrollToBottom).toHaveBeenCalledTimes(1);
+        wrap.handleResize();
+        wrap.dispose();
         expect(vi.getTimerCount()).toBe(0);
     });
 });

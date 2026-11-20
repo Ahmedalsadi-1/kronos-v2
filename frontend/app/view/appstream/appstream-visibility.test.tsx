@@ -201,3 +201,51 @@ it("aborts hidden snapshot requests and resumes once without reconnecting the ap
     expect(signals).toHaveLength(3);
     expect(model.startStream).toHaveBeenCalledOnce();
 });
+
+it("bounds native preview dimensions and recovers after a failed encode", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.useFakeTimers();
+    setting.live = true;
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    vi.spyOn(HTMLVideoElement.prototype, "videoWidth", "get").mockReturnValue(1024);
+    vi.spyOn(HTMLVideoElement.prototype, "videoHeight", "get").mockReturnValue(8192);
+    vi.spyOn(HTMLMediaElement.prototype, "readyState", "get").mockReturnValue(HTMLMediaElement.HAVE_METADATA);
+    const context = { drawImage: vi.fn() };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as any);
+    const encoded: number[][] = [];
+    vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockImplementation(function () {
+        encoded.push([this.width, this.height]);
+        if (encoded.length === 1) throw new Error("Capture not ready");
+        return "data:image/jpeg;base64,preview";
+    });
+    const track = { enabled: true };
+    const model = {
+        blockId: "portrait",
+        statusAtom: atom("streaming"),
+        streamUrlAtom: atom("http://localhost/stream"),
+        mediaStreamAtom: atom({ getVideoTracks: () => [track] }),
+        transportAtom: atom("native-media"),
+        captureFallbackReasonAtom: atom(""),
+        errorAtom: atom(""),
+        inputErrorAtom: atom(""),
+        appNameAtom: atom("Test"),
+        startStream: vi.fn(async () => {}),
+        dispose: vi.fn(),
+    };
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    dispose = () => {
+        act(() => root.unmount());
+        host.remove();
+    };
+    await act(async () =>
+        root.render(<AppStreamView model={model as any} blockId="portrait" blockRef={null} contentRef={null} />)
+    );
+    expect(encoded[0]).toEqual([120, 960]);
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect(encoded).toHaveLength(2);
+    expect(encoded[1]).toEqual([120, 960]);
+    expect(track.enabled).toBe(true);
+});

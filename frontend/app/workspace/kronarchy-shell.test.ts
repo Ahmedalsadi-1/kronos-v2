@@ -33,6 +33,11 @@ describe("shouldOpenKronarchyLauncher", () => {
         expect(shouldOpenKronarchyLauncher(makeShortcut({ shiftKey: false }), true)).toBe(true);
     });
 
+    test("ignores held keys and input method composition", () => {
+        expect(shouldOpenKronarchyLauncher(makeShortcut({ repeat: true }), true)).toBe(false);
+        expect(shouldOpenKronarchyLauncher(makeShortcut({ isComposing: true }), true)).toBe(false);
+    });
+
     test("does not open for conflicting modifiers", () => {
         expect(shouldOpenKronarchyLauncher(makeShortcut({ altKey: true }), true)).toBe(false);
         expect(shouldOpenKronarchyLauncher(makeShortcut({ ctrlKey: true }), true)).toBe(false);

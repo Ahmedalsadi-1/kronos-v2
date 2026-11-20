@@ -5,8 +5,8 @@ import { launchSystemApp, makeViewAppDescriptor } from "@/app/store/app-registry
 import { hermesSurfaceController } from "@/app/view/hermes/hermes-surface-controller";
 import { atoms, createBlock, globalStore, refocusNode } from "@/store/global";
 import * as WOS from "@/store/wos";
-import { openCommandPalettePopup } from "@hermes/store/command-palette";
 import { $krontermSidebarOwner, $workspaceCanvasPanels } from "@hermes/lib/kronterm-sidebar";
+import { openCommandPalettePopup } from "@hermes/store/command-palette";
 import { useEffect } from "react";
 import { CommandCenterToggleEvent } from "./command-center-events";
 import { applyWorkspaceAppearance, readWorkspaceAppearance } from "./workspace-appearance";
@@ -38,9 +38,11 @@ function readKronarchyEnabled(): boolean {
 }
 
 function shouldOpenKronarchyLauncher(
-    event: Pick<KeyboardEvent, "altKey" | "code" | "ctrlKey" | "metaKey" | "shiftKey">,
+    event: Pick<KeyboardEvent, "altKey" | "code" | "ctrlKey" | "metaKey" | "shiftKey"> &
+        Partial<Pick<KeyboardEvent, "repeat" | "isComposing">>,
     legacyCommandSpace: boolean
 ): boolean {
+    if (event.repeat || event.isComposing) return false;
     const isLauncherSpace = event.code === "Space" && !event.altKey && event.metaKey !== event.ctrlKey;
     return isLauncherSpace && (event.shiftKey || (event.metaKey && legacyCommandSpace));
 }

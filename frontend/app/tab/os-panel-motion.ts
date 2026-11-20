@@ -4,6 +4,7 @@
 const ActiveTransitions = new WeakMap<Document, ViewTransition>();
 
 export function transitionOSPanels(doc: Document, update: () => void | Promise<unknown>): Promise<void> {
+    ActiveTransitions.get(doc)?.skipTransition();
     if (
         !doc?.startViewTransition ||
         doc.hidden ||
@@ -14,7 +15,6 @@ export function transitionOSPanels(doc: Document, update: () => void | Promise<u
     ) {
         return Promise.resolve(update()).then(() => {});
     }
-    ActiveTransitions.get(doc)?.skipTransition();
     const transition = doc.startViewTransition(async () => {
         await update();
         // Rendering is paused during capture; let React commit without waiting for a paint.

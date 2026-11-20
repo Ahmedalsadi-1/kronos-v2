@@ -94,6 +94,7 @@ export class TermWrap {
     handleResize_debounced: ReturnType<typeof debounce>;
     disposed = false;
     processIdleTimer: ReturnType<typeof setTimeout>;
+    resizeScrollTimer: ReturnType<typeof setTimeout>;
     processIdleCallback: number;
     pendingWrites = new Set<() => void>();
     hasResized: boolean;
@@ -486,6 +487,7 @@ export class TermWrap {
         if (this.disposed) return;
         this.disposed = true;
         clearTimeout(this.processIdleTimer);
+        clearTimeout(this.resizeScrollTimer);
         if (this.processIdleCallback != null) {
             window.cancelIdleCallback(this.processIdleCallback);
         }
@@ -606,7 +608,9 @@ export class TermWrap {
                     this.terminal.resize(fileTermSize.cols, fileTermSize.rows);
                     didResize = true;
                 }
-                this.doTerminalWrite(cacheData, ptyOffset);
+                // xterm parses writes asynchronously; replay at the saved size before reflowing the viewport.
+                await this.doTerminalWrite(cacheData, ptyOffset);
+                if (this.disposed) return;
                 if (didResize) {
                     this.terminal.resize(curTermSize.cols, curTermSize.rows);
                 }
@@ -668,6 +672,7 @@ export class TermWrap {
 
     handleResize() {
         if (this.disposed) return;
+        clearTimeout(this.resizeScrollTimer);
         const oldRows = this.terminal.rows;
         const oldCols = this.terminal.cols;
         const atBottom = this.cachedAtBottomForResize ?? this.wasRecentlyAtBottom();
@@ -700,7 +705,8 @@ export class TermWrap {
             this.resyncController("initial resize");
         }
         if (atBottom) {
-            setTimeout(() => {
+            this.resizeScrollTimer = setTimeout(() => {
+                this.resizeScrollTimer = null;
                 if (this.disposed) return;
                 console.log("[termwrap] resize scroll-to-bottom");
                 this.cachedAtBottomForResize = null;

@@ -56,7 +56,10 @@ export function useLiveCompletionAdapter(options: {
     }
   }, [])
 
-  useEffect(() => () => cancelTimer(), [cancelTimer])
+  useEffect(() => () => {
+    tokenRef.current += 1
+    cancelTimer()
+  }, [cancelTimer])
 
   // eslint-disable-next-line no-restricted-syntax -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
@@ -77,9 +80,12 @@ export function useLiveCompletionAdapter(options: {
     // search() re-fetches. The items themselves stay until the new answer
     // lands — an open popover must not blink empty on a background refresh.
     // On mount this is already the state, so the first run is a no-op.
+    tokenRef.current += 1
+    cancelTimer()
     pendingQueryRef.current = null
+    setLoading(false)
     setState(current => (current.query === EMPTY_QUERY ? current : { ...current, query: EMPTY_QUERY }))
-  }, [epoch])
+  }, [cancelTimer, epoch])
 
   const scheduleFetch = useCallback(
     (query: string) => {
@@ -130,7 +136,11 @@ export function useLiveCompletionAdapter(options: {
 
       // A cached answer resolves in a microtask, so debouncing it would only
       // add a frame of empty popover on every keystroke.
-      cached ? run() : (timerRef.current = window.setTimeout(run, debounceMs))
+      if (cached) {
+        run()
+      } else {
+        timerRef.current = window.setTimeout(run, debounceMs)
+      }
     },
     [cancelTimer, debounceMs, enabled, fetcher, isCached, toItem]
   )

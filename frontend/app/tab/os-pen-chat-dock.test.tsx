@@ -14,7 +14,7 @@ import { OSPenFiles } from "./os-pen-files";
 const listFiles = vi.hoisted(() =>
     vi.fn(async (_client: unknown, _request: { path: string }): Promise<FileInfo[]> => [])
 );
-const createBlock = vi.hoisted(() => vi.fn(async () => "local-browser"));
+const createBlock = vi.hoisted(() => vi.fn(async (_definition: BlockDef, _options?: unknown) => "local-browser"));
 const deleteBlock = vi.hoisted(() => vi.fn(async (_id: string) => {}));
 const setMeta = vi.hoisted(() => vi.fn(async (_client: unknown, _request: unknown) => {}));
 vi.mock("./os-window-frame-settings", () => ({ useWindowFrame: () => ({ enabled: false }) }));

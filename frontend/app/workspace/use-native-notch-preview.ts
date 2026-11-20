@@ -12,7 +12,7 @@ import {
 } from "../../types/agent-activity";
 import { terminalAgentBackend, type NotchAgent } from "../../types/native-notch";
 
-export function captureNativeNotchFrame(element: HTMLElement): string | undefined {
+export function captureNativeNotchFrame(element: HTMLElement, thumbnail?: HTMLCanvasElement): string | undefined {
     const video = element.querySelector("video");
     const source =
         video?.videoWidth > 0 && video.readyState >= 2
@@ -21,15 +21,21 @@ export function captureNativeNotchFrame(element: HTMLElement): string | undefine
     if (!source) return;
     const width = source instanceof HTMLVideoElement ? source.videoWidth : source.width;
     const height = source instanceof HTMLVideoElement ? source.videoHeight : source.height;
-    const thumbnail = document.createElement("canvas");
-    thumbnail.width = Math.min(960, width);
-    thumbnail.height = Math.max(1, Math.round((height * thumbnail.width) / width));
+    thumbnail ??= document.createElement("canvas");
+    const scale = Math.min(1, 960 / width, 960 / height);
+    const thumbnailWidth = Math.max(1, Math.round(width * scale));
+    const thumbnailHeight = Math.max(1, Math.round(height * scale));
+    if (thumbnail.width !== thumbnailWidth) thumbnail.width = thumbnailWidth;
+    if (thumbnail.height !== thumbnailHeight) thumbnail.height = thumbnailHeight;
     try {
         const context = thumbnail.getContext("2d");
         if (!context) return;
+        context.clearRect(0, 0, thumbnail.width, thumbnail.height);
         context.drawImage(source, 0, 0, thumbnail.width, thumbnail.height);
         return thumbnail.toDataURL("image/jpeg", 0.7).split(",")[1];
     } catch {
+        thumbnail.width = 0;
+        thumbnail.height = 0;
         return;
     }
 }
@@ -37,6 +43,7 @@ export function captureNativeNotchFrame(element: HTMLElement): string | undefine
 export function useNativeNotchPreview(enabled: boolean) {
     useEffect(() => {
         if (!enabled) return;
+        const thumbnail = document.createElement("canvas");
         let selectedBlockId: string;
         let expanded = true;
         const offSelection = getApi().onNativeHudSelectWidget(({ blockId, expanded: nextExpanded }) => {
@@ -92,7 +99,7 @@ export function useNativeNotchPreview(enabled: boolean) {
                             expanded &&
                             widget.id === (selectedBlockId ?? islandId ?? focusedId) &&
                             ["appstream", "sandbox"].includes(widget.view)
-                                ? captureNativeNotchFrame(element)
+                                ? captureNativeNotchFrame(element, thumbnail)
                                 : undefined,
                     };
                 });

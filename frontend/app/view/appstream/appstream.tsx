@@ -292,15 +292,21 @@ export function AppStreamView({ model }: ViewComponentProps<AppStreamViewModel>)
         const capturePreview = () => {
             if (disposed || video.videoWidth <= 0 || video.videoHeight <= 0) return;
 
-            const scale = Math.min(1, 960 / video.videoWidth);
+            const scale = Math.min(1, 960 / video.videoWidth, 960 / video.videoHeight);
             const width = Math.max(1, Math.round(video.videoWidth * scale));
             const height = Math.max(1, Math.round(video.videoHeight * scale));
             if (previewCanvas.width !== width) previewCanvas.width = width;
             if (previewCanvas.height !== height) previewCanvas.height = height;
             const context = previewCanvas.getContext("2d");
             if (context == null) return;
-            context.drawImage(video, 0, 0, previewCanvas.width, previewCanvas.height);
-            lastPreviewImageUrlRef.current = previewCanvas.toDataURL("image/jpeg", 0.72);
+            try {
+                context.drawImage(video, 0, 0, previewCanvas.width, previewCanvas.height);
+                lastPreviewImageUrlRef.current = previewCanvas.toDataURL("image/jpeg", 0.72);
+            } catch {
+                // A transient capture or tainted canvas must not interrupt the live stream.
+                previewCanvas.width = 0;
+                lastPreviewImageUrlRef.current = undefined;
+            }
         };
 
         const handleLoadedMetadata = () => {

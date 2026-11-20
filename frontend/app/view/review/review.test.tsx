@@ -23,7 +23,16 @@ it("replaces the standalone review with the shared renderer and preserves reposi
         blockAtom: atom({ meta: { "review:cwd": "/original/repo" } }),
     };
     try {
-        await act(async () => root.render(<ReviewView model={model as any} />));
+        await act(async () =>
+            root.render(
+                <ReviewView
+                    blockId={model.blockId}
+                    blockRef={{ current: host }}
+                    contentRef={{ current: host }}
+                    model={model as any}
+                />
+            )
+        );
         expect(surface).toHaveBeenLastCalledWith(
             expect.objectContaining({
                 section: "review",

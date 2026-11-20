@@ -57,6 +57,17 @@ it("interrupts rapid panel toggles while completing each state update", async ()
     expect(open).toBe(false);
 });
 
+it("cancels an active snapshot when reduced motion becomes enabled", async () => {
+    const { transitions, start } = installTransitions();
+    await transitionOSPanels(document, () => {});
+    document.documentElement.setAttribute("data-reduced-motion", "true");
+    const update = vi.fn();
+    await transitionOSPanels(document, update);
+    expect(update).toHaveBeenCalledOnce();
+    expect(start).toHaveBeenCalledOnce();
+    expect(transitions[0].skipTransition).toHaveBeenCalledOnce();
+});
+
 it("completes state updates while capture has paused animation frames", async () => {
     installTransitions();
     const paint = vi.fn();

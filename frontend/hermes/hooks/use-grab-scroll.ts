@@ -1,4 +1,4 @@
-import { type MouseEvent as ReactMouseEvent, type RefObject, useState } from 'react'
+import { type MouseEvent as ReactMouseEvent, type RefObject, useEffect, useRef, useState } from 'react'
 
 // Grab-to-pan for overflow containers — the shared primitive behind "scrub the
 // board/timeline by dragging its background" (kanban lanes, trace waterfalls,
@@ -27,6 +27,9 @@ export interface GrabScroll {
 
 export function useGrabScroll(ref: RefObject<HTMLElement | null>): GrabScroll {
   const [grabbing, setGrabbing] = useState(false)
+  const cleanupRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => () => cleanupRef.current?.(), [])
 
   const onMouseDown = (event: ReactMouseEvent) => {
     const el = ref.current
@@ -51,6 +54,7 @@ export function useGrabScroll(ref: RefObject<HTMLElement | null>): GrabScroll {
       return
     }
 
+    cleanupRef.current?.()
     const start = { left: el.scrollLeft, top: el.scrollTop, x: event.clientX, y: event.clientY }
     setGrabbing(true)
 
@@ -62,9 +66,14 @@ export function useGrabScroll(ref: RefObject<HTMLElement | null>): GrabScroll {
 
     const stop = () => {
       setGrabbing(false)
+      cleanupRef.current?.()
+    }
+
+    cleanupRef.current = () => {
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseup', stop)
       window.removeEventListener('blur', stop)
+      cleanupRef.current = null
     }
 
     window.addEventListener('mousemove', onMove)

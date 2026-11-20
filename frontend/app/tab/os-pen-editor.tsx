@@ -1937,6 +1937,7 @@ export function OSPenEditor({
         const invalidateGeometry = () => {
             geometryDirty = true;
             settleUntil = performance.now() + 400;
+            if (frame == null) frame = requestAnimationFrame(update);
         };
         const geometryMutations = new MutationObserver(invalidateGeometry);
         geometryMutations.observe(editorDocument.body, {
@@ -1955,6 +1956,7 @@ export function OSPenEditor({
             document.addEventListener(name, invalidateGeometry, true);
         }
         const update = () => {
+            frame = undefined;
             // Non-canvas chrome only needs fresh clipping after a layout change or while it is moving.
             // Preserve the canvas's continuous tracking of native tools and floating chat.
             if (
@@ -1962,7 +1964,6 @@ export function OSPenEditor({
                 !geometryDirty &&
                 performance.now() > settleUntil
             ) {
-                frame = requestAnimationFrame(update);
                 return;
             }
             geometryDirty = false;

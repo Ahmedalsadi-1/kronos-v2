@@ -7,8 +7,15 @@ import { atom } from "jotai";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AppStreamViewModel } from "./appstream-model";
 
-const mocks = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(), prepare: vi.fn() }));
-vi.mock("@/app/store/global", () => ({ getApi: () => ({ prepareNativeSurfaceCapture: mocks.prepare }) }));
+const mocks = vi.hoisted(() => ({
+    start: vi.fn(),
+    stop: vi.fn(),
+    prepare: vi.fn(),
+    input: undefined as ReturnType<typeof vi.fn>,
+}));
+vi.mock("@/app/store/global", () => ({
+    getApi: () => ({ prepareNativeSurfaceCapture: mocks.prepare, appStreamInput: mocks.input }),
+}));
 vi.mock("@/app/store/wshclientapi", () => ({
     RpcApi: { AppStreamStartCommand: mocks.start, AppStreamStopCommand: mocks.stop },
 }));
@@ -16,6 +23,7 @@ vi.mock("@/app/store/wshrpcutil", () => ({ TabRpcClient: {} }));
 vi.mock("./appstream-entry", () => ({ AppStreamEntry: () => null }));
 beforeEach(() => {
     vi.clearAllMocks();
+    mocks.input = vi.fn();
     mocks.stop.mockResolvedValue(undefined);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -129,6 +137,7 @@ it("starts current capture while an obsolete media request is still pending", as
 });
 
 it("reports a stale preload instead of silently sending input through the CLI relay", async () => {
+    mocks.input = undefined;
     const instance = model();
     globalStore.set(instance.statusAtom, "streaming");
     globalStore.set(instance.streamUrlAtom, "http://127.0.0.1:1234");
@@ -139,3 +148,27 @@ it("reports a stale preload instead of silently sending input through the CLI re
     expect(fetch).not.toHaveBeenCalled();
     expect(globalStore.get(instance.inputErrorAtom)).toContain("Restart KronOS");
 });
+
+for (const outcome of ["success", "failure"] as const) {
+    it(`ignores stale input ${outcome} after the stream is replaced`, async () => {
+        let resolve: () => void;
+        let reject: (error: Error) => void;
+        mocks.input.mockReturnValueOnce(
+            new Promise<void>((done, fail) => {
+                resolve = done;
+                reject = fail;
+            })
+        );
+        const instance = model();
+        globalStore.set(instance.statusAtom, "streaming");
+        const sending = instance.sendClick(1, 2).catch(() => {});
+        await vi.waitFor(() => expect(mocks.input).toHaveBeenCalledOnce());
+        instance.dispose();
+        globalStore.set(instance.statusAtom, "streaming");
+        globalStore.set(instance.inputErrorAtom, "Current session error");
+        if (outcome === "success") resolve();
+        else reject(new Error("Old session error"));
+        await sending;
+        expect(globalStore.get(instance.inputErrorAtom)).toBe("Current session error");
+    });
+}

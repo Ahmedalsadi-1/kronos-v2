@@ -66,9 +66,9 @@ function surfaceParent(element: Element): Element {
     );
 }
 
-function isSurfaceVisible(element: Element): boolean {
+function isSurfaceVisible(element: Element, styleFor: typeof getComputedStyle): boolean {
     for (let current = element; current; current = surfaceParent(current)) {
-        const style = getComputedStyle(current);
+        const style = styleFor(current);
         if (
             current.hasAttribute("hidden") ||
             style.display === "none" ||
@@ -85,16 +85,17 @@ export function collectSurfaceOccluders(
     sceneRoot: Element,
     slot: HTMLElement,
     ownerWindow: HTMLElement,
-    osMode: boolean
+    osMode: boolean,
+    styleFor: typeof getComputedStyle = getComputedStyle
 ): SurfaceRect[] {
-    const ownerZ = ownerWindow ? Number.parseInt(getComputedStyle(ownerWindow).zIndex) || 0 : 0;
+    const ownerZ = ownerWindow ? Number.parseInt(styleFor(ownerWindow).zIndex) || 0 : 0;
     const candidates = new Set<Element>();
     for (const candidate of sceneRoot.querySelectorAll(
         osMode ? ".os-window, .os-canvas-object, [data-live-block-occluder]" : "[data-live-block-occluder]"
     )) {
         if (
             candidate.hasAttribute("data-live-block-occluder") ||
-            (Number.parseInt(getComputedStyle(candidate).zIndex) || 0) > ownerZ
+            (Number.parseInt(styleFor(candidate).zIndex) || 0) > ownerZ
         )
             candidates.add(candidate);
     }
@@ -103,16 +104,16 @@ export function collectSurfaceOccluders(
             for (const node of world.shadowRoot?.querySelectorAll(
                 ".vue-flow__node, [data-os-object-kind='workflow-node']"
             ) ?? []) {
-                if ((Number.parseInt(getComputedStyle(node).zIndex) || 0) > ownerZ) candidates.add(node);
+                if ((Number.parseInt(styleFor(node).zIndex) || 0) > ownerZ) candidates.add(node);
             }
         }
         for (const host of sceneRoot.querySelectorAll("[data-workflow-chrome], [data-workflow-details]")) {
-            if ((Number.parseInt(getComputedStyle(host).zIndex) || 0) <= ownerZ) continue;
+            if ((Number.parseInt(styleFor(host).zIndex) || 0) <= ownerZ) continue;
             // Shadow hosts cover the viewport; only the original interactive controls and panels occlude widgets.
             const panels: Element[] = [];
             for (const child of (host.shadowRoot ?? host).querySelectorAll("*")) {
                 if (panels.some((panel) => panel.contains(child))) continue;
-                if (getComputedStyle(child).pointerEvents !== "auto" || !isSurfaceVisible(child)) continue;
+                if (styleFor(child).pointerEvents !== "auto" || !isSurfaceVisible(child, styleFor)) continue;
                 panels.push(child);
                 candidates.add(child);
             }
@@ -124,7 +125,7 @@ export function collectSurfaceOccluders(
                 candidate !== ownerWindow &&
                 !ownerWindow?.contains(candidate) &&
                 !candidate.contains(slot) &&
-                isSurfaceVisible(candidate)
+                isSurfaceVisible(candidate, styleFor)
         )
         .map((candidate) => candidate.getBoundingClientRect());
     if (!osMode) return occluders;
@@ -136,10 +137,10 @@ export function collectSurfaceOccluders(
             widget === ownerWindow
                 ? ".os-window-titlebar .webview-address-suggestions"
                 : ".os-canvas-widget-label, .os-canvas-widget-selection, .os-canvas-widget-resize-handle, " +
-                  ".os-window-titlebar, .os-window-titlebar .webview-address-suggestions"
+                      ".os-window-titlebar, .os-window-titlebar .webview-address-suggestions"
         );
         for (const element of chrome) {
-            if (isSurfaceVisible(element)) occluders.push(element.getBoundingClientRect());
+            if (isSurfaceVisible(element, styleFor)) occluders.push(element.getBoundingClientRect());
         }
     }
     return occluders;

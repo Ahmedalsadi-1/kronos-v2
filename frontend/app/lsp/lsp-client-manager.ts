@@ -1,18 +1,21 @@
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
+import type { LspSession } from "@/app/lsp/lsp-service";
 import { LspService } from "@/app/lsp/lsp-service";
 import { IpcMessageReader, IpcMessageWriter } from "@/app/lsp/lsp-transport";
 import type * as MonacoTypes from "monaco-editor";
 import { MonacoLanguageClient } from "monaco-languageclient";
 import type { MessageReader, MessageWriter } from "vscode-jsonrpc";
+import { CloseAction, ErrorAction } from "vscode-languageclient/browser.js";
 import { BUILTIN_LSP_CONFIGS, LspLanguageConfig } from "../../types/lsp-types";
 
 /**
  * Maps Monaco language IDs to running LSP clients.
  */
 const activeClients = new Map<string, MonacoLanguageClient>();
-const pendingClients = new Map<string, Promise<MonacoLanguageClient | null>>();
+type PendingClient = { cancelled: boolean; promise?: Promise<MonacoLanguageClient | null>; cancel?: () => void };
+const pendingClients = new Map<string, PendingClient>();
 
 /**
  * Resolve the LspLanguageConfig for a given Monaco language ID.
@@ -33,37 +36,67 @@ export async function startLspClient(
         return activeClients.get(language)!;
     }
     const pending = pendingClients.get(language);
-    if (pending != null) return pending;
+    if (pending != null) {
+        if (!pending.cancelled) return pending.promise;
+        // Finish retiring the old session before a replacement can reuse its language transport.
+        await pending.promise;
+        return startLspClient(model, language);
+    }
 
-    const start = createLspClient(model, language);
-    pendingClients.set(language, start);
+    const request: PendingClient = { cancelled: false };
+    request.promise = createLspClient(model, language, request);
+    pendingClients.set(language, request);
     try {
-        return await start;
+        return await request.promise;
     } finally {
-        pendingClients.delete(language);
+        if (pendingClients.get(language) === request) pendingClients.delete(language);
     }
 }
 
 async function createLspClient(
     model: MonacoTypes.editor.ITextModel,
-    language: string
+    language: string,
+    request: PendingClient
 ): Promise<MonacoLanguageClient | null> {
     const config = getConfigForLanguage(language);
     if (!config) {
         return null; // no LSP configured for this language (e.g. plaintext, markdown)
     }
 
+    let session: LspSession;
+    let client: MonacoLanguageClient;
+    let retained = false;
+    let released = false;
+    const release = () => {
+        if (released) return;
+        released = true;
+        try {
+            if (client) void Promise.resolve(client.dispose()).catch(() => {});
+        } catch {
+            // The native session must still close when client initialization failed synchronously.
+        }
+        session?.stop();
+    };
     try {
-        const session = await LspService.startLanguageServer(language);
+        session = await LspService.startLanguageServer(language);
+        request.cancel = release;
+        if (request.cancelled || model.isDisposed?.()) return null;
 
         // Create transports backed by our IPC LSP session
         const reader: MessageReader = new IpcMessageReader(session);
         const writer: MessageWriter = new IpcMessageWriter(session);
 
-        const client = new MonacoLanguageClient({
+        client = new MonacoLanguageClient({
             name: `${config.displayName} Language Client`,
             clientOptions: {
                 documentSelector: [{ language }],
+                errorHandler: {
+                    error: (_error, _message, count) => ({
+                        action: count && count <= 3 ? ErrorAction.Continue : ErrorAction.Shutdown,
+                    }),
+                    // A replacement client needs a new native session; these IPC transports cannot restart.
+                    closed: () => ({ action: CloseAction.DoNotRestart }),
+                },
                 // Synchronize the text document with the server
                 synchronize: {
                     configurationSection: language,
@@ -90,7 +123,8 @@ async function createLspClient(
             },
         });
 
-        client.start();
+        await client.start();
+        if (request.cancelled || model.isDisposed?.()) return null;
         activeClients.set(language, client);
 
         // Notify the server about the open document
@@ -128,10 +162,16 @@ async function createLspClient(
             }
         });
 
+        retained = true;
         return client;
     } catch (err) {
         console.error(`[lsp] failed to start client for "${language}":`, err);
         return null;
+    } finally {
+        if (!retained) {
+            if (activeClients.get(language) === client) activeClients.delete(language);
+            release();
+        }
     }
 }
 
@@ -139,6 +179,11 @@ async function createLspClient(
  * Stop the LSP client for a given language.
  */
 export function stopLspClient(language: string): void {
+    const pending = pendingClients.get(language);
+    if (pending) {
+        pending.cancelled = true;
+        pending.cancel?.();
+    }
     const client = activeClients.get(language);
     if (!client) return;
     client.stop();
@@ -149,6 +194,10 @@ export function stopLspClient(language: string): void {
  * Stop all active LSP clients.
  */
 export function stopAllLspClients(): void {
+    for (const pending of pendingClients.values()) {
+        pending.cancelled = true;
+        pending.cancel?.();
+    }
     for (const [language] of activeClients) {
         stopLspClient(language);
     }

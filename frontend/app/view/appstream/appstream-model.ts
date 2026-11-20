@@ -255,8 +255,10 @@ export class AppStreamViewModel implements ViewModel {
                         throw new Error("Restart KronOS to load native app input support.");
                     }
                     await getApi().appStreamInput(request);
+                    if (generation !== this.captureGeneration) return;
                     globalStore.set(this.inputErrorAtom, "");
                 } catch (error) {
+                    if (generation !== this.captureGeneration) return;
                     globalStore.set(this.inputErrorAtom, error instanceof Error ? error.message : String(error));
                     throw error;
                 }

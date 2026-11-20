@@ -40,7 +40,10 @@ test("encodes only the selected stream, stops when collapsed, and releases subsc
     vi.stubGlobal("CSS", { escape: (value: string) => value });
     (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
     const encode = vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/jpeg;base64,frame");
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage: vi.fn() } as any);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+        clearRect: vi.fn(),
+        drawImage: vi.fn(),
+    } as any);
     const host = document.createElement("div");
     host.innerHTML =
         '<div data-blockid="a"><canvas width="100" height="100"></canvas></div><div data-blockid="b"><canvas width="100" height="100"></canvas></div>';

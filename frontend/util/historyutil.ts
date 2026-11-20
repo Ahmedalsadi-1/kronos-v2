@@ -1,4 +1,4 @@
-// Copyright 2025, Command Line Inc.
+// Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
 import * as util from "@/util/util";
@@ -7,8 +7,7 @@ const MaxHistory = 20;
 
 // this needs to be fixed for windows
 function getParentDirectory(path: string): string {
-    if (util.isBlank(path) == null) {
-        // this not great, ideally we'd never be passed a null path
+    if (util.isBlank(path)) {
         return "/";
     }
     if (path == "/") {

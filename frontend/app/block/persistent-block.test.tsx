@@ -204,6 +204,98 @@ describe("persistent block ownership", () => {
         }
     });
 
+    it("skips appearance reads for zero-sized slots and restores the same live content when visible", async () => {
+        vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+        let frame: FrameRequestCallback;
+        vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+            frame = callback;
+            return 1;
+        });
+        vi.stubGlobal("cancelAnimationFrame", vi.fn());
+        const element = document.createElement("div");
+        document.body.append(element);
+        const root = createRoot(element);
+        try {
+            await act(() =>
+                root.render(
+                    <PersistentBlockProvider blockIds={["browser"]}>
+                        <section style={{ color: "red" }}>
+                            <PersistentBlock nodeModel={model()} preview={false} />
+                        </section>
+                    </PersistentBlockProvider>
+                )
+            );
+            const input = element.querySelector("input");
+            const host = element.querySelector<HTMLElement>("[data-live-blockid]");
+            const slot = element.querySelector<HTMLElement>("[data-block-slot]");
+            const appearance = vi.spyOn(window, "getComputedStyle");
+            const geometry = vi.spyOn(slot, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 30, 300, 240));
+            try {
+                frame(0);
+                frame(16);
+                expect(appearance).not.toHaveBeenCalled();
+                expect(geometry).not.toHaveBeenCalled();
+                expect(host.style.display).toBe("none");
+                Object.defineProperties(slot, { offsetWidth: { value: 300 }, offsetHeight: { value: 240 } });
+                frame(32);
+                expect(host.style.left).toBe("20px");
+                expect(host.style.color).toBe("rgb(255, 0, 0)");
+                expect(host.querySelector("input")).toBe(input);
+                expect(counts.mounts).toBe(1);
+            } finally {
+                appearance.mockRestore();
+                geometry.mockRestore();
+            }
+        } finally {
+            await act(() => root.unmount());
+            element.remove();
+        }
+    });
+
+    it("reads each ancestor's computed style only once per geometry pass", async () => {
+        vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+        let frame: FrameRequestCallback;
+        vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+            frame = callback;
+            return 1;
+        });
+        vi.stubGlobal("cancelAnimationFrame", vi.fn());
+        const element = document.createElement("div");
+        document.body.append(element);
+        const root = createRoot(element);
+        try {
+            await act(() =>
+                root.render(
+                    <PersistentBlockProvider blockIds={["browser"]}>
+                        <div className="os-mode-root">
+                            <section data-owner="" style={{ borderRadius: "14px", overflow: "hidden" }}>
+                                <PersistentBlock nodeModel={model()} preview={false} />
+                            </section>
+                        </div>
+                    </PersistentBlockProvider>
+                )
+            );
+            const slot = element.querySelector<HTMLElement>("[data-block-slot]");
+            const owner = element.querySelector<HTMLElement>("[data-owner]");
+            Object.defineProperties(slot, { offsetWidth: { value: 300 }, offsetHeight: { value: 240 } });
+            slot.getBoundingClientRect = () => new DOMRect(20, 30, 300, 240);
+            const appearance = vi.spyOn(window, "getComputedStyle");
+            try {
+                frame(0);
+                expect(appearance.mock.calls.filter(([target]) => target === owner)).toHaveLength(1);
+                owner.style.borderRadius = "20px";
+                frame(16);
+                expect(appearance.mock.calls.filter(([target]) => target === owner)).toHaveLength(2);
+                expect(element.querySelector<HTMLElement>("[data-live-blockid]").style.borderRadius).toBe("20px");
+            } finally {
+                appearance.mockRestore();
+            }
+        } finally {
+            await act(() => root.unmount());
+            element.remove();
+        }
+    });
+
     it("keeps one live mount and DOM input through presentation and inactive-tab changes", async () => {
         vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
         const element = document.createElement("div");
@@ -315,6 +407,10 @@ describe("persistent block ownership", () => {
                 )
             );
             const host = element.querySelector<HTMLElement>("[data-live-blockid]");
+            const slot = element.querySelector<HTMLElement>("[data-block-slot]");
+            Object.defineProperties(slot, { offsetWidth: { value: 300 }, offsetHeight: { value: 240 } });
+            slot.getBoundingClientRect = () => new DOMRect(0, 0, 300, 240);
+            frame(0);
             const mutations: MutationRecord[] = [];
             const observer = new MutationObserver((records) => mutations.push(...records));
             observer.observe(host, { attributes: true });
@@ -323,7 +419,6 @@ describe("persistent block ownership", () => {
                 frame(16);
                 await Promise.resolve();
                 expect(mutations).toHaveLength(0);
-                const slot = element.querySelector<HTMLElement>("[data-block-slot]");
                 slot.style.color = "blue";
                 frame(32);
                 expect(host.style.color).toBe("rgb(0, 0, 255)");

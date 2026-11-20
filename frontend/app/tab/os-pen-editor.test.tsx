@@ -6,12 +6,12 @@ import { createClientSessionState } from "@hermes/lib/chat-runtime";
 import { $krontermInspectorOpen } from "@hermes/lib/kronterm-sidebar";
 import { registerCanvasChatSubmit } from "@hermes/store/quick-entry";
 import { $activeSessionId, $sessions } from "@hermes/store/session";
-import { $todosBySession, clearSessionTodos, setSessionTodos } from "@hermes/store/todos";
-import { $subagentsBySession, upsertSubagent } from "@hermes/store/subagents";
 import { $sessionStates, sessionTileDelegate, setSessionTileDelegate } from "@hermes/store/session-states";
+import { $subagentsBySession, upsertSubagent } from "@hermes/store/subagents";
+import { $todosBySession, clearSessionTodos, setSessionTodos } from "@hermes/store/todos";
 import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { OSPenEditor } from "./os-pen-editor";
 
 const Palette = vi.hoisted(() => ({ open: vi.fn() }));
@@ -19,6 +19,27 @@ vi.mock("@hermes/store/command-palette", () => ({ openCommandPalettePopup: Palet
 
 const Appearance = vi.hoisted(() => ({ colorScheme: "dark", reducedMotion: true }));
 vi.mock("@/app/components/system-ui", () => ({ useSystemAppearance: () => Appearance }));
+vi.mock("./os-window-frame-settings", () => ({
+    useWindowFrame: () => ({ enabled: false, style: {} }),
+}));
+vi.mock("@/store/global", async (importOriginal) => {
+    const original = await importOriginal<typeof import("@/store/global")>();
+    const { atom } = await import("jotai");
+    const startupView = atom("new-tab");
+    return { ...original, getSettingsKeyAtom: () => startupView };
+});
+
+beforeEach(() => {
+    vi.stubGlobal(
+        "ResizeObserver",
+        class {
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        }
+    );
+});
+afterEach(() => vi.unstubAllGlobals());
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -161,10 +182,14 @@ it.each([true, false])("leaves space for Pen mini chat above live widgets (prese
     vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 800, 600));
     Object.defineProperties(plane, { offsetWidth: { value: 800 }, offsetHeight: { value: 600 } });
     try {
-        await act(async () => root.render(<OSPenEditor tabId="slide-chrome" kronosV2 visible presenting={presenting} />));
+        await act(async () =>
+            root.render(<OSPenEditor tabId="slide-chrome" kronosV2 visible presenting={presenting} />)
+        );
         const iframe = host.querySelector("iframe");
         const editorWrapper = document.implementation.createHTMLDocument();
-        vi.spyOn(editorWrapper, "querySelector").mockImplementation((selector) => selector === "#pen-editor" ? engine : null);
+        vi.spyOn(editorWrapper, "querySelector").mockImplementation((selector) =>
+            selector === "#pen-editor" ? engine : null
+        );
         vi.spyOn(iframe, "contentDocument", "get").mockReturnValue(editorWrapper);
         const chat = engine.contentDocument.createElement("div");
         chat.setAttribute("aria-label", "Mini chat");
@@ -172,11 +197,13 @@ it.each([true, false])("leaves space for Pen mini chat above live widgets (prese
         vi.spyOn(engine, "getBoundingClientRect").mockReturnValue(new DOMRect(7, 11, 800, 600));
         vi.spyOn(chat, "getBoundingClientRect").mockReturnValue(new DOMRect(200, 510, 400, 50));
         await act(async () => {
-            window.dispatchEvent(new MessageEvent("message", {
-                source: iframe.contentWindow,
-                origin: new URL(iframe.src).origin,
-                data: { source: "kronos-pen", type: "ready" },
-            }));
+            window.dispatchEvent(
+                new MessageEvent("message", {
+                    source: iframe.contentWindow,
+                    origin: new URL(iframe.src).origin,
+                    data: { source: "kronos-pen", type: "ready" },
+                })
+            );
         });
         const occluder = host.querySelector<HTMLElement>("[data-live-block-occluder]");
         expect(occluder?.style.left).toBe("205px");
@@ -206,10 +233,11 @@ it.each([true, false])("leaves space for Pen mini chat above live widgets (prese
         engine.contentDocument.body.append(voice);
         vi.spyOn(voice, "getBoundingClientRect").mockReturnValue(new DOMRect(300, 100, 112, 112));
         await act(async () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
-        const voiceMarkers = [...host.querySelectorAll<HTMLElement>("[data-live-block-occluder]")]
-            .filter(marker => parseFloat(marker.style.top) < 300);
+        const voiceMarkers = [...host.querySelectorAll<HTMLElement>("[data-live-block-occluder]")].filter(
+            (marker) => parseFloat(marker.style.top) < 300
+        );
         expect(voiceMarkers.length).toBeGreaterThan(1);
-        expect(voiceMarkers.every(marker => parseFloat(marker.style.width) <= 112)).toBe(true);
+        expect(voiceMarkers.every((marker) => parseFloat(marker.style.width) <= 112)).toBe(true);
         voice.remove();
         const compactStyle = engine.contentDocument.querySelector("[data-kronos-compact-chat]");
         expect(compactStyle?.textContent).toContain('[aria-label="Mini chat"] [data-kronos-pen-workers]');
@@ -507,14 +535,19 @@ it("relays answer and tool updates from the submitting session until the turn se
         const workerReplies: unknown[] = [];
         vi.spyOn(frameWindow, "postMessage").mockImplementation((data: any) => {
             if (data.method === "agent_workers") workerReplies.push(data.params.rows);
-            if (data.method === "agent_reply") replies.push(...data.params.updates.map((update) => ({
-                requestId: data.params.requestId,
-                ...update,
-            })));
+            if (data.method === "agent_reply")
+                replies.push(
+                    ...data.params.updates.map((update) => ({
+                        requestId: data.params.requestId,
+                        ...update,
+                    }))
+                );
             queueMicrotask(() => send({ id: data.id, result: { success: true } }));
         });
 
-        await act(async () => send({ type: "agent-prompt", requestId: "pen-turn", conversationId: "canvas-chat", prompt: "Draw a frame" }));
+        await act(async () =>
+            send({ type: "agent-prompt", requestId: "pen-turn", conversationId: "canvas-chat", prompt: "Draw a frame" })
+        );
         expect(workerReplies[0]).toEqual([]);
         const partial: ChatMessage = {
             id: "reply",
@@ -522,19 +555,39 @@ it("relays answer and tool updates from the submitting session until the turn se
             completedAt: 1,
             parts: [
                 { type: "text", text: "Drawing" },
-                { type: "tool-call", toolCallId: "frame", toolName: "kronterm_browser_navigate", args: { blockId: "browser-tab" } },
+                {
+                    type: "tool-call",
+                    toolCallId: "frame",
+                    toolName: "kronterm_browser_navigate",
+                    args: { blockId: "browser-tab" },
+                },
             ],
         };
         await act(async () => {
-            publish([user, {
-                ...partial,
-                parts: [{ type: "text", text: "Draw" }, partial.parts[1]],
-            }], true);
+            publish(
+                [
+                    user,
+                    {
+                        ...partial,
+                        parts: [{ type: "text", text: "Draw" }, partial.parts[1]],
+                    },
+                ],
+                true
+            );
             publish([user, partial], true);
             await new Promise((resolve) => setTimeout(resolve, 20));
         });
         expect(replies).toEqual([
-            { requestId: "pen-turn", done: false, tool: { id: "frame", name: "kronterm_browser_navigate", done: false, input: { blockId: "browser-tab" } } },
+            {
+                requestId: "pen-turn",
+                done: false,
+                tool: {
+                    id: "frame",
+                    name: "kronterm_browser_navigate",
+                    done: false,
+                    input: { blockId: "browser-tab" },
+                },
+            },
             { requestId: "pen-turn", done: false, text: "Drawing", start: true },
         ]);
 
@@ -550,48 +603,63 @@ it("relays answer and tool updates from the submitting session until the turn se
             upsertSubagent("design", { subagent_id: "worker", goal: "Explore layout", status: "running" });
             upsertSubagent("design", { subagent_id: "worker", status: "completed", summary: "Layout ready" });
         });
-        expect(workerReplies.slice(-2).map((rows) => (rows as { id: string }[]).filter(({ id }) => id !== "main"))).toEqual([
+        expect(
+            workerReplies.slice(-2).map((rows) => (rows as { id: string }[]).filter(({ id }) => id !== "main"))
+        ).toEqual([
             [{ id: "worker", goal: "Explore layout", status: "running", detail: "" }],
             [{ id: "worker", goal: "Explore layout", status: "completed", detail: "Layout ready" }],
         ]);
         const todos = [{ id: "review", content: "Review the frame", status: "completed" as const }];
         await act(async () => setSessionTodos("design", todos));
-        expect(workerReplies.at(-1)).toEqual(expect.arrayContaining([
-            expect.objectContaining({ id: "main", status: "running", todos }),
-        ]));
+        expect(workerReplies.at(-1)).toEqual(
+            expect.arrayContaining([expect.objectContaining({ id: "main", status: "running", todos })])
+        );
         await act(async () => clearSessionTodos("design"));
         const final: ChatMessage = {
             ...partial,
             parts: [
                 { type: "text", text: "Drawing complete." },
-                { type: "tool-call", toolCallId: "frame", toolName: "kronterm_browser_navigate", result: {
-                    _multimodal: true,
-                    content: [{ type: "image_url", image_url: { url: `data:image/png;base64,${"a".repeat(64)}` } }],
-                    text_summary: "Frame drawn",
-                } },
+                {
+                    type: "tool-call",
+                    toolCallId: "frame",
+                    toolName: "kronterm_browser_navigate",
+                    result: {
+                        _multimodal: true,
+                        content: [{ type: "image_url", image_url: { url: `data:image/png;base64,${"a".repeat(64)}` } }],
+                        text_summary: "Frame drawn",
+                    },
+                },
             ],
         };
         await act(async () => publish([user, final], false));
         expect(replies.slice(2)).toEqual([
-            { requestId: "pen-turn", done: false, tool: {
-                id: "frame", name: "kronterm_browser_navigate", done: true,
-                output: [
-                    { type: "text", text: "Frame drawn" },
-                    { type: "image", mimeType: "image/png", data: "a".repeat(64) },
-                ],
-            } },
+            {
+                requestId: "pen-turn",
+                done: false,
+                tool: {
+                    id: "frame",
+                    name: "kronterm_browser_navigate",
+                    done: true,
+                    output: [
+                        { type: "text", text: "Frame drawn" },
+                        { type: "image", mimeType: "image/png", data: "a".repeat(64) },
+                    ],
+                },
+            },
             { requestId: "pen-turn", done: true, text: "Drawing complete." },
         ]);
-        expect(workerReplies.at(-1)).toEqual(expect.arrayContaining([
-            expect.objectContaining({
-                id: "main",
-                goal: "Draw a frame",
-                status: "completed",
-                todos,
-                blockId: "browser-tab",
-                imageUrl: `data:image/png;base64,${"a".repeat(64)}`,
-            }),
-        ]));
+        expect(workerReplies.at(-1)).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    id: "main",
+                    goal: "Draw a frame",
+                    status: "completed",
+                    todos,
+                    blockId: "browser-tab",
+                    imageUrl: `data:image/png;base64,${"a".repeat(64)}`,
+                }),
+            ])
+        );
         await act(async () => send({ type: "agent-prompt", requestId: "slash", prompt: "/help" }));
         expect(submit.mock.lastCall?.slice(0, 2)).toEqual(["/help", "/help"]);
         expect(replies.at(-1)).toMatchObject({ requestId: "slash", done: true, text: "Available commands" });
@@ -606,7 +674,6 @@ it("relays answer and tool updates from the submitting session until the turn se
         host.remove();
     }
 });
-
 
 it("lists stored Hermes chats and projects only the selected transcript into Pen", async () => {
     const host = document.createElement("div");
@@ -626,20 +693,32 @@ it("lists stored Hermes chats and projects only the selected transcript into Pen
         $sessionStates.set({
             runtime: createClientSessionState("stored", [
                 { id: "message", role: "user", parts: [{ type: "text", text: "Review spacing" }] },
-                { id: "reply", role: "assistant", parts: [{
-                    type: "tool-call", toolCallId: "saved-tool", toolName: "terminal",
-                    args: { command: "pwd" }, result: "/workspace",
-                }] },
+                {
+                    id: "reply",
+                    role: "assistant",
+                    parts: [
+                        {
+                            type: "tool-call",
+                            toolCallId: "saved-tool",
+                            toolName: "terminal",
+                            args: { command: "pwd" },
+                            result: "/workspace",
+                        },
+                    ],
+                },
             ]),
         });
         setSessionTileDelegate({ resumeTile } as unknown as ReturnType<typeof sessionTileDelegate>);
         await act(async () => root.render(<OSPenEditor tabId="history-pen" visible />));
         const iframe = host.querySelector("iframe");
-        const send = (data: object) => window.dispatchEvent(new MessageEvent("message", {
-            source: iframe.contentWindow,
-            origin: new URL(iframe.src).origin,
-            data: { source: "kronos-pen", ...data },
-        }));
+        const send = (data: object) =>
+            window.dispatchEvent(
+                new MessageEvent("message", {
+                    source: iframe.contentWindow,
+                    origin: new URL(iframe.src).origin,
+                    data: { source: "kronos-pen", ...data },
+                })
+            );
         const post = vi.spyOn(iframe.contentWindow, "postMessage").mockImplementation((data) => {
             queueMicrotask(() => send({ id: data.id, result: {} }));
         });
@@ -650,7 +729,12 @@ it("lists stored Hermes chats and projects only the selected transcript into Pen
         });
         expect(resumeTile).toHaveBeenCalledExactlyOnceWith("stored");
         await act(async () => {
-            send({ type: "agent-prompt", requestId: "resume", conversationId: "pen-chat", prompt: "/switch Design notes" });
+            send({
+                type: "agent-prompt",
+                requestId: "resume",
+                conversationId: "pen-chat",
+                prompt: "/switch Design notes",
+            });
         });
         expect(resumeTile).toHaveBeenCalledTimes(2);
         const transcript = [
@@ -658,41 +742,81 @@ it("lists stored Hermes chats and projects only the selected transcript into Pen
             expect.objectContaining({
                 role: "tool",
                 toolUse: expect.objectContaining({
-                    toolUseId: "saved-tool", input: { command: "pwd" }, output: "/workspace",
+                    toolUseId: "saved-tool",
+                    input: { command: "pwd" },
+                    output: "/workspace",
                 }),
             }),
         ];
-        expect(post.mock.calls.map(([message]) => message)).toEqual(expect.arrayContaining([
-            expect.objectContaining({ method: "hermes_history_results", params: expect.objectContaining({
-                rows: [{ id: "stored", title: "Design notes" }],
-            }) }),
-            expect.objectContaining({ method: "hermes_history_opened", params: expect.objectContaining({
-                requestId: 3,
-                messages: transcript,
-            }) }),
-            expect.objectContaining({ method: "resume_hermes_chat", params: expect.objectContaining({
-                conversationId: "pen-chat", sessionId: "stored",
-                messages: transcript,
-            }) }),
-        ]));
-        await act(async () => send({
-            type: "agent-prompt", requestId: "invalid-file", conversationId: "hermes:stored", hermesSessionId: "stored",
-            prompt: "Review", files: [{ type: "path", name: "secret.txt", path: "/private/secret.txt" }],
-        }));
+        expect(post.mock.calls.map(([message]) => message)).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    method: "hermes_history_results",
+                    params: expect.objectContaining({
+                        rows: [{ id: "stored", title: "Design notes" }],
+                    }),
+                }),
+                expect.objectContaining({
+                    method: "hermes_history_opened",
+                    params: expect.objectContaining({
+                        requestId: 3,
+                        messages: transcript,
+                    }),
+                }),
+                expect.objectContaining({
+                    method: "resume_hermes_chat",
+                    params: expect.objectContaining({
+                        conversationId: "pen-chat",
+                        sessionId: "stored",
+                        messages: transcript,
+                    }),
+                }),
+            ])
+        );
+        await act(async () =>
+            send({
+                type: "agent-prompt",
+                requestId: "invalid-file",
+                conversationId: "hermes:stored",
+                hermesSessionId: "stored",
+                prompt: "Review",
+                files: [{ type: "path", name: "secret.txt", path: "/private/secret.txt" }],
+            })
+        );
         expect(submit).not.toHaveBeenCalled();
-        expect(post.mock.calls.map(([message]) => message)).toEqual(expect.arrayContaining([
-            expect.objectContaining({ method: "agent_reply", params: expect.objectContaining({
-                requestId: "invalid-file", updates: [expect.objectContaining({ done: true, error: expect.stringContaining("path-only") })],
-            }) }),
-        ]));
-        await act(async () => send({
-            type: "agent-prompt", requestId: "file-turn", conversationId: "hermes:stored", hermesSessionId: "stored",
-            prompt: "", files: [{ type: "text", name: "notes.txt", content: "Review me" }],
-        }));
+        expect(post.mock.calls.map(([message]) => message)).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    method: "agent_reply",
+                    params: expect.objectContaining({
+                        requestId: "invalid-file",
+                        updates: [expect.objectContaining({ done: true, error: expect.stringContaining("path-only") })],
+                    }),
+                }),
+            ])
+        );
+        await act(async () =>
+            send({
+                type: "agent-prompt",
+                requestId: "file-turn",
+                conversationId: "hermes:stored",
+                hermesSessionId: "stored",
+                prompt: "",
+                files: [{ type: "text", name: "notes.txt", content: "Review me" }],
+            })
+        );
         expect(submit).toHaveBeenCalledExactlyOnceWith(
-            expect.stringContaining("Review the attached files."), "",
-            [expect.objectContaining({ kind: "file", label: "notes.txt", fileDataUrl: "data:text/plain;charset=utf-8;base64,UmV2aWV3IG1l" })],
-            "runtime", "stored"
+            expect.stringContaining("Review the attached files."),
+            "",
+            [
+                expect.objectContaining({
+                    kind: "file",
+                    label: "notes.txt",
+                    fileDataUrl: "data:text/plain;charset=utf-8;base64,UmV2aWV3IG1l",
+                }),
+            ],
+            "runtime",
+            "stored"
         );
     } finally {
         unregister();
@@ -732,23 +856,33 @@ it.each(["finish", "stop"] as const)("can %s a multi-pass Pen run in its origina
         $sessionStates.set({});
         await act(async () => root.render(<OSPenEditor tabId="design-pen" visible />));
         const frame = host.querySelector("iframe");
-        const send = (data: Record<string, unknown>) => window.dispatchEvent(new MessageEvent("message", {
-            source: frame.contentWindow,
-            origin: new URL(frame.src).origin,
-            data: { source: "kronos-pen", ...data },
-        }));
+        const send = (data: Record<string, unknown>) =>
+            window.dispatchEvent(
+                new MessageEvent("message", {
+                    source: frame.contentWindow,
+                    origin: new URL(frame.src).origin,
+                    data: { source: "kronos-pen", ...data },
+                })
+            );
         const replies: unknown[] = [];
         vi.spyOn(frame.contentWindow, "postMessage").mockImplementation((data: any) => {
             if (data.method === "agent_reply") replies.push(...data.params.updates);
             queueMicrotask(() => send({ id: data.id, result: { success: true } }));
         });
         const answer = (text: string): ChatMessage => ({
-            id: `reply-${messages.length}`, role: "assistant", completedAt: Date.now(), parts: [{ type: "text", text }],
+            id: `reply-${messages.length}`,
+            role: "assistant",
+            completedAt: Date.now(),
+            parts: [{ type: "text", text }],
         });
-        await act(async () => send({
-            type: "agent-prompt", requestId: "design-run", prompt: "Draw a frame",
-            options: { agentCount: 3, designCount, parallelMode: "side-by-side", iterateMode: "style" },
-        }));
+        await act(async () =>
+            send({
+                type: "agent-prompt",
+                requestId: "design-run",
+                prompt: "Draw a frame",
+                options: { agentCount: 3, designCount, parallelMode: "side-by-side", iterateMode: "style" },
+            })
+        );
         expect(submit).toHaveBeenCalledTimes(1);
         expect(submit.mock.calls[0][0]).toContain("inline delegate_task batch with 2 workers");
         expect(submit.mock.calls[0][0]).toContain(`design pass 1 of ${designCount}`);
@@ -761,7 +895,11 @@ it.each(["finish", "stop"] as const)("can %s a multi-pass Pen run in its origina
         await act(async () => publish(false));
         expect(submit).toHaveBeenCalledTimes(2);
         expect(submit.mock.calls[1]).toEqual([
-            expect.stringContaining("varying the style"), `Design pass 2 of ${designCount}`, [], "design", "stored-design",
+            expect.stringContaining("varying the style"),
+            `Design pass 2 of ${designCount}`,
+            [],
+            "design",
+            "stored-design",
         ]);
         await act(async () => {
             if (outcome === "stop") send({ type: "agent-stop", requestId: "design-run" });
@@ -769,9 +907,9 @@ it.each(["finish", "stop"] as const)("can %s a multi-pass Pen run in its origina
             publish(false);
         });
         expect(submit).toHaveBeenCalledTimes(2);
-        expect(replies).toContainEqual(outcome === "stop"
-            ? { done: true, error: "Stopped." }
-            : { done: true, text: "Second design" });
+        expect(replies).toContainEqual(
+            outcome === "stop" ? { done: true, error: "Stopped." } : { done: true, text: "Second design" }
+        );
         if (outcome === "stop") expect(interruptSession).toHaveBeenCalledExactlyOnceWith("design");
     } finally {
         unregister();
@@ -813,18 +951,33 @@ it("routes Pen composer controls and closes the shared inspector", async () => {
         } as unknown as typeof window.hermesDesktop;
         await act(async () => root.render(<OSPenEditor tabId="composer-pen" visible />));
         const iframe = host.querySelector("iframe");
-        const send = (data: object) => window.dispatchEvent(new MessageEvent("message", {
-            source: iframe.contentWindow,
-            origin: new URL(iframe.src).origin,
-            data: { source: "kronos-pen", ...data },
-        }));
+        const send = (data: object) =>
+            window.dispatchEvent(
+                new MessageEvent("message", {
+                    source: iframe.contentWindow,
+                    origin: new URL(iframe.src).origin,
+                    data: { source: "kronos-pen", ...data },
+                })
+            );
         const post = vi.spyOn(iframe.contentWindow, "postMessage").mockImplementation((data) => {
             queueMicrotask(() => send({ id: data.id, result: { success: true } }));
         });
         await act(async () => {
-            send({ type: "composer-sandbox", conversationId: "pen-chat", action: "select", desktopId: "dev-vm", mode: "hybrid" });
+            send({
+                type: "composer-sandbox",
+                conversationId: "pen-chat",
+                action: "select",
+                desktopId: "dev-vm",
+                mode: "hybrid",
+            });
             send({ type: "composer-voice", conversationId: "pen-chat", action: "dictation" });
-            send({ type: "composer-complete", conversationId: "pen-chat", trigger: "@", query: "file:src", requestId: 1 });
+            send({
+                type: "composer-complete",
+                conversationId: "pen-chat",
+                trigger: "@",
+                query: "file:src",
+                requestId: 1,
+            });
             $krontermInspectorOpen.set(true);
             send({ type: "close-workspace-inspector" });
         });
@@ -833,26 +986,41 @@ it("routes Pen composer controls and closes the shared inspector", async () => {
         expect(completion).toMatchObject({ trigger: "@", query: "file:src", sessionId: "pen-runtime" });
         const items = [{ text: "@file:src/main.ts" }];
         completion.publish(items);
-        expect(post.mock.calls.map(([message]) => message)).toContainEqual(expect.objectContaining({
-            method: "composer_completions", params: { conversationId: "pen-chat", requestId: 1, items },
-        }));
+        expect(post.mock.calls.map(([message]) => message)).toContainEqual(
+            expect.objectContaining({
+                method: "composer_completions",
+                params: { conversationId: "pen-chat", requestId: 1, items },
+            })
+        );
         expect(access).toHaveBeenCalledWith({
-            enabled: true, desktopId: "dev-vm", mode: "hybrid", startIfStopped: true, sessionIds: ["pen-runtime"],
+            enabled: true,
+            desktopId: "dev-vm",
+            mode: "hybrid",
+            startIfStopped: true,
+            sessionIds: ["pen-runtime"],
         });
         expect(openMachines).toHaveBeenCalledExactlyOnceWith("desktop", false, "dev-vm");
         const request = voice.mock.calls[0][0].detail;
         expect(request).toMatchObject({ action: "dictation", tabId: "composer-pen", conversationId: "pen-chat" });
         await request.publish({ text: "Dictated note" });
-        expect(post.mock.calls.map(([message]) => message)).toContainEqual(expect.objectContaining({
-            method: "composer_voice_update", params: { conversationId: "pen-chat", text: "Dictated note" },
-        }));
+        expect(post.mock.calls.map(([message]) => message)).toContainEqual(
+            expect.objectContaining({
+                method: "composer_voice_update",
+                params: { conversationId: "pen-chat", text: "Dictated note" },
+            })
+        );
         await act(async () => {
             send({ type: "composer-voice", conversationId: "pen-chat", action: "conversation" });
             await voice.mock.calls[1][0].detail.publish({ prompt: "Hello" });
             send({ type: "agent-prompt", requestId: "voice-turn", conversationId: "pen-chat", prompt: "Hello" });
         });
-        expect(submit).toHaveBeenCalledWith(expect.stringContaining("This is a live voice conversation."), "Hello",
-            [], undefined, undefined);
+        expect(submit).toHaveBeenCalledWith(
+            expect.stringContaining("This is a live voice conversation."),
+            "Hello",
+            [],
+            undefined,
+            undefined
+        );
     } finally {
         unregister();
         await act(async () => root.unmount());
@@ -863,5 +1031,66 @@ it("routes Pen composer controls and closes the shared inspector", async () => {
         $activeSessionId.set(previousSession);
         $sandboxComputerAccess.set(previousAccess);
         host.remove();
+    }
+});
+
+it("sleeps settled full-chat clipping and wakes for geometry changes while canvas tracking stays continuous", async () => {
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrame = 0;
+    let now = 0;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+        frames.set(++nextFrame, callback);
+        return nextFrame;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => frames.delete(id));
+    const host = document.createElement("div");
+    const engine = document.createElement("iframe");
+    document.body.append(host, engine);
+    const root = createRoot(host);
+    const pump = async () => {
+        const pending = [...frames.values()];
+        frames.clear();
+        await act(async () => pending.forEach((callback) => callback(now)));
+    };
+    try {
+        await act(async () => root.render(<OSPenEditor tabId="idle-chat-clipping" kronosV2 visible />));
+        const iframe = host.querySelector("iframe");
+        const wrapper = document.implementation.createHTMLDocument();
+        vi.spyOn(wrapper, "querySelector").mockImplementation((selector) =>
+            selector === "#pen-editor" ? engine : null
+        );
+        vi.spyOn(iframe, "contentDocument", "get").mockReturnValue(wrapper);
+        engine.contentDocument.documentElement.setAttribute("data-kronos-full-chat", "");
+        await act(async () =>
+            window.dispatchEvent(
+                new MessageEvent("message", {
+                    source: iframe.contentWindow,
+                    origin: new URL(iframe.src).origin,
+                    data: { source: "kronos-pen", type: "ready" },
+                })
+            )
+        );
+        now = 1000;
+        await pump();
+        await pump();
+        expect(frames.size).toBe(0);
+        await act(async () => engine.contentDocument.dispatchEvent(new Event("pointerdown")));
+        expect(frames.size).toBe(1);
+        await pump();
+        expect(frames.size).toBe(1);
+        now = 2000;
+        await pump();
+        expect(frames.size).toBe(0);
+        await act(async () => engine.contentDocument.documentElement.removeAttribute("data-kronos-full-chat"));
+        expect(frames.size).toBe(1);
+        await pump();
+        expect(frames.size).toBe(1);
+    } finally {
+        await act(async () => root.unmount());
+        expect(frames.size).toBe(0);
+        clock.mockRestore();
+        host.remove();
+        engine.remove();
     }
 });

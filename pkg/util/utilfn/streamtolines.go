@@ -1,4 +1,4 @@
-// Copyright 2025, Command Line Inc.
+// Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
 package utilfn
@@ -24,7 +24,10 @@ const maxLineLength = 128 * 1024
 
 func ReadLineWithTimeout(ch chan LineOutput, timeout time.Duration) (string, error) {
 	select {
-	case output := <-ch:
+	case output, ok := <-ch:
+		if !ok {
+			return "", io.EOF
+		}
 		if output.Error != nil {
 			return "", output.Error
 		}

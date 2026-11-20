@@ -1663,6 +1663,9 @@ declare global {
         edit?: boolean;
         history?: string[];
         "history:forward"?: string[];
+        "workbench:section"?: string;
+        "workbench:scope"?: string;
+        "workbench:record"?: string;
         "display:name"?: string;
         "display:order"?: number;
         icon?: string;

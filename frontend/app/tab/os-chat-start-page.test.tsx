@@ -61,7 +61,8 @@ it("keeps tools and actions hidden before typing while retaining launcher tiles"
     const { host } = await setup("");
     expect(host.querySelector(".os-chat-start-actions")).toBeNull();
     expect(host.querySelector(".os-chat-start-tools")).toBeNull();
-    expect(host.querySelectorAll(".os-chat-start-launchers button")).toHaveLength(6);
+    expect(host.querySelectorAll(".os-chat-start-launchers button")).toHaveLength(7);
+    expect(host.querySelector(".os-chat-start-launchers").textContent).toContain("Workspace apps");
 });
 
 it("shares the clicked chrome palette with the logo while preserving the live background canvas", async () => {

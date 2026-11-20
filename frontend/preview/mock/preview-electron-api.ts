@@ -70,6 +70,11 @@ const previewRuntimes = new Map<
 >();
 
 const previewElectronApi: ElectronApi = {
+    onGoogleWorkspaceChanged: () => () => {},
+    googleWorkspace: async <C extends import("../../types/google-workspace").GoogleWorkspaceCommand>(command: C): Promise<import("../../types/google-workspace").GoogleWorkspaceResult<C>> => {
+        if (command.action === "status") return { configured: false, connected: false } as import("../../types/google-workspace").GoogleWorkspaceResult<C>;
+        throw new Error("Google account operations require the KronOS desktop app.");
+    },
     getDiagnosticReport: async () => ({ product: "KronOS", version: "preview", platform: "preview", architecture: "preview", electron: "preview", collectedAt: new Date().toISOString(), automaticUploads: false, entries: [] }),
     clearDiagnosticReport: async () => {},
     recordRendererFailure: () => {},

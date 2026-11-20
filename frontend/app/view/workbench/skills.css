@@ -1,0 +1,280 @@
+/* Adapted from Macro workspace-feature-page.css skills scene; see skills-provenance.md. */
+.kw-skills {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    color: inherit;
+}
+.kw-skills button {
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    border: 0;
+}
+.kw-skills button:disabled {
+    opacity: 0.45;
+}
+.kw-skills :is(button, input, select):focus-visible {
+    outline: 2px solid var(--accent-color, #a394ef);
+    outline-offset: 2px;
+}
+.kw-skills-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #8883;
+}
+.kw-skills-toolbar > div {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+}
+.kw-skills-toolbar label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #aaa;
+}
+.kw-skills-toolbar select {
+    max-width: 170px;
+    background: var(--main-bg-color, #202020);
+    color: inherit;
+    border: 1px solid #8884;
+    padding: 5px 8px;
+    border-radius: 4px;
+}
+.kw-skills-toolbar button {
+    padding: 6px;
+}
+.kw-skills-modes {
+    display: flex;
+    padding: 0 20px;
+    gap: 22px;
+    border-bottom: 1px solid #8883;
+}
+.kw-skills-modes button {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    padding: 12px 0;
+    font-size: 12px;
+    border-bottom: 2px solid transparent;
+}
+.kw-skills-modes button[aria-pressed="true"] {
+    border-bottom-color: currentColor;
+}
+.kw-skills-modes button span {
+    opacity: 0.5;
+    font-size: 10px;
+}
+.kw-skills-body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+}
+.kw-skills-list {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+}
+.kw-skills-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 20px;
+    padding: 8px 11px;
+    border: 1px solid #8883;
+    border-radius: 5px;
+    color: #aaa;
+}
+.kw-skills-search input {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    font-size: 12px;
+}
+.kw-skills-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 7px 20px;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+.kw-skills-row[data-active="true"] {
+    background: #8881;
+}
+.kw-skills-open {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    padding: 8px 0;
+    text-align: left;
+}
+.kw-skills-open > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+.kw-skills-open strong {
+    font-size: 13px;
+    font-weight: 500;
+    display: block;
+}
+.kw-skills-open small {
+    font-size: 11px;
+    opacity: 0.6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    margin-top: 4px;
+}
+.kw-skills-row-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #8883;
+    border-radius: 5px;
+    opacity: 0.7;
+}
+.kw-skills-category {
+    color: #999;
+    font-size: 10px;
+}
+.kw-skills-toggle {
+    width: 27px;
+    height: 16px;
+    border-radius: 10px;
+    background: #7776 !important;
+    padding: 2px !important;
+    flex-shrink: 0;
+}
+.kw-skills-toggle span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ccc;
+    display: block;
+}
+.kw-skills-toggle[aria-checked="true"] {
+    background: var(--accent-color, #8d7bdd) !important;
+}
+.kw-skills-toggle[aria-checked="true"] span {
+    transform: translateX(11px);
+    background: #fff;
+}
+.kw-skills-detail {
+    width: min(49%, 600px);
+    min-width: 280px;
+    overflow: auto;
+    border-left: 1px solid #8883;
+    padding: 24px 32px 72px;
+    background: var(--color-panel, var(--main-bg-color, #171717));
+}
+.kw-skills-scene-toolbar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    opacity: 0.65;
+    margin-bottom: 36px;
+}
+.kw-skills-detail h3 {
+    font-family: inherit;
+    font-size: 25px;
+    font-weight: 550;
+    margin: 0 0 24px;
+    overflow-wrap: anywhere;
+}
+.kw-skills-detail > p {
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.7;
+}
+.kw-skills-property {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0 20px;
+    color: #aaa;
+    font-size: 11px;
+}
+.kw-skills-instruction {
+    padding: 15px 4px;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.kw-skills-instruction::before {
+    content: "—";
+    margin-right: 12px;
+    opacity: 0.5;
+}
+.kw-skills-empty {
+    padding: 36px 24px;
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+}
+.kw-skills-empty svg {
+    margin: 0 auto 12px;
+}
+.kw-skills-empty h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: inherit;
+}
+.kw-skills-error,
+.kw-skills-warning {
+    font-size: 12px;
+    padding: 10px 20px;
+    margin: 0;
+    border-bottom: 1px solid #8883;
+    color: #e2aaaa;
+}
+.kw-skills-warning {
+    color: #d6bf96;
+}
+.kw-skills[data-compact="true"] .kw-skills-toolbar {
+    padding: 12px;
+    flex-wrap: wrap;
+}
+.kw-skills[data-compact="true"] .kw-skills-body[data-details="true"] .kw-skills-list {
+    display: none;
+}
+.kw-skills[data-compact="true"] .kw-skills-detail {
+    width: 100%;
+    border-left: 0;
+}
+@media (max-width: 720px) {
+    .kw-skills-toolbar {
+        flex-wrap: wrap;
+    }
+    .kw-skills-body[data-details="true"] .kw-skills-list {
+        display: none;
+    }
+    .kw-skills-detail {
+        width: 100%;
+        border: 0;
+        min-width: 0;
+    }
+    .kw-skills-category {
+        display: none;
+    }
+    .kw-skills-detail {
+        padding: 18px 20px 64px;
+    }
+    .kw-skills-detail h3 {
+        font-size: 20px;
+    }
+}

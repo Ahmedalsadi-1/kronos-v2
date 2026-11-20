@@ -1,0 +1,360 @@
+/* Macro CallRecord / CallTranscript geometry translated into scoped KronOS selectors. See calls-provenance.md. */
+.kw-calls {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    color: var(--main-text-color, #e5e5e5);
+    font-size: 13px;
+    --call-edge: color-mix(in srgb, currentColor 12%, transparent);
+    --call-hover: color-mix(in srgb, currentColor 6%, transparent);
+}
+.kw-calls * {
+    box-sizing: border-box;
+}
+.kw-calls button,
+.kw-calls a {
+    cursor: pointer;
+    color: inherit;
+}
+.kw-calls button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font: inherit;
+}
+.kw-calls button:hover,
+.kw-calls a:hover {
+    background: var(--call-hover);
+}
+.kw-calls button:disabled {
+    opacity: 0.45;
+}
+.kw-calls button:focus-visible,
+.kw-calls input:focus-visible,
+.kw-calls textarea:focus-visible,
+.kw-calls a:focus-visible {
+    outline: 2px solid var(--accent-color, #9b8afb);
+    outline-offset: 2px;
+}
+.kw-calls input,
+.kw-calls textarea {
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    border: 1px solid var(--call-edge);
+    border-radius: 4px;
+    padding: 7px 8px;
+    min-width: 0;
+}
+.kw-call-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 47px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--call-edge);
+}
+.kw-call-bar > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.kw-call-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-left: auto;
+    font-size: 11px;
+}
+.kw-call-capturing {
+    color: #f0a7a7;
+}
+.kw-call-error,
+.kw-call-notice {
+    padding: 9px 14px;
+    margin: 0;
+    font-size: 12px;
+    border-bottom: 1px solid var(--call-edge);
+}
+.kw-call-error {
+    color: #eeb2a7;
+}
+.kw-call-notice {
+    color: #b7cdb2;
+}
+.kw-call-library {
+    overflow: auto;
+    min-height: 0;
+    flex: 1;
+}
+.kw-call-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 20px 12px;
+    padding: 7px 10px;
+    max-width: 370px;
+    border: 1px solid var(--call-edge);
+    border-radius: 6px;
+}
+.kw-call-search input {
+    border: 0;
+    padding: 0;
+    width: 100%;
+}
+.kw-call-table {
+    margin: 0 12px;
+}
+.kw-call-table > [role="row"] {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) 110px 80px 110px;
+    align-items: center;
+    min-height: 48px;
+    gap: 12px;
+    border-bottom: 1px solid var(--call-edge);
+    text-align: left;
+    padding: 0 12px;
+}
+.kw-call-table > [role="row"] > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.kw-call-table-head {
+    font-size: 11px;
+    opacity: 0.55;
+    min-height: 32px !important;
+}
+.kw-call-table [role="cell"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.kw-call-table strong {
+    font-weight: 500;
+}
+.kw-call-empty {
+    max-width: 470px;
+    margin: 70px auto;
+    padding: 24px;
+    text-align: center;
+}
+.kw-call-empty > svg {
+    margin: auto;
+    opacity: 0.5;
+}
+.kw-call-empty h3 {
+    font-size: 15px;
+}
+.kw-call-empty p,
+.kw-call-muted {
+    opacity: 0.6;
+    font-size: 12px;
+    line-height: 1.7;
+}
+.kw-call-record-scroll {
+    overflow: auto;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+.kw-call-record-column {
+    max-width: 768px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 48px 24px 64px;
+}
+.kw-calls[data-compact] .kw-call-record-column {
+    padding: 24px 16px 48px;
+}
+.kw-call-record-title {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.kw-call-record-title > input {
+    padding: 0;
+    font-size: 26px;
+    font-weight: 550;
+    border: 0;
+}
+.kw-call-record-title > span {
+    font-size: 11px;
+    opacity: 0.55;
+}
+.kw-call-player {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+    padding: 20px;
+    background: #0004;
+    border-radius: 4px;
+}
+.kw-call-player audio,
+.kw-call-player video {
+    width: 100%;
+    max-height: 380px;
+}
+.kw-call-record-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 28px;
+    font-size: 11px;
+}
+.kw-call-record-tools button:first-child {
+    border-color: var(--call-edge);
+}
+.kw-call-record-tools a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    text-decoration: none;
+}
+.kw-call-summary {
+    margin-bottom: 32px;
+}
+.kw-call-summary h3,
+.kw-call-transcript h3 {
+    font-size: 14px;
+    font-weight: 550;
+}
+.kw-call-summary textarea {
+    width: 100%;
+    resize: vertical;
+    line-height: 24px;
+}
+.kw-call-transcript {
+    border: 1px solid var(--call-edge);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.kw-call-transcript-header {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid var(--call-edge);
+}
+.kw-call-transcript-header h3 {
+    margin: 6px 0;
+}
+.kw-call-transcript-header > div {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+    margin-left: auto;
+    font-size: 10px;
+}
+.kw-call-transcript [role="list"] {
+    padding: 8px 12px 20px;
+}
+.kw-call-transcript-row {
+    display: grid !important;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 8px !important;
+    row-gap: 4px;
+    width: 100%;
+    padding: 10px 8px 6px !important;
+    border-radius: 6px !important;
+    text-align: left;
+}
+.kw-call-transcript-row[data-selected] {
+    background: var(--call-hover);
+}
+.kw-call-transcript-row[data-grouped] {
+    padding-top: 2px !important;
+}
+.kw-call-transcript-avatar {
+    grid-row: span 2;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--call-hover);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+}
+.kw-call-transcript-person {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.kw-call-transcript-person strong {
+    font-size: 13px;
+    font-weight: 500;
+}
+.kw-call-transcript-person time {
+    margin-left: auto;
+    opacity: 0.5;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+.kw-call-transcript-text {
+    grid-column: 2;
+    font-size: 14px;
+    line-height: 20px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.kw-call-transcript-editor {
+    padding: 12px;
+}
+.kw-call-transcript-editor fieldset {
+    border: 1px solid var(--call-edge);
+    margin: 0 0 12px;
+    padding: 10px;
+}
+.kw-call-transcript-editor fieldset > div {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 8px;
+}
+.kw-call-transcript-editor label {
+    font-size: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.kw-call-transcript-editor textarea {
+    width: 100%;
+    margin: 10px 0 0;
+    resize: vertical;
+}
+.kw-call-transcript > .kw-call-muted {
+    padding: 0 18px 16px;
+}
+.kw-call-confirm {
+    border: 1px solid #c7846544;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+@media (max-width: 650px) {
+    .kw-call-table > [role="row"] {
+        grid-template-columns: minmax(120px, 1fr) 70px;
+    }
+    .kw-call-table > [role="row"] > :nth-child(2),
+    .kw-call-table > [role="row"] > :nth-child(4) {
+        display: none;
+    }
+    .kw-call-record-column {
+        padding: 26px 14px 40px;
+    }
+    .kw-call-record-title > input {
+        font-size: 21px;
+    }
+}

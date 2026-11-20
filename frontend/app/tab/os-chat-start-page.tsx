@@ -36,6 +36,7 @@ const StartApps = [
     { app: "terminal", label: "Terminal", icon: PanelsTopLeft },
     { app: "changes", label: "Changes", icon: GitPullRequest },
     { app: "files", label: "Files", icon: Files },
+    { app: "workbench", label: "Workspace apps", icon: PanelsTopLeft },
     { app: "android", label: "Android Emulator", icon: Smartphone },
     { app: "iphone", label: "iPhone Simulator", icon: Smartphone },
     { app: "sandbox", label: "Sandbox VM", icon: Monitor },

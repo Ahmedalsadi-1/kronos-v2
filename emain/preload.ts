@@ -11,6 +11,12 @@ ipcRenderer.on("native-notch-availability", (_event, available: unknown) => {
 
 // update type in custom.d.ts (ElectronApi type)
 contextBridge.exposeInMainWorld("api", {
+    googleWorkspace: (command) => ipcRenderer.invoke("google-workspace", command),
+    onGoogleWorkspaceChanged: (callback: (status: import("../frontend/types/google-workspace").GoogleWorkspaceStatus) => void) => {
+        const listener = (_event, status) => callback(status);
+        ipcRenderer.on("google-workspace-changed", listener);
+        return () => ipcRenderer.removeListener("google-workspace-changed", listener);
+    },
     getDiagnosticReport: () => ipcRenderer.invoke("get-diagnostic-report"),
     clearDiagnosticReport: () => ipcRenderer.invoke("clear-diagnostic-report"),
     recordRendererFailure: (failure) => ipcRenderer.send("record-renderer-failure", failure),

@@ -89,6 +89,7 @@ import { registerNativeHudIpc } from "./native-hud-ipc";
 import { registerNativeSurfaceCaptureIpc } from "./native-surface-capture";
 import { registerNativeTaskGroupsIpc } from "./native-task-groups-ipc";
 import { registerProductivityIpc } from "./productivity-ipc";
+import { registerGoogleWorkspaceIpc } from "./google-workspace-ipc";
 import { managedAppBlocked } from "./productivity-runtime";
 import { registerSystemAppearanceIpc } from "./system-appearance-ipc";
 
@@ -447,6 +448,7 @@ export function initIpcHandlers() {
     registerNativeSurfaceCaptureIpc((sender) => getWaveTabViewByWebContentsId(sender.id) != null);
     registerNativeHudIpc();
     registerProductivityIpc();
+    registerGoogleWorkspaceIpc();
     registerComfyUiIpc();
     registerComputerTargetsIpc();
     registerNativeTaskGroupsIpc();

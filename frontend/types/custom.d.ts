@@ -243,6 +243,8 @@ declare global {
     type PenAgentToolUpdate = { id: string; name: string; done: boolean; input?: unknown; failed?: boolean; output?: string };
 
     type ElectronApi = {
+        googleWorkspace: <C extends import("./google-workspace").GoogleWorkspaceCommand>(command: C) => Promise<import("./google-workspace").GoogleWorkspaceResult<C>>; // google-workspace
+        onGoogleWorkspaceChanged: (callback: (status: import("./google-workspace").GoogleWorkspaceStatus) => void) => () => void; // google-workspace-changed
         projectRoomCommand: (command: import("./project-room").ProjectRoomCommand) => Promise<import("./project-room").ProjectRoomState>; // project-room-command
         getDiagnosticReport: () => Promise<import("./diagnostics").DiagnosticReport>; // get-diagnostic-report
         clearDiagnosticReport: () => Promise<void>; // clear-diagnostic-report

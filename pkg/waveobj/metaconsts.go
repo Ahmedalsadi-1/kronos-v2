@@ -23,6 +23,10 @@ const (
 	MetaKey_History                          = "history"
 	MetaKey_HistoryForward                   = "history:forward"
 
+	MetaKey_WorkbenchSection                 = "workbench:section"
+	MetaKey_WorkbenchScope                   = "workbench:scope"
+	MetaKey_WorkbenchRecord                  = "workbench:record"
+
 	MetaKey_DisplayName                      = "display:name"
 	MetaKey_DisplayOrder                     = "display:order"
 

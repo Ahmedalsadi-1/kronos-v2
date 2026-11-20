@@ -1,0 +1,493 @@
+/* Macro TeamMembers / passwords ItemList and ItemDetail geometry. See sharing-provenance.md. */
+.kw-access {
+    --access-text: var(--main-text-color, #dedee3);
+    --access-muted: color-mix(in srgb, var(--access-text) 58%, transparent);
+    --access-border: color-mix(in srgb, var(--access-text) 12%, transparent);
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    color: var(--access-text);
+    container-type: inline-size;
+}
+.kw-access * {
+    box-sizing: border-box;
+}
+.kw-access button {
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    color: inherit;
+    font: inherit;
+    border-radius: 5px;
+    padding: 6px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.kw-access button:hover,
+.kw-access button[aria-pressed="true"],
+.kw-access button[aria-current="true"] {
+    background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.kw-access button:disabled {
+    opacity: 0.45;
+}
+.kw-access :is(button, input):focus-visible {
+    outline: 2px solid var(--accent-color, #b1bce7);
+    outline-offset: -2px;
+}
+.kw-access input {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+}
+.kw-access-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--access-border);
+}
+.kw-access-header h3 {
+    font-size: 14px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+}
+.kw-access-header p {
+    font-size: 11px;
+    color: var(--access-muted);
+    margin: 5px 0 0;
+}
+.kw-access-actions {
+    display: flex;
+    gap: 5px;
+}
+.kw-access-actions > button:last-child {
+    border-color: var(--access-border);
+}
+.kw-access-scope {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 10px 20px;
+    margin: 0;
+    color: var(--access-muted);
+    font-size: 11px;
+    border-bottom: 1px solid var(--access-border);
+}
+.kw-access-scope svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+.kw-access-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--access-border);
+}
+.kw-access-toolbar [role="tablist"] {
+    display: flex;
+    gap: 8px;
+}
+.kw-access-toolbar [role="tab"][aria-selected="true"] {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.kw-access-toolbar [role="tab"] span {
+    font-size: 10px;
+    opacity: 0.6;
+}
+.kw-access-toolbar label,
+.kw-vault-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--access-muted);
+    border: 1px solid var(--access-border);
+    border-radius: 5px;
+    padding: 6px 8px;
+}
+.kw-access-toolbar input {
+    max-width: 200px;
+    width: 100%;
+}
+.kw-access-body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+}
+.kw-access-body > main {
+    min-width: 0;
+    flex: 1;
+    overflow: auto;
+    padding: 0 20px;
+}
+.kw-access-empty {
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--access-muted);
+}
+.kw-access-empty svg {
+    margin: auto;
+}
+.kw-access-empty h4 {
+    color: var(--access-text);
+    font-size: 15px;
+    margin: 12px 0 7px;
+}
+.kw-access-empty p {
+    font-size: 12px;
+    max-width: 400px;
+    margin: 8px auto;
+}
+.kw-access-error {
+    margin: 8px 20px;
+    color: #f0b4a9;
+    font-size: 12px;
+}
+.kw-member-columns,
+.kw-member-row {
+    display: grid !important;
+    grid-template-columns: minmax(150px, 1fr) 130px 80px;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    text-align: left;
+}
+.kw-member-columns {
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--access-muted);
+    border-bottom: 1px solid var(--access-border);
+}
+.kw-access .kw-member-row {
+    padding: 16px 12px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--access-border);
+}
+.kw-member-identity {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+}
+.kw-member-identity > span:last-child {
+    min-width: 0;
+}
+.kw-member-identity strong,
+.kw-member-identity small {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.kw-member-identity strong {
+    font-size: 13px;
+    font-weight: 500;
+}
+.kw-member-identity small {
+    font-size: 11px;
+    color: var(--access-muted);
+    margin-top: 3px;
+}
+.kw-access-avatar {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    flex-shrink: 0;
+}
+.kw-access-pill {
+    font-size: 11px;
+    color: var(--access-muted);
+    border: 1px solid var(--access-border);
+    border-radius: 20px;
+    padding: 2px 8px;
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.kw-access-status {
+    font-size: 11px;
+    color: var(--access-muted);
+}
+.kw-access-details {
+    width: 320px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--access-border);
+    padding: 20px;
+    overflow: auto;
+}
+.kw-access-details > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.kw-access-details h4 {
+    font-size: 14px;
+    margin: 0;
+}
+.kw-access-details h3 {
+    font-size: 20px;
+    font-weight: 550;
+    margin: 18px 0 5px;
+}
+.kw-access-details h5 {
+    font-size: 11px;
+    color: var(--access-muted);
+    font-weight: 500;
+    margin: 24px 0 10px;
+}
+.kw-access-details p {
+    font-size: 12px;
+    color: var(--access-muted);
+    overflow-wrap: anywhere;
+}
+.kw-access-properties {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    font-size: 12px;
+    row-gap: 0;
+    margin: 20px 0;
+}
+.kw-access-properties > * {
+    padding: 6px 0;
+    min-height: 28px;
+    overflow-wrap: anywhere;
+}
+.kw-access-properties > span {
+    color: var(--access-muted);
+}
+.kw-access-properties strong {
+    font-weight: 400;
+}
+.kw-access-project {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--access-border);
+}
+.kw-access-project strong,
+.kw-access-project small {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+}
+.kw-access-project small {
+    color: var(--access-muted);
+    margin-top: 4px;
+}
+.kw-access .kw-role-row {
+    display: flex;
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--access-border);
+    border-radius: 0;
+    width: 100%;
+    text-align: left;
+    gap: 12px;
+}
+.kw-role-row > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+.kw-role-row strong,
+.kw-role-row small {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+}
+.kw-role-row small,
+.kw-role-row > span:last-child {
+    font-size: 11px;
+    color: var(--access-muted);
+    margin-top: 3px;
+}
+.kw-access-scopes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font:
+        11px/1.8 ui-monospace,
+        monospace;
+    overflow-wrap: anywhere;
+}
+.kw-access-limit {
+    font-size: 11px;
+    color: var(--access-muted);
+    padding: 10px 12px;
+}
+.kw-credential-layout {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+}
+.kw-credential-layout > nav {
+    width: 170px;
+    flex-shrink: 0;
+    padding: 16px 8px;
+    border-right: 1px solid var(--access-border);
+}
+.kw-credential-layout > nav > strong {
+    display: block;
+    font-size: 10px;
+    color: var(--access-muted);
+    padding: 0 8px 10px;
+}
+.kw-credential-layout > nav button {
+    display: flex;
+    width: 100%;
+    font-size: 12px;
+    text-align: left;
+    padding: 8px;
+    gap: 8px;
+}
+.kw-credential-layout > nav button span {
+    margin-left: auto;
+    font-size: 10px;
+    opacity: 0.6;
+}
+.kw-credential-layout > main {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    padding: 12px 10px;
+}
+.kw-vault-search {
+    margin: 0 0 12px;
+}
+.kw-vault-search input {
+    width: 100%;
+}
+.kw-access .kw-vault-row {
+    height: 48px;
+    display: flex;
+    gap: 12px;
+    padding: 0 8px;
+    width: 100%;
+    text-align: left;
+    border-radius: 8px;
+}
+.kw-vault-logo {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--access-border);
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+.kw-vault-row > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+.kw-vault-row strong,
+.kw-vault-row small {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.kw-vault-row strong {
+    font-size: 13px;
+    font-weight: 450;
+}
+.kw-vault-row small {
+    font-size: 11px;
+    color: var(--access-muted);
+    margin-top: 3px;
+}
+.kw-vault-row > svg {
+    color: var(--access-muted);
+}
+.kw-credential-kind {
+    margin-top: 0;
+}
+.kw-access-protected {
+    padding: 12px;
+    background: color-mix(in srgb, currentColor 4%, transparent);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+@container (max-width:850px) {
+    .kw-access-body[data-detail="true"] > main {
+        display: none;
+    }
+    .kw-access-body .kw-access-details {
+        width: 100%;
+        border-left: 0;
+    }
+    .kw-credential-layout:has(.kw-access-details) > main {
+        display: none;
+    }
+    .kw-credential-layout .kw-access-details {
+        width: auto;
+        flex: 1;
+    }
+    .kw-member-columns,
+    .kw-member-row {
+        grid-template-columns: minmax(130px, 1fr) 100px 60px;
+    }
+    .kw-access-header {
+        padding: 12px;
+    }
+    .kw-access-toolbar {
+        padding: 8px 12px;
+    }
+    .kw-access-toolbar label {
+        min-width: 100px;
+    }
+    .kw-role-row > span:last-child {
+        display: none;
+    }
+}
+@container (max-width:550px) {
+    .kw-credential-layout > nav {
+        width: 46px;
+    }
+    .kw-credential-layout > nav strong,
+    .kw-credential-layout > nav button span {
+        display: none;
+    }
+    .kw-credential-layout > nav button {
+        font-size: 0;
+    }
+    .kw-credential-layout > nav button svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+    .kw-access-header p {
+        max-width: 180px;
+    }
+    .kw-access-actions button {
+        font-size: 11px;
+    }
+    .kw-access-toolbar {
+        flex-wrap: wrap;
+    }
+    .kw-member-columns,
+    .kw-member-row {
+        grid-template-columns: minmax(120px, 1fr) 85px;
+    }
+    .kw-member-columns > span:last-child,
+    .kw-member-row > .kw-access-status {
+        display: none;
+    }
+    .kw-access-scope {
+        padding: 10px 12px;
+    }
+}

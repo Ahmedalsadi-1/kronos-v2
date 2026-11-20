@@ -1,7 +1,7 @@
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-const PenChatDockApps = ["browser", "terminal", "files", "sandbox", "android", "iphone"] as const;
+const PenChatDockApps = ["browser", "terminal", "files", "sandbox", "android", "iphone", "workbench"] as const;
 
 export type PenMobileSelection = { platform: "android" | "iphone"; targetId?: string; name?: string };
 

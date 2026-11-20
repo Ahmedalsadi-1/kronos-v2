@@ -21,6 +21,14 @@ import {
     type OpenSavedBrowserPage,
 } from "@/app/view/webview/browser-library";
 import type { WebViewModel } from "@/app/view/webview/webview";
+import { WorkbenchOverlay } from "@/app/view/workbench/workbench-overlay";
+import {
+    requestWorkbench,
+    resolveWorkbenchSection,
+    WorkbenchOpenEvent,
+    workbenchSectionInfo,
+    type WorkbenchOpenRequest,
+} from "@/app/view/workbench/workbench-sections";
 import { makeNativeIslandNodeModel } from "@/app/workspace/native-island-app";
 import { getApi, getBlockComponentModel } from "@/store/global";
 import type { ComputerTarget } from "@/types/computer-targets";
@@ -83,6 +91,7 @@ const Apps = {
     browser: { label: "Browser", icon: Globe, meta: { view: "web" } },
     terminal: { label: "Terminal", icon: Terminal, meta: { view: "term", controller: "shell" } },
     files: { label: "Files", icon: Files, meta: { view: "preview" } },
+    workbench: { label: "Workspace apps", icon: Monitor, meta: { view: "workbench" } },
     sandbox: { label: "Sandbox VM", icon: Monitor, meta: { view: "linux-vms", "machine:kind": "desktop" } },
     android: { label: "Android Emulator", icon: Smartphone, meta: { view: "web", url: "http://127.0.0.1:3201/" } },
     iphone: { label: "iPhone Simulator", icon: Smartphone, meta: { view: "web", url: "http://localhost:3200/" } },
@@ -721,8 +730,18 @@ export function OSPenChatDock({
     const launch = async (app: PenChatDockApp, input?: string, forceNew = false, partition?: string) => {
         if (opening.current) return;
         setOpen(true);
-        const existing = !forceNew && !input && tabs.find((tab) => tab.app === app);
+        const existing = !forceNew && (!input || app === "workbench") && tabs.find((tab) => tab.app === app);
         if (existing && app !== "iphone") {
+            if (app === "workbench" && input) {
+                await RpcApi.SetMetaCommand(TabRpcClient, {
+                    oref: `block:${existing.id}`,
+                    meta: {
+                        "workbench:section": resolveWorkbenchSection(input),
+                        "workbench:scope": workspaceId,
+                        "frame:title": workbenchSectionInfo(input).title,
+                    },
+                });
+            }
             setActive(existing.id);
             return existing.id;
         }
@@ -741,6 +760,13 @@ export function OSPenChatDock({
                 ...(app === "browser" && value ? { url: value } : {}),
                 ...(app === "files" ? { file: value || cwd || "~" } : {}),
                 ...(app === "terminal" && cwd ? { "cmd:cwd": cwd } : {}),
+                ...(app === "workbench"
+                    ? {
+                          "workbench:section": resolveWorkbenchSection(value),
+                          "workbench:scope": workspaceId,
+                          "frame:title": workbenchSectionInfo(value).title,
+                      }
+                    : {}),
             };
             if (existing) {
                 await RpcApi.SetMetaCommand(TabRpcClient, { oref: `block:${existing.id}`, meta });
@@ -764,6 +790,25 @@ export function OSPenChatDock({
     };
     const launchRef = useRef(launch);
     launchRef.current = launch;
+    const openWorkbench = async (request: WorkbenchOpenRequest) => {
+        const id = await launchRef.current("workbench", request.section);
+        if (!id) throw new Error("Could not open this workspace app.");
+        await RpcApi.SetMetaCommand(TabRpcClient, {
+            oref: `block:${id}`,
+            meta: { "workbench:record": request.recordId ?? null },
+        });
+        return id;
+    };
+    const openWorkbenchRef = useRef(openWorkbench);
+    openWorkbenchRef.current = openWorkbench;
+    useEffect(() => {
+        const receive = (event: CustomEvent<WorkbenchOpenRequest>) => {
+            if (!visible || event.detail?.blockId || event.detail?.presentation !== "widget") return;
+            void openWorkbenchRef.current(event.detail).catch((error) => setError(String(error)));
+        };
+        window.addEventListener(WorkbenchOpenEvent, receive);
+        return () => window.removeEventListener(WorkbenchOpenEvent, receive);
+    }, [visible]);
     useEffect(() => {
         const restore = (event: Event) => {
             const detail = (event as CustomEvent<OpenSavedBrowserPage>).detail;
@@ -1009,6 +1054,12 @@ export function OSPenChatDock({
 
     return (
         <>
+            <WorkbenchOverlay
+                editorDocument={editorDocument}
+                scope={workspaceId}
+                enabled={visible}
+                onExpand={openWorkbench}
+            />
             <OSPenWorkspaceChrome
                 onBrowserToolbarTarget={setBrowserToolbarTarget}
                 editorDocument={editorDocument}
@@ -1028,6 +1079,11 @@ export function OSPenChatDock({
                     setOpen(true);
                 }}
                 onOpenBrowser={(url) => void launch("browser", url)}
+                onOpenWorkbench={(section, presentation) => {
+                    if (presentation === "widget")
+                        void openWorkbench({ section, presentation }).catch((error) => setError(String(error)));
+                    else requestWorkbench({ section, presentation });
+                }}
                 onRegular={() => {
                     void transitionOSPanels(editorDocument, () => {
                         setExpanded(false);

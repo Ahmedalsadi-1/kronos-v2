@@ -1,4 +1,4 @@
-// Copyright 2025, Command Line Inc.
+// Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
 package waveobj
@@ -12,15 +12,18 @@ const Entity_Any = "any"
 // for typescript typing
 type MetaTSType struct {
 	// shared
-	View           string   `json:"view,omitempty"`
-	Controller     string   `json:"controller,omitempty"`
-	File           string   `json:"file,omitempty"`
-	Url            string   `json:"url,omitempty"`
-	PinnedUrl      string   `json:"pinnedurl,omitempty"`
-	Connection     string   `json:"connection,omitempty"`
-	Edit           bool     `json:"edit,omitempty"`
-	History        []string `json:"history,omitempty"`
-	HistoryForward []string `json:"history:forward,omitempty"`
+	View             string   `json:"view,omitempty"`
+	Controller       string   `json:"controller,omitempty"`
+	File             string   `json:"file,omitempty"`
+	Url              string   `json:"url,omitempty"`
+	PinnedUrl        string   `json:"pinnedurl,omitempty"`
+	Connection       string   `json:"connection,omitempty"`
+	Edit             bool     `json:"edit,omitempty"`
+	History          []string `json:"history,omitempty"`
+	HistoryForward   []string `json:"history:forward,omitempty"`
+	WorkbenchSection string   `json:"workbench:section,omitempty"`
+	WorkbenchScope   string   `json:"workbench:scope,omitempty"`
+	WorkbenchRecord  string   `json:"workbench:record,omitempty"`
 
 	DisplayName  string  `json:"display:name,omitempty"`
 	DisplayOrder float64 `json:"display:order,omitempty"`

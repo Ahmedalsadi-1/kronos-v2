@@ -718,3 +718,28 @@ section:has(> [data-kronos-history-docked]) {
     display: grid;
     place-items: center;
 }
+.pen-sidebar-work-apps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px 0 12px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.pen-sidebar-work-apps > button {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 48px;
+    padding: 6px 2px !important;
+    font-size: 9px !important;
+    cursor: pointer;
+}
+.pen-sidebar-work-apps > button span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

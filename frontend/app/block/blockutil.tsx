@@ -18,6 +18,7 @@ const ViewIconMap: Record<string, string> = {
     "plugin:kronterm.tapflow/devices": "mobile-screen",
     workflowcanvas: "diagram-project",
     bots: "robot",
+    workbench: "layer-group",
     aifilediff: "file-lines",
     appstream: "desktop",
     computers: "desktop",
@@ -70,6 +71,7 @@ export function blockViewToName(view: string): string {
     if (view == "plugin:kronterm.tapflow/devices") return "Tapflow Mobile Labs";
     if (view == "plugin:kronterm.openhuman-workflow/canvas" || view == "workflowcanvas") return "Workflow Canvas";
     if (view == "bots") return "Bots";
+    if (view == "workbench") return "Workspace apps";
     if (view == "videostudio") return "Video Studio";
     if (view == "audiostudio") return "Audio Studio";
     if (view == "documentstudio") return "Document Studio";

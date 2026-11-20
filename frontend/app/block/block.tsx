@@ -1,5 +1,6 @@
 import { BotsModel } from "@/app/view/bots/bots";
 import { TapflowModel } from "@/app/view/tapflow/tapflow-model";
+import { WorkbenchModel } from "@/app/view/workbench/workbench-model";
 import { WorkflowCanvasModel } from "@/app/view/workflowcanvas/workflowcanvas-model";
 import { WorkflowViewModel } from "@/app/workspace/workflow-view";
 // Copyright 2026, Command Line Inc.
@@ -22,8 +23,8 @@ import { BlenderProjectModel } from "@/app/view/blenderproject/blenderproject";
 import { ComputersViewModel } from "@/app/view/computers/computers-model";
 import { DataStudioModel } from "@/app/view/datastudio/datastudio-model";
 import { DocumentStudioModel } from "@/app/view/documentstudio/documentstudio-model";
-import { GameStudioModel } from "@/app/view/gamestudio/game-studio";
 import { FloatingIslandModel, FloatingIslandView } from "@/app/view/floatingisland/floating-island";
+import { GameStudioModel } from "@/app/view/gamestudio/game-studio";
 import { ImageStudioModel } from "@/app/view/imagestudio/imagestudio";
 import { InstalledAppsViewModel } from "@/app/view/installedapps/installedapps";
 import { KronosCanvasViewModel } from "@/app/view/kronoscanvas/kronoscanvas-model";
@@ -32,8 +33,8 @@ import { LauncherViewModel } from "@/app/view/launcher/launcher";
 import { LinuxVmsViewModel } from "@/app/view/linux-vms/linux-vms-model";
 import { PersonalViewModel } from "@/app/view/personal/personal";
 import { PreviewModel } from "@/app/view/preview/preview-model";
-import { ReviewViewModel } from "@/app/view/review/review-model";
 import { RenderComparisonModel } from "@/app/view/rendercomparison/render-comparison";
+import { ReviewViewModel } from "@/app/view/review/review-model";
 import { SysinfoViewModel } from "@/app/view/sysinfo/sysinfo";
 import { TsunamiViewModel } from "@/app/view/tsunami/tsunami";
 import { VDomModel } from "@/app/view/vdom/vdom-model";
@@ -80,6 +81,7 @@ BlockRegistry.set("plugin:kronterm.openhuman-workflow/canvas", WorkflowCanvasMod
 BlockRegistry.set("plugin:kronterm.tapflow/devices", TapflowModel);
 BlockRegistry.set("workflowcanvas", WorkflowCanvasModel);
 BlockRegistry.set("bots", BotsModel);
+BlockRegistry.set("workbench", WorkbenchModel);
 BlockRegistry.set("term", TermViewModel);
 BlockRegistry.set("preview", PreviewModel);
 BlockRegistry.set("web", WebViewModel);

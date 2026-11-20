@@ -1,0 +1,201 @@
+.workbench-shell {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    color: var(--main-text-color, #dedede);
+    background: var(--main-bg-color, #141414);
+    font: 13px/1.45 var(--sys-font, system-ui);
+}
+.workbench-shell button {
+    cursor: pointer;
+}
+.workbench-shell button:focus-visible,
+.workbench-shell input:focus-visible {
+    outline: 2px solid var(--accent-color, #9b8afb);
+    outline-offset: 2px;
+}
+.workbench-shell-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #8883;
+    min-height: 45px;
+}
+.workbench-shell-header h2 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 550;
+    margin: 0;
+}
+.workbench-shell-tools {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+}
+.workbench-shell-tools button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 4px;
+    padding: 6px;
+    background: transparent;
+    color: inherit;
+}
+.workbench-shell-tools button:hover {
+    background: #8882;
+}
+.workbench-shell-body {
+    min-height: 0;
+    display: flex;
+    flex: 1;
+}
+.workbench-shell-nav {
+    width: 190px;
+    flex-shrink: 0;
+    overflow: auto;
+    padding: 12px 8px;
+    border-right: 1px solid #8883;
+}
+.workbench-nav-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    margin: 0 2px 14px;
+    border: 1px solid #8883;
+    border-radius: 5px;
+}
+.workbench-nav-search input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+}
+.workbench-nav-group {
+    margin-bottom: 15px;
+}
+.workbench-nav-group > span {
+    display: block;
+    color: #999;
+    font-size: 10px;
+    padding: 0 8px 5px;
+}
+.workbench-nav-group button {
+    width: 100%;
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    color: inherit;
+    padding: 7px 8px;
+    text-align: left;
+    font-size: 12px;
+}
+.workbench-nav-group button i {
+    width: 14px;
+    text-align: center;
+    opacity: 0.65;
+}
+.workbench-nav-group button:hover,
+.workbench-nav-group button[aria-current="page"] {
+    background: #8882;
+}
+.workbench-shell-content {
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+}
+.workbench-section-host {
+    height: 100%;
+    min-height: 0;
+}
+.workbench-section-host[hidden] {
+    display: none !important;
+}
+.workbench-shell[data-presentation="panel"] .workbench-shell-nav {
+    width: 46px;
+    padding: 8px 4px;
+}
+.workbench-shell[data-presentation="panel"] .workbench-nav-search,
+.workbench-shell[data-presentation="panel"] .workbench-nav-group > span,
+.workbench-shell[data-presentation="panel"] .workbench-nav-group button span {
+    display: none;
+}
+.workbench-overlay {
+    position: fixed;
+    z-index: 1800;
+    inset: 70px 12px 14px auto;
+    width: min(560px, calc(100vw - 24px));
+    border: 1px solid #8885;
+    border-radius: 8px;
+    box-shadow: 0 12px 60px #0008;
+    overflow: hidden;
+}
+.workbench-modal-backdrop {
+    position: fixed;
+    z-index: 1800;
+    inset: 0;
+    background: #0007;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+.workbench-modal-backdrop .workbench-overlay {
+    position: relative;
+    inset: auto;
+    width: min(1060px, 100%);
+    height: min(760px, 90vh);
+}
+@media (max-width: 700px) {
+    .workbench-shell:not([data-presentation="popup"]) .workbench-shell-nav {
+        width: 46px;
+        padding: 8px 4px;
+    }
+    .workbench-shell-nav .workbench-nav-search,
+    .workbench-shell-nav .workbench-nav-group > span,
+    .workbench-shell-nav .workbench-nav-group button span {
+        display: none;
+    }
+    .workbench-modal-backdrop {
+        padding: 8px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .kronos-workbench * {
+        scroll-behavior: auto !important;
+    }
+}
+.workbench-shell-tools .workbench-recording-status {
+    color: #ee938c;
+}
+.workbench-unsaved-label {
+    color: #c8b68b;
+    font-size: 11px;
+    align-self: center;
+}
+.workbench-transition-error {
+    margin: 0;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #c8b68b;
+    border-bottom: 1px solid #8883;
+}
+.workbench-shell-nav button[data-dirty] {
+    color: #c8b68b;
+}
+.workbench-modal-backdrop[hidden],
+.workbench-panel-layer[hidden] {
+    display: none !important;
+}

@@ -1,0 +1,486 @@
+/* Adapted question/response/settings geometry from Macro form-stories.css at 5cff5f5; see forms-provenance.md. */
+.kw-forms {
+    --forms-ink: var(--main-text-color, #e4e4e7);
+    --forms-muted: color-mix(in srgb, var(--forms-ink) 57%, transparent);
+    --forms-edge: color-mix(in srgb, var(--forms-ink) 12%, transparent);
+    --forms-accent: #e98276;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    color: var(--forms-ink);
+    font: 13px/1.5 var(--default-font, system-ui);
+    container-type: inline-size;
+}
+.kw-forms * {
+    box-sizing: border-box;
+}
+.kw-forms button {
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--forms-edge);
+    border-radius: 5px;
+    padding: 6px 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font: inherit;
+}
+.kw-forms button:hover {
+    background: #ffffff08;
+}
+.kw-forms button:disabled {
+    opacity: 0.45;
+}
+.kw-forms :is(button, input, textarea, select):focus-visible {
+    outline: 2px solid var(--forms-accent);
+    outline-offset: 2px;
+}
+.kw-forms input,
+.kw-forms textarea,
+.kw-forms select {
+    color: inherit;
+    background: #ffffff04;
+    border: 1px solid var(--forms-edge);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: inherit;
+    max-width: 100%;
+}
+.kw-forms select option {
+    background: var(--main-bg-color, #202022);
+    color: var(--forms-ink);
+}
+.kw-forms textarea {
+    resize: vertical;
+}
+.kw-forms-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--forms-edge);
+    flex-shrink: 0;
+}
+.kw-forms-toolbar h3 {
+    font-size: 13px;
+    margin: 0;
+    font-weight: 550;
+}
+.kw-form-version {
+    font-size: 10px;
+    color: var(--forms-muted);
+}
+.kw-form-mode-tabs {
+    display: flex;
+    gap: 3px;
+    margin-left: 8px;
+}
+.kw-form-mode-tabs button {
+    border-color: transparent;
+    font-size: 12px;
+}
+.kw-form-mode-tabs button[aria-pressed="true"] {
+    background: #ffffff0c;
+}
+.kw-form-toolbar-actions {
+    margin-left: auto;
+}
+.kw-forms-layout {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+}
+.kw-form-library {
+    width: 190px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--forms-edge);
+    padding: 12px 9px;
+    overflow: auto;
+}
+.kw-form-library > input {
+    width: 100%;
+    font-size: 12px;
+}
+.kw-form-library > button {
+    border-color: transparent;
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+    margin: 5px 0;
+    align-items: flex-start;
+}
+.kw-form-library > button[aria-pressed="true"] {
+    background: #ffffff0b;
+}
+.kw-form-library > button > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.kw-form-library small {
+    display: block;
+    font-size: 10px;
+    color: var(--forms-muted);
+    margin-top: 3px;
+}
+.kw-form-library p {
+    padding: 10px;
+    color: var(--forms-muted);
+    font-size: 12px;
+}
+.kw-form-archive-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--forms-muted);
+    margin: 12px 2px;
+}
+.kw-form-content {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    flex: 1;
+}
+.kw-form-builder-top {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--forms-edge);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.kw-form-builder-top > span {
+    font-size: 10px;
+    color: var(--forms-muted);
+    margin-right: auto;
+}
+.kw-forms .kw-form-primary {
+    background: color-mix(in srgb, var(--forms-accent) 85%, transparent);
+    color: #1e1514;
+    border-color: transparent;
+}
+.kw-form-editor-columns {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) 240px;
+    gap: 22px;
+    padding: 24px;
+    align-items: start;
+}
+.kw-form-source-card {
+    min-width: 0;
+    padding: 30px;
+    border-radius: 26px;
+    background: linear-gradient(140deg, #ffffff0d, #ffffff04);
+    box-shadow:
+        inset 0 1px 0 #ffffff20,
+        inset 0 0 0 1px #ffffff0d;
+    font: 370 15px/1.6 var(--default-font, system-ui);
+}
+.kw-form-card-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--forms-muted);
+    font-size: 13px;
+    margin-bottom: 24px;
+}
+.kw-form-card-label > span {
+    margin-left: auto;
+}
+.kw-form-source-card h2 {
+    font-size: 23px;
+    font-weight: 500;
+    line-height: 1.35;
+    margin: 0 0 24px;
+}
+.kw-form-title-input {
+    width: 100%;
+    font-size: 23px !important;
+    font-weight: 500;
+    line-height: 1.35;
+    border-color: transparent !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+.kw-form-description-input {
+    width: 100%;
+    border-color: transparent !important;
+    background: transparent !important;
+    padding: 8px 0 !important;
+    color: var(--forms-muted) !important;
+}
+.kw-form-question-preview {
+    display: block !important;
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start !important;
+    padding: 10px !important;
+    border-color: transparent !important;
+    margin: 12px -10px !important;
+    box-sizing: content-box !important;
+}
+.kw-form-question-preview[aria-pressed="true"] {
+    border-color: var(--forms-accent) !important;
+    background: #ffffff04 !important;
+}
+.kw-form-question-preview > span,
+.kw-form-question-preview > small {
+    display: block;
+}
+.kw-form-question-preview > small {
+    font-size: 11px;
+    color: var(--forms-muted);
+    margin: 5px 0;
+}
+.kw-form-answer {
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    color: var(--forms-muted);
+    background: #ffffff06;
+    border: 1px solid #ffffff0f;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+}
+.kw-form-add {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 18px;
+}
+.kw-form-add select,
+.kw-form-add button {
+    font-size: 12px;
+}
+.kw-form-properties {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    font-size: 12px;
+}
+.kw-form-properties h4 {
+    font-size: 12px;
+    font-weight: 550;
+    margin: 0;
+}
+.kw-form-properties p {
+    font-size: 11px;
+    color: var(--forms-muted);
+    margin: 0;
+}
+.kw-form-properties > label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.kw-form-properties > label.kw-form-required {
+    flex-direction: row;
+    align-items: center;
+}
+.kw-form-property-actions {
+    display: flex;
+    gap: 5px;
+    border-bottom: 1px solid var(--forms-edge);
+    padding-bottom: 18px;
+}
+.kw-form-guest {
+    max-width: 760px;
+    margin: auto;
+    padding: 24px;
+}
+.kw-form-local-note {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    color: var(--forms-muted);
+    margin-bottom: 16px;
+}
+.kw-form-local-note > span:last-child {
+    margin-left: auto;
+}
+.kw-form-description {
+    color: var(--forms-muted);
+    font-size: 14px;
+    white-space: pre-wrap;
+}
+.kw-form-question {
+    margin: 24px 0;
+}
+.kw-form-question > label {
+    display: block;
+    margin-bottom: 8px;
+}
+.kw-form-question > label > span {
+    color: var(--forms-accent);
+}
+.kw-form-question > p {
+    font-size: 12px;
+    color: var(--forms-muted);
+    margin: 0 0 8px;
+}
+.kw-form-question > input,
+.kw-form-question > select,
+.kw-form-question > textarea {
+    width: 100%;
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: #ffffff06;
+    border: 1px solid #ffffff0f;
+}
+.kw-form-question fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+.kw-form-choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    font-size: 14px;
+}
+.kw-forms .kw-form-submit {
+    display: block;
+    width: fit-content;
+    margin-top: 24px;
+    border-radius: 22px;
+    padding: 8px 18px;
+    background: var(--forms-accent);
+    color: #1e1514;
+    border-color: transparent;
+    font-size: 13px;
+}
+.kw-form-confirmation {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+}
+.kw-form-confirmation h2,
+.kw-form-confirmation p {
+    margin: 0;
+}
+.kw-form-confirmation small {
+    color: var(--forms-muted);
+    font-size: 11px;
+}
+.kw-form-responses {
+    padding: 24px;
+}
+.kw-form-response-card {
+    width: 100%;
+    background-color: #0b0b0b77;
+}
+.kw-form-response-card table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.kw-form-response-card :is(th, td) {
+    padding: 12px 8px;
+    border-bottom: 1px solid #ffffff0c;
+    max-width: 350px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.kw-form-response-card th {
+    font-weight: 370;
+    color: var(--forms-muted);
+}
+.kw-form-response-card tr:last-child td {
+    border-bottom: 0;
+}
+.kw-form-table-scroll {
+    overflow: auto;
+}
+.kw-form-export {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.kw-form-export button {
+    font-size: 11px;
+}
+.kw-form-error {
+    color: #f0a9a2;
+    font-size: 12px;
+    display: block;
+}
+.kw-form-banner {
+    padding: 8px 15px;
+    margin: 0;
+    border-bottom: 1px solid var(--forms-edge);
+    font-size: 12px;
+}
+.kw-form-empty {
+    max-width: 430px;
+    margin: 80px auto;
+    padding: 25px;
+    text-align: center;
+}
+.kw-form-empty h3 {
+    font-weight: 500;
+}
+.kw-form-empty p {
+    color: var(--forms-muted);
+    font-size: 13px;
+}
+.kw-form-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+@container (max-width:900px) {
+    .kw-form-editor-columns {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 18px;
+    }
+    .kw-form-properties {
+        padding: 12px 5px;
+    }
+    .kw-form-library {
+        width: 150px;
+    }
+    .kw-form-toolbar-actions {
+        margin-left: 0;
+    }
+    .kw-form-mode-tabs {
+        margin-left: 0;
+    }
+    .kw-form-source-card {
+        padding: 22px 18px;
+        border-radius: 22px;
+    }
+}
+@container (max-width:550px) {
+    .kw-forms-layout {
+        flex-direction: column;
+    }
+    .kw-form-library {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid var(--forms-edge);
+        max-height: 150px;
+    }
+    .kw-form-guest,
+    .kw-form-responses {
+        padding: 14px;
+    }
+    .kw-form-local-note {
+        flex-wrap: wrap;
+    }
+    .kw-form-mode-tabs button {
+        font-size: 11px;
+    }
+}

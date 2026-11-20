@@ -83,5 +83,170 @@
                 "view": "installedapps"
             }
         }
+    },
+    "defwidget@workbench-tasks": {
+        "display:order": 3,
+        "icon": "list-check",
+        "label": "Tasks & projects",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "tasks"
+            }
+        }
+    },
+    "defwidget@workbench-mail": {
+        "display:order": 3,
+        "icon": "inbox",
+        "label": "Mail",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "mail"
+            }
+        }
+    },
+    "defwidget@workbench-channels": {
+        "display:order": 3,
+        "icon": "comments",
+        "label": "Conversations",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "channels"
+            }
+        }
+    },
+    "defwidget@workbench-documents": {
+        "display:order": 3,
+        "icon": "file-lines",
+        "label": "Documents",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "documents"
+            }
+        }
+    },
+    "defwidget@workbench-calendar": {
+        "display:order": 3,
+        "icon": "calendar",
+        "label": "Calendar",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "calendar"
+            }
+        }
+    },
+    "defwidget@workbench-crm": {
+        "display:order": 3,
+        "icon": "users",
+        "label": "CRM & pipelines",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "crm"
+            }
+        }
+    },
+    "defwidget@workbench-databases": {
+        "display:order": 3,
+        "icon": "database",
+        "label": "KronFlow data",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "databases"
+            }
+        }
+    },
+    "defwidget@workbench-spreadsheets": {
+        "display:order": 3,
+        "icon": "table",
+        "label": "Spreadsheets",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "spreadsheets"
+            }
+        }
+    },
+    "defwidget@workbench-forms": {
+        "display:order": 3,
+        "icon": "clipboard-list",
+        "label": "Forms",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "forms"
+            }
+        }
+    },
+    "defwidget@workbench-booking": {
+        "display:order": 3,
+        "icon": "calendar-check",
+        "label": "Booking",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "booking"
+            }
+        }
+    },
+    "defwidget@workbench-calls": {
+        "display:order": 3,
+        "icon": "microphone",
+        "label": "Calls & recordings",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "calls"
+            }
+        }
+    },
+    "defwidget@workbench-routines": {
+        "display:order": 3,
+        "icon": "clock",
+        "label": "Routines",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "routines"
+            }
+        }
+    },
+    "defwidget@workbench-skills": {
+        "display:order": 3,
+        "icon": "bolt",
+        "label": "Skills & capabilities",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "skills"
+            }
+        }
+    },
+    "defwidget@workbench-sharing": {
+        "display:order": 3,
+        "icon": "user-group",
+        "label": "Sharing & team access",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "sharing"
+            }
+        }
+    },
+    "defwidget@workbench-vault": {
+        "display:order": 3,
+        "icon": "key",
+        "label": "Logins & passwords",
+        "blockdef": {
+            "meta": {
+                "view": "workbench",
+                "workbench:section": "vault"
+            }
+        }
     }
 }

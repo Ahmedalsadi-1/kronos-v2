@@ -1,0 +1,331 @@
+/* Guest layout and source CSS adapted from Macro BookingLinkStories; provenance in booking-provenance.md. */
+.kw-booking {
+    --color-panel: var(--main-bg-color, #171717);
+    --color-ink: var(--main-text-color, #ddd);
+    height: 100%;
+    overflow: auto;
+    color: var(--color-ink);
+    font: 12px/1.5 system-ui;
+}
+.kw-booking * {
+    box-sizing: border-box;
+}
+.kw-booking button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    border: 1px solid #8884;
+    border-radius: 5px;
+    padding: 6px 9px;
+    font: inherit;
+}
+.kw-booking button:hover,
+.kw-booking button[aria-pressed="true"] {
+    background: #8882;
+}
+.kw-booking button:disabled {
+    opacity: 0.4;
+}
+.kw-booking button:focus-visible,
+.kw-booking input:focus-visible,
+.kw-booking textarea:focus-visible,
+.kw-booking select:focus-visible {
+    outline: 2px solid var(--accent-color, #b1a1f4);
+    outline-offset: 2px;
+}
+.kw-booking input,
+.kw-booking textarea,
+.kw-booking select {
+    padding: 7px;
+    background: var(--color-panel);
+    color: inherit;
+    border: 1px solid #8884;
+    border-radius: 4px;
+    min-width: 0;
+    font: inherit;
+}
+.kw-booking-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #8883;
+}
+.kw-booking-toolbar nav {
+    display: flex;
+    gap: 4px;
+}
+.kw-booking-toolbar > button {
+    margin-left: auto;
+}
+.kw-booking-connection {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 12px;
+}
+.kw-booking-connection > label {
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.kw-booking-local {
+    font-size: 11px;
+    opacity: 0.6;
+    margin: 8px 16px 16px;
+}
+.kw-booking-error {
+    padding: 8px 16px;
+    color: #e9a99f;
+}
+.kw-booking-pages,
+.kw-booking-rows {
+    padding: 4px 16px;
+}
+.kw-booking-pages > article,
+.kw-booking-rows > article {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid #8883;
+    padding: 16px 4px;
+}
+.kw-booking-pages article > div,
+.kw-booking-rows article > div {
+    flex: 1;
+}
+.kw-booking-pages h3 {
+    font-size: 13px;
+    margin: 0;
+}
+.kw-booking-pages p,
+.kw-booking-rows span {
+    margin: 4px 0 0;
+    font-size: 11px;
+    opacity: 0.6;
+}
+.kw-booking-rows article > div span {
+    display: block;
+}
+.kw-booking-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 70px 20px;
+    text-align: center;
+}
+.kw-booking-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 24px;
+    max-width: 650px;
+}
+.kw-booking-editor label,
+.kw-booking-guest-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+}
+.kw-booking-inputs {
+    display: flex;
+    gap: 14px;
+}
+.kw-booking-inputs label {
+    flex: 1;
+    min-width: 0;
+}
+.kw-booking-editor fieldset {
+    border: 1px solid #8883;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px;
+}
+.kw-booking-editor fieldset label {
+    flex-direction: row;
+    align-items: center;
+}
+.kw-booking-editor small {
+    opacity: 0.6;
+}
+.kw-booking-editor footer {
+    display: flex;
+    gap: 8px;
+}
+.kw-booking-story-topline > span {
+    flex: 1;
+}
+.kw-booking-story-topline > button {
+    font-size: 11px;
+}
+.kw-booking-story-days button {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 1;
+    padding: 4px;
+    border: 0;
+    font-size: 12px;
+}
+.kw-booking-story-days button span {
+    font-size: 8px;
+    opacity: 0.5;
+    aspect-ratio: auto;
+}
+.kw-booking-story-days button[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-panel);
+}
+.kw-booking-story-times button {
+    font-size: 11px;
+    min-width: 80px;
+}
+.kw-booking-story-times button[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-panel);
+}
+.kw-booking-guest-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+.kw-booking-story-meeting small {
+    display: block;
+    opacity: 0.6;
+    font-size: 10px;
+    margin-top: 20px;
+}
+.kw-booking-confirmation {
+    text-align: center;
+    padding: 45px 10px;
+}
+.kw-booking-confirmation > svg {
+    margin: auto;
+}
+.kw-booking[data-compact] .kw-booking-story-guest {
+    grid-template-columns: 1fr;
+}
+.kw-booking[data-compact] .kw-booking-story-meeting {
+    display: none;
+}
+@media (max-width: 750px) {
+    .kw-booking-story-guest {
+        grid-template-columns: 1fr;
+    }
+    .kw-booking-story-card {
+        padding: 18px !important;
+    }
+    .kw-booking-inputs {
+        flex-wrap: wrap;
+    }
+    .kw-booking-pages > article,
+    .kw-booking-rows > article {
+        flex-wrap: wrap;
+    }
+    .kw-booking-toolbar {
+        flex-wrap: wrap;
+    }
+}
+.kw-booking .kw-booking-story-card {
+    --illustration-radius: 8px;
+    padding: 28px 30px;
+    border-radius: var(--illustration-radius);
+    background: var(--color-panel);
+    color: var(--color-ink);
+    box-shadow:
+        var(--glass-shadow),
+        0 24px 60px -24px #0006;
+    font-family: "Inter Variable", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.kw-booking-story-topline {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+    font-weight: 500;
+}
+.kw-booking-story-topline span,
+.kw-booking-story-kicker,
+.kw-booking-story-zone,
+.kw-booking-story-note,
+.kw-booking-story-settings dt {
+    opacity: 0.6;
+    font-weight: 370;
+}
+.kw-booking-story-guest {
+    display: grid;
+    grid-template-columns: 0.9fr 1fr;
+    gap: 28px;
+}
+.kw-booking-story-card h3 {
+    font:
+        500 25px / 1.25 "Inter Variable",
+        sans-serif;
+    margin: 8px 0 18px;
+    letter-spacing: -0.5px;
+}
+.kw-booking-story-meeting p {
+    margin: 0 0 18px;
+    opacity: 0.7;
+}
+.kw-booking-story-zone {
+    display: block;
+    margin-top: 28px;
+    font-size: 12px;
+}
+.kw-booking-story-calendar h4 {
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 500;
+}
+.kw-booking-story-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+}
+.kw-booking-story-days span {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    font-size: 12px;
+    border-radius: 50%;
+    opacity: 0.4;
+}
+.kw-booking-story-days .kw-booking-story-weekday {
+    opacity: 0.6;
+}
+.kw-booking-story-days .is-available {
+    opacity: 1;
+    background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+.kw-booking-story-days .is-selected {
+    opacity: 1;
+    background: var(--color-ink);
+    color: var(--color-panel);
+}
+.kw-booking-story-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 18px;
+}
+.kw-booking-story-times span {
+    flex: 1;
+    white-space: nowrap;
+    padding: 6px 8px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 11px;
+}

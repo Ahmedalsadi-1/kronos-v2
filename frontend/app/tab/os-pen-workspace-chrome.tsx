@@ -6,18 +6,25 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { BrowserPinnedPages } from "@/app/view/webview/browser-library-menu";
 import { BrowserWorkspaceSearch } from "@/app/view/webview/browser-workspace-search";
+import type { WorkbenchPresentation, WorkbenchSection } from "@/app/view/workbench/workbench-sections";
 import { SystemCenterOpenEvent } from "@/app/workspace/command-center-events";
 import {
     ArrowDownToLine,
+    CalendarDays,
     Eye,
     EyeOff,
+    FolderOpen,
     Globe,
     GripHorizontal,
+    Inbox,
+    ListTodo,
     MessageCircle,
+    MoreHorizontal,
     PanelRight,
     Plus,
     Settings,
     Terminal,
+    Workflow,
     X,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -51,6 +58,7 @@ export function OSPenWorkspaceChrome({
     onCloseTab,
     onNewTab,
     onOpenBrowser,
+    onOpenWorkbench,
     onRegular,
     onMedia,
     onFloating,
@@ -67,6 +75,7 @@ export function OSPenWorkspaceChrome({
     onCloseTab: (id: string) => void;
     onNewTab: () => void;
     onOpenBrowser: (url: string) => void;
+    onOpenWorkbench?: (section: WorkbenchSection, presentation: WorkbenchPresentation) => void;
     onRegular: () => void;
     onMedia: () => void;
     onFloating: () => void;
@@ -439,6 +448,57 @@ export function OSPenWorkspaceChrome({
             {slots.tabs &&
                 createPortal(
                     <nav className="pen-sidebar-tabs" aria-label="Workspace tabs">
+                        {onOpenWorkbench && root.hasAttribute("data-kronos-full-chat") && (
+                            <nav className="pen-sidebar-work-apps" aria-label="Workspace apps">
+                                {(
+                                    [
+                                        { section: "mail", label: "Inbox", icon: Inbox, presentation: "panel" },
+                                        {
+                                            section: "channels",
+                                            label: "Conversations",
+                                            icon: MessageCircle,
+                                            presentation: "widget",
+                                        },
+                                        { section: "tasks", label: "Work", icon: ListTodo, presentation: "panel" },
+                                        {
+                                            section: "files",
+                                            label: "Library",
+                                            icon: FolderOpen,
+                                            presentation: "widget",
+                                        },
+                                        {
+                                            section: "calendar",
+                                            label: "Calendar",
+                                            icon: CalendarDays,
+                                            presentation: "panel",
+                                        },
+                                        {
+                                            section: "databases",
+                                            label: "KronFlow data",
+                                            icon: Workflow,
+                                            presentation: "widget",
+                                        },
+                                        {
+                                            section: "skills",
+                                            label: "More apps",
+                                            icon: MoreHorizontal,
+                                            presentation: "popup",
+                                        },
+                                    ] as const
+                                ).map(({ section, label, icon: Icon, presentation }) => (
+                                    <button
+                                        type="button"
+                                        key={section}
+                                        title={label}
+                                        aria-label={label}
+                                        onClick={() => onOpenWorkbench(section, presentation)}
+                                    >
+                                        <Icon size={15} />
+                                        <span>{label}</span>
+                                    </button>
+                                ))}
+                            </nav>
+                        )}
                         <BrowserPinnedPages />
                         <div className="pen-sidebar-label">Workspace</div>
                         {tabs.map((tab) => (

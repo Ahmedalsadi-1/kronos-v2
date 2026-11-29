@@ -1,12 +1,15 @@
 // Copyright 2026, KronOS.
 // SPDX-License-Identifier: Apache-2.0
 import { KronOSAccountSettings } from "@/app/components/ui/kronos-account-settings";
+import { TripoSettings } from "@/app/view/blenderproject/tripo-settings";
 import { KronSettingsBrowserContent } from "@/app/view/kronsettings/kronsettings-browser";
 import { KronSettingsBrowserSessionsContent } from "@/app/view/kronsettings/kronsettings-browser-sessions";
 import { KronSettingsBrowserSetup } from "@/app/view/kronsettings/kronsettings-browser-setup";
 import { KronSettingsThemeContent } from "@/app/view/kronsettings/kronsettings-theme";
 import { KronSettingsWorkspaceContent } from "@/app/view/kronsettings/kronsettings-workspace";
 import "@/app/view/kronsettings/kronsettings.scss";
+import { CalendarSettings } from "@/app/view/workbench/calendar-settings";
+import { MailPreferencesSettings } from "@/app/view/workbench/mail-preferences-settings";
 import { makeKronTermSettingsViewId } from "@hermes/app/settings/kronterm-settings-host";
 import { PenCanvasSettings, type PenCanvasSettingsRequest } from "@hermes/app/settings/pen-canvas-settings";
 import { SettingsContent } from "@hermes/app/settings/primitives";
@@ -19,6 +22,9 @@ export const DesktopSettingsSections = [
     { id: "browser-setup", label: "Import & passwords" },
     { id: "widgets", label: "Workspace & widgets" },
     { id: "canvas", label: "KronCanvas" },
+    { id: "tripo", label: "Tripo" },
+    { id: "mail", label: "Mail" },
+    { id: "calendar", label: "Calendar" },
     { id: "theme", label: "Workspace themes" },
 ] as const;
 
@@ -39,7 +45,10 @@ export function DesktopSettingsSection({
         next.set("tab", makeKronTermSettingsViewId("browser-sessions"));
         setParams(next);
     };
+    if (sectionId === "tripo") return <TripoSettings />;
     if (sectionId === "user") return <KronOSAccountSettings />;
+    if (sectionId === "mail") return <MailPreferencesSettings />;
+    if (sectionId === "calendar") return <CalendarSettings />;
     if (sectionId === "browser") return <KronSettingsBrowserContent onOpenSessions={openBrowserProfiles} />;
     if (sectionId === "browser-sessions") return <KronSettingsBrowserSessionsContent />;
     if (sectionId === "browser-setup")

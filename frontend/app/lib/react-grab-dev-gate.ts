@@ -47,7 +47,7 @@ export function initializeReactGrab(): void {
                 actions: [
                     {
                         id: "kronterm-hermes-context",
-                        label: "Add to Hermes",
+                        label: "Add to KronOS Agent",
                         showInToolbarMenu: true,
                         onAction: async ({ element, hideContextMenu, performWithFeedback }) => {
                             hideContextMenu();

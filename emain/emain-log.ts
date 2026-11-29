@@ -1,10 +1,11 @@
-// Copyright 2025, Command Line Inc.
+// Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
 import fs from "fs";
 import path from "path";
 import { format } from "util";
 import winston from "winston";
+import { productLogText } from "../frontend/hermes-shared/product-branding";
 import { getWaveDataDir, isDev } from "./emain-platform";
 
 const oldConsoleLog = console.log;
@@ -120,9 +121,9 @@ const logger = winston.createLogger(loggerConfig);
 
 function log(...msg: any[]) {
     try {
-        logger.info(format(...msg));
+        logger.info(productLogText(format(...msg)));
     } catch (e) {
-        oldConsoleLog(...msg);
+        oldConsoleLog(productLogText(format(...msg)));
     }
 }
 

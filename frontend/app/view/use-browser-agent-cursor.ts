@@ -12,11 +12,12 @@ export function useBrowserAgentCursor(
     active: boolean,
     label: string,
     clickCount: number,
-    reducedMotion: boolean
+    reducedMotion: boolean,
+    action?: string
 ) {
     const lastClick = useRef<number>(undefined);
-    const state = useRef({ point, active, label, clickCount, reducedMotion });
-    state.current = { point, active, label, clickCount, reducedMotion };
+    const state = useRef({ point, active, label, clickCount, reducedMotion, action });
+    state.current = { point, active, label, clickCount, reducedMotion, action };
     const send = useRef<() => void>(() => {});
 
     useEffect(() => {
@@ -48,7 +49,7 @@ export function useBrowserAgentCursor(
                     const visible = next.active && next.point != null;
                     const click = next.clickCount != null && next.clickCount !== lastClick.current;
                     await webview.executeJavaScript(`window.__showKronCursor?.(${visible});
-                        ${visible ? `window.__updateKronCursor?.(${JSON.stringify(next.point)}, ${JSON.stringify(next.label ?? "Agent")}, ${click}, ${next.reducedMotion});` : ""}`);
+                        ${visible ? `window.__updateKronCursor?.(${JSON.stringify(next.point)}, ${JSON.stringify(next.label ?? "Agent")}, ${click}, ${next.reducedMotion}, ${JSON.stringify(next.action ?? "")});` : ""}`);
                     lastClick.current = visible ? next.clickCount : undefined;
                 }
             } catch {
@@ -80,5 +81,5 @@ export function useBrowserAgentCursor(
         };
     }, [webviewRef]);
 
-    useEffect(() => send.current(), [point, active, label, clickCount, reducedMotion]);
+    useEffect(() => send.current(), [point, active, label, clickCount, reducedMotion, action]);
 }

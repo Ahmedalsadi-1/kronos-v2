@@ -1,0 +1,95 @@
+{
+    "title": "KronOS \u2014 launch, tour and social campaign",
+    "topic": "A persistent project with its tools and agent together",
+    "chosen": "A",
+    "variants": [
+        {
+            "id": "A",
+            "title": "Follow the project",
+            "pitch": "Follow one neutral Field Notes project from a request to a working page and inspectable change. The launch tells the story, the tour explains the workspace, and six social clips each prove one part.",
+            "carrier": "The same real project folder and recognizable Field Notes page, accumulating actual evidence and work.",
+            "arc": "Finished-result promise \u2192 project context \u2192 actual actions \u2192 inspectable change \u2192 composed workspace.",
+            "hook": "Frame zero moves from the real completed local page into the KronOS workspace that produced it.",
+            "payoff": "Return to the same page with its source, terminal, evidence and agent result visible together.",
+            "look": "Current dark KronOS interface with clear close-ups; two actual design alternatives follow selection.",
+            "why": "A new viewer understands a coherent result before meeting the broader feature set. Captures can be reused truthfully across all three formats.",
+            "risk": "Editing separate integrations into one story can imply automatic handoffs; show their actual actions separately and keep setup labels.",
+            "moments": [
+                {
+                    "t": "0\u20137 s",
+                    "world": "A finished local Field Notes page",
+                    "what": "Move from the actual result to its real workspace context."
+                },
+                {
+                    "t": "7\u201317 s",
+                    "world": "Project folder and KronOS Agent",
+                    "what": "Select the actual project context and submit a bounded request."
+                },
+                {
+                    "t": "17\u201330 s",
+                    "world": "Embedded browser, terminal and source file",
+                    "what": "Inspect a source, make a change and show the corresponding local preview."
+                },
+                {
+                    "t": "30\u201342 s",
+                    "world": "The same project across focused and spatial presentations",
+                    "what": "Reveal workspace composition and one separately labeled editable creative result."
+                },
+                {
+                    "t": "42\u201353 s",
+                    "world": "Review and project planning",
+                    "what": "Inspect the real diff and the related task state."
+                },
+                {
+                    "t": "53\u201360 s",
+                    "world": "Resolved project workspace",
+                    "what": "Return to the opening page with the surrounding work visible; close on KronOS private beta."
+                }
+            ]
+        },
+        {
+            "id": "B",
+            "title": "Give your work room",
+            "pitch": "Begin with one real browser preview and reveal progressively larger working environments around it. The launch explores spatial scale, the tour opens each working room, and social clips spotlight one transformation each.",
+            "carrier": "One identifiable live browser preview window whose surroundings expand and return to focus.",
+            "arc": "Focused surface \u2192 neighboring tools \u2192 creative and operations rooms \u2192 calm overview \u2192 focus restored.",
+            "hook": "Frame zero begins inside a live page; its edge moves to reveal a larger native KronOS workspace.",
+            "payoff": "A real focus action returns to the original page while the larger workspace remains available.",
+            "look": "Calm spatial composition using current product geometry; no fictional rooms or decorative UI.",
+            "why": "Makes the workspace scale and organization memorable while supporting chapter browsing.",
+            "risk": "Can become an app catalogue; every room needs a real action and visible result, with retained surface identities verified.",
+            "moments": [
+                {
+                    "t": "0\u20137 s",
+                    "world": "A live browser preview",
+                    "what": "Reveal the surrounding native frame and a neighboring terminal."
+                },
+                {
+                    "t": "7\u201318 s",
+                    "world": "Focused tabs and split panes",
+                    "what": "Bring references and source into the same working view."
+                },
+                {
+                    "t": "18\u201331 s",
+                    "world": "Native spatial canvas",
+                    "what": "Arrange the actual live surfaces beside editable project notes."
+                },
+                {
+                    "t": "31\u201343 s",
+                    "world": "Creative workspace",
+                    "what": "Show a real design edit or native Blend action with a development label."
+                },
+                {
+                    "t": "43\u201353 s",
+                    "world": "OS overview and planning",
+                    "what": "Show orientation and return to the carrier through a real native action."
+                },
+                {
+                    "t": "53\u201360 s",
+                    "world": "The original preview restored to focus",
+                    "what": "Resolve the spatial journey and close on KronOS private beta."
+                }
+            ]
+        }
+    ]
+}

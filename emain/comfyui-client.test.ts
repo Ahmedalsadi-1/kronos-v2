@@ -22,6 +22,75 @@ afterEach(() => {
 });
 
 describe("ComfyUI local bridge", () => {
+    it("withdraws unverified temp references without losing saved outputs when engine history disappears", async () => {
+        let available = true;
+        const fetcher = vi.fn(async (url) => {
+            if (String(url).endsWith("/prompt")) return json({ prompt_id: "expired" });
+            if (String(url).endsWith("/queue")) return json({ queue_running: [], queue_pending: [] });
+            return json(
+                available
+                    ? {
+                          expired: {
+                              status: { completed: true },
+                              outputs: {
+                                  "1": {
+                                      images: [
+                                          { filename: "temporary.png", subfolder: "", type: "temp" },
+                                          { filename: "saved.png", subfolder: "", type: "output" },
+                                      ],
+                                  },
+                              },
+                          },
+                      }
+                    : {}
+            );
+        });
+        const client = new ComfyUiClient(journal(), fetcher as typeof fetch);
+        await client.execute({ action: "submit", origin: Origin, workflow: Workflow }, "workspace-a");
+        expect(
+            (await client.execute({ action: "refresh", origin: Origin, id: "expired" }, "workspace-a")).jobs[0].images
+        ).toHaveLength(2);
+        available = false;
+        const result = await client.execute({ action: "refresh", origin: Origin, id: "expired" }, "workspace-a");
+        expect(result.jobs[0]).toMatchObject({
+            status: "unknown",
+            images: [{ filename: "saved.png", type: "output" }],
+            error: expect.stringContaining("unverified"),
+        });
+        available = true;
+        const restored = await client.execute({ action: "refresh", origin: Origin, id: "expired" }, "workspace-a");
+        expect(restored.jobs[0].status).toBe("completed");
+        expect(restored.jobs[0].images).toHaveLength(2);
+        expect(restored.jobs[0].error).toBeUndefined();
+    });
+    it("uploads PNG compositions to the local engine without trusting a file path or overwriting assets", async () => {
+        const fetcher = vi.fn(async (_url: string, init: RequestInit) => {
+            expect(init.redirect).toBe("error");
+            expect(init.body).toBeInstanceOf(FormData);
+            const body = init.body as FormData;
+            expect(body.get("overwrite")).toBe("false");
+            expect(body.get("type")).toBe("input");
+            expect((body.get("image") as File).name).toMatch(/^kronos-composition-.*\.png$/);
+            return json({ name: "reference.png", subfolder: "", type: "input" });
+        });
+        const client = new ComfyUiClient(journal(), fetcher as typeof fetch);
+        const dataUrl = "data:image/png;base64,iVBORw0KGgo=";
+        await expect(client.execute({ action: "upload", origin: Origin, dataUrl }, "workspace-a"))
+            .resolves.toEqual({ inputImage: { filename: "reference.png", subfolder: "", type: "input" } });
+        expect(fetcher).toHaveBeenCalledOnce();
+        await expect(client.execute({ action: "upload", origin: Origin, dataUrl })).rejects.toThrow("owning workspace");
+        await expect(client.execute({ action: "upload", origin: "http://example.com", dataUrl }, "workspace-a")).rejects.toThrow("local KronRender");
+        await expect(client.execute({ action: "upload", origin: Origin, dataUrl: "data:image/png;base64,YmFk" }, "workspace-a")).rejects.toThrow("Invalid PNG");
+        expect(fetcher).toHaveBeenCalledOnce();
+    });
+
+    it("rejects upload failures and invalid engine references instead of returning a usable asset", async () => {
+        const dataUrl = "data:image/png;base64,iVBORw0KGgo=";
+        for (const response of [new Response("error", { status: 500 }), json({ name: "../foreign.png", subfolder: "", type: "input" })]) {
+            const client = new ComfyUiClient(journal(), vi.fn(async () => response) as typeof fetch);
+            await expect(client.execute({ action: "upload", origin: Origin, dataUrl }, "workspace-a")).rejects.toThrow();
+        }
+    });
     it("rejects remote destinations, URL credentials and UI-format workflows", () => {
         for (const url of [
             "https://127.0.0.1:8188",

@@ -1,12 +1,13 @@
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
+import { useBlockComponentModel } from "@/app/store/block-model-registry";
 import { globalStore } from "@/app/store/jotaiStore";
 import { attachOSResourceToKronos, writeOSResourceDragPayload } from "@/app/store/os-resource-service";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import type { PreviewModel } from "@/app/view/preview/preview-model";
-import { createBlockSplitHorizontally, getApi, getBlockComponentModel } from "@/store/global";
+import { createBlockSplitHorizontally, getApi } from "@/store/global";
 import { resolveAgentFilePath } from "@/types/agent-file-activity";
 import { atom, useAtomValue } from "jotai";
 import {
@@ -64,21 +65,9 @@ export function NativeFileWorkbench({
     searchAnchorRef?: React.RefObject<HTMLDivElement>;
     overlay?: ReactNode;
 }) {
-    const [model, setModel] = useState<PreviewModel>(previewModel);
+    const registeredModel = useBlockComponentModel(blockId)?.viewModel as PreviewModel;
+    const model = previewModel ?? (registeredModel?.viewType === "preview" ? registeredModel : undefined);
     const appearance = useCoucouWorkbenchAppearance();
-    useEffect(() => {
-        if (previewModel) {
-            setModel(previewModel);
-            return;
-        }
-        const find = () => {
-            const next = getBlockComponentModel(blockId)?.viewModel as PreviewModel;
-            if (next?.viewType === "preview") setModel(next);
-        };
-        find();
-        const timer = window.setInterval(find, 250);
-        return () => clearInterval(timer);
-    }, [blockId, previewModel]);
     return (
         <div
             className="coucou-chrome ade-tree-shell relative flex min-h-0 flex-1 flex-col overflow-hidden"

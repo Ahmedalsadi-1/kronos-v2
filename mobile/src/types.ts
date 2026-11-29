@@ -4,6 +4,19 @@ export type SurfaceKind = "browser" | "terminal" | "file" | "app" | "run" | "pre
 export type SurfaceStatus = "live" | "working" | "waiting" | "suspended" | "failed" | "closed";
 export type SurfaceAttention = "none" | "progress" | "approval" | "blocked" | "failed" | "complete";
 export type SurfaceControlMode = "watch" | "takeover";
+export interface AgentAttachment {
+    name: string;
+    text?: string;
+    dataUrl?: string;
+}
+export interface AgentInteraction {
+    type: "approval" | "clarify";
+    request_id?: string;
+    command?: string;
+    description?: string;
+    question?: string;
+    choices?: string[];
+}
 
 export interface HostProfile {
     id: string;
@@ -202,6 +215,8 @@ export interface PhoneAuditEvent {
 }
 
 export interface Surface {
+    desktopBlockId?: string;
+    worldBounds?: { x: number; y: number; width: number; height: number };
     localLinux?: boolean;
     localWidget?: "browser" | "desktop";
     id: string;
@@ -246,6 +261,7 @@ export interface ClosedSurface {
 }
 
 export interface HostSnapshot {
+    workspaceTabId?: string;
     host: HostRuntimeState;
     sessions: KronosSession[];
     statuses: Record<string, SessionStatusEnvelope>;

@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -6,6 +7,9 @@ import { dirname, join } from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
 import { pairingHostAddress, renderPairingPage } from "./pairing-page.mjs";
 import { PhoneAgentBridge, PhoneControlError } from "./phoneagent-adapter.mjs";
+import { QrPairing } from "./qr-pairing.mjs";
+import { WorkspaceBridge } from "./workspace-bridge.mjs";
+import { hostCapabilities as resolveHostCapabilities } from "./host-capabilities.mjs";
 
 const DefaultPort = 4119;
 const PairingWindowMs = 60_000;
@@ -77,6 +81,8 @@ const tokenHashes = readTokenHashes();
 const pairAttempts = new Map();
 const gatewayTargets = new Map();
 const phoneAgent = phoneAgentEnabled ? new PhoneAgentBridge({ host: phoneAgentHost, port: phoneAgentPort }) : null;
+const workspace = new WorkspaceBridge();
+const qrPairing = new QrPairing();
 const hash = (value) => createHash("sha256").update(value).digest();
 const safeEqual = (left, right) => timingSafeEqual(hash(left), hash(right));
 
@@ -167,11 +173,12 @@ const isAuthorized = (request) => {
 };
 
 const isLoopbackRequest = (request) => ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(request.socket.remoteAddress);
+const isLocalPairingRequest = (request) =>
+  isLoopbackRequest(request) &&
+  [`127.0.0.1:${listenPort}`, `localhost:${listenPort}`, `[::1]:${listenPort}`].includes(request.headers.host);
 
-const hostCapabilities = (agentReady, phoneAvailable) => {
-  const capabilities = agentReady ? ["kronoscode", "browser", "sandbox", "terminal", "files", "apps"] : [];
-  if (phoneAvailable) capabilities.push("phone-control");
-  return capabilities;
+const hostCapabilities = (agentReady, phoneAvailable, hermes = false) => {
+  return resolveHostCapabilities(agentReady, phoneAvailable, hermes, workspace.available);
 };
 
 const canAttemptPair = (request) => {
@@ -194,6 +201,7 @@ const upstreamHeaders = (request, body) => ({
   ...(process.env.KRONTERM_AGENT_AUTH ? { Authorization: process.env.KRONTERM_AGENT_AUTH } : {}),
   ...(process.env.KRONTERM_AGENT_COOKIE ? { Cookie: process.env.KRONTERM_AGENT_COOKIE } : {}),
   ...(process.env.KRONTERM_AGENT_X_AUTHKEY ? { "x-authkey": process.env.KRONTERM_AGENT_X_AUTHKEY } : {}),
+  ...(process.env.KRONTERM_HERMES_TOKEN ? { "X-Hermes-Session-Token": process.env.KRONTERM_HERMES_TOKEN } : {}),
 });
 
 const proxyHttp = async (request, response, pathname) => {
@@ -248,6 +256,15 @@ const proxyHttp = async (request, response, pathname) => {
 const checkUpstream = async () => {
   if (!upstreamOrigin) return "unconfigured";
   try {
+    const hermes = await fetch(`${upstreamOrigin}/api/sessions?limit=1&min_messages=0`, {
+      headers: upstreamHeaders({ headers: {} }, undefined),
+      signal: AbortSignal.timeout(3_000),
+    }).catch(() => null);
+    if (hermes?.ok) {
+      const data = await hermes.json().catch(() => null);
+      if (Array.isArray(data?.sessions) && data.sessions.every((session) => typeof session?.id === "string"))
+        return "hermes";
+    }
     const response = await fetch(`${upstreamOrigin}/api/session`, {
       headers: upstreamHeaders({ headers: {} }, undefined),
       signal: AbortSignal.timeout(3_000),
@@ -279,10 +296,10 @@ const server = createServer(async (request, response) => {
         checkUpstream(),
         phoneAgent?.status() ?? Promise.resolve({ available: false, provider: "disabled" }),
       ]);
-      const ready = upstream === "ready";
-      const reachable = ready || upstream === "incompatible" || phoneControl.available;
+      const ready = upstream === "ready" || upstream === "hermes";
+      const reachable = ready || upstream === "incompatible" || phoneControl.available || workspace.available;
       const detail = ready
-        ? "KronosCode session API is ready"
+        ? "KronOS Agent is ready"
         : upstream === "incompatible"
           ? "This host does not expose the iPhone session API. Connect a compatible Labs host."
           : upstream === "unconfigured"
@@ -291,26 +308,53 @@ const server = createServer(async (request, response) => {
       return json(response, reachable ? 200 : 503, {
         connected: ready,
         ready,
-        engine: ready ? "KronosCode" : undefined,
+        engine: upstream === "hermes" ? "Hermes" : ready ? "KronosCode" : undefined,
         service: "KronLink Host",
         hostName: hostname(),
         detail,
         error: reachable ? undefined : detail,
-        capabilities: hostCapabilities(ready, phoneControl.available),
+        capabilities: hostCapabilities(ready, phoneControl.available, upstream === "hermes"),
         phoneControl,
+        workspaceAvailable: workspace.available,
       });
     }
 
     if (request.method === "GET" && url.pathname === "/pair") {
-      if (!isLoopbackRequest(request)) return json(response, 403, { error: "Open pairing on this Mac" });
-      if (Date.now() > pairingExpiresAt) return json(response, 410, { error: "Restart connector to pair again" });
+      if (!isLocalPairingRequest(request)) return json(response, 403, { error: "Open pairing on this Mac" });
+      const qr = qrPairing.issue();
       const page = await renderPairingPage({
         baseUrl: pairingHostAddress(listenPort),
         code: pairingCode,
-        expiresAt: pairingExpiresAt,
+        expiresAt: qr.expiresAt,
+        ticket: qr.ticket,
+        hostName: hostname(),
+        workspaceAvailable: workspace.available,
       });
       response.writeHead(200, { ...responseHeaders, "Content-Type": "text/html; charset=utf-8" });
       return response.end(page);
+    }
+    if (request.method === "GET" && url.pathname === "/pair/status") {
+      if (!isLocalPairingRequest(request)) return json(response, 403, { error: "Open pairing status on this Mac" });
+      return json(response, 200, { state: qrPairing.status(url.searchParams.get("ticket")) });
+    }
+    if (request.method === "POST" && url.pathname === "/v1/pair/qr") {
+      if (!canAttemptPair(request)) return json(response, 429, { error: "Too many pairing attempts" });
+      const body = await readJson(request);
+      if (!qrPairing.consume(body.ticket))
+        return json(response, 401, {
+          error: "This QR code is expired or has already been used. Scan a new code on your Mac.",
+        });
+      const [upstream, phoneControl] = await Promise.all([checkUpstream(), phoneAgent?.status()]);
+      return json(response, 200, {
+        token: issueToken(),
+        hostName: hostname(),
+        expiresAt: Date.now() + TokenTtlMs,
+        capabilities: hostCapabilities(
+          upstream === "ready" || upstream === "hermes",
+          phoneControl?.available,
+          upstream === "hermes"
+        ),
+      });
     }
     if (request.method === "POST" && url.pathname === "/v1/pair") {
       if (!canAttemptPair(request)) {
@@ -328,7 +372,11 @@ const server = createServer(async (request, response) => {
         token: issueToken(),
         hostName: hostname(),
         expiresAt: Date.now() + TokenTtlMs,
-        capabilities: hostCapabilities(upstream === "ready", phoneControl?.available),
+        capabilities: hostCapabilities(
+          upstream === "ready" || upstream === "hermes",
+          phoneControl?.available,
+          upstream === "hermes"
+        ),
       });
     }
 
@@ -385,6 +433,30 @@ const server = createServer(async (request, response) => {
     if (!isAuthorized(request)) {
       return json(response, 401, { error: "Pair this computer again" });
     }
+    if (request.method === "POST" && url.pathname === "/api/hermes/gateway-ticket") {
+      if (!upstreamOrigin) return json(response, 503, { error: "Configure the Hermes upstream first" });
+      const ticket = randomBytes(32).toString("base64url");
+      const expiresAt = Date.now() + 60_000;
+      const target = new URL("/api/ws", upstreamOrigin);
+      target.protocol = target.protocol === "https:" ? "wss:" : "ws:";
+      if (process.env.KRONTERM_HERMES_TOKEN) target.searchParams.set("token", process.env.KRONTERM_HERMES_TOKEN);
+      for (const [key, value] of gatewayTargets) if (value.expiresAt < Date.now()) gatewayTargets.delete(key);
+      gatewayTargets.set(ticket, { url: target.toString(), expiresAt });
+      return json(response, 200, { wsUrl: `/api/hermes/gateway?ticket=${ticket}`, expiresAt });
+    }
+    if (url.pathname.startsWith("/api/mobile/workspace/")) {
+      const route = url.pathname.slice("/api/mobile/workspace/".length);
+      if (request.method === "GET" && route === "snapshot") return json(response, 200, await workspace.snapshot());
+      if (request.method === "GET" && route === "frame")
+        return json(response, 200, await workspace.frame(url.searchParams.get("block") || undefined));
+      if (request.method === "POST" && route === "control")
+        return json(response, 200, await workspace.control(await readJson(request)));
+      if (request.method === "POST" && route === "input")
+        return json(response, 200, await workspace.input(await readJson(request)));
+      if (request.method === "POST" && route === "open")
+        return json(response, 200, await workspace.open((await readJson(request)).widget));
+      return json(response, 404, { error: "Workspace action not found" });
+    }
     await proxyHttp(request, response, `${url.pathname}${url.search}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -406,10 +478,17 @@ const safeCloseCode = (code, fallback) =>
 
 server.on("upgrade", (request, socket, head) => {
   const requestUrl = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
-  const gatewayPath = requestUrl.pathname === "/global/gateway" || requestUrl.pathname === "/api/kronoscode/gateway";
+  const gatewayPath = ["/global/gateway", "/api/kronoscode/gateway", "/api/hermes/gateway"].includes(
+    requestUrl.pathname
+  );
   const gatewayTicket = requestUrl.searchParams.get("ticket");
   const target = gatewayTicket ? gatewayTargets.get(gatewayTicket) : undefined;
-  if (!gatewayPath || !target || target.expiresAt < Date.now()) {
+  if (
+    !gatewayPath ||
+    !target ||
+    target.expiresAt < Date.now() ||
+    (request.headers.origin && !AllowedOrigins.has(request.headers.origin))
+  ) {
     if (gatewayTicket) {
       gatewayTargets.delete(gatewayTicket);
     }
@@ -417,14 +496,22 @@ server.on("upgrade", (request, socket, head) => {
     socket.destroy();
     return;
   }
+  gatewayTargets.delete(gatewayTicket);
   webSocketServer.handleUpgrade(request, socket, head, (client) => {
-    const upstream = new WebSocket(target.url, { maxPayload: 8 * 1024 * 1024 });
+    const upstream = new WebSocket(target.url, {
+      maxPayload: 8 * 1024 * 1024,
+      headers: upstreamHeaders({ headers: {} }),
+    });
     const queued = [];
 
     client.on("message", (data, binary) => {
       if (upstream.readyState === WebSocket.OPEN) {
         upstream.send(data, { binary });
       } else if (upstream.readyState === WebSocket.CONNECTING) {
+        if (queued.length >= 64) {
+          client.close(1009, "Gateway queue is full");
+          return;
+        }
         queued.push({ data, binary });
       }
     });
@@ -457,6 +544,18 @@ server.on("upgrade", (request, socket, head) => {
 });
 
 server.listen(listenPort, listenHost, () => {
+  if (hasFlag("--open")) {
+    const pageUrl = `http://127.0.0.1:${listenPort}/pair`;
+    const command = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer.exe" : "xdg-open";
+    const openBrowser = () => {
+      const child = spawn(command, [pageUrl], { stdio: "ignore", detached: true });
+      child.on("error", () => console.warn(`Open pairing on this computer: ${pageUrl}`));
+      child.unref();
+    };
+    if (workspace.available) {
+      void workspace.run(["web", "open", pageUrl]).catch(() => openBrowser());
+    } else openBrowser();
+  }
   const displayHost = listenHost === "0.0.0.0" ? "<this-computer-ip>" : listenHost;
   console.log(`KronLink Host: http://${displayHost}:${listenPort}`);
   if (listenHost === "0.0.0.0") console.log(`Pair by QR: http://127.0.0.1:${listenPort}/pair`);

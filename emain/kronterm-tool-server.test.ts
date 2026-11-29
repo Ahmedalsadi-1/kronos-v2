@@ -47,6 +47,8 @@ vi.mock("./kronterm-native-tool-bridge", () => ({
             withToolRequestContext({ ...this.context(), workspaceId: "resolved-owner" }, operation);
     },
 }));
+vi.mock("./blender-workspace", () => ({ requestBlenderWorkspace: vi.fn() }));
+vi.mock("./emain-tabview", () => ({ getWaveTabView: vi.fn() }));
 vi.mock("./hermes-runtime", () => ({ HermesRuntime: { n8nCommand: mocks.workflow } }));
 vi.mock("./productivity-runtime", () => ({ commandProductivity: vi.fn(), queryProductivity: vi.fn() }));
 vi.mock("./emain-pet", () => ({ notifyDesktopPetSurfaceActivity: vi.fn() }));
@@ -472,4 +474,89 @@ test("startup exports all enabled tool schemas with the required manifest predic
         return schemas.filter((tool) => filter(tool.name)) as any;
     });
     expect(kronTermToolManifest()).toEqual(schemas);
+});
+
+
+test("a transient tool-server startup failure can reconnect without restarting the app", async () => {
+    const server = new KronTermToolServer(() => ({ workspaceId: "workspace", tabId: "tab" }));
+    const descriptor = { url: "http://127.0.0.1:1/mcp", nativeUrl: "http://127.0.0.1:1/native", token: "test" };
+    const start = vi.spyOn(server as any, "startInternal")
+        .mockRejectedValueOnce(new Error("temporary bind failure"))
+        .mockResolvedValue(descriptor);
+    const first = server.start();
+    expect(server.start()).toBe(first);
+    await expect(first).rejects.toThrow("temporary bind failure");
+    await expect(server.start()).resolves.toEqual(descriptor);
+    await expect(server.start()).resolves.toEqual(descriptor);
+    expect(start).toHaveBeenCalledTimes(2);
+});
+
+test("all workspace app families keep the chat owner when another tab becomes focused", async () => {
+  const names = [
+    "blender_state",
+    "workbench_query",
+    "n8n_list_workflows",
+    "comfyui_status",
+    "workspace_design_editor_state",
+  ];
+  const owner = { tabId: "apps-owner", workspaceId: "apps-workspace", agentRuntime: "hermes" as const };
+  registerComputerChats(owner.tabId, ["apps-chat"], owner.workspaceId);
+  const server = new KronTermToolServer(() => ({ ...owner, tabId: "focused-other", workspaceId: "other-workspace" }));
+  const previous = new Map(names.map((name) => [name, mocks.tools[name]]));
+  try {
+    for (const name of names) {
+      const handler = vi.fn(async () => ({
+        content: [{ type: "text", text: JSON.stringify(resolveToolRequestContext(() => null)) }],
+      }));
+      mocks.tools[name] = { enabled: true, annotations: { readOnlyHint: true }, handler };
+      const request = Object.assign(
+        Readable.from([Buffer.from(JSON.stringify({ method: "call", name, sessionId: "apps-chat", arguments: {} }))]),
+        { method: "POST" }
+      );
+      const response = Object.assign(new EventEmitter(), {
+        status: 0,
+        body: "",
+        headersSent: false,
+        writableEnded: false,
+        destroyed: false,
+        writeHead(status: number) {
+          this.status = status;
+          this.headersSent = true;
+          return this;
+        },
+        end(body: string) {
+          this.body = body;
+          this.writableEnded = true;
+          return this;
+        },
+      });
+      await (server as any).handleNativeRequest(request, response);
+      expect(response.status, name).toBe(200);
+      expect(JSON.parse(JSON.parse(response.body).content[0].text), name).toMatchObject(owner);
+      expect(handler, name).toHaveBeenCalledOnce();
+    }
+  } finally {
+    for (const [name, tool] of previous) {
+      if (tool) mocks.tools[name] = tool;
+      else delete mocks.tools[name];
+    }
+  }
+});
+
+test("swarm inspections resolve the parent workspace before invoking the service", async () => {
+  const command = vi.fn(async () => []);
+  const server = new KronTermToolServer(() => ({ tabId: "parent-tab", toolSessionId: "parent-chat" }));
+  (server as any).getSwarmService = () => ({ command });
+  const signal = new AbortController().signal;
+  await (server as any).invokeSwarmTool("swarm_status", {}, signal);
+  expect(command).toHaveBeenCalledWith(
+    "swarm_status",
+    {},
+    expect.objectContaining({
+      tabId: "parent-tab",
+      workspaceId: "resolved-owner",
+      toolSessionId: "parent-chat",
+    }),
+    signal
+  );
 });

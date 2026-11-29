@@ -7,12 +7,17 @@ import { applyNativeWidgetPicker } from "./editor/native-widget-picker-patch.mjs
 import { createWorldCore } from "./editor/native-world-patch.mjs";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const editor = path.join(root, "upstream/packages/frontend/editor-ui");
+fs.copyFileSync(
+  path.resolve(root, "../../frontend/hermes-shared/product-branding.ts"),
+  path.join(editor, "src/kronos-product-branding.ts")
+);
 for (const [source, target] of [
   ["native-entry.ts", "kronterm-native.ts"],
   ["native-bootstrap.ts", "kronterm-native-bootstrap.ts"],
   ["native-axios.ts", "kronterm-native-axios.ts"],
   ["native-session.mjs", "native-session.mjs"],
   ["native-panel-layout.mjs", "native-panel-layout.mjs"],
+  ["native-management.mjs", "kronterm-native-management.mjs"],
 ])
   fs.copyFileSync(path.join(root, "editor", source), path.join(editor, "src", target));
 fs.copyFileSync(

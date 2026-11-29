@@ -42,7 +42,7 @@ export function DesktopGrabControl({ compact = false }: { compact?: boolean } = 
                     : {}),
             });
             setSelection(null);
-            setMessage("Selection queued for Hermes.");
+            setMessage("Selection queued for KronOS Agent.");
         } catch (error) {
             setMessage(error instanceof Error ? error.message : "Could not send selection.");
         } finally {

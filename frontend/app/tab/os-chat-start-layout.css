@@ -1,0 +1,51 @@
+/* Copyright 2026, Command Line Inc. */
+/* SPDX-License-Identifier: Apache-2.0 */
+[data-kronos-full-chat][data-kronos-chat-start-layout]:has([data-chat-fullscreen]) [data-kronos-start-composer] {
+    top: var(--kronos-start-top) !important;
+    bottom: auto !important;
+    left: var(--kronos-start-left) !important;
+    right: auto !important;
+    width: var(--kronos-start-width) !important;
+    transform: translateX(-50%) !important;
+    translate: none !important;
+}
+[data-kronos-full-chat][data-kronos-chat-start-layout]:has([data-chat-fullscreen]) .os-chat-opening-welcome {
+    left: var(--kronos-start-left) !important;
+    top: calc(var(--kronos-start-top) - 83px) !important;
+    z-index: 181;
+}
+.os-chat-start-support {
+    position: fixed;
+    z-index: 179;
+    overflow: auto;
+}
+.os-chat-start-page[data-support-only] {
+    background: transparent;
+    overflow: visible;
+    isolation: auto;
+}
+.os-chat-start-page[data-support-only] .os-chat-start-content {
+    width: 100%;
+    padding: 0 0 24px;
+}
+.os-chat-start-page[data-support-only] .os-chat-start-content > header,
+.os-chat-start-page[data-support-only] .os-chat-start-composer {
+    display: none;
+}
+.os-chat-start-page[data-support-only] .os-chat-start-launchers {
+    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.os-chat-start-page[data-support-only] .os-chat-start-launchers button {
+    padding: 12px 6px;
+}
+@media (max-width: 560px) {
+    .os-chat-start-page[data-support-only] .os-chat-start-launchers {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+html:not([data-kronos-full-chat]) .os-chat-start-support,
+html:not(:has([data-chat-fullscreen])) .os-chat-start-support {
+    display: none;
+}

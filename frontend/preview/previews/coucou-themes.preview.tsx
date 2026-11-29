@@ -75,7 +75,7 @@ function PalettePreview() {
                         <input
                             data-slot="composer-rich-input"
                             aria-label="Preview message"
-                            placeholder="Ask Hermes..."
+                            placeholder="Ask KronOS Agent..."
                             className="min-w-0 flex-1 bg-transparent text-sm outline-none"
                         />
                         <button

@@ -1,0 +1,39 @@
+import{p as rt}from"./chunk-JWPE2WC7-hwJ4WUsv.js";import{g as at,s as nt,a as it,b as ot,p as st,o as lt,_ as u,l as B,c as ct,B as pt,F as dt,M as ut,d as gt,q as mt,D as ft}from"./mermaid.core-8GcwLyku.js";import{p as ht}from"./cynefin-OW5HDTMX-CiI4IrFF.js";import"./transform-BX7tyP2i.js";import{d as Y}from"./arc-PhqMyYNK.js";import{o as vt}from"./ordinal-CyVBAoCM.js";import{c as $,a as yt}from"./point-DGA2AnC-.js";import{t as P}from"./natural-CKCiH1pH.js";import"./preload-helper-iYsV7Td0.js";import"./vendor-commonjs-DFMG9Txe.js";import"./purify.es-Du-7kqS6.js";import"./step-DBLaoAjW.js";import"./bump-DzHTydOb.js";import"./common-BcTYvZEY.js";import"./runtime-dom.esm-bundler-nXSwDPIR.js";import"./attachment-markup-mcLcrenl.js";import"./index-DS1CPqPb.js";import"./index-CUwmY5bQ.js";import"./attachment-utils-CYCXhbPD.js";import"./ar-DZRy1cck.js";import"./de-BYy5ie7a.js";import"./en-US-BrAzvu02.js";import"./es-419-BxwztX67.js";import"./fr-BGwfGAci.js";import"./id-CJ2WE202.js";import"./it-CHEVAvaR.js";import"./ja-Dub91Bv9.js";import"./ko-DWHnK79c.js";import"./pt-BR-BZz8_lpF.js";import"./ru-BBDch0yC.js";import"./th-gX7RFqxZ.js";import"./tr-C3ZC9WsD.js";import"./vi-CauFZwAW.js";import"./zh-CN-BgsmKvAT.js";import"./zh-TW-CBaI5clH.js";import"./scientific-selection-BbnfOnFB.js";import"./scientific-annotation-registry-C1b1mYpF.js";import"./floating-ui.dom-CaQN3phj.js";import"./model-component-reference-B-uHTmrD.js";import"./tiff-profile-p8dKlzsG.js";import"./_plugin-vue_export-helper-CCkhhtke.js";import"./app-flavor-DR9DRK0c.js";import"./error-message-D5NGE4bP.js";import"./string-Cl6NZD5f.js";import"./init-CRB65iDX.js";(function(){try{var t=typeof window<"u"?window:typeof global<"u"?global:typeof globalThis<"u"?globalThis:typeof self<"u"?self:{};t.SENTRY_RELEASE={id:"3.2.28+e69611da7c"};var r=new t.Error().stack;r&&(t._sentryDebugIds=t._sentryDebugIds||{},t._sentryDebugIds[r]="b5977d14-9e0f-41b7-b506-2074d251f575",t._sentryDebugIdIdentifier="sentry-dbid-b5977d14-9e0f-41b7-b506-2074d251f575")}catch{}})();function wt(t,r){return r<t?-1:r>t?1:r>=t?0:NaN}function St(t){return t}function xt(){var t=St,r=wt,m=null,T=$(0),l=$(P),g=$(0);function i(e){var n,s=(e=yt(e)).length,f,x,D=0,h=new Array(s),o=new Array(s),C=+T.apply(this,arguments),_=Math.min(P,Math.max(-P,l.apply(this,arguments)-C)),k,R=Math.min(Math.abs(_)/s,g.apply(this,arguments)),p=R*(_<0?-1:1),b;for(n=0;n<s;++n)(b=o[h[n]=n]=+t(e[n],n,e))>0&&(D+=b);for(r!=null?h.sort(function(M,v){return r(o[M],o[v])}):m!=null&&h.sort(function(M,v){return m(e[M],e[v])}),n=0,x=D?(_-s*p)/D:0;n<s;++n,C=k)f=h[n],b=o[f],k=C+(b>0?b*x:0)+p,o[f]={data:e[f],index:n,value:b,startAngle:C,endAngle:k,padAngle:R};return o}return i.value=function(e){return arguments.length?(t=typeof e=="function"?e:$(+e),i):t},i.sortValues=function(e){return arguments.length?(r=e,m=null,i):r},i.sort=function(e){return arguments.length?(m=e,r=null,i):m},i.startAngle=function(e){return arguments.length?(T=typeof e=="function"?e:$(+e),i):T},i.endAngle=function(e){return arguments.length?(l=typeof e=="function"?e:$(+e),i):l},i.padAngle=function(e){return arguments.length?(g=typeof e=="function"?e:$(+e),i):g},i}var bt=ft.pie,G={sections:new Map,showData:!1},F=G.sections,V=G.showData,At=structuredClone(bt),Dt=u(()=>structuredClone(At),"getConfig"),Ct=u(()=>{F=new Map,V=G.showData,mt()},"clear"),$t=u(({label:t,value:r})=>{if(r<0)throw new Error(`"${t}" has invalid value: ${r}. Negative values are not allowed in pie charts. All slice values must be >= 0.`);F.has(t)||(F.set(t,r),B.debug(`added new section: ${t}, with value: ${r}`))},"addSection"),Tt=u(()=>F,"getSections"),kt=u(t=>{V=t},"setShowData"),Et=u(()=>V,"getShowData"),Z={getConfig:Dt,clear:Ct,setDiagramTitle:lt,getDiagramTitle:st,setAccTitle:ot,getAccTitle:it,setAccDescription:nt,getAccDescription:at,addSection:$t,getSections:Tt,setShowData:kt,getShowData:Et},_t=u((t,r)=>{rt(t,r),r.setShowData(t.showData),t.sections.map(r.addSection)},"populateDb"),Mt={parse:u(async t=>{const r=await ht("pie",t);B.debug(r),_t(r,Z)},"parse")},zt=u(t=>`
+  .pieCircle{
+    stroke: ${t.pieStrokeColor};
+    stroke-width : ${t.pieStrokeWidth};
+    opacity : ${t.pieOpacity};
+  }
+  .pieCircle.highlighted{
+    scale: 1.05;
+    opacity: 1;
+  }
+  .pieCircle.highlightedOnHover:hover{
+    transition-duration: 250ms;
+    scale: 1.05;
+    opacity: 1;
+  }
+  .pieOuterCircle{
+    stroke: ${t.pieOuterStrokeColor};
+    stroke-width: ${t.pieOuterStrokeWidth};
+    fill: none;
+  }
+  .pieTitleText {
+    text-anchor: middle;
+    font-size: ${t.pieTitleTextSize};
+    fill: ${t.pieTitleTextColor};
+    font-family: ${t.fontFamily};
+  }
+  .slice {
+    font-family: ${t.fontFamily};
+    fill: ${t.pieSectionTextColor};
+    font-size:${t.pieSectionTextSize};
+    // fill: white;
+  }
+  .legend text {
+    fill: ${t.pieLegendTextColor};
+    font-family: ${t.fontFamily};
+    font-size: ${t.pieLegendTextSize};
+  }
+`,"getStyles"),Rt=zt,It=u(t=>{const r=[...t.values()].reduce((l,g)=>l+g,0),m=[...t.entries()].map(([l,g])=>({label:l,value:g})).filter(l=>l.value/r*100>=1);return xt().value(l=>l.value).sort(null)(m)},"createPieArcs"),Lt=u((t,r,m,T)=>{B.debug(`rendering pie chart
+`+t);const l=T.db,g=ct(),i=pt(l.getConfig(),g.pie),e=40,n=18,s=4,f=450,x=f,D=dt(r),h=D.append("g");h.attr("transform","translate("+x/2+","+f/2+")");const{themeVariables:o}=g;let[C]=ut(o.pieOuterStrokeWidth);C??=2;const _=i.legendPosition,k=i.textPosition,R=i.donutHole>0&&i.donutHole<=.9?i.donutHole:0,p=Math.min(x,f)/2-e,b=Y().innerRadius(R*p).outerRadius(p),M=Y().innerRadius(p*k).outerRadius(p*k),v=h.append("g");v.append("circle").attr("cx",0).attr("cy",0).attr("r",p+C/2).attr("class","pieOuterCircle");const I=l.getSections(),J=It(I),K=[o.pie1,o.pie2,o.pie3,o.pie4,o.pie5,o.pie6,o.pie7,o.pie8,o.pie9,o.pie10,o.pie11,o.pie12];let N=0;I.forEach(a=>{N+=a});const U=J.filter(a=>(a.data.value/N*100).toFixed(0)!=="0"),W=vt(K).domain([...I.keys()]);v.selectAll("mySlices").data(U).enter().append("path").attr("d",b).attr("fill",a=>W(a.data.label)).attr("class",a=>{let c="pieCircle";return i.highlightSlice==="hover"?c+=" highlightedOnHover":i.highlightSlice===a.data.label&&(c+=" highlighted"),c}),v.selectAll("mySlices").data(U).enter().append("text").text(a=>(a.data.value/N*100).toFixed(0)+"%").attr("transform",a=>"translate("+M.centroid(a)+")").style("text-anchor","middle").attr("class","slice");const Q=h.append("text").text(l.getDiagramTitle()).attr("x",0).attr("y",-400/2).attr("class","pieTitleText"),z=[...I.entries()].map(([a,c])=>({label:a,value:c})),A=h.selectAll(".legend").data(z).enter().append("g").attr("class","legend");A.append("rect").attr("width",n).attr("height",n).style("fill",a=>W(a.label)).style("stroke",a=>W(a.label)),A.append("text").attr("x",n+s).attr("y",n-s).text(a=>l.getShowData()?`${a.label} [${a.value}]`:a.label);const E=Math.max(...A.selectAll("text").nodes().map(a=>a?.getBoundingClientRect().width??0));let L=f,H=x+e;const d=n+s,O=z.length*d;switch(_){case"center":A.attr("transform",(a,c)=>{const y=d*z.length/2,w=-E/2-(n+s),S=c*d-y;return"translate("+w+","+S+")"});break;case"top":L+=O,A.attr("transform",(a,c)=>{const y=p,w=-E/2-(n+s),S=c*d-y;return`translate(${w}, ${S})`}),v.attr("transform",()=>`translate(0, ${O+d})`);break;case"bottom":L+=O,A.attr("transform",(a,c)=>{const y=-p-d,w=-E/2-(n+s),S=c*d-y;return"translate("+w+","+S+")"});break;case"left":H+=n+s+E,A.attr("transform",(a,c)=>{const y=d*z.length/2,w=-p-(n+s),S=c*d-y;return"translate("+w+","+S+")"}),v.attr("transform",()=>`translate(${E+n+s}, 0)`);break;default:H+=n+s+E,A.attr("transform",(a,c)=>{const y=d*z.length/2,w=12*n,S=c*d-y;return"translate("+w+","+S+")"});break}const j=Q.node()?.getBoundingClientRect().width??0,tt=x/2-j/2,et=x/2+j/2,q=Math.min(0,tt),X=Math.max(H,et)-q;D.attr("viewBox",`${q} 0 ${X} ${L}`),gt(D,L,X,i.useMaxWidth)},"draw"),Ft={draw:Lt},Ee={parser:Mt,db:Z,renderer:Ft,styles:Rt};export{Ee as diagram};

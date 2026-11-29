@@ -324,7 +324,7 @@ export function CanvasWorkflows({
                     ...latestDraft.current,
                     savedWorkflow: { id: value.id, version: value.version ?? 1, dirty },
                 });
-                if (mounted.current && !dirty) setNotice("Workflow saved. It is available in Hermes Workflows.");
+                if (mounted.current && !dirty) setNotice("Workflow saved. It is available in KronOS Agent Workflows.");
             }
         } catch (reason) {
             if (mounted.current) setError(String(reason));
@@ -361,13 +361,13 @@ export function CanvasWorkflows({
                     "Use workflow_run action save-definition with a definition (id, title, kind automation, target, parameters {task: a concrete task description}, steps [], graph).",
                     "Graph version 1 uses nodes {id,kind,title,instruction,blockId?,engine?,position?} and edges {id,source,target}.",
                     "Kinds: agent, terminal, browser, widget, review, launch. Widget/terminal/browser nodes need a bound blockId. Launch has launch:{view:term|web|preview,root?,url?,connection?}.",
-                    "Engines: kronoscode uses the managed ACP coding agent. Computer is an independent accessibility-only native macOS loop using a configured direct OpenAI/Anthropic AI preset; it does not use the Hermes model router. Use kronoscode for workspace widgets and managed machines.",
+                    "Engines: kronoscode uses the managed ACP coding agent. Computer is an independent accessibility-only native macOS loop using a configured direct OpenAI/Anthropic AI preset; it does not use the KronOS Agent model router. Use kronoscode for workspace widgets and managed machines.",
                     "Give unbound task nodes canvas positions. Use explicit verifiable instructions and a final review node. Keep the graph acyclic.",
                     "If targets or tool prerequisites are unavailable, explain what is missing. Return the saved draft name so I can select it in Canvas.",
                 ].join("\n"),
                 "new"
             );
-            setNotice("Draft requested in Hermes. Select the generated workflow above when it is saved.");
+            setNotice("Draft requested in KronOS Agent. Select the generated workflow above when it is saved.");
         } catch (reason) {
             setError(String(reason));
         } finally {
@@ -1140,7 +1140,7 @@ export function CanvasWorkflows({
                                             void api.workflowOpen?.(run.id).catch((reason) => setError(String(reason)))
                                         }
                                     >
-                                        Open run in Hermes
+                                        Open run in KronOS Agent
                                     </button>
                                 </div>
                             </section>

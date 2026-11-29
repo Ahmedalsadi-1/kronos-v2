@@ -7,12 +7,15 @@ import {
     Globe,
     Keyboard,
     LayoutDashboard,
+    Layers3,
+    Mail,
     Mic,
     Monitor,
     Pencil,
     Upload,
     Users,
 } from "@hermes/lib/icons";
+import { IconCalendar } from "@tabler/icons-react";
 import { makeKronTermSettingsViewId, type KronTermSettingsSectionDescriptor } from "./kronterm-settings-host";
 import type { SettingsView } from "./types";
 
@@ -20,6 +23,9 @@ const NativeSections = {
     frame: { label: "Window frame", icon: LayoutDashboard },
     user: { label: "Profile", icon: Users },
     browser: { label: "Browser", icon: Globe },
+    mail: { label: "Mail", icon: Mail },
+    tripo: { label: "Tripo", icon: Layers3 },
+    calendar: { label: "Calendar", icon: IconCalendar },
     "browser-sessions": { label: "Browser profiles", icon: Archive },
     "browser-setup": { label: "Import & passwords", icon: Upload },
     widgets: { label: "Workspace & widgets", icon: LayoutDashboard },

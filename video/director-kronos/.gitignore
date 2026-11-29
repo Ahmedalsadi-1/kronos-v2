@@ -1,0 +1,7 @@
+# director project
+.env
+*.env
+cache/
+logs/*.log
+.DS_Store
+__pycache__/

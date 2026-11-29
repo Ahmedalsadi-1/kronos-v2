@@ -1,3 +1,4 @@
+import { productText } from '@hermes/shared/product-branding'
 import { TRANSLATIONS } from './catalog'
 import { DEFAULT_LOCALE } from './languages'
 import type { Locale } from './types'
@@ -16,7 +17,7 @@ function resolvePath(source: unknown, key: string): unknown {
 /** A string is returned as-is, a function is called with `args`, else `null`. */
 function render(value: unknown, args: unknown[]): null | string {
   if (typeof value === 'string') {
-    return value
+    return productText(value)
   }
 
   if (typeof value === 'function') {

@@ -767,3 +767,37 @@ def test_profile_cached_schemas_stay_complete_and_only_live_grants_reach_the_mod
     bridge_tools.clear()
     plugin.register(Context())
     assert guard_calls == [1]
+
+
+def test_office_and_render_transport_outlast_server_deadlines(monkeypatch):
+    import io
+    plugin = _load_plugin()
+    monkeypatch.setenv("HERMES_KRONTERM_NATIVE_TOOL_URL", "http://127.0.0.1:9119/native")
+    monkeypatch.setenv("KRONTERM_NATIVE_TOOL_TOKEN", "test-token")
+    plugin._readonly_tools.update({"workbench_service_read", "workbench_google_read", "comfyui_job"})
+    budgets = []
+    monkeypatch.setattr(plugin, "_open_request", lambda request, timeout: (budgets.append(timeout), io.BytesIO(b'{"content":[]}'))[1])
+    for name in ["workbench_service_read", "workbench_service_write", "workbench_google_read", "workbench_google_write", "comfyui_status", "comfyui_submit", "comfyui_prepare_canvas", "comfyui_job", "kronrender_edit_canvas"]:
+        plugin._bridge_request({"method": "call", "name": name, "arguments": {}})
+    assert budgets == [125, 125, 95, 95, 125, 125, 125, 40, 40]
+
+
+def test_discovery_recovers_one_transient_transport_failure_without_using_stale_grants(monkeypatch):
+    plugin = _load_plugin()
+    responses = iter([
+        {"error": "connection reset", "failure": {"code": "TRANSPORT_FAILED"}},
+        {"tools": [{"name": "workbench_query"}]},
+    ])
+    calls = []
+    monkeypatch.setattr(plugin, "_bridge_request", lambda payload: (calls.append(payload), next(responses))[1])
+    assert plugin._allowed_tools("chat") == {"workbench_query"}
+    assert len(calls) == 2
+    assert all(call["method"] == "list" and call["sessionId"] == "chat" for call in calls)
+
+
+def test_discovery_never_retries_an_authorization_denial(monkeypatch):
+    plugin = _load_plugin()
+    calls = []
+    monkeypatch.setattr(plugin, "_bridge_request", lambda payload: (calls.append(payload), {"error": "revoked"})[1])
+    assert plugin._allowed_tools("chat") == frozenset()
+    assert len(calls) == 1

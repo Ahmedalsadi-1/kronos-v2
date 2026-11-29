@@ -22,6 +22,7 @@ export function AppIcon({ icon, size, className }: { icon?: string; size?: numbe
     if (icon.startsWith("data:")) {
         return (
             <img
+                data-kronos-app-icon=""
                 src={icon}
                 alt=""
                 draggable={false}

@@ -23,10 +23,18 @@ export function workflowManagementPath(path: string) {
 
 export function requestWorkflowManagement(surface: string, context: WorkflowManagementContext) {
     if (!workflowManagementTarget(surface)) return false;
-    const detail: WorkflowManagementRequest = { ...context, surface: surface as WorkflowManagementRequest["surface"], handled: false };
+    const detail: WorkflowManagementRequest = {
+        ...context,
+        surface: surface as WorkflowManagementRequest["surface"],
+        handled: false,
+    };
     window.dispatchEvent(new CustomEvent(WorkflowManagementOpenEvent, { detail }));
     if (!detail.handled && window.parent !== window) {
-        try { window.parent.dispatchEvent(new CustomEvent(WorkflowManagementOpenEvent, { detail })); } catch { /* Standalone Hermes cannot route to an unrelated parent origin. */ }
+        try {
+            window.parent.dispatchEvent(new CustomEvent(WorkflowManagementOpenEvent, { detail }));
+        } catch {
+            /* Standalone Hermes cannot route to an unrelated parent origin. */
+        }
     }
     if (!detail.handled) throw new Error("Open KronFlow in a KronOS workspace to manage databases and credentials.");
     return true;

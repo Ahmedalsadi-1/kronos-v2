@@ -1,0 +1,3 @@
+/*!
+ * Built by Revolist OU ❤️
+ */(function(){try{var e=typeof window<"u"?window:typeof global<"u"?global:typeof globalThis<"u"?globalThis:typeof self<"u"?self:{};e.SENTRY_RELEASE={id:"3.2.28+e69611da7c"};var t=new e.Error().stack;t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]="fdb68635-3dee-493c-a477-33fe6b423b9a",e._sentryDebugIdIdentifier="sentry-dbid-fdb68635-3dee-493c-a477-33fe6b423b9a")}catch{}})();function f(e){return!!e.touches}function i(e,t){return!(t&&e&&!(e.target instanceof Element&&e.target.classList.contains(t)))}function u(e,t,n){if(f(e)){if(e.touches.length>0){const r=e.touches[0];return i(r,n)?r[t]||0:null}return null}return e[t]||0}export{u as g,i as v};

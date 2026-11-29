@@ -53,10 +53,16 @@ function sortByDisplayOrder(wmap: { [key: string]: WidgetConfigType } | null | u
             blockdef: { meta: { view: "datastudio" } },
         },
         "kronterm@blenderproject": {
-            label: "Blender Project",
+            label: "Blend",
             icon: "cube",
             "display:order": 14,
             blockdef: { meta: { view: "blenderproject" } },
+        },
+        "kronterm@procedural3d": {
+            label: "Blend · Procedural",
+            icon: "cube",
+            "display:order": 14.5,
+            blockdef: { meta: { view: "blenderproject", "scene3d:procedural": true, "blender:title": "Blend · Procedural", "frame:title": "Blend · Procedural" } as MetaType },
         },
         "kronterm@imagestudio": {
             label: "Image Studio",

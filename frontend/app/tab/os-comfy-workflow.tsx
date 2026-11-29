@@ -6,7 +6,7 @@ import { pinComfyOutput } from "@/app/view/rendercomparison/render-comparison";
 import { comfyOrigin, type ComfyJob, type ComfyRenderRef, type ComfyWorkflow } from "@/types/comfyui";
 import { WorkflowPickerResults } from "@hermes/app/workflows/workflow-picker-results";
 import { $comfyControlsOpen } from "@hermes/lib/kronterm-sidebar";
-import { $workflowPickerComfyTarget, $workflowPickerSource, closeWorkflowPicker } from "@hermes/store/command-palette";
+import { $workflowPickerComfyTarget, $workflowPickerSource, closeWorkflowPicker, openWorkflowPicker } from "@hermes/store/command-palette";
 import { useStore } from "@nanostores/react";
 import { Box, Database } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -150,8 +150,8 @@ export function OSComfyWorkflow({
     const pickerTarget = useStore($workflowPickerComfyTarget);
     const pickerSlot = pickerTarget?.tabId === tabId ? pickerTarget : null;
     const catalogOpen = Boolean(pickerSlot);
-    const nodesOnly = pickerSource === "comfy-nodes";
-    const modelsOnly = pickerSource === "comfy-models";
+    const nodesOnly = false;
+    const modelsOnly = false;
     const showModels = catalogOpen && !nodesOnly;
     const [models, setModels] = useState<CatalogItem[]>(null);
     const [modelError, setModelError] = useState("");
@@ -321,7 +321,7 @@ export function OSComfyWorkflow({
                     if (!cancelled) current.current.onClosePanel(panel);
                 },
                 onPickerChange: (open) => {
-                    if (!cancelled && open) $workflowPickerSource.set("comfy-nodes");
+                    if (!cancelled && open) openWorkflowPicker();
                 },
             });
             if (cancelled) mounted.dispose();
@@ -538,10 +538,11 @@ export function OSComfyWorkflow({
     const nodeRows = pickerSlot && !modelsOnly && (
         <WorkflowPickerResults
             overflow={pickerSlot.overflow}
-            previewCount={nodesOnly ? 3 : 1}
+            heading="KronRender nodes"
+            query={query}
             entries={nodeMatches.map((item) => ({
                 ...item,
-                detail: nodesOnly ? item.detail : ["KronRender", item.detail].filter(Boolean).join(" · "),
+                detail: item.detail,
                 icon: <Box size={20} />,
                 onSelect: () => choose(item.id),
             }))}
@@ -550,12 +551,49 @@ export function OSComfyWorkflow({
     const modelRows = showModels && (
         <WorkflowPickerResults
             overflow={pickerSlot.overflow}
-            previewCount={modelsOnly ? 3 : 1}
+            heading="KronRender models"
+            query={query}
             entries={modelMatches.map((item) => ({
                 ...item,
-                detail: modelsOnly ? item.detail : `KronRender model · ${item.detail}`,
+                detail: item.detail,
                 icon: <Database size={20} />,
                 onSelect: () => choose(item.id, true),
+            }))}
+        />
+    );
+
+    const catalogActions = [
+        { id: "library", label: "KronRender libraries", run: () => onTogglePanel("library") },
+        { id: "properties", label: "KronRender node properties", run: () => onTogglePanel("properties") },
+        { id: "logs", label: "KronRender logs", run: () => onTogglePanel("logs") },
+        { id: "fit", label: "Fit KronRender nodes", run: () => onFit(objects.current) },
+        { id: "import", label: "Import KronRender workflow", run: () => fileInput.current?.click() },
+        { id: "export", label: "Export KronRender workflow", run: () => void exportWorkflow().catch(report) },
+        { id: "export-mcp", label: "Export KronRender workflow for MCP", run: () => void exportWorkflow(true).catch(report) },
+        { id: "run", label: "Run KronRender workflow", run: () => void editor.current?.run().catch(report) },
+        { id: "compare", label: "Run KronRender for comparison", run: () => void runRender() },
+        { id: "copy-mcp", label: "Copy KronRender MCP config", run: () => void copyMcp(), offline: true },
+        { id: "hide", label: "Hide KronRender", run: onClose, offline: true },
+        ...(renderPreview && !renderPinned ? [{
+            id: "pin-render", label: "Pin latest KronRender output to canvas", run: () => {
+                setRenderPinning(true);
+                void pinComfyOutput(tabId, renderPreview.render, renderPreview.digest)
+                    .then(() => setRenderPinned(true)).catch(report).finally(() => setRenderPinning(false));
+            },
+        }] : []),
+    ].filter((item) => query.toLowerCase().split(/\s+/).every((word) => item.label.toLowerCase().includes(word)));
+    const actionRows = pickerSlot && (
+        <WorkflowPickerResults
+            heading="KronRender actions"
+            query={query}
+            overflow={pickerSlot.overflow}
+            entries={catalogActions.map((item) => ({
+                id: item.id,
+                label: item.label,
+                icon: <Box size={20} />,
+                disabled: (!item.offline && status !== "ready") ||
+                    (["compare", "pin-render"].includes(item.id) && (renderSubmitting || renderPinning)),
+                onSelect: () => { onActivate(); closeWorkflowPicker(); item.run(); },
             }))}
         />
     );
@@ -667,7 +705,7 @@ export function OSComfyWorkflow({
             )}
             <button
                 className={button}
-                title="Import in Hermes Capabilities → MCP"
+                title="Import in KronOS Agent Capabilities → MCP"
                 onClick={() => void copyMcp()}
             >
                 {copied ? "MCP copied" : "Copy MCP config"}
@@ -697,7 +735,8 @@ export function OSComfyWorkflow({
             />
             {pickerSlot &&
                 createPortal(
-                    status === "ready" ? (
+                    <>
+                    {status === "ready" ? (
                         <>
                             {nodeRows}
                             {modelRows}
@@ -733,8 +772,10 @@ export function OSComfyWorkflow({
                                 </p>
                             )}
                         </>
-                    ) : !query || "connect comfyui".includes(query.toLowerCase()) ? (
+                    ) : !query || "connect kronrender".includes(query.toLowerCase()) ? (
                         <WorkflowPickerResults
+                            heading="KronRender"
+                            query={query}
                             overflow={pickerSlot.overflow}
                             entries={[
                                 {
@@ -745,7 +786,9 @@ export function OSComfyWorkflow({
                                 },
                             ]}
                         />
-                    ) : null,
+                    ) : null}
+                    {actionRows}
+                    </>,
                     pickerSlot.element
                 )}
             {createPortal(

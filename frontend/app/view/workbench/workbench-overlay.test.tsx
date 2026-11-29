@@ -5,6 +5,16 @@ import { expect, it, vi } from "vitest";
 import { WorkbenchOverlay } from "./workbench-overlay";
 import { requestWorkbench } from "./workbench-sections";
 
+const frame = vi.hoisted(() => ({
+    enabled: true,
+    style: {
+        "--kronos-frame-material": "rgb(70 70 70 / 0.85)",
+        "--kronos-frame-inset": "9px",
+        "--kronos-frame-blur": "24px",
+    },
+}));
+vi.mock("@/app/tab/os-window-frame-settings", () => ({ useWindowFrame: () => frame }));
+
 vi.mock("./workbench", async () => {
     const React = await import("react");
     const { WorkbenchRecordStateProvider, useWorkbenchRecordState } = await import("./workbench-record-state");
@@ -62,6 +72,48 @@ async function openPanel(blockId = "workbench-owner") {
         await vi.dynamicImportSettled();
     });
 }
+
+it("applies live frame settings to popups while leaving side panels unframed", async () => {
+    (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const render = () =>
+        root.render(<WorkbenchOverlay scope="frame-settings" editorDocument={document} onExpand={async () => {}} />);
+    const initialStyle = { ...frame.style };
+    try {
+        await act(async () => render());
+        await act(async () => requestWorkbench({ section: "tasks", presentation: "popup" }));
+        await act(async () => {
+            await vi.dynamicImportSettled();
+        });
+        const popup = document.querySelector<HTMLElement>('[role="dialog"]');
+        expect(popup.hasAttribute("data-integrated-frame")).toBe(true);
+        expect(popup.style.getPropertyValue("--kronos-frame-inset")).toBe("9px");
+        frame.style = {
+            "--kronos-frame-material": "rgb(218 220 222)",
+            "--kronos-frame-inset": "14px",
+            "--kronos-frame-blur": "0px",
+        };
+        await act(async () => render());
+        expect(popup.style.getPropertyValue("--kronos-frame-material")).toBe("rgb(218 220 222)");
+        expect(popup.style.getPropertyValue("--kronos-frame-inset")).toBe("14px");
+        expect(popup.style.getPropertyValue("--kronos-frame-blur")).toBe("0px");
+        frame.enabled = false;
+        await act(async () => render());
+        expect(popup.hasAttribute("data-integrated-frame")).toBe(false);
+        frame.enabled = true;
+        await act(async () => requestWorkbench({ section: "tasks", presentation: "panel" }));
+        const panel = document.querySelector<HTMLElement>('[role="complementary"]');
+        expect(panel.hasAttribute("data-integrated-frame")).toBe(false);
+        expect(panel.style.getPropertyValue("--kronos-frame-material")).toBe("");
+    } finally {
+        frame.enabled = true;
+        frame.style = initialStyle;
+        await act(async () => root.unmount());
+        host.remove();
+    }
+});
 
 it("expands the latest child-selected record through the generic presentation button", async () => {
     (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;

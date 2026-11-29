@@ -1,3 +1,4 @@
+import { patchPenNativeChatSurfaces } from "./chat-surface-runtime.mjs";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -230,8 +231,8 @@ export function patchPenChatHistory(source) {
     term&&!x&&!hermes.rows.length&&!hermes.loading&&!hermes.error&&(0,D.jsx)("div",{className:"px-2.5 py-2 text-[13px] text-foreground/50",children:"No matching chats"}),
     hermes.rows.length>0&&(0,D.jsxs)("section",{className:"mb-2",children:[
       (0,D.jsx)("h3",{className:"px-2.5 pt-1 pb-1 text-xxs font-semibold text-foreground/40",children:"Kron Agent sessions"}),
-      (0,D.jsx)("div",{role:"listbox","aria-label":"Kron Agent sessions",className:"flex flex-col gap-0.5",children:hermes.rows.map(({id,title})=>
-        (0,D.jsx)("button",{type:"button",role:"option","data-conversation-row":true,"aria-selected":a==="hermes:"+id,
+      (0,D.jsx)("div",{role:"listbox","aria-label":"Kron Agent sessions",className:"flex flex-col gap-0.5",children:hermes.rows.map(({id,title,projectId,projectName})=>
+        (0,D.jsx)("button",{type:"button",role:"option","data-conversation-row":true,"data-conversation-project-id":projectId,"data-conversation-project-name":projectName,"aria-selected":a==="hermes:"+id,
           className:(0,e9.cn)("flex h-8 w-full min-w-0 items-center rounded-md px-2.5 text-left text-[13px] text-foreground/80 outline-none hover:bg-zinc-100 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:hover:bg-zinc-700/30",a==="hermes:"+id&&"bg-zinc-100 text-foreground dark:bg-zinc-700/50"),
           onClick:()=>openHermes(id),children:(0,D.jsx)("span",{className:"truncate",children:title})
         },id)
@@ -468,13 +469,27 @@ export function patchPenGoodies(source) {
   }${paste}`);
 }
 
+export function patchPenCanvasMenuShortcuts(source) {
+  const anchor = `document.activeElement.closest('[role="menu"]')`;
+  if (!source.includes(anchor)) return source;
+  if (source.split(anchor).length !== 2) throw new Error("The Pen canvas keyboard menu boundary changed.");
+  return source.replace(anchor, `document.activeElement.closest('[role="menu"],[data-kronos-canvas-menu]')`);
+}
+
 export function patchPenRuntime(source) {
+  source = patchPenCanvasMenuShortcuts(source);
   let patched = false;
   let commandsPatched = false;
   let previewsPatched = false;
   let slidesPatched = false;
   let agentDispatchPatched = false;
   let agentComposerPatched = false;
+  const compositionExport = "async function fY(e,t,n={}){";
+  if (source.includes(compositionExport)) {
+    if (source.split(compositionExport).length !== 2 || source.includes("window.__kronosPenExport="))
+      throw new Error("The native composition export changed; review this vendor version.");
+    source = source.replace(compositionExport, 'window.__kronosPenExport=(scene,nodes)=>fY(scene,nodes,{type:ox.v.PNG,scale:1,resolution:2048,resolutionMode:ox.g.Fit,worldTransform:true});' + compositionExport);
+  }
   if (source.includes(SceneSetup)) {
     if (source.split(SceneSetup).length !== 2)
       throw new Error("The Pen scene setup is ambiguous; review the vendor bridge.");
@@ -559,5 +574,5 @@ export function patchPenRuntime(source) {
   const withLibraryTabs = patchPenLibraryTabs(withWorkerSlot);
   const withWorkspaces = patchPenPresentationChat(patchPenInspectorSlot(patchPenWorkspaceDashboard(withLibraryTabs)));
   const withGoodies = patchPenGoodies(withWorkspaces);
-  return { source: withGoodies, goodiesPatched: withGoodies !== withWorkspaces, workspaceDashboardPatched: withWorkspaces !== withLibraryTabs, libraryTabsPatched: withLibraryTabs !== withWorkerSlot, chatHistoryPatched: withChatHistory !== withMiniChat, patched, commandsPatched, previewsPatched, slidesPatched, agentDispatchPatched, agentComposerPatched, miniChatPatched: withMiniChat !== source };
+  return { source: patchPenNativeChatSurfaces(withGoodies), goodiesPatched: withGoodies !== withWorkspaces, workspaceDashboardPatched: withWorkspaces !== withLibraryTabs, libraryTabsPatched: withLibraryTabs !== withWorkerSlot, chatHistoryPatched: withChatHistory !== withMiniChat, patched, commandsPatched, previewsPatched, slidesPatched, agentDispatchPatched, agentComposerPatched, miniChatPatched: withMiniChat !== source };
 }

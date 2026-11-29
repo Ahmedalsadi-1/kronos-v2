@@ -1,0 +1,83 @@
+{
+ "schema": "assets",
+ "version": 1,
+ "assets": [
+  {
+   "path": "/Users/albsheralsadi/kronterm/video/public/director-kronos-design/blend-capture.jpg",
+   "kind": "image",
+   "sha256": "8215b4ce7b96d4df0e8995f5b335d788c9f61c4d874f4f7edaa2e884085bdf24",
+   "bytes": 119762,
+   "status": "reference-only",
+   "use": "reference",
+   "source": "own",
+   "author": "KronOS project",
+   "licence": null,
+   "licence_file": null,
+   "provenance_file": null,
+   "notes": "Existing local project capture or bundled design resource; design review only; not campaign action proof",
+   "added": "2026-11-28T23:41:55+00:00"
+  },
+  {
+   "path": "/Users/albsheralsadi/kronterm/video/public/director-kronos-design/browser-capture.png",
+   "kind": "image",
+   "sha256": "1c52f0d82b6fdaf6dc1298afa48a347eed765b217105d2db55850cd773aaf03b",
+   "bytes": 600506,
+   "status": "reference-only",
+   "use": "reference",
+   "source": "own",
+   "author": "KronOS project",
+   "licence": null,
+   "licence_file": null,
+   "provenance_file": null,
+   "notes": "Existing local project capture or bundled design resource; design review only; not campaign action proof",
+   "added": "2026-11-28T23:41:56+00:00"
+  },
+  {
+   "path": "/Users/albsheralsadi/kronterm/video/public/director-kronos-design/inter-variable.woff2",
+   "kind": "font",
+   "sha256": "8af7bd5b545567adffb3dfceb5bedb353a522d7bf1b3a2b8af7b6064156babc0",
+   "bytes": 345588,
+   "status": "reference-only",
+   "use": "reference",
+   "source": "own",
+   "author": "KronOS project",
+   "licence": null,
+   "licence_file": null,
+   "provenance_file": null,
+   "notes": "Existing local project capture or bundled design resource; design review only; not campaign action proof",
+   "added": "2026-11-28T23:41:57+00:00",
+   "library_licence_class": "bundle",
+   "library_licence_reason": "Open Font License o. ae. (pruefen)"
+  },
+  {
+   "path": "/Users/albsheralsadi/kronterm/video/public/director-kronos-design/kronos-logo.svg",
+   "kind": "image",
+   "sha256": "9d6061ff0355601467d82aa8a0501e87dd0d8d30b5bcecae85118fcacd6bc33c",
+   "bytes": 488,
+   "status": "reference-only",
+   "use": "reference",
+   "source": "own",
+   "author": "KronOS project",
+   "licence": null,
+   "licence_file": null,
+   "provenance_file": null,
+   "notes": "Existing local project capture or bundled design resource; design review only; not campaign action proof",
+   "added": "2026-11-28T23:41:58+00:00"
+  },
+  {
+   "path": "/Users/albsheralsadi/kronterm/video/public/director-kronos-design/workspace-capture.png",
+   "kind": "image",
+   "sha256": "042c4dbccf7a72e49c966bd25871f32d5e514bd23cefbe98ebdc0d806001a19e",
+   "bytes": 214687,
+   "status": "reference-only",
+   "use": "reference",
+   "source": "own",
+   "author": "KronOS project",
+   "licence": null,
+   "licence_file": null,
+   "provenance_file": null,
+   "notes": "Existing local project capture or bundled design resource; design review only; not campaign action proof",
+   "added": "2026-11-28T23:41:58+00:00"
+  }
+ ]
+}

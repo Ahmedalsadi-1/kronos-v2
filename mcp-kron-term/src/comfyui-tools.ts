@@ -6,7 +6,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { ToolOperationContext } from "./tool-execution.js";
 
-type ComfyOperation = "status" | "submit" | "job" | "cancel" | "image";
+type ComfyOperation = "status" | "submit" | "job" | "cancel" | "image" | "prepare_canvas" | "place_on_canvas";
 type ComfyUiBridge = (
     operation: ComfyOperation,
     input: Record<string, unknown>,
@@ -38,6 +38,16 @@ export function registerComfyUiTools(server: McpServer): void {
         );
 
     register("status", "Check the local ComfyUI service, installed node types, and recent workspace renders.", {}, true);
+    register("prepare_canvas", "Export selected canvas design objects, including drawings and their relative positions, as one PNG and upload it to local KronRender. Returns the observed image and inputImage for a compatible workflow's LoadImage input. Does not generate assets. Omit nodeIds to use the current selection.", {
+        nodeIds: z.array(z.string().min(1).max(256)).min(1).max(100).optional(),
+    }, false);
+    register("place_on_canvas", "Place a verified output from this workspace's KronRender job onto the existing canvas as an editable image frame. Preserves original references. Use exact output fields from comfyui_job, then verify the canvas and save.", {
+        id,
+        image: z.object({ filename: z.string().min(1).max(1024), subfolder: z.string().max(1024), type: z.enum(["output", "temp", "input"]) }),
+        name: z.string().max(160).optional(),
+        x: z.number().finite().optional(), y: z.number().finite().optional(),
+        width: z.number().min(16).max(4096).optional(),
+    }, false);
     register(
         "submit",
         "Queue an authorized image render using a ComfyUI workflow exported in API format. Returns a prompt ID.",

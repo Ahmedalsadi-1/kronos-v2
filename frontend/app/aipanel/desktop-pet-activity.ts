@@ -1,5 +1,6 @@
 import { getApi } from "@/store/global";
 import { filePathFromAgentInput } from "@/types/agent-file-activity";
+import { textTargetFromAgentInput } from "@/types/agent-text-range";
 import {
     cursorActionForAgentActivity,
     inferAgentActivityAction,
@@ -150,6 +151,7 @@ export function reportDesktopPetActivity(
         action: inferredAction,
         detail,
         filepath: inferAgentActivitySurface(detail, blockId) === "file" ? filePathFromAgentInput(input) : undefined,
+        textRange: textTargetFromAgentInput(input),
         thought: notification.thought,
         point,
         previewimageurl: notification.previewImageUrl,

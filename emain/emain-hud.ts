@@ -48,6 +48,7 @@ type NativeHudApp =
     "files" | "terminal" | "web" | "widget" | "apps" | "machines" | "android" | "iphone" | "workflowcanvas" | "bots";
 
 type NativeHudSurface = {
+    rendererReady?: boolean;
     backgrounded?: boolean;
     notchBounds?: Electron.Rectangle;
     previewBounds?: Electron.Rectangle;
@@ -177,6 +178,7 @@ function loadSurface(surface: NativeHudSurface): void {
 
 function showSurface(surface: NativeHudSurface): void {
     if (surface.backgrounded) return;
+    if (surface.kind === "hud" && !surface.rendererReady) return;
     if (surface.window.isDestroyed() || surface.window.isVisible()) return;
     if (surface.companion && !surface.companionChatOpen) return;
     if (surface.companionReady && surface.voiceActive && !surface.voiceExpanded) return;
@@ -321,9 +323,8 @@ function registerSurface(surface: NativeHudSurface): void {
         }
     });
     loadSurface(surface);
-    // Transparent frameless windows do not reliably emit `ready-to-show` on
-    // macOS. Show the native surface as soon as navigation starts; the renderer
-    // keeps its body hidden until its live session has initialized.
+    // Islands retain their eager presentation; HUDs wait for the renderer handshake
+    // so a transparent, draggable panel cannot appear before the chat is mounted.
     showSurface(surface);
 }
 
@@ -447,8 +448,7 @@ function showNativeHudFallback(surface: NativeHudSurface): void {
     }
     surface.previewBounds = undefined;
     surface.previewVisible = false;
-    if (!surface.backgrounded) surface.window.showInactive();
-    else surface.window.hide();
+    showSurface(surface);
 }
 
 function startNativeHudCompanion(surface: NativeHudSurface): void {
@@ -1331,6 +1331,7 @@ export function handleNativeHudRendererReady(webContentsId: number, status: "rea
         surface.window.webContents.send("wave-init", surface.initOpts);
     }
     if (status === "wave-ready") {
+        surface.rendererReady = true;
         showSurface(surface);
         if (surface.pendingRoute) surface.window.webContents.send("native-notch-navigate", surface.pendingRoute);
     }
@@ -2098,7 +2099,7 @@ function forwardHermesPayload(senderId: number, channel: string, payload: unknow
     const hud = nativeHudByOwner.get(ownerId);
     const target =
         hud && !hud.window.isDestroyed() ? hud.window.webContents : getWaveTabViewByWebContentsId(ownerId)?.webContents;
-    if (!target || target.isDestroyed()) throw new Error("Open a Hermes chat before sending selection context.");
+    if (!target || target.isDestroyed()) throw new Error("Open a KronOS Agent chat before sending selection context.");
     if (reveal && hud && !hud.window.isDestroyed()) {
         hud.backgrounded = false;
         hud.companionChatOpen = true;

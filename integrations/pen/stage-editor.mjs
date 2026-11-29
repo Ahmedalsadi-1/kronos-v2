@@ -4,6 +4,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { patchPenRuntime } from "./patch-runtime.mjs";
+import { rebrandEditorCopy } from "../product-copy.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const source = process.argv[2] || process.env.KRONOS_PEN_SOURCE;
@@ -36,6 +37,7 @@ let previewBridgeCount = 0;
 let slidesBridgeCount = 0;
 let agentDispatchCount = 0;
 let agentComposerCount = 0;
+let compositionBridgeCount = 0;
 let miniChatCount = 0;
 let chatHistoryCount = 0;
 let libraryTabsCount = 0;
@@ -49,10 +51,12 @@ for (const entry of await readdir(join(output, "web"), { recursive: true, withFi
     .replaceAll("/skills/pen-dev/", "../skills/")
     .replaceAll("/images/", "./images/")
     .replace(/\$\{[A-Za-z]+\}images\//g, "./images/");
+  if (extname(entry.name) === ".html") updated = updated.replace(/<title>[^<]*<\/title>/g, "<title>KronOS Canvas</title>");
   if (extname(entry.name) === ".css") updated = updated.replaceAll("./_next/static/media/", "../media/");
   if (extname(entry.name) === ".js") {
     const patched = patchPenRuntime(updated);
-    updated = patched.source;
+    if (patched.source.includes("window.__kronosPenExport=")) compositionBridgeCount++;
+    updated = rebrandEditorCopy(patched.source);
     if (patched.goodiesPatched) goodiesBridgeCount++;
     if (patched.patched) cameraBridgeCount++;
     if (patched.commandsPatched) commandsBridgeCount++;
@@ -76,6 +80,7 @@ if (commandsBridgeCount !== 1 || previewBridgeCount !== 1)
   throw new Error(`Expected native command/preview bridges, found ${commandsBridgeCount}/${previewBridgeCount}.`);
 if (slidesBridgeCount !== 1)
   throw new Error(`Expected one Pen slide frame check, found ${slidesBridgeCount}.`);
+if (compositionBridgeCount !== 1) throw new Error("Expected one native composition exporter; review this vendor version.");
 if (agentDispatchCount !== 1 || agentComposerCount !== 1)
   throw new Error(`Expected native agent dispatch/composer bridges, found ${agentDispatchCount}/${agentComposerCount}.`);
 if (miniChatCount !== 1) throw new Error(`Expected one Pen mini chat patch, found ${miniChatCount}.`);
@@ -87,14 +92,14 @@ await cp(
   join(output, "web/_next/static/media/emscripten-module.a7a23854.wasm")
 );
 const host = await Promise.all(
-  ["widget-host.js", "commands-host.js", "settings-host.js", "shell-host.js", "editor-host.js"].map((name) =>
+  ["branding-host.js", "widget-host.js", "commands-host.js", "settings-host.js", "shell-host.js", "designer-host.js", "editor-host.js"].map((name) =>
     readFile(join(here, name), "utf8")
   )
 );
 await writeFile(join(output, "editor/kronos-host.js"), host.join("\n"));
 await writeFile(
   join(output, "editor/index.html"),
-  '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Design</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}iframe{display:block;border:0;width:100%;height:100%}</style></head><body><iframe id="pen-editor" name="kronos-pen-engine" title="Pen design editor" allow="clipboard-read; clipboard-write" src="../web/index.html?embed&amp;kronos-chat"></iframe><script src="./kronos-host.js"></script></body></html>'
+  '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Design</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}iframe{display:block;border:0;width:100%;height:100%}</style></head><body><iframe id="pen-editor" name="kronos-pen-engine" title="KronOS Canvas editor" allow="clipboard-read; clipboard-write" src="../web/index.html?embed&amp;kronos-chat"></iframe><script src="./kronos-host.js"></script></body></html>'
 );
 await writeFile(join(output, ".gitignore"), "*\n");
 await writeFile(

@@ -4,6 +4,12 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { OSPenWorkspaceChrome } from "./os-pen-workspace-chrome";
 
+const nativeWindow = vi.hoisted(() => vi.fn(async () => ({ enabled: true, compact: false })));
+vi.mock("@/store/global", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@/store/global")>()),
+    getApi: () => ({ fullComputerWindow: nativeWindow, getPlatform: () => "darwin" }),
+}));
+
 vi.mock("./os-window-frame-settings", () => ({ useWindowFrame: () => ({ enabled: true }) }));
 vi.mock("./os-web-navbar", () => ({ OSWebDownloads: () => null }));
 vi.mock("./os-kronos-mark", () => ({
@@ -158,6 +164,15 @@ it("cycles the left sidebar without changing media, draft, tool handlers, or acc
         expect(draft.value).toBe("Keep my draft");
         expect(onMedia).not.toHaveBeenCalled();
         expect(onRegular).not.toHaveBeenCalled();
+        await clickLogo("Open sidebar");
+        await act(async () => doc.defaultView.dispatchEvent(new Event("kronos:full-computer-entered")));
+        expect(doc.querySelector("[data-kronos-history-docked]")).toBeNull();
+        expect(doc.querySelector(".kronos-sessions-sidebar")).toBeNull();
+        expect(onRegular).toHaveBeenCalledOnce();
+        expect(doc.querySelector("textarea")).toBe(draft);
+        expect(draft.value).toBe("Keep my draft");
+        await act(async () => doc.defaultView.dispatchEvent(new Event("kronos:full-computer-entered")));
+        expect(doc.querySelector("[data-kronos-history-docked]")).toBeNull();
         const showChat = vi.fn();
         (doc.defaultView as Window & { __kronosShowFullChat?: () => void }).__kronosShowFullChat = showChat;
         const tools = doc.createElement("div");
@@ -171,6 +186,9 @@ it("cycles the left sidebar without changing media, draft, tool handlers, or acc
         await act(async () => {
             doc.documentElement.removeAttribute("data-kronos-full-chat");
         });
+        onRegular.mockClear();
+        await act(async () => doc.defaultView.dispatchEvent(new Event("kronos:full-computer-entered")));
+        expect(onRegular).not.toHaveBeenCalled();
         await act(async () => tools.querySelector<HTMLButtonElement>('[aria-label="Sidebar"]').click());
         expect(showChat).not.toHaveBeenCalled();
         expect(nativeSidebarClick).toHaveBeenCalledOnce();
@@ -181,5 +199,45 @@ it("cycles the left sidebar without changing media, draft, tool handlers, or acc
         host.remove();
         iframe.remove();
         vi.unstubAllGlobals();
+    }
+});
+
+it("keeps compact chat stable, expands for sidebar/media/canvas, and never disables Full computer", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    nativeWindow.mockClear();
+    const host = document.createElement("div");
+    const iframe = document.createElement("iframe");
+    document.body.append(host, iframe);
+    const doc = iframe.contentDocument;
+    doc.documentElement.setAttribute("data-kronos-full-chat", "");
+    doc.body.innerHTML = '<div data-titlebar-left></div><div data-titlebar-right></div><div data-chat-fullscreen><textarea>Keep this draft</textarea></div>';
+    const draft = doc.querySelector("textarea");
+    const root = createRoot(host);
+    const props = {
+        editorDocument: doc, visible: true, floating: false, showMedia: false, tabs: [], activeTab: "new",
+        onSelectTab: vi.fn(), onCloseTab: vi.fn(), onNewTab: vi.fn(), onOpenBrowser: vi.fn(),
+        onRegular: vi.fn(), onMedia: vi.fn(), onFloating: vi.fn(), onSidebarWidth: vi.fn(),
+    };
+    try {
+        await act(async () => root.render(<OSPenWorkspaceChrome {...props} />));
+        expect(nativeWindow).not.toHaveBeenCalled();
+        await act(async () => root.render(<OSPenWorkspaceChrome {...props} />));
+        expect(nativeWindow).not.toHaveBeenCalled();
+        const rail = doc.createElement("aside");
+        rail.setAttribute("data-kronos-history-docked", "");
+        await act(async () => doc.body.append(rail));
+        expect(nativeWindow).toHaveBeenLastCalledWith({ compact: false });
+        await act(async () => rail.remove());
+        nativeWindow.mockClear();
+        await act(async () => root.render(<OSPenWorkspaceChrome {...props} showMedia />));
+        expect(nativeWindow).toHaveBeenLastCalledWith({ compact: false });
+        await act(async () => doc.documentElement.removeAttribute("data-kronos-full-chat"));
+        expect(nativeWindow).toHaveBeenLastCalledWith({ compact: false });
+        expect(doc.querySelector("textarea")).toBe(draft);
+        expect(draft.value).toBe("Keep this draft");
+        expect(nativeWindow.mock.calls.every(([input]) => !("enabled" in input))).toBe(true);
+    } finally {
+        await act(async () => root.unmount());
+        host.remove(); iframe.remove(); vi.unstubAllGlobals();
     }
 });

@@ -28,6 +28,7 @@
     let commands;
     let settings;
     let shell;
+    let designer;
     let navigationMode = "sessions";
     let workspaceContext = { workspaceId: workspace };
     let applyingCamera = false;
@@ -98,6 +99,7 @@
         if (!next || next === scene) return;
         disposeScene?.();
         scene = next;
+        const disposeTitle = window.applyKronosCanvasTitle?.(frame.contentDocument);
         frame.contentWindow.__kronosStartupView = new URLSearchParams(location.search).get("startupView");
         frame.contentWindow.__kronosV2 = includeWidgetSlides;
         frame.contentWindow.__kronosSubmitAgent = ({ prompt, files, conversationId, ...options }, reply) => {
@@ -108,7 +110,7 @@
             const agent = [...frame.contentDocument.querySelectorAll("[data-kronos-pen-composer-controls]")]
                 .find((slot) => slot.dataset.kronosPenComposerControls === conversationId && slot.getClientRects().length)
                 ?.dataset.kronosPenAgent;
-            emit({ type: "agent-prompt", requestId: id, prompt, files, options, conversationId, agent, imageReview: review?.payload, hermesSessionId: conversationId?.startsWith("hermes:") ? conversationId.slice(7) : undefined });
+            emit({ type: "agent-prompt", requestId: id, prompt, files, options: { ...options, ...designer?.options(conversationId) }, conversationId, agent, imageReview: review?.payload, hermesSessionId: conversationId?.startsWith("hermes:") ? conversationId.slice(7) : undefined });
         };
         frame.contentWindow.__kronosStopAgent = (conversationId) => {
             for (const [requestId, pending] of agentReplies) {
@@ -153,6 +155,8 @@
         });
         shell?.setContext(workspaceContext);
         shell?.setNavigation(navigationMode);
+        designer = window.createKronosPenDesigner?.(scene, frame.contentDocument, emit, commands);
+        designer?.setActive(navigationMode === "comfy" || navigationMode === "design");
         const originalBackground = scene.getBackgroundColor.bind(scene);
         scene.getBackgroundColor = () => scene.kronosBackground ?? originalBackground();
         scene.camera.on("change", emitCamera);
@@ -186,10 +190,12 @@
         };
         frame.contentDocument.addEventListener("pointerdown", pointerDown, true);
         disposeScene = () => {
+            disposeTitle?.();
             if (includeWidgetSlides && originalIsSlide) slides.isSlideFrame = originalIsSlide;
             historyReply = undefined;
             historyOpen = undefined;
             shell?.dispose();
+            designer?.dispose();
             widgets?.dispose();
             commands?.dispose();
             settings?.dispose();
@@ -473,6 +479,16 @@
                     result = { success: true };
                     break;
                 }
+                case "show_blender_controls": {
+                    const doc = frame.contentDocument;
+                    const layers = doc.querySelector('button[aria-label="Layers"]');
+                    if (!layers) throw new Error("The canvas Layers sidebar is still starting.");
+                    const bounds = layers.getBoundingClientRect();
+                    if (bounds.right <= 0 || bounds.width === 0) doc.querySelector('button[aria-label="Sidebar"]')?.click();
+                    if (layers.getAttribute("aria-pressed") !== "true") layers.click();
+                    result = { success: true };
+                    break;
+                }
                 case "show_canvas": {
                     frame.contentWindow.dispatchEvent(new frame.contentWindow.CustomEvent("kronos:canvas-chat"));
                     result = { success: true };
@@ -587,7 +603,7 @@
                 case "agent_reply": {
                     const pending = agentReplies.get(params.requestId);
                     if (!pending) break;
-                    const label = { Pi: "KronOS Side Agent (Pi)", Hermes: "Hermes", OpenCode: "OpenCode", "Codex CLI": "Codex CLI", "Local voice": "Local voice" }[params.agent];
+                    const label = { Pi: "KronOS Side Agent (Pi)", Hermes: "KronOS Agent", OpenCode: "OpenCode", "Codex CLI": "Codex CLI", "Local voice": "Local voice" }[params.agent];
                     const author = (text) => label && text ? `**${label}**\n\n${text}` : text;
                     for (const update of params.updates ?? [params]) {
                         if (update.tool) {
@@ -659,7 +675,25 @@
                 case "set_workspace_navigation":
                     navigationMode = params.mode;
                     shell?.setNavigation(navigationMode);
+                    designer?.setActive(navigationMode === "comfy" || navigationMode === "design");
                     result = { success: true };
+                    break;
+                case "get_render_selection":
+                    if (!designer) throw new Error("The canvas rendering tools are still starting.");
+                    result = await designer.exportSelection(params);
+                    break;
+                case "place_render_image":
+                    if (!designer) throw new Error("The canvas rendering tools are still starting.");
+                    result = await designer.placeImage(params);
+                    break;
+                case "read_render_chunk":
+                    result = designer.readChunk(params);
+                    break;
+                case "write_render_chunk":
+                    result = designer.writeChunk(params);
+                    break;
+                case "discard_render_transfer":
+                    result = designer.discardTransfer(params);
                     break;
                 case "set_context":
                     workspaceContext = { ...workspaceContext, ...params, workspaceId: workspace };

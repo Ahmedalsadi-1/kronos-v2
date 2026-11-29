@@ -1,36 +1,16 @@
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
+import { useBlockComponentModel } from "@/app/store/block-model-registry";
 import { BrowserDownloadsButton } from "@/app/view/webview/browser-site-settings";
 import { BrowserPageToolbar, type WebViewModel } from "@/app/view/webview/webview";
-import { getApi, getBlockComponentModel } from "@/store/global";
+import { getApi } from "@/store/global";
 import { useAtomValue } from "jotai";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect } from "react";
 
-const ModelLookupRetryMs = 120;
-
-function useWebViewModel(blockId: string): WebViewModel | undefined {
-    const [model, setModel] = useState<WebViewModel | undefined>(undefined);
-    useEffect(() => {
-        setModel(undefined);
-        if (!blockId) return;
-        let attempts = 0;
-        let timer: number | undefined;
-        const lookup = () => {
-            const candidate = getBlockComponentModel(blockId)?.viewModel as WebViewModel | undefined;
-            if (candidate?.viewType === "web") {
-                setModel(candidate);
-                return;
-            }
-            attempts++;
-            timer = window.setTimeout(lookup, Math.min(1000, ModelLookupRetryMs * 2 ** Math.floor(attempts / 10)));
-        };
-        lookup();
-        return () => {
-            if (timer != null) window.clearTimeout(timer);
-        };
-    }, [blockId]);
-    return model;
+function useWebViewModel(blockId: string): WebViewModel {
+    const model = useBlockComponentModel(blockId)?.viewModel as WebViewModel;
+    return model?.viewType === "web" ? model : undefined;
 }
 
 function NativeBrowserHeaderBridge({ model }: { model: WebViewModel }) {
@@ -51,8 +31,6 @@ function NativeBrowserHeaderBridge({ model }: { model: WebViewModel }) {
                 },
             });
         publish();
-        const timer = window.setInterval(publish, 1000);
-        return () => window.clearInterval(timer);
     }, [model, url, block?.meta?.url, canGoBack, canGoForward, loading]);
     useEffect(
         () =>

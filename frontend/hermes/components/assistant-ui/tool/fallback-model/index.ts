@@ -1,3 +1,4 @@
+import { productText } from '@hermes/shared/product-branding'
 import { type ToolTitleKey, translateNow } from '@hermes/i18n'
 import { normalizeExternalUrl } from '@hermes/lib/external-link'
 import { summarizeShellCommand } from '@hermes/lib/summarize-command'
@@ -227,7 +228,7 @@ export const selectMessageRunning = (state: MessageRunningStateSlice) =>
 function titleForTool(name: string): string {
   const normalized = name.replace(/^browser_/, '').replace(/^web_/, '')
 
-  return normalized.split('_').filter(Boolean).map(capitalize).join(' ') || name
+  return productText(normalized.split('_').filter(Boolean).map(capitalize).join(' ') || name)
 }
 
 const PREFIX_META: { icon?: string; labelKey: string; prefix: string; tone: ToolTone }[] = [

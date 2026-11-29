@@ -19,16 +19,18 @@ function focusOSSession(blockId: string, tabId?: string): void {
     window.dispatchEvent(new CustomEvent(OSSessionFocusEvent, { detail: { blockId, tabId } }));
 }
 
-function openSystemCenter(center: SystemCenterTarget): void {
-    window.dispatchEvent(new CustomEvent(SystemCenterOpenEvent, { detail: { center } }));
+function openSystemCenter(center: SystemCenterTarget, section?: string): void {
+    window.dispatchEvent(
+        new CustomEvent(SystemCenterOpenEvent, { detail: { center, ...(section ? { section } : {}) } })
+    );
 }
 
 export {
     CommandCenterToggleEvent,
-    OSSessionFocusEvent,
-    SystemCenterOpenEvent,
     focusOSSession,
     openSystemCenter,
+    OSSessionFocusEvent,
+    SystemCenterOpenEvent,
     toggleCommandCenter,
     type SystemCenterTarget,
 };

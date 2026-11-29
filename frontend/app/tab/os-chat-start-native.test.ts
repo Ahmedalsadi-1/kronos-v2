@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import {
     nativeStartCanvasButton,
     nativeStartCanvasChat,
+    nativeStartChat,
     nativeStartComposer,
     nativeStartTool,
 } from "./os-chat-start-native";
@@ -68,6 +69,31 @@ it("sends Canvas requests from the pill after changing presentation", async () =
         expect(showCanvas).toHaveBeenCalledOnce();
         expect(pillSend).toHaveBeenCalledExactlyOnceWith("build this on canvas");
         expect(fullSend).not.toHaveBeenCalled();
+    } finally {
+        frame.remove();
+    }
+});
+
+it("submits the native editor draft through its send control without sending twice", async () => {
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    const doc = frame.contentDocument;
+    doc.body.innerHTML =
+        '<section data-chat-fullscreen><div data-kronos-pen-island-bar><textarea data-component-reference-input>Keep the real editor</textarea><div data-kronos-pen-composer-controls></div><button data-component-reference-live-control aria-label="Send message"></button></div></section>';
+    const send = vi.fn();
+    (doc.querySelector("[data-kronos-pen-composer-controls]") as any).kronosControls = { send };
+    const input = doc.querySelector("textarea");
+    const click = vi.fn(() => {
+        input.value = "";
+    });
+    doc.querySelector("button").onclick = click;
+    try {
+        await nativeStartChat(doc, "Keep the real editor");
+        expect(click).toHaveBeenCalledOnce();
+        expect(send).not.toHaveBeenCalled();
+        expect(input.value).toBe("");
+        await nativeStartChat(doc, "A different draft");
+        expect(send).toHaveBeenCalledExactlyOnceWith("A different draft");
     } finally {
         frame.remove();
     }

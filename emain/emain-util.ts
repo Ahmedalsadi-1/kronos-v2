@@ -4,6 +4,7 @@
 import * as electron from "electron";
 import { getWebServerEndpoint } from "../frontend/util/endpoints";
 import { isManagedRuntimeFrame } from "./authkey";
+import { isBlendEditorFrameNavigation } from "./blend-frame-navigation";
 import { isPenEditorFrameNavigation } from "./pen-frame-navigation";
 
 export const WaveAppPathVarName = "WAVETERM_APP_PATH";
@@ -152,6 +153,7 @@ function frameOrAncestorHasName(frame: Electron.WebFrameMain, name: string): boo
 }
 
 export function shFrameNavHandler(event: Electron.Event<Electron.WebContentsWillFrameNavigateEventParams>) {
+    if (event.defaultPrevented) return;
     if (!event.frame?.parent) {
         // only use this handler to process iframe events (non-iframe events go to shNavHandler)
         return;
@@ -159,6 +161,7 @@ export function shFrameNavHandler(event: Electron.Event<Electron.WebContentsWill
     const url = event.url;
     const parent = event.frame.parent;
     if (isPenEditorFrameNavigation({ url, name: event.frame.name, parentUrl: parent.url, parentName: parent.name, topUrl: event.frame.top.url, parentIsTop: parent === event.frame.top })) return;
+    if (isBlendEditorFrameNavigation({ url, name: event.frame.name, parentUrl: parent.url, parentName: parent.name, topUrl: event.frame.top.url, parentIsTop: parent === event.frame.top })) return;
     if (
         parent === event.frame.top &&
         event.frame.name === "kronterm-screen-selector" &&

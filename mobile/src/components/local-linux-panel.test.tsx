@@ -20,6 +20,9 @@ it("switches browser-style tabs and isolates guest HTML from app origin", async 
     try {
         await act(async () => root.render(<LocalLinuxPanel onBack={vi.fn()} />));
         expect(container.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("Terminal");
+        expect(container.querySelector<HTMLDivElement>('[role="tablist"]')!.hidden).toBe(true);
+        await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Switch tool"]')!.click());
+        expect(container.querySelector<HTMLDivElement>('[role="tablist"]')!.hidden).toBe(false);
         await act(async () => container.querySelector<HTMLButtonElement>("#linux-tab-browser")!.click());
         expect(container.querySelector<HTMLDivElement>("#linux-pane-terminal")!.hidden).toBe(true);
         await act(async () =>

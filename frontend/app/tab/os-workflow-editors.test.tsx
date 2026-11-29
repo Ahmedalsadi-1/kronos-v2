@@ -14,6 +14,14 @@ const mocks = vi.hoisted(() => ({
     loadEditor: vi.fn(),
     comfyRequest: vi.fn(),
     hermesRequest: vi.fn(),
+    openManagement: vi.fn(),
+}));
+vi.mock("@/app/workspace/workflow-management", () => ({ openWorkflowManagementWidget: mocks.openManagement }));
+vi.mock("./os-window-frame-settings", () => ({
+    useWindowFrame: () => ({ enabled: true, style: { "--kronos-frame-inset": "9px" } }),
+}));
+vi.mock("@/app/view/workbench/workbench-overlay", () => ({
+    WorkbenchOverlay: ({ targetId, scope }) => <div data-workbench-owner={targetId} data-workbench-scope={scope} />,
 }));
 vi.mock("./os-workflow-host", async (importOriginal) => ({
     ...(await importOriginal<typeof import("./os-workflow-host")>()),
@@ -90,6 +98,106 @@ function comfyProps() {
 const connect = () =>
     document.querySelector<HTMLFormElement>('[aria-label="KronRender workflow controls"] form').requestSubmit();
 
+it("routes legacy management launches to the tab-owned Macro surface without opening a legacy editor", async () => {
+    mocks.hermesRequest.mockResolvedValue({ running: true });
+    mocks.openManagement.mockResolvedValue("database-block");
+    const workbench = vi.fn();
+    window.addEventListener("kronos:workbench-open", workbench);
+    try {
+        await act(async () =>
+            root.render(
+                <OSOriginalWorkflow
+                    tabId="tab"
+                    workspaceId="workspace"
+                    camera={camera}
+                    visible
+                    worldTarget={world()}
+                    viewportTarget={world()}
+                    objectOrder={{}}
+                    onCameraIntent={vi.fn()}
+                    onObjects={vi.fn()}
+                    onActivate={vi.fn()}
+                    onChat={vi.fn()}
+                />
+            )
+        );
+        await act(async () =>
+            window.dispatchEvent(
+                new CustomEvent("kronterm:workflow-open", { detail: { tabId: "other-tab", surface: "credentials" } })
+            )
+        );
+        expect(workbench).not.toHaveBeenCalled();
+        await act(async () =>
+            window.dispatchEvent(
+                new CustomEvent("kronterm:workflow-open", {
+                    detail: {
+                        tabId: "tab",
+                        surface: "credentials",
+                        credentialIntent: { kind: "edit", id: "credential-one" },
+                    },
+                })
+            )
+        );
+        expect(workbench).toHaveBeenCalledOnce();
+        expect(workbench.mock.calls[0][0].detail).toMatchObject({
+            blockId: "workflow-access:tab",
+            section: "vault",
+            presentation: "popup",
+            recordId: "credential-one",
+            credentialIntent: { kind: "edit", id: "credential-one" },
+        });
+        await act(async () =>
+            window.dispatchEvent(
+                new CustomEvent("kronterm:workflow-open", { detail: { tabId: "tab", surface: "data-tables" } })
+            )
+        );
+        expect(mocks.openManagement).toHaveBeenCalledExactlyOnceWith(
+            { section: "databases", presentation: "widget", recordId: undefined },
+            "tab",
+            "workspace"
+        );
+        expect(mocks.loadEditor).not.toHaveBeenCalled();
+        expect(
+            element.querySelector('[data-workbench-owner="workflow-access:tab"]').getAttribute("data-workbench-scope")
+        ).toBe("workspace");
+    } finally {
+        window.removeEventListener("kronos:workbench-open", workbench);
+    }
+});
+
+it("does not mount a restored legacy credentials route beneath the replacement popup", async () => {
+    mocks.hermesRequest.mockResolvedValue({
+        desktop: { url: "http://localhost:5678/home/credentials", surface: "credentials" },
+    });
+    const workbench = vi.fn();
+    window.addEventListener("kronos:workbench-open", workbench);
+    try {
+        await act(async () =>
+            root.render(
+                <OSOriginalWorkflow
+                    tabId="tab"
+                    workspaceId="workspace"
+                    camera={camera}
+                    visible
+                    worldTarget={world()}
+                    viewportTarget={world()}
+                    objectOrder={{}}
+                    onCameraIntent={vi.fn()}
+                    onObjects={vi.fn()}
+                    onActivate={vi.fn()}
+                    onChat={vi.fn()}
+                />
+            )
+        );
+        expect(workbench).toHaveBeenCalledOnce();
+        expect(workbench.mock.calls[0][0].detail.section).toBe("vault");
+        expect(mocks.loadEditor).not.toHaveBeenCalled();
+        expect(element.querySelector("[data-workflow-native-host]").hasAttribute("hidden")).toBe(true);
+    } finally {
+        window.removeEventListener("kronos:workbench-open", workbench);
+    }
+});
+
 it("connects KronRender before optional panels exist and applies changes made during startup", async () => {
     const props = comfyProps();
     const editor = {
@@ -109,9 +217,10 @@ it("connects KronRender before optional panels exist and applies changes made du
     });
     let finishConnection: () => void;
     mocks.comfyRequest.mockImplementation(
-        () => new Promise((resolve) => {
-            finishConnection = () => resolve({ editorUrl: "http://127.0.0.1:18188/editor" });
-        })
+        () =>
+            new Promise((resolve) => {
+                finishConnection = () => resolve({ editorUrl: "http://127.0.0.1:18188/editor" });
+            })
     );
     mocks.loadEditor.mockResolvedValue({ mountComfyEditor });
     $comfyControlsOpen.set(true);
@@ -162,7 +271,7 @@ it("lets KronRender reconnect after its frontend fails to become ready", async (
     expect(mountComfyEditor).toHaveBeenCalledTimes(2);
 });
 
-it("limits KronRender results and placement to the selected catalog and workspace tab", async () => {
+it("searches both KronRender catalogs and limits insertion to the active workspace tab", async () => {
     const props = comfyProps();
     const catalog = world();
     const overflow = world();
@@ -199,17 +308,17 @@ it("limits KronRender results and placement to the selected catalog and workspac
         const target = { element: catalog, overflow, query: "", tabId: props.tabId };
         await act(async () => $workflowPickerComfyTarget.set(target));
         expect(catalog.textContent).toContain("Save Image");
-        expect(editor.listModels).not.toHaveBeenCalled();
+        expect(editor.listModels).toHaveBeenCalled();
         await act(async () => $workflowPickerComfyTarget.set({ ...target, query: "missing" }));
-        expect(catalog.querySelector('[role="status"]').textContent).toBe("No nodes match this search.");
+        expect(catalog.querySelector("[data-kronterm-picker-result]")).toBeNull();
 
         await act(async () => {
             $workflowPickerSource.set("comfy-models");
             $workflowPickerComfyTarget.set(target);
         });
-        expect(catalog.textContent).not.toContain("Save Image");
+        expect(catalog.textContent).toContain("Save Image");
         expect(catalog.textContent).toContain("Pixel XL");
-        await act(async () => catalog.querySelector("button").click());
+        await act(async () => catalog.querySelector<HTMLButtonElement>('[data-kronterm-picker-label="Pixel XL"]').click());
         expect(editor.placeModel).toHaveBeenCalledExactlyOnceWith("model");
         expect(editor.insertNode).not.toHaveBeenCalled();
         expect($workflowPickerSource.get()).toBeNull();
@@ -248,11 +357,16 @@ it("retargets the n8n panels without remounting the current workflow", async () 
     const first = world();
     const second = world();
     await act(async () => root.render(<OSOriginalWorkflow {...props} toolsTarget={first} />));
+    const slotStyle = first.shadowRoot.querySelector<HTMLStyleElement>("style[data-workflow-slot-style]");
+    const currentSlotStyle = slotStyle.textContent;
+    slotStyle.textContent = ":host { color: red; }";
     await act(async () => root.render(<OSOriginalWorkflow {...props} toolsTarget={second} />));
     expect(setPanelTargets).toHaveBeenLastCalledWith({
         tools: second.shadowRoot.querySelector("[data-workflow-slot-root]"),
         focus: null,
     });
+    await act(async () => root.render(<OSOriginalWorkflow {...props} toolsTarget={first} />));
+    expect(slotStyle.textContent).toBe(currentSlotStyle);
     expect(mountKronTermWorkflow).toHaveBeenCalledOnce();
     expect(dispose).not.toHaveBeenCalled();
 });
@@ -273,9 +387,10 @@ it("mounts a newly opened n8n editor immediately after an in-flight state reques
             : Promise.resolve(activeState)
     );
     mocks.hermesRequest.mockImplementationOnce(
-        () => new Promise((resolve) => {
-            resolveState = resolve;
-        })
+        () =>
+            new Promise((resolve) => {
+                resolveState = resolve;
+            })
     );
     mocks.loadEditor.mockResolvedValue({ mountKronTermWorkflow });
     await act(async () =>

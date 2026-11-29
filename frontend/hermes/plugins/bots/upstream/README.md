@@ -21,3 +21,18 @@ to use upstream `ui_meta` so existing groups and group chats stay compatible.
 Agents may write `<hermesHome>/bot-sections.json` with `sections` and `assign`
 fields. The roster polls that file while mounted; manual moves remain until its
 contents change. Section commands are registered while the roster is mounted.
+
+Full-chat Bot Mode also exposes independent named rooms through
+`botConversationRooms`, `createBotConversation`, and `stopBotConversation`.
+Room definitions and member sessions persist alongside the shared log. A side
+conversation is a separate one-member room with its own session and transcript;
+it never reuses the group member's session or canonical direct chat. The native
+full-chat adapter lives in `frontend/app/tab/os-pen-bot-conversations.tsx` and the
+conversation UI in `../conversations.tsx`. Existing roster groups remain compatible.
+
+Native full-chat conversations now use Pen's existing chat panel and rich
+composer through `integrations/pen/chat-surface-runtime.mjs`. The React
+Bot Mode component owns room creation and tabs only. Each native surface
+has a pinned snapshot and submit/stop callbacks; it does not change the
+main conversation. `os-pen-bot-runtime.ts` boots a managed gateway when
+full chat is running without the embedded Hermes widget.

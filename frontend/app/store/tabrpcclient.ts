@@ -1151,7 +1151,25 @@ export class TabClient extends WshClient {
     }
 
     async handle_workspacesurfacesnapshot(): Promise<string> {
-        return JSON.stringify(this.makeWorkspaceSurfaceSnapshot(), null, 2);
+        const snapshot = this.makeWorkspaceSurfaceSnapshot();
+        const provider = getWorkspaceSurfaceModeProvider(globalStore.get(atoms.staticTabId));
+        if (provider?.readObjects) {
+            try {
+                const inventory = await provider.readObjects();
+                const objects = new Map(
+                    ((snapshot.canvasobjects as { id: string }[]) ?? []).map((object) => [object.id, object])
+                );
+                for (const object of inventory.objects) objects.set(String(object.id), object as { id: string });
+                snapshot.canvasobjects = [...objects.values()];
+                snapshot.canvascoverage = inventory.coverage;
+            } catch (error) {
+                snapshot.canvascoverage = {
+                    penNotes: "unavailable",
+                    error: error instanceof Error ? error.message : String(error),
+                };
+            }
+        }
+        return JSON.stringify(snapshot, null, 2);
     }
 
     async handle_workspacesurfacescreenshot(): Promise<string> {
@@ -1208,6 +1226,15 @@ export class TabClient extends WshClient {
         _rh: RpcResponseHelper,
         data: CommandWorkspaceSurfaceControlData
     ): Promise<string> {
+        if (data.action === "workbench.command") {
+            const { commandWorkbench } = await import("@/app/view/workbench/workbench-agent");
+            const input = JSON.parse(data.text || "{}");
+            if (input.action === "service.read" || input.action === "service.write") {
+                const { commandWorkbenchService } = await import("@/app/view/workbench/workbench-agent-services");
+                return JSON.stringify(await commandWorkbenchService(input));
+            }
+            return JSON.stringify(commandWorkbench(input, globalStore.get(atoms.workspaceId)));
+        }
         const presentation = this.getWorkspacePresentation();
         const tabId = globalStore.get(atoms.staticTabId);
         if (data.action === "hud.mode" && data.presentation === "exclusive" &&
@@ -1314,7 +1341,7 @@ export class TabClient extends WshClient {
                 workspaceid: data.workspaceid,
                 presentation: data.presentation,
                 position: data.position,
-            });
+            }, false);
             return JSON.stringify({ ...result, snapshot: this.makeWorkspaceSurfaceSnapshot() }, null, 2);
         }
 

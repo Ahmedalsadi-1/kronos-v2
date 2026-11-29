@@ -1,0 +1,71 @@
+@font-face {
+    font-family: KronOSCursorInter;
+    src: url("../../../assets/agent-cursor-inter.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+.kronos-agent-text-selection {
+    background: rgba(228, 228, 231, 0.16);
+    outline: none;
+}
+.kronos-agent-text-caret {
+    border-left: 1.5px solid #e4e4e7;
+    margin-left: -0.75px;
+    border-radius: 1px;
+}
+.kronos-agent-text-label {
+    pointer-events: none;
+    max-width: 260px;
+    width: max-content;
+    padding: 5px 9px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 8px;
+    background:
+        linear-gradient(#f4f4f5, #f4f4f5) padding-box,
+        linear-gradient(90deg, #f06db5, #b98af0 55%, #4fb0fe) border-box;
+    color: #141416;
+    box-shadow:
+        0 8px 18px -8px rgba(238, 62, 158, 0.5),
+        6px 8px 18px -8px rgba(1, 144, 254, 0.5),
+        0 2px 6px -2px rgba(0, 0, 0, 0.3);
+    font:
+        500 12px/16px KronOSCursorInter,
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        sans-serif;
+    -webkit-font-smoothing: antialiased;
+    white-space: nowrap;
+    overflow: visible;
+    box-sizing: border-box;
+}
+.kronos-agent-text-label-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.kronos-agent-text-label-doing {
+    display: block;
+    margin-top: 1px;
+    font-size: 11.5px;
+    font-weight: 400;
+    opacity: 0.88;
+}
+
+.kronos-agent-text-label::before {
+    content: "";
+    position: absolute;
+    left: -15px;
+    top: -19px;
+    width: 17px;
+    height: 21px;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-2.186%20-0.256%2018.514%2022.277%22%3E%3Cpath%20transform%3D%22rotate%2821.37%29%22%20d%3D%22M13.92%204.07c1.69.66%203.03%201.18%203.94%201.68.46.25.87.53%201.16.86.31.35.51.79.48%201.29-.03.51-.27.92-.62%201.23-.33.3-.77.53-1.25.74-.96.4-2.36.78-4.12%201.26-.56.15-.98.27-1.26.37-.26.1-.38.18-.47.27-.09.09-.17.21-.27.47-.1.28-.22.7-.37%201.26-.48%201.76-.86%203.16-1.26%204.12-.2.49-.44.93-.74%201.25-.32.35-.72.6-1.23.62-.51.03-.94-.17-1.29-.48-.33-.29-.61-.7-.86-1.16-.5-.91-1.02-2.25-1.68-3.94L1.66%207.76C.96%205.99.41%204.59.16%203.51-.09%202.44-.12%201.39.63.63%201.39-.12%202.44-.09%203.51.16c1.08.25%202.48.8%204.25%201.5l6.16%202.41Z%22%20fill%3D%22%23e4e4e7%22%20stroke%3D%22%231c1c1f%22%20stroke-width%3D%221.4%22%20paint-order%3D%22stroke%22%2F%3E%3C%2Fsvg%3E")
+        center/contain no-repeat;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.2));
+}
+.kronos-agent-text-label-doing {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

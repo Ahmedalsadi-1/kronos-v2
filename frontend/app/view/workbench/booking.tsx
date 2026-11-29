@@ -13,7 +13,7 @@ import {
     type BookingRecord,
 } from "./booking-model";
 import styles from "./booking.css?inline";
-import { readGoogleCalendarEvents } from "./calendar-google";
+import { readPreferredGoogleEvents } from "./calendar-google";
 import {
     calendarDay,
     CalendarTimeZone,
@@ -21,6 +21,7 @@ import {
     shiftCalendarDay,
     type CalendarEntry,
 } from "./calendar-model";
+import { useCalendarPreferences } from "./calendar-preferences";
 import { GoogleConnection, googleWorkspace } from "./google-workspace";
 import { useWorkbenchRecordState } from "./workbench-record-state";
 import { getWorkCollectionStore, useWorkRecords } from "./workbench-store";
@@ -39,6 +40,8 @@ export function BookingSection({ scope, recordId, compact, onOpen }: WorkbenchSe
     const [slot, setSlot] = useState<string>();
     const [guest, setGuest] = useState({ name: "", email: "" });
     const [account, setAccount] = useState<GoogleWorkspaceStatus>({ configured: false, connected: false });
+    const calendarPreferences = useCalendarPreferences(account.email);
+    const localCalendarPreferences = useCalendarPreferences();
     const [target, setTarget] = useState<"local" | "google">("local");
     const [remote, setRemote] = useState<GoogleCalendarEvent[]>([]);
     const [loading, setLoading] = useState(false);
@@ -52,13 +55,17 @@ export function BookingSection({ scope, recordId, compact, onOpen }: WorkbenchSe
         page?.id,
         editing || busy || (mode === "guest" && !confirmed && Boolean(guest.name || guest.email || slot))
     );
-    const slots = page ? bookingSlots(page, day, [...local.records, ...remote], bookings.records) : [];
+    const localBusy = localCalendarPreferences.get("local").busy;
+    const slots = page
+        ? bookingSlots(page, day, [...(localBusy ? local.records : []), ...remote], bookings.records)
+        : [];
     const refreshBusy = async () =>
-        readGoogleCalendarEvents(
-            "primary",
+        readPreferredGoogleEvents(
+            account.email,
             new Date(`${day}T00:00:00`).toISOString(),
             new Date(`${shiftCalendarDay(day, 1)}T00:00:00`).toISOString(),
-            account.email
+            calendarPreferences.records,
+            "busy"
         );
     useEffect(() => {
         setSelected(recordId);
@@ -96,7 +103,15 @@ export function BookingSection({ scope, recordId, compact, onOpen }: WorkbenchSe
         return () => {
             generation.current++;
         };
-    }, [target, day, account.connected, account.email, scope]);
+    }, [
+        target,
+        day,
+        account.connected,
+        account.email,
+        scope,
+        calendarPreferences.records,
+        localCalendarPreferences.records,
+    ]);
     const create = () => {
         setSelected(undefined);
         setValues({ ...DefaultAvailability });
@@ -132,7 +147,7 @@ export function BookingSection({ scope, recordId, compact, onOpen }: WorkbenchSe
             const available = bookingSlots(
                 page,
                 day,
-                [...calendar.snapshot().records, ...latest],
+                [...(localBusy ? calendar.snapshot().records : []), ...latest],
                 existing.snapshot().records
             ).find((item) => item.start === slot);
             if (!available) throw new Error("That time is no longer available. Choose another time.");

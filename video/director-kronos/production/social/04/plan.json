@@ -1,0 +1,91 @@
+{
+    "title": "Explore a native scene",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "shots": [
+        {
+            "id": "G01",
+            "source": "/Users/albsheralsadi/kronterm/output/blend-verification/animation-native-track.png",
+            "duration": 5,
+            "title": "A scene in your workspace.",
+            "subtitle": "A real forest scene inside the Blend surface.",
+            "label": "BLEND / REQUIRES BLENDER",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.55,
+            "crop": {
+                "x": 500,
+                "y": 100,
+                "width": 900,
+                "height": 950
+            }
+        },
+        {
+            "id": "G02",
+            "source": "/Users/albsheralsadi/kronterm/output/blend-verification/canvas-moved-resized.png",
+            "duration": 5,
+            "title": "Keep objects in view.",
+            "subtitle": "Scene hierarchy and transform properties beside the canvas.",
+            "label": "BLEND / DEVELOPMENT INTEGRATION",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 15,
+                "y": 220,
+                "width": 390,
+                "height": 740
+            }
+        },
+        {
+            "id": "G03",
+            "source": "/Users/albsheralsadi/kronterm/output/blend-verification/animation-native-track.png",
+            "duration": 5,
+            "title": "Inspect the animation view.",
+            "subtitle": "Scene, controls and timeline in one native integration.",
+            "label": "BLEND / REQUIRES BLENDER",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.55,
+            "crop": {
+                "x": 510,
+                "y": 220,
+                "width": 900,
+                "height": 850
+            }
+        },
+        {
+            "id": "G04",
+            "source": "/Users/albsheralsadi/kronterm/output/blend-verification/canvas-moved-resized.png",
+            "duration": 3,
+            "title": "KronOS Blend",
+            "subtitle": "3D context stays close to the rest of your work.",
+            "label": "BLEND / DEVELOPMENT INTEGRATION",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 410,
+                "y": 390,
+                "width": 650,
+                "height": 650
+            }
+        }
+    ],
+    "music": "/Users/albsheralsadi/kronterm/video/public/launch-v2/score.wav",
+    "source_notes": "Real recorded product footage and actual interface screenshots. Editorial reframing only; no newly recorded Field Notes actions or fabricated results. Static scenes demonstrate interface state rather than live execution.",
+    "duration": 18
+}

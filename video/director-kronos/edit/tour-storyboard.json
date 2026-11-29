@@ -1,0 +1,1931 @@
+{
+    "schema": "director.tour-storyboard/1",
+    "title": "KronOS \u2014 Follow the project",
+    "direction": "A",
+    "direction_status": "User selected plan A; detailed storyboard and shot evidence remain reviewable drafts.",
+    "status": "draft-for-design-and-capture",
+    "language": "en",
+    "format": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration_s": 350,
+    "timing_basis": "All scene timings are estimates; no recorded voice timing or finished motion duration is claimed.",
+    "capture_status": "No new UI captures or actions performed by this author. Existing file candidates are not approved final assets.",
+    "project_continuity": "One neutral, disposable launch project. No fabricated project content, automatic cross-engine pipeline, or simulated successful tool action.",
+    "chapters": [
+        {
+            "title": "Start with the work",
+            "start": 0,
+            "end": 15
+        },
+        {
+            "title": "Arrange your workspace",
+            "start": 15,
+            "end": 45
+        },
+        {
+            "title": "Work with the agent",
+            "start": 45,
+            "end": 80
+        },
+        {
+            "title": "Build and inspect",
+            "start": 80,
+            "end": 115
+        },
+        {
+            "title": "Create in the workspace",
+            "start": 115,
+            "end": 160
+        },
+        {
+            "title": "Automate and control",
+            "start": 160,
+            "end": 195
+        },
+        {
+            "title": "Organize the work",
+            "start": 195,
+            "end": 300
+        },
+        {
+            "title": "Extend your environment",
+            "start": 300,
+            "end": 320
+        },
+        {
+            "title": "Labs appendix",
+            "start": 320,
+            "end": 340
+        },
+        {
+            "title": "Return to the project",
+            "start": 340,
+            "end": 350
+        }
+    ],
+    "coverage": {
+        "workbench_expected": [
+            "booking",
+            "calendar",
+            "calls",
+            "crm",
+            "databases",
+            "documents",
+            "files",
+            "forms",
+            "mail",
+            "mentions",
+            "projects",
+            "review",
+            "routines",
+            "sharing",
+            "spreadsheets",
+            "tasks",
+            "vault"
+        ],
+        "workbench_present": [
+            "booking",
+            "calendar",
+            "calls",
+            "crm",
+            "databases",
+            "documents",
+            "files",
+            "forms",
+            "mail",
+            "mentions",
+            "projects",
+            "review",
+            "routines",
+            "sharing",
+            "spreadsheets",
+            "tasks",
+            "vault"
+        ],
+        "workbench_count": 17,
+        "scene_count": 47,
+        "gapless": true,
+        "labs_separate": true
+    },
+    "excluded_candidates": [
+        {
+            "path": "/Users/albsheralsadi/kronterm/output/hermes-panels/06-file-diff.png",
+            "reason": "Inspected: empty black diff panel. Cannot establish working Review or diff."
+        },
+        {
+            "path": "/Users/albsheralsadi/kronterm/video/public/visual-stories",
+            "reason": "Illustrated Field Guide assets are not real UI/action evidence."
+        },
+        {
+            "path": "/Users/albsheralsadi/kronterm/output/iphone-concepts",
+            "reason": "Concept/fixture/reference imagery is not evidence of a connected Labs host."
+        }
+    ],
+    "scenes": [
+        {
+            "id": "T01",
+            "start": 0,
+            "end": 15,
+            "chapter": "Start with the work",
+            "title": "The whole project",
+            "picture": "Actual neutral launch project with brief, live local browser, terminal and editable design visible beside KronOS Agent.",
+            "onscreen_text": "Keep the work together.",
+            "label": "Private-beta development",
+            "features": [
+                "project-continuity",
+                "selection-context"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/README.md",
+                    "/Users/albsheralsadi/kronterm/frontend/app/tab/os-workspace.tsx"
+                ],
+                "limits": "A newly prepared demo is needed; no existing clip proves this proposed project exists."
+            },
+            "required_capture": {
+                "id": "CAP-T01",
+                "status": "needed",
+                "starting_state": "Actual neutral launch project with brief, live local browser, terminal and editable design visible beside KronOS Agent.",
+                "action": "Select the existing project brief and attach it to the owning conversation without submitting a task.",
+                "peak_still": "Workspace overview with project title, selected brief and context attachment all readable.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T02",
+            "start": 15,
+            "end": 22,
+            "chapter": "Arrange your workspace",
+            "title": "Tiled widgets",
+            "picture": "Same terminal/browser project in tiled resizable splits.",
+            "onscreen_text": "Tiled widgets",
+            "label": "Private-beta development",
+            "features": [
+                "widgets"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/video/public/promo/surfaces.mp4",
+                    "kind": "existing-video-unreviewed",
+                    "limit": "Older promo; inspect branding and content; does not prove current-mode continuity.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/tab/widget-tabs-layout.tsx"
+                ],
+                "limits": "Do not promise every creative surface supports every mode."
+            },
+            "required_capture": {
+                "id": "CAP-T02",
+                "status": "needed",
+                "starting_state": "Same terminal/browser project in tiled resizable splits.",
+                "action": "Resize one split, then refocus the same terminal.",
+                "peak_still": "Terminal and browser after split resize, both identifiable.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T03",
+            "start": 22,
+            "end": 29,
+            "chapter": "Arrange your workspace",
+            "title": "Tabs and splits",
+            "picture": "The same demo browser and file as tabs with one split pane.",
+            "onscreen_text": "Tabs and splits",
+            "label": "Private-beta development",
+            "features": [
+                "tabs",
+                "pane-splits"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/workspace-transformation/tabs-final-1920.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/tab/widget-tabs-layout.tsx"
+                ],
+                "limits": "Historical layout image needs current-build review and action recapture."
+            },
+            "required_capture": {
+                "id": "CAP-T03",
+                "status": "needed",
+                "starting_state": "The same demo browser and file as tabs with one split pane.",
+                "action": "Reorder one tab and open a split without replacing its session.",
+                "peak_still": "Two readable panes with the same project identifiers.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T04",
+            "start": 29,
+            "end": 37,
+            "chapter": "Arrange your workspace",
+            "title": "A spatial canvas",
+            "picture": "Same project blocks beside native editable note/shape/connector layers.",
+            "onscreen_text": "A spatial canvas",
+            "label": "Private-beta development",
+            "features": [
+                "canvas",
+                "notes",
+                "shapes",
+                "connectors",
+                "native-undo"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/designer-verification/actual-desktop-canvas-tools.png",
+                    "kind": "inspected-actual-desktop-image",
+                    "limit": "Actual selection toolbar and illustrative portrait reference; not the proposed launch project or proof of this action.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/integrations/pen/README.md",
+                    "/Users/albsheralsadi/kronterm/frontend/app/tab/os-workspace.tsx"
+                ],
+                "limits": "Preserve native Sidebar button, tool rail, movement and zoom/folder controls."
+            },
+            "required_capture": {
+                "id": "CAP-T04",
+                "status": "needed",
+                "starting_state": "Same project blocks beside native editable note/shape/connector layers.",
+                "action": "Select a prepared demo note, move only that disposable layer, then undo.",
+                "peak_still": "Live widgets and editable design layers visibly share the canvas.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T05",
+            "start": 37,
+            "end": 45,
+            "chapter": "Arrange your workspace",
+            "title": "Overview and Command Center",
+            "picture": "OS shell shows project windows, dock and switcher; Command Center opens an existing demo surface.",
+            "onscreen_text": "Find your next tool",
+            "label": "Private-beta development",
+            "features": [
+                "os",
+                "dock",
+                "overview",
+                "cover-flow",
+                "command-center"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/video/public/os-demo/os-overview.mov",
+                    "kind": "existing-video-unreviewed",
+                    "limit": "Historical OS overview; current dock and labels require recapture.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/workspace/kronarchy-shell.tsx"
+                ],
+                "limits": "Record actual shortcut hints; no frame/UI changes for filming."
+            },
+            "required_capture": {
+                "id": "CAP-T05",
+                "status": "needed",
+                "starting_state": "OS shell shows project windows, dock and switcher; Command Center opens an existing demo surface.",
+                "action": "Enter Overview, select the same demo browser, inspect Cover Flow and use Command Center to focus a known surface.",
+                "peak_still": "Overview or switcher with the demo browser recognized.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T06",
+            "start": 45,
+            "end": 54,
+            "chapter": "Work with the agent",
+            "title": "One bounded request",
+            "picture": "KronOS Agent composer contains the real brief as context.",
+            "onscreen_text": "Ask with context",
+            "label": "Private-beta development",
+            "features": [
+                "agent-chat",
+                "attachments",
+                "model-selection"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/video/public/launch-v2/chat.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/hermes",
+                    "/Users/albsheralsadi/kronterm/emain/hermes-runtime.ts"
+                ],
+                "limits": "Existing restaurant/chat material is unrelated reference only; do not fabricate typing or output."
+            },
+            "required_capture": {
+                "id": "CAP-T06",
+                "status": "needed",
+                "starting_state": "KronOS Agent composer contains the real brief as context.",
+                "action": "Submit a local-only request to summarize the selected demo brief into three concrete next steps.",
+                "peak_still": "Actual submitted request and its attachment/context label.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T07",
+            "start": 54,
+            "end": 63,
+            "chapter": "Work with the agent",
+            "title": "Follow the action",
+            "picture": "Real tool activity, working badge and corresponding workspace result.",
+            "onscreen_text": "See the work happen",
+            "label": "Private-beta development",
+            "features": [
+                "tool-activity",
+                "working-badges",
+                "evidence"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/video/public/promo/agent-chat.mp4",
+                    "kind": "existing-video-unreviewed",
+                    "limit": "Older clip may use retired KronosCode branding; cannot stand in for a new Hermes run.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/types/agent-activity.ts",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/use-agent-overlays.ts"
+                ],
+                "limits": "If request uses no tools, choose an explicitly tool-backed local task for this capture."
+            },
+            "required_capture": {
+                "id": "CAP-T07",
+                "status": "needed",
+                "starting_state": "Real tool activity, working badge and corresponding workspace result.",
+                "action": "Record the request from working state to actual completion without manufacturing progress.",
+                "peak_still": "Completed result next to its actual source and tool activity.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T08",
+            "start": 63,
+            "end": 72,
+            "chapter": "Work with the agent",
+            "title": "Use the visible project",
+            "picture": "Files/terminal/preview entry points and selection evidence relate to the same demo brief.",
+            "onscreen_text": "Files. Terminal. Preview.",
+            "label": "Private-beta development",
+            "features": [
+                "slash-files",
+                "slash-terminal",
+                "slash-preview",
+                "task-evidence-graph"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/workspace/workspace-hermes-panel.ts",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/use-agent-overlays.ts"
+                ],
+                "limits": "Check command support in current build; task/evidence graphs require real linked records."
+            },
+            "required_capture": {
+                "id": "CAP-T08",
+                "status": "needed",
+                "starting_state": "Files/terminal/preview entry points and selection evidence relate to the same demo brief.",
+                "action": "Inspect available slash commands; open a supported command; show its actual linked surface and evidence/task reference.",
+                "peak_still": "Supported slash entry and the surface it opened, with matching file/project name.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T09",
+            "start": 72,
+            "end": 80,
+            "chapter": "Work with the agent",
+            "title": "Keep the conversation nearby",
+            "picture": "Existing HUD/side chat or bot/subagent result stays next to work.",
+            "onscreen_text": "Keep context nearby",
+            "label": "Private-beta development",
+            "features": [
+                "hud",
+                "side-chat",
+                "bots",
+                "delegation",
+                "variations"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/hermes-inspector-tabs/side-chat.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/subagent-theater/terminal-context.jpg",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/hermes/app/hud",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/bots",
+                    "/Users/albsheralsadi/kronterm/agents/hermes/plugins/advanced-delegation"
+                ],
+                "limits": "Do not imply unlimited agents or human team messaging; do not expose historical private chats."
+            },
+            "required_capture": {
+                "id": "CAP-T09",
+                "status": "needed",
+                "starting_state": "Existing HUD/side chat or bot/subagent result stays next to work.",
+                "action": "Open the same conversation in its supported compact surface. Only if configured, show a real scoped worker result or bot thread.",
+                "peak_still": "Compact conversation beside unchanged demo surface.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T10",
+            "start": 80,
+            "end": 89,
+            "chapter": "Build and inspect",
+            "title": "Terminal to local server",
+            "picture": "Demo repository terminal and owned local page.",
+            "onscreen_text": "Run your project",
+            "label": "Private-beta development",
+            "features": [
+                "terminal",
+                "lifecycle-scripts"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/video/public/promo/terminal.mp4",
+                    "kind": "existing-video-unreviewed",
+                    "limit": "Historical terminal clip; recapture current branding and demo command.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/term"
+                ],
+                "limits": "No timing/performance claim inferred from edited duration."
+            },
+            "required_capture": {
+                "id": "CAP-T10",
+                "status": "needed",
+                "starting_state": "Demo repository terminal and owned local page.",
+                "action": "Run a known harmless project check or start command and wait for actual exit/listening output.",
+                "peak_still": "Readable command and real completion/local-server URL.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T11",
+            "start": 89,
+            "end": 98,
+            "chapter": "Build and inspect",
+            "title": "Browser beside files",
+            "picture": "Actual demo local page, file browser and selected source file.",
+            "onscreen_text": "Inspect the source",
+            "label": "Private-beta development",
+            "features": [
+                "browser",
+                "files",
+                "research-controls",
+                "browser-library",
+                "browser-markup"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/video/public/promo/browser-focus.mp4",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/hermes-file-editor/editor.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/webview",
+                    "/Users/albsheralsadi/kronterm/frontend/app/workspace/native-file-workbench.tsx"
+                ],
+                "limits": "Browser controls alone do not prove research or saved-page operations."
+            },
+            "required_capture": {
+                "id": "CAP-T11",
+                "status": "needed",
+                "starting_state": "Actual demo local page, file browser and selected source file.",
+                "action": "Open the page, use actual project file listing and open its source. Briefly inspect available research/library/markup controls without claiming a run.",
+                "peak_still": "Page and exact source path/title readable together.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T12",
+            "start": 98,
+            "end": 107,
+            "chapter": "Build and inspect",
+            "title": "Edit and preview",
+            "picture": "Source headline edited in the real editor beside live preview.",
+            "onscreen_text": "Edit. Save. See it.",
+            "label": "Private-beta development",
+            "features": [
+                "editor",
+                "lsp",
+                "preview"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/hermes-file-editor/autocomplete.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/workspace/native-file-workbench.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/lsp"
+                ],
+                "limits": "Do not claim LSP when only ordinary editor suggestions are available."
+            },
+            "required_capture": {
+                "id": "CAP-T12",
+                "status": "needed",
+                "starting_state": "Source headline edited in the real editor beside live preview.",
+                "action": "Edit one disposable headline, save, and observe the actual local preview update. If a language server is active, show its real completion.",
+                "peak_still": "New headline in both source and running page.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T13",
+            "start": 107,
+            "end": 115,
+            "chapter": "Build and inspect",
+            "title": "Review the exact change",
+            "picture": "The earlier headline change in current Review, with repo and branch identity.",
+            "onscreen_text": "Review the change",
+            "label": "Private-beta development",
+            "features": [
+                "diff",
+                "review",
+                "worktrees",
+                "ssh"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/review.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/review-provenance.md",
+                    "/Users/albsheralsadi/kronterm/pkg/remote"
+                ],
+                "limits": "Known old diff candidate was inspected and blank; excluded. Remote/worktree insert requires configured target; no PR publish claim."
+            },
+            "required_capture": {
+                "id": "CAP-T13",
+                "status": "needed",
+                "starting_state": "The earlier headline change in current Review, with repo and branch identity.",
+                "action": "Open the actual diff; briefly identify a separate configured worktree or remote target only if verified.",
+                "peak_still": "Readable before/after diff for the exact edited headline.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T14",
+            "start": 115,
+            "end": 125,
+            "chapter": "Create in the workspace",
+            "title": "Editable design",
+            "picture": "Native Designer text/vector layer and its properties.",
+            "onscreen_text": "An editable result",
+            "label": "Private-beta development",
+            "features": [
+                "designer",
+                "vector",
+                "editable-text",
+                "document-persistence"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/designer-verification/actual-desktop-canvas-tools.png",
+                    "kind": "inspected-actual-desktop-image",
+                    "limit": "Actual native selection on an illustrative portrait comparison; not proof of text editing.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/designer-verification/actual-light-1440.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/integrations/pen/README.md"
+                ],
+                "limits": "Prepared runtime needed; .pen export keeps live-widget references, not running sessions."
+            },
+            "required_capture": {
+                "id": "CAP-T14",
+                "status": "needed",
+                "starting_state": "Native Designer text/vector layer and its properties.",
+                "action": "Edit a demo layer\u2019s text, undo, redo, save and reopen the document; record the peak and full evidence take.",
+                "peak_still": "Changed text with native layer and property controls visible.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T15",
+            "start": 125,
+            "end": 135,
+            "chapter": "Create in the workspace",
+            "title": "Native Blend and procedural scene",
+            "picture": "Actual Blender cube transform; brief separate procedural lamp insert.",
+            "onscreen_text": "Work in 3D",
+            "label": "Private-beta development",
+            "features": [
+                "blend-native",
+                "native-transform",
+                "native-sections",
+                "procedural-3d"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/blender-sections/canvas-controls-final.jpg",
+                    "kind": "inspected-actual-desktop-image",
+                    "limit": "Native Blend cube with transform gizmo and Layers controls; no transform sequence.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/scene3d-preview/kronos-canvas-actual.jpg",
+                    "kind": "inspected-actual-desktop-image",
+                    "limit": "Separate Three.js lamp scene with properties; do not label it native Blender.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/integrations/blender/README.md",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/launcher/launcher.tsx"
+                ],
+                "limits": "Native canvas material fidelity is bounded; no full-shader or automatic cross-engine exchange claim."
+            },
+            "required_capture": {
+                "id": "CAP-T15",
+                "status": "needed",
+                "starting_state": "Actual Blender cube transform; brief separate procedural lamp insert.",
+                "action": "Transform one demo native Blender object then undo; identify procedural 3D as a separate engine/route.",
+                "peak_still": "Selected native object and numeric transform before/after with undo evidence.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T16",
+            "start": 135,
+            "end": 145,
+            "chapter": "Create in the workspace",
+            "title": "Image result back on canvas",
+            "picture": "Selected canvas composition, real owned image output and native placed frame.",
+            "onscreen_text": "From selection to image",
+            "label": "Private-beta development",
+            "features": [
+                "kronrender",
+                "comfyui",
+                "image-studio",
+                "render-comparison",
+                "canvas-placement"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/designer-verification/actual-kronrender-roundtrip.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/playwright/comfyui-sections/01-graph-canvas.png",
+                    "kind": "inspected-actual-editor-image",
+                    "limit": "Actual KronosSmokeColor\u2192Save Image model-free smoke graph; no creative generation-model proof.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/integrations/pen/README.md",
+                    "/Users/albsheralsadi/kronterm/integrations/comfyui/README.md",
+                    "/Users/albsheralsadi/kronterm/output/designer-verification/agent-account-edit/README.md"
+                ],
+                "limits": "Model-free Comfy transport is not creative generation. Account-backed image editing is a distinct paid/upload route needing specific authorization for new calls."
+            },
+            "required_capture": {
+                "id": "CAP-T16",
+                "status": "needed",
+                "starting_state": "Selected canvas composition, real owned image output and native placed frame.",
+                "action": "Use existing verified owned output or an explicitly approved generation run; inspect completed output, place and reopen it. Inspect comparison only if actual source/variants exist.",
+                "peak_still": "Source and actual output frame with persistent native layer name.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T17",
+            "start": 145,
+            "end": 148,
+            "chapter": "Create in the workspace",
+            "title": "Video captions",
+            "picture": "Owned clip with an active edited caption.",
+            "onscreen_text": "Video Studio",
+            "label": "Private-beta development",
+            "features": [
+                "video-studio",
+                "captions"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/videostudio/video-studio.tsx"
+                ],
+                "limits": "Three-second overview insert; full task captured uncut. No finished-movie render/export claim."
+            },
+            "required_capture": {
+                "id": "CAP-T17",
+                "status": "needed",
+                "starting_state": "Owned clip with an active edited caption.",
+                "action": "Import owned short clip, edit caption timing, export project JSON or SRT.",
+                "peak_still": "Caption visible on owned clip at its actual timestamp.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T18",
+            "start": 148,
+            "end": 151,
+            "chapter": "Create in the workspace",
+            "title": "Audio captions",
+            "picture": "Owned audio and imported SRT caption rows.",
+            "onscreen_text": "Audio Studio",
+            "label": "Private-beta development",
+            "features": [
+                "audio-studio",
+                "srt"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/audiostudio/audiostudio.tsx"
+                ],
+                "limits": "Do not claim transcription without configured cached speech model."
+            },
+            "required_capture": {
+                "id": "CAP-T18",
+                "status": "needed",
+                "starting_state": "Owned audio and imported SRT caption rows.",
+                "action": "Import and edit an SRT row, save/export it.",
+                "peak_still": "Edited caption row with real start/end values.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T19",
+            "start": 151,
+            "end": 154,
+            "chapter": "Create in the workspace",
+            "title": "Report source",
+            "picture": "Document Studio report with real source/reference.",
+            "onscreen_text": "Document Studio",
+            "label": "Private-beta development",
+            "features": [
+                "document-studio"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/documentstudio"
+                ],
+                "limits": "Current source-confirmed surface; fresh desktop operation required."
+            },
+            "required_capture": {
+                "id": "CAP-T19",
+                "status": "needed",
+                "starting_state": "Document Studio report with real source/reference.",
+                "action": "Edit an owned report and show its real source/reference relation.",
+                "peak_still": "Readable changed report heading beside source label.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T20",
+            "start": 154,
+            "end": 157,
+            "chapter": "Create in the workspace",
+            "title": "A small dataset",
+            "picture": "Owned CSV in Data Studio with a visible filter/edit.",
+            "onscreen_text": "Data Studio",
+            "label": "Private-beta development",
+            "features": [
+                "data-studio"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/datastudio"
+                ],
+                "limits": "Local dataset tool; no remote database sync implied."
+            },
+            "required_capture": {
+                "id": "CAP-T20",
+                "status": "needed",
+                "starting_state": "Owned CSV in Data Studio with a visible filter/edit.",
+                "action": "Import a tiny owned CSV, filter rows and edit one demo cell.",
+                "peak_still": "Filtered row count and changed cell visible.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T21",
+            "start": 157,
+            "end": 160,
+            "chapter": "Create in the workspace",
+            "title": "A playable experiment",
+            "picture": "Game Studio preview with a real input/result.",
+            "onscreen_text": "Game Studio",
+            "label": "Private-beta development",
+            "features": [
+                "game-studio"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/games/studio-dark.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/gamestudio"
+                ],
+                "limits": "Existing screenshot unreviewed; not proof of new action or a complete game engine."
+            },
+            "required_capture": {
+                "id": "CAP-T21",
+                "status": "needed",
+                "starting_state": "Game Studio preview with a real input/result.",
+                "action": "Preview the demo game and trigger one actual control; save or export HTML.",
+                "peak_still": "Playable preview responding to input.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T22",
+            "start": 160,
+            "end": 172,
+            "chapter": "Automate and control",
+            "title": "A workflow that runs",
+            "picture": "Small KronFlow workflow and actual successful local execution.",
+            "onscreen_text": "Connect actions",
+            "label": "Private-beta development",
+            "features": [
+                "kronflow",
+                "n8n",
+                "workflow-nodes",
+                "execution-history"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/kronflow-popup-review/node-picker-final.jpg",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/playwright/unified-workflow-picker-n8n.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/integrations/n8n/README.md",
+                    "/Users/albsheralsadi/kronterm/frontend/app/tab/os-original-workflow.tsx"
+                ],
+                "limits": "Node picker screenshot does not prove execution; prepared n8n runtime/editor required."
+            },
+            "required_capture": {
+                "id": "CAP-T22",
+                "status": "needed",
+                "starting_state": "Small KronFlow workflow and actual successful local execution.",
+                "action": "Execute a prepared bounded local workflow, inspect its output and real run history.",
+                "peak_still": "Node execution and expected local result associated with the same run.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T23",
+            "start": 172,
+            "end": 183,
+            "chapter": "Automate and control",
+            "title": "A visible computer session",
+            "picture": "Configured native/computer/Linux sandbox target with existing takeover control.",
+            "onscreen_text": "Act, then inspect",
+            "label": "Private-beta development",
+            "features": [
+                "computer",
+                "native-app-stream",
+                "linux",
+                "sandbox",
+                "takeover"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/hermes-computer/computer-live.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/computer-desktop/human-control.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/computers",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/appstream",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/linux-vms",
+                    "/Users/albsheralsadi/kronterm/pkg/sandbox"
+                ],
+                "limits": "Host/native/browser/sandbox routes differ; no provider or permission grants for a shot."
+            },
+            "required_capture": {
+                "id": "CAP-T23",
+                "status": "needed",
+                "starting_state": "Configured native/computer/Linux sandbox target with existing takeover control.",
+                "action": "Choose existing configured demo target, perform one harmless action and observe it; show takeover state without adding grants.",
+                "peak_still": "Real target result and its current control/handoff indicator.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T24",
+            "start": 183,
+            "end": 195,
+            "chapter": "Automate and control",
+            "title": "Schedules and activity",
+            "picture": "Existing schedule and genuine job/approval/recovery state.",
+            "onscreen_text": "Keep track of work",
+            "label": "Private-beta development",
+            "features": [
+                "scheduled-jobs",
+                "activity-center",
+                "approvals",
+                "runtime-recovery"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/video/public/promo/hermes-cron.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/computer-desktop/activity-review.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/hermes/app/cron",
+                    "/Users/albsheralsadi/kronterm/frontend/types/agent-activity.ts",
+                    "/Users/albsheralsadi/kronterm/frontend/app/components/system-ui"
+                ],
+                "limits": "Do not start durable jobs or change permissions just for filming."
+            },
+            "required_capture": {
+                "id": "CAP-T24",
+                "status": "needed",
+                "starting_state": "Existing schedule and genuine job/approval/recovery state.",
+                "action": "Read a prepared routine\u2019s status/history and inspect actual available activity states; no fake history or synthetic recovery.",
+                "peak_still": "Schedule and real returned run record or honest empty state.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T25",
+            "start": 195,
+            "end": 202,
+            "chapter": "Organize the work",
+            "title": "Tasks",
+            "picture": "Current Tasks surface for the same neutral demo project.",
+            "onscreen_text": "Tasks",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-tasks"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/playwright/kronos-workbench/task-saved.png",
+                    "kind": "inspected-actual-ui-image",
+                    "limit": "Tasks UI with saved test task; historical sidebar still includes removed Skills destination. Recapture current navigation.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/tasks.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Local workspace records; no human notification claim."
+            },
+            "required_capture": {
+                "id": "CAP-T25",
+                "status": "needed",
+                "starting_state": "Current Tasks surface for the same neutral demo project.",
+                "action": "Change one neutral task status; reopen its detail.",
+                "peak_still": "Saved status agrees in list and detail.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "tasks"
+        },
+        {
+            "id": "T26",
+            "start": 202,
+            "end": 208,
+            "chapter": "Organize the work",
+            "title": "Projects",
+            "picture": "Current Projects surface for the same neutral demo project.",
+            "onscreen_text": "Projects",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-projects"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/tasks.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Uses shared task/project implementation; no external project-sync claim."
+            },
+            "required_capture": {
+                "id": "CAP-T26",
+                "status": "needed",
+                "starting_state": "Current Projects surface for the same neutral demo project.",
+                "action": "Open the carrying demo project and inspect its associated tasks.",
+                "peak_still": "Project identity and related tasks readable.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "projects"
+        },
+        {
+            "id": "T27",
+            "start": 208,
+            "end": 215,
+            "chapter": "Organize the work",
+            "title": "Documents",
+            "picture": "Current Documents surface for the same neutral demo project.",
+            "onscreen_text": "Documents",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-documents"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/documents.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Local records, Markdown/plain text; no live collaborative editing."
+            },
+            "required_capture": {
+                "id": "CAP-T27",
+                "status": "needed",
+                "starting_state": "Current Documents surface for the same neutral demo project.",
+                "action": "Save a sentence and inspect a prior snapshot; reopen saved version.",
+                "peak_still": "Current document text and named snapshot/version panel.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "documents"
+        },
+        {
+            "id": "T28",
+            "start": 215,
+            "end": 221,
+            "chapter": "Organize the work",
+            "title": "Library",
+            "picture": "Current Library surface for the same neutral demo project.",
+            "onscreen_text": "Library",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-files"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/documents.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "RPC required for device files; library screenshot alone does not prove a real filesystem."
+            },
+            "required_capture": {
+                "id": "CAP-T28",
+                "status": "needed",
+                "starting_state": "Current Library surface for the same neutral demo project.",
+                "action": "Switch from local document library to actual device files; open the demo file.",
+                "peak_still": "Real device filename and corresponding native preview.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "files"
+        },
+        {
+            "id": "T29",
+            "start": 221,
+            "end": 228,
+            "chapter": "Organize the work",
+            "title": "Review",
+            "picture": "Current Review surface for the same neutral demo project.",
+            "onscreen_text": "Review",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-review"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/review.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Local PR draft fields are not a published PR. Known historical blank diff screenshot excluded."
+            },
+            "required_capture": {
+                "id": "CAP-T29",
+                "status": "needed",
+                "starting_state": "Current Review surface for the same neutral demo project.",
+                "action": "Open the exact earlier headline diff; inspect without staging or publishing.",
+                "peak_still": "Readable file-specific before/after change.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "review"
+        },
+        {
+            "id": "T30",
+            "start": 228,
+            "end": 234,
+            "chapter": "Organize the work",
+            "title": "Mail",
+            "picture": "Current Mail surface for the same neutral demo project.",
+            "onscreen_text": "Mail",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-mail"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/mail.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Local default. Connected Gmail is a separate configured account and must be verified before remote claims."
+            },
+            "required_capture": {
+                "id": "CAP-T30",
+                "status": "needed",
+                "starting_state": "Current Mail surface for the same neutral demo project.",
+                "action": "Open an owned imported neutral .eml message and save a local reply draft without sending.",
+                "peak_still": "Imported message and reopened saved draft.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "mail"
+        },
+        {
+            "id": "T31",
+            "start": 234,
+            "end": 240,
+            "chapter": "Organize the work",
+            "title": "Mentions",
+            "picture": "Current Mentions surface for the same neutral demo project.",
+            "onscreen_text": "Mentions",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-mentions"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/channels.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Saved local reference browser; no remote mention-notification delivery."
+            },
+            "required_capture": {
+                "id": "CAP-T31",
+                "status": "needed",
+                "starting_state": "Current Mentions surface for the same neutral demo project.",
+                "action": "Save a reference to demo task/document, then open the resolved record.",
+                "peak_still": "Reference pin and matching source record.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "mentions"
+        },
+        {
+            "id": "T32",
+            "start": 240,
+            "end": 246,
+            "chapter": "Organize the work",
+            "title": "Calendar",
+            "picture": "Current Calendar surface for the same neutral demo project.",
+            "onscreen_text": "Calendar",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-calendar"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/calendar.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Google is distinct configured source; no attendee invitation claim."
+            },
+            "required_capture": {
+                "id": "CAP-T32",
+                "status": "needed",
+                "starting_state": "Current Calendar surface for the same neutral demo project.",
+                "action": "Edit a disposable local event time; reopen its detail and grid.",
+                "peak_still": "New local event time in detail and grid.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "calendar"
+        },
+        {
+            "id": "T33",
+            "start": 246,
+            "end": 252,
+            "chapter": "Organize the work",
+            "title": "Calls & recordings",
+            "picture": "Current Calls & recordings surface for the same neutral demo project.",
+            "onscreen_text": "Calls & recordings",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-calls"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/calls.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "No telephony or connected meeting provider; optional transcription runtime separate."
+            },
+            "required_capture": {
+                "id": "CAP-T33",
+                "status": "needed",
+                "starting_state": "Current Calls & recordings surface for the same neutral demo project.",
+                "action": "Play owned clip and select imported transcript timestamp.",
+                "peak_still": "Real player seeks to the selected transcript position.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "calls"
+        },
+        {
+            "id": "T34",
+            "start": 252,
+            "end": 258,
+            "chapter": "Organize the work",
+            "title": "Booking",
+            "picture": "Current Booking surface for the same neutral demo project.",
+            "onscreen_text": "Booking",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-booking"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/booking.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "No public hosted booking URL or external notification claim."
+            },
+            "required_capture": {
+                "id": "CAP-T34",
+                "status": "needed",
+                "starting_state": "Current Booking surface for the same neutral demo project.",
+                "action": "Select local demo availability slot and save a dummy reservation.",
+                "peak_still": "Persisted local reservation with explicit local target.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "booking"
+        },
+        {
+            "id": "T35",
+            "start": 258,
+            "end": 264,
+            "chapter": "Organize the work",
+            "title": "Routines",
+            "picture": "Current Routines surface for the same neutral demo project.",
+            "onscreen_text": "Routines",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-routines"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/routines.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Existing Hermes scheduler, selected profile; not a separate local schedule simulator."
+            },
+            "required_capture": {
+                "id": "CAP-T35",
+                "status": "needed",
+                "starting_state": "Current Routines surface for the same neutral demo project.",
+                "action": "Inspect existing routine schedule and its real returned history without triggering it.",
+                "peak_still": "Schedule state and actual history or honest empty-state.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "routines"
+        },
+        {
+            "id": "T36",
+            "start": 264,
+            "end": 270,
+            "chapter": "Organize the work",
+            "title": "CRM & pipelines",
+            "picture": "Current CRM & pipelines surface for the same neutral demo project.",
+            "onscreen_text": "CRM & pipelines",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-crm"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/crm.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Local CRM store; no external CRM synchronization."
+            },
+            "required_capture": {
+                "id": "CAP-T36",
+                "status": "needed",
+                "starting_state": "Current CRM & pipelines surface for the same neutral demo project.",
+                "action": "Move a disposable local demo deal to a new stage; reopen it.",
+                "peak_still": "Saved stage change in pipeline and record.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "crm"
+        },
+        {
+            "id": "T37",
+            "start": 270,
+            "end": 276,
+            "chapter": "Organize the work",
+            "title": "Databases",
+            "picture": "Current Databases surface for the same neutral demo project.",
+            "onscreen_text": "Databases",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-databases"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/crm.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Requires prepared KronFlow runtime/account; distinct from local CRM and spreadsheets."
+            },
+            "required_capture": {
+                "id": "CAP-T37",
+                "status": "needed",
+                "starting_state": "Current Databases surface for the same neutral demo project.",
+                "action": "Read/filter a preconfigured KronFlow table and inspect one actual row.",
+                "peak_still": "Runtime table/project identity and filtered real row.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "databases"
+        },
+        {
+            "id": "T38",
+            "start": 276,
+            "end": 282,
+            "chapter": "Organize the work",
+            "title": "Spreadsheets",
+            "picture": "Current Spreadsheets surface for the same neutral demo project.",
+            "onscreen_text": "Spreadsheets",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-spreadsheets"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/spreadsheets.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Supported local formula subset; not Excel or cloud-spreadsheet parity."
+            },
+            "required_capture": {
+                "id": "CAP-T38",
+                "status": "needed",
+                "starting_state": "Current Spreadsheets surface for the same neutral demo project.",
+                "action": "Change one local workbook source cell and observe a supported SUM formula.",
+                "peak_still": "Source cell and recalculated formula value.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "spreadsheets"
+        },
+        {
+            "id": "T39",
+            "start": 282,
+            "end": 288,
+            "chapter": "Organize the work",
+            "title": "Forms",
+            "picture": "Current Forms surface for the same neutral demo project.",
+            "onscreen_text": "Forms",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-forms"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/forms.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Local publication; no public hosting URL or external response delivery."
+            },
+            "required_capture": {
+                "id": "CAP-T39",
+                "status": "needed",
+                "starting_state": "Current Forms surface for the same neutral demo project.",
+                "action": "Submit dummy answers to a locally published demo schema and inspect persisted response.",
+                "peak_still": "Actual local response row and schema version.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "forms"
+        },
+        {
+            "id": "T40",
+            "start": 288,
+            "end": 294,
+            "chapter": "Organize the work",
+            "title": "Sharing & team access",
+            "picture": "Current Sharing & team access surface for the same neutral demo project.",
+            "onscreen_text": "Sharing & team access",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-sharing"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/sharing.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "KronFlow users/roles; no app-wide sharing of local documents/tasks/forms."
+            },
+            "required_capture": {
+                "id": "CAP-T40",
+                "status": "needed",
+                "starting_state": "Current Sharing & team access surface for the same neutral demo project.",
+                "action": "Read configured runtime user/role scope; close without mutations.",
+                "peak_still": "Scope and role labels without private user data.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "sharing"
+        },
+        {
+            "id": "T41",
+            "start": 294,
+            "end": 300,
+            "chapter": "Organize the work",
+            "title": "Logins & passwords",
+            "picture": "Current Logins & passwords surface for the same neutral demo project.",
+            "onscreen_text": "Logins & passwords",
+            "label": "Private-beta development",
+            "features": [
+                "workbench-vault"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/sharing.tsx",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/workbench-sections.ts"
+                ],
+                "limits": "Encrypted KronFlow backend; no exposed secrets, provider-authentication or universal OAuth-editor claim."
+            },
+            "required_capture": {
+                "id": "CAP-T41",
+                "status": "needed",
+                "starting_state": "Current Logins & passwords surface for the same neutral demo project.",
+                "action": "Inspect neutral credential metadata and supported blank edit fields; close without saving.",
+                "peak_still": "Credential type/name only; all values hidden.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            },
+            "workbench_section": "vault"
+        },
+        {
+            "id": "T42",
+            "start": 300,
+            "end": 310,
+            "chapter": "Extend your environment",
+            "title": "Existing capabilities",
+            "picture": "Existing Settings skills/MCP/toolset manager.",
+            "onscreen_text": "Extend the same workspace",
+            "label": "Private-beta development",
+            "features": [
+                "settings",
+                "skills",
+                "mcp",
+                "toolsets",
+                "plugins"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/hermes-panels/10-capabilities.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/hermes/app/settings",
+                    "/Users/albsheralsadi/kronterm/frontend/hermes/app/skills",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/workbench/skills-provenance.md"
+                ],
+                "limits": "No second Skills workbench destination; no installs, consent flows or settings redesign."
+            },
+            "required_capture": {
+                "id": "CAP-T42",
+                "status": "needed",
+                "starting_state": "Existing Settings skills/MCP/toolset manager.",
+                "action": "Inspect installed capability state and one already configured tool; show the tool\u2019s actual local visible result if a prepared run exists.",
+                "peak_still": "Actual existing Settings capability list with secret values hidden.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T43",
+            "start": 310,
+            "end": 320,
+            "chapter": "Extend your environment",
+            "title": "Personal touches and visibility",
+            "picture": "Actual system info, installed-app launcher and existing personal/companion surface.",
+            "onscreen_text": "Your working environment",
+            "label": "Private-beta development",
+            "features": [
+                "system-info",
+                "installed-apps",
+                "personal-productivity",
+                "desktop-pet",
+                "floating-island"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/upgrades/personal.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/sysinfo",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/installedapps",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/personal",
+                    "/Users/albsheralsadi/kronterm/frontend/pet",
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/floatingisland"
+                ],
+                "limits": "Prior personal image unreviewed; do not substitute older pet artwork or imply metrics are benchmarks."
+            },
+            "required_capture": {
+                "id": "CAP-T43",
+                "status": "needed",
+                "starting_state": "Actual system info, installed-app launcher and existing personal/companion surface.",
+                "action": "Inspect real system metrics, focus an existing app, and show current companion/personal surface. Floating Island may be a short optional playful insert.",
+                "peak_still": "Actual metrics and current companion identity, without benchmark claims.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T44",
+            "start": 320,
+            "end": 328,
+            "chapter": "Labs appendix",
+            "title": "Paired mobile work",
+            "picture": "Clearly labeled Labs mobile client and host connection status.",
+            "onscreen_text": "Labs \u00b7 Mobile",
+            "label": "Labs",
+            "features": [
+                "mobile",
+                "iphone-client",
+                "paired-host"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/kronos-mobile-home-implemented.png",
+                    "kind": "inspected-mobile-ui-image",
+                    "limit": "Screenshot explicitly says Mac not connected. Usable only for unconnected UI illustration; not pairing or remote-control proof.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/kronos-mobile-qr-onboarding.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/mobile/README.md",
+                    "/Users/albsheralsadi/kronterm/mobile/src/lib/desktop-workspace.ts"
+                ],
+                "limits": "If unpaired, use honest pending status card; never fake successful pairing."
+            },
+            "required_capture": {
+                "id": "CAP-T44",
+                "status": "needed",
+                "starting_state": "Clearly labeled Labs mobile client and host connection status.",
+                "action": "In an already paired demo environment, inspect connected host identity and perform one harmless read-only workspace navigation.",
+                "peak_still": "Actual connected host indicator plus matching desktop view.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T45",
+            "start": 328,
+            "end": 336,
+            "chapter": "Labs appendix",
+            "title": "Device surfaces",
+            "picture": "Android emulator/iPhone Simulator and optional Tapflow device session.",
+            "onscreen_text": "Labs \u00b7 Device sessions",
+            "label": "Labs",
+            "features": [
+                "android-emulator",
+                "iphone-simulator",
+                "tapflow",
+                "device-farms"
+            ],
+            "source_candidates": [
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/device-workspace/single.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                },
+                {
+                    "path": "/Users/albsheralsadi/kronterm/output/kronos-mobile-simulator.png",
+                    "kind": "existing-image-unreviewed",
+                    "limit": "Existing capture candidate only; inspect original and current build before use.",
+                    "approved_for_final": false
+                }
+            ],
+            "verification": {
+                "level": "source-confirmed; existing media candidate only",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/frontend/app/view/tapflow",
+                    "/Users/albsheralsadi/kronterm/emain/device-farm-runtime.ts"
+                ],
+                "limits": "Developer device-control surfaces do not establish a generally available mobile product."
+            },
+            "required_capture": {
+                "id": "CAP-T45",
+                "status": "needed",
+                "starting_state": "Android emulator/iPhone Simulator and optional Tapflow device session.",
+                "action": "Inspect an already connected simulator/emulator; perform one safe navigation and show target identity. Only show real batch status if present.",
+                "peak_still": "Device target title and actual screen response.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T46",
+            "start": 336,
+            "end": 340,
+            "chapter": "Labs appendix",
+            "title": "Optional voice",
+            "picture": "Actual dictation state or explicit unavailable status.",
+            "onscreen_text": "Experimental \u00b7 Voice",
+            "label": "Experimental",
+            "features": [
+                "voice",
+                "dictation"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/audio-engine",
+                    "/Users/albsheralsadi/kronterm/frontend/app/aipanel/voice-model.ts"
+                ],
+                "limits": "No model download or provider setup authorized by this storyboard; runtime currently unverified."
+            },
+            "required_capture": {
+                "id": "CAP-T46",
+                "status": "needed",
+                "starting_state": "Actual dictation state or explicit unavailable status.",
+                "action": "If already configured, dictate one harmless phrase and show the actual transcript; otherwise show an honest Experimental/setup-required status.",
+                "peak_still": "Real transcript or explicit setup-required state, never simulated text.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        },
+        {
+            "id": "T47",
+            "start": 340,
+            "end": 350,
+            "chapter": "Return to the project",
+            "title": "The work stays together",
+            "picture": "The exact opening project with actual verified outputs and next task.",
+            "onscreen_text": "KronOS \u00b7 One persistent workspace",
+            "label": "Private-beta development",
+            "features": [
+                "project-continuity",
+                "brand"
+            ],
+            "source_candidates": [],
+            "verification": {
+                "level": "source-confirmed; fresh capture missing",
+                "action_observed_this_session": false,
+                "source_paths": [
+                    "/Users/albsheralsadi/kronterm/README.md",
+                    "/Users/albsheralsadi/kronterm/assets/brand"
+                ],
+                "limits": "No CTA URL, availability or release claim until verified/approved; no invented automatic chain between separate integrations."
+            },
+            "required_capture": {
+                "id": "CAP-T47",
+                "status": "needed",
+                "starting_state": "The exact opening project with actual verified outputs and next task.",
+                "action": "Return to original workspace; focus the real brief, verified artifact and next saved task; end on current KronOS mark.",
+                "peak_still": "Same project identity as opening with completed evidence and next task.",
+                "take_requirements": "Uncut current-build start/action/result with readable pointer and controls; neutral demo project; save one native-resolution peak still.",
+                "result_check": "Independently read or reopen the result. A candidate still is not evidence that this planned action succeeded."
+            }
+        }
+    ]
+}

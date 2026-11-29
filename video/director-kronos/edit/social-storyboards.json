@@ -1,0 +1,1447 @@
+{
+    "schema": "kronos.social-storyboards/1",
+    "title": "KronOS — Follow the project — six social storyboards",
+    "status": "Concept A approval reported by parent; detailed scripts, design, storyboard, animatic and footage remain pending their gates.",
+    "fps": 30,
+    "format": {
+        "width": 1080,
+        "height": 1920,
+        "aspect": "9:16"
+    },
+    "timing_convention": "Integer frames, inclusive start, exclusive end. Each scene owns all frames in its range; transition effects are composited within these ranges and do not add time.",
+    "production_identity": {
+        "name": "Field Notes",
+        "state": "planned_demo_content_not_recorded",
+        "warning": "No Field Notes screenshot, tool success, saved record, routine output or other result may be fabricated from this plan."
+    },
+    "safe_zones": {
+        "key_content_bounds_px": {
+            "left": 90,
+            "top": 270,
+            "right": 930,
+            "bottom": 1530
+        },
+        "lead_text_bounds_px": {
+            "left": 96,
+            "top": 300,
+            "right": 920,
+            "bottom": 500
+        },
+        "availability_label_bounds_px": {
+            "left": 96,
+            "top": 1390,
+            "right": 920,
+            "bottom": 1450
+        },
+        "cta_bounds_px": {
+            "left": 96,
+            "top": 1460,
+            "right": 920,
+            "bottom": 1520
+        },
+        "note": "Parent must measure actual text and UI crops at final output size. These bounds are layout instructions, not a rendered-compliance claim."
+    },
+    "global_copy": {
+        "brand": "KronOS",
+        "agent": "KronOS Agent",
+        "forbidden_primary_brand": "KronosCode",
+        "base_availability_label": "Private-beta development",
+        "voice": "Optional draft only; no take or provider selected."
+    },
+    "design": {
+        "status": "parent_owned_design_gate_pending",
+        "style_lock": null,
+        "native_ui": "Authentic captured interface only; never redraw successful states that were not observed.",
+        "orientation_images": "Internal candidates, not production scene stills. Parent will render real design alternatives and storyboard stills.",
+        "mobile": "No mobile or phone-control footage in these six core shorts; separate Labs appendix."
+    },
+    "capture_ledger": [
+        {
+            "id": "C02",
+            "proposal_aliases": [
+                "SOC-C01",
+                "SOC-C02"
+            ],
+            "required_take": "Same live demo page and terminal across all four actual presentations. Show recognizable page identity and unchanged session output.",
+            "status": "unrecorded",
+            "recorded_path": null,
+            "verified_outcome": null,
+            "speed_change": null,
+            "production_identity": "Field Notes is planned demo content; its UI and outcomes do not yet exist as campaign captures."
+        },
+        {
+            "id": "C03",
+            "proposal_aliases": [
+                "SOC-C03"
+            ],
+            "required_take": "Actual project context, agent request, approvals if shown, real tool activity.",
+            "status": "unrecorded",
+            "recorded_path": null,
+            "verified_outcome": null,
+            "speed_change": null,
+            "production_identity": "Field Notes is planned demo content; its UI and outcomes do not yet exist as campaign captures."
+        },
+        {
+            "id": "C05",
+            "proposal_aliases": [
+                "SOC-C04"
+            ],
+            "required_take": "Actual benign heading edit, local preview result and matching diff.",
+            "status": "unrecorded",
+            "recorded_path": null,
+            "verified_outcome": null,
+            "speed_change": null,
+            "production_identity": "Field Notes is planned demo content; its UI and outcomes do not yet exist as campaign captures."
+        },
+        {
+            "id": "C06",
+            "proposal_aliases": [
+                "SOC-C05",
+                "SOC-C06"
+            ],
+            "required_take": "Actual agent-created native design; editable layer, user edit, save/reload and layer selection.",
+            "status": "unrecorded",
+            "recorded_path": null,
+            "verified_outcome": null,
+            "speed_change": null,
+            "production_identity": "Field Notes is planned demo content; its UI and outcomes do not yet exist as campaign captures."
+        },
+        {
+            "id": "C07",
+            "proposal_aliases": [
+                "SOC-C07"
+            ],
+            "required_take": "Actual native Blend object transform, numeric property and undo restoring the exact value.",
+            "status": "unrecorded",
+            "recorded_path": null,
+            "verified_outcome": null,
+            "speed_change": null,
+            "production_identity": "Field Notes is planned demo content; its UI and outcomes do not yet exist as campaign captures."
+        },
+        {
+            "id": "C08",
+            "proposal_aliases": [
+                "SOC-C08"
+            ],
+            "required_take": "Actual local project/task and saved brief with matching neutral demo identity.",
+            "status": "unrecorded",
+            "recorded_path": null,
+            "verified_outcome": null,
+            "speed_change": null,
+            "production_identity": "Field Notes is planned demo content; its UI and outcomes do not yet exist as campaign captures."
+        },
+        {
+            "id": "C09",
+            "proposal_aliases": [
+                "SOC-C09"
+            ],
+            "required_take": "Actual same-sheet SUM recalculation and persisted/reopened local workbook.",
+            "status": "unrecorded",
+            "recorded_path": null,
+            "verified_outcome": null,
+            "speed_change": null,
+            "production_identity": "Field Notes is planned demo content; its UI and outcomes do not yet exist as campaign captures."
+        },
+        {
+            "id": "C10",
+            "proposal_aliases": [
+                "SOC-C10"
+            ],
+            "required_take": "Actual routine prompt/schedule, explicit Run now, real execution metadata and output.",
+            "status": "unrecorded",
+            "recorded_path": null,
+            "verified_outcome": null,
+            "speed_change": null,
+            "production_identity": "Field Notes is planned demo content; its UI and outcomes do not yet exist as campaign captures."
+        },
+        {
+            "id": "C17",
+            "proposal_aliases": [],
+            "required_take": "Completed real demo project and context used for closing shot.",
+            "status": "unrecorded",
+            "recorded_path": null,
+            "verified_outcome": null,
+            "speed_change": null,
+            "production_identity": "Field Notes is planned demo content; its UI and outcomes do not yet exist as campaign captures."
+        }
+    ],
+    "orientation_candidates": [
+        {
+            "id": "ORI01",
+            "path": "/Users/albsheralsadi/kronterm/video/public/launch-v2/home.png",
+            "dimensions_px": [
+                1756,
+                1127
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        },
+        {
+            "id": "ORI02",
+            "path": "/Users/albsheralsadi/kronterm/video/public/launch-v2/chat.png",
+            "dimensions_px": [
+                1756,
+                1127
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        },
+        {
+            "id": "ORI03",
+            "path": "/Users/albsheralsadi/kronterm/video/public/launch-v2/result.png",
+            "dimensions_px": [
+                1732,
+                1042
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        },
+        {
+            "id": "ORI04",
+            "path": "/Users/albsheralsadi/kronterm/output/designer-verification/actual-composition.png",
+            "dimensions_px": [
+                2048,
+                1171
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        },
+        {
+            "id": "ORI05",
+            "path": "/Users/albsheralsadi/kronterm/output/designer-verification/v3-selection.png",
+            "dimensions_px": [
+                1840,
+                1120
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        },
+        {
+            "id": "ORI06",
+            "path": "/Users/albsheralsadi/kronterm/output/blend-verification/canvas-moved-resized.png",
+            "dimensions_px": [
+                1756,
+                1127
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        },
+        {
+            "id": "ORI07",
+            "path": "/Users/albsheralsadi/kronterm/output/blend-verification/animation-native-track.png",
+            "dimensions_px": [
+                1756,
+                1127
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        },
+        {
+            "id": "ORI08",
+            "path": "/Users/albsheralsadi/kronterm/output/playwright/kronos-workbench/task-saved.png",
+            "dimensions_px": [
+                1440,
+                1000
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        },
+        {
+            "id": "ORI09",
+            "path": "/Users/albsheralsadi/kronterm/output/playwright/kronos-workbench/task-detail-final.png",
+            "dimensions_px": [
+                1440,
+                1000
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        },
+        {
+            "id": "ORI10",
+            "path": "/Users/albsheralsadi/kronterm/video/public/promo/hermes-cron.png",
+            "dimensions_px": [
+                2321,
+                1645
+            ],
+            "status": "existing_orientation_candidate_only",
+            "use": "Internal orientation for interface framing; not a Field Notes take, not a rendered storyboard still and not proof of any planned action.",
+            "privacy_review": "pending",
+            "release_readiness": "not_established"
+        }
+    ],
+    "clips": [
+        {
+            "id": "SOC-01",
+            "title": "One project. Four ways to work.",
+            "duration_s": 20,
+            "duration_frames": 600,
+            "carrier": "The same running local Field Notes page.",
+            "hook_frame_zero": "Real workspace arrangement is already changing; the same page remains identifiable.",
+            "availability_labels": [
+                "Private-beta development"
+            ],
+            "cta": {
+                "text": "Watch full tour",
+                "destination": "unconfirmed",
+                "link_in_video": null
+            },
+            "claim_limits": [
+                "Source registration alone does not prove persistence. All four actual mode transitions must be recorded and checked.",
+                "If a switch fails, keep the clip awaiting capture. A graphic morph cannot stand in for a working mode change."
+            ],
+            "scenes": [
+                {
+                    "id": "S01",
+                    "start_frame": 0,
+                    "end_frame_exclusive": 90,
+                    "start_s": 0,
+                    "end_s": 3,
+                    "duration_frames": 90,
+                    "capture_ids": [
+                        "C02"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI01"
+                    ],
+                    "picture": "Live local page and terminal, cropped to show page identity and the actual presentation control.",
+                    "actual_action_required": "Begin a real presentation switch.",
+                    "acceptance_evidence": "Mode control and visible page identity are captured continuously.",
+                    "on_screen_text": "One project.",
+                    "optional_voiceover_draft": "Keep the project.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S02",
+                    "start_frame": 90,
+                    "end_frame_exclusive": 210,
+                    "start_s": 3,
+                    "end_s": 7,
+                    "duration_frames": 120,
+                    "capture_ids": [
+                        "C02"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI01"
+                    ],
+                    "picture": "Actual tiled presentation becomes actual tab presentation.",
+                    "actual_action_required": "Switch through the real mode command.",
+                    "acceptance_evidence": "Same page identity and terminal session output before and after.",
+                    "on_screen_text": "Change the view.",
+                    "optional_voiceover_draft": "Change how you work.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S03",
+                    "start_frame": 210,
+                    "end_frame_exclusive": 360,
+                    "start_s": 7,
+                    "end_s": 12,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C02"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI01"
+                    ],
+                    "picture": "Actual canvas with page and a genuine project note.",
+                    "actual_action_required": "Reposition the live page beside the note.",
+                    "acceptance_evidence": "The live widget moves and remains interactive.",
+                    "on_screen_text": "Lay it out.",
+                    "optional_voiceover_draft": "Spread the context out.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S04",
+                    "start_frame": 360,
+                    "end_frame_exclusive": 510,
+                    "start_s": 12,
+                    "end_s": 17,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C02"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI01"
+                    ],
+                    "picture": "Actual OS presentation with the same blocks.",
+                    "actual_action_required": "Use an existing overview or focus action only after confirming it works.",
+                    "acceptance_evidence": "Same block content remains present and selected focus action has visible effect.",
+                    "on_screen_text": "Find your focus.",
+                    "optional_voiceover_draft": "Bring the work back into focus.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S05",
+                    "start_frame": 510,
+                    "end_frame_exclusive": 600,
+                    "start_s": 17,
+                    "end_s": 20,
+                    "duration_frames": 90,
+                    "capture_ids": [
+                        "C17"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI01"
+                    ],
+                    "picture": "Clearest actual completed workspace; brand and CTA are editorial overlays.",
+                    "actual_action_required": "End on a usable composed view.",
+                    "acceptance_evidence": "No invented continuity, missing page identity or fake product controls.",
+                    "on_screen_text": "KronOS",
+                    "optional_voiceover_draft": "One persistent workspace.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": null,
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                }
+            ]
+        },
+        {
+            "id": "SOC-02",
+            "title": "Watch the change happen.",
+            "duration_s": 22,
+            "duration_frames": 660,
+            "carrier": "One actual heading on the local demo page.",
+            "hook_frame_zero": "Real before/after title change previews the eventual recorded result.",
+            "availability_labels": [
+                "Private-beta development"
+            ],
+            "cta": {
+                "text": "Watch full tour",
+                "destination": "unconfirmed",
+                "link_in_video": null
+            },
+            "claim_limits": [
+                "One recorded successful request is not a claim of guaranteed arbitrary-task success.",
+                "No instant, fully autonomous, local-only AI or performance claims."
+            ],
+            "scenes": [
+                {
+                    "id": "S01",
+                    "start_frame": 0,
+                    "end_frame_exclusive": 90,
+                    "start_s": 0,
+                    "end_s": 3,
+                    "duration_frames": 90,
+                    "capture_ids": [
+                        "C05"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI03"
+                    ],
+                    "picture": "Readable crop of actual before/after heading; a brief After overlay identifies the result-first editorial opening.",
+                    "actual_action_required": "Record the actual Notes → Field Notes change, then use those real states.",
+                    "acceptance_evidence": "Matching file diff proves the displayed words changed.",
+                    "on_screen_text": "Watch this change.",
+                    "optional_voiceover_draft": "Watch the change happen.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S02",
+                    "start_frame": 90,
+                    "end_frame_exclusive": 210,
+                    "start_s": 3,
+                    "end_s": 7,
+                    "duration_frames": 120,
+                    "capture_ids": [
+                        "C03"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI02"
+                    ],
+                    "picture": "Actual KronOS Agent composer and its selected local project context.",
+                    "actual_action_required": "Submit the benign rename request in the prepared demo project.",
+                    "acceptance_evidence": "Request identity and actual context visible; no fabricated typing.",
+                    "on_screen_text": "Ask in context.",
+                    "optional_voiceover_draft": "Give the agent the project context.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S03",
+                    "start_frame": 210,
+                    "end_frame_exclusive": 360,
+                    "start_s": 7,
+                    "end_s": 12,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C03"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI02"
+                    ],
+                    "picture": "Actual tool activity and related file or terminal.",
+                    "actual_action_required": "Capture genuine activity and any approval presented.",
+                    "acceptance_evidence": "Actual tool state, preserved approval sequence; label any waiting-time compression.",
+                    "on_screen_text": "Follow the work.",
+                    "optional_voiceover_draft": "Follow the work as it happens.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S04",
+                    "start_frame": 360,
+                    "end_frame_exclusive": 540,
+                    "start_s": 12,
+                    "end_s": 18,
+                    "duration_frames": 180,
+                    "capture_ids": [
+                        "C05"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI03"
+                    ],
+                    "picture": "Updated local page and readable matching diff, shown in successive close crops.",
+                    "actual_action_required": "Refresh the actual preview and open the actual diff.",
+                    "acceptance_evidence": "Changed heading agrees exactly with diff and page.",
+                    "on_screen_text": "Inspect the result.",
+                    "optional_voiceover_draft": "Then inspect the result.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S05",
+                    "start_frame": 540,
+                    "end_frame_exclusive": 660,
+                    "start_s": 18,
+                    "end_s": 22,
+                    "duration_frames": 120,
+                    "capture_ids": [
+                        "C17",
+                        "C05"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI02"
+                    ],
+                    "picture": "Real changed page remains visible beside agent or readable diff crop.",
+                    "actual_action_required": "Settle on actual result and brand/CTA.",
+                    "acceptance_evidence": "No generic success badge or substituted result.",
+                    "on_screen_text": "KronOS Agent",
+                    "optional_voiceover_draft": "Your agent, beside your work.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": null,
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                }
+            ]
+        },
+        {
+            "id": "SOC-03",
+            "title": "A design you can still edit.",
+            "duration_s": 20,
+            "duration_frames": 600,
+            "carrier": "One editable native text layer.",
+            "hook_frame_zero": "A caret already edits the real title layer.",
+            "availability_labels": [
+                "Private-beta development",
+                "Development integration · Designer"
+            ],
+            "cta": {
+                "text": "Watch full tour",
+                "destination": "unconfirmed",
+                "link_in_video": null
+            },
+            "claim_limits": [
+                "Staged Pen runtime required; this is a development integration.",
+                "Editable document export does not contain running browser or terminal sessions.",
+                "Do not imply every visual in an existing screenshot was generated by the agent."
+            ],
+            "scenes": [
+                {
+                    "id": "S01",
+                    "start_frame": 0,
+                    "end_frame_exclusive": 90,
+                    "start_s": 0,
+                    "end_s": 3,
+                    "duration_frames": 90,
+                    "capture_ids": [
+                        "C06"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI05"
+                    ],
+                    "picture": "Native text layer in edit state; actual title changes.",
+                    "actual_action_required": "Edit text directly in Designer.",
+                    "acceptance_evidence": "Caret, changed text and native layer identity visible.",
+                    "on_screen_text": "Still editable.",
+                    "optional_voiceover_draft": "The result is still editable.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S02",
+                    "start_frame": 90,
+                    "end_frame_exclusive": 210,
+                    "start_s": 3,
+                    "end_s": 7,
+                    "duration_frames": 120,
+                    "capture_ids": [
+                        "C06"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI04"
+                    ],
+                    "picture": "Actual earlier request and genuine tool activity for this exact document.",
+                    "actual_action_required": "Capture the design creation request and native result; show Earlier editorial tag for reordered chronology.",
+                    "acceptance_evidence": "Request and resulting editable document share one traceable identity.",
+                    "on_screen_text": "From a prompt.",
+                    "optional_voiceover_draft": "Start from an idea.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S03",
+                    "start_frame": 210,
+                    "end_frame_exclusive": 390,
+                    "start_s": 7,
+                    "end_s": 13,
+                    "duration_frames": 180,
+                    "capture_ids": [
+                        "C06"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI05"
+                    ],
+                    "picture": "Selected text layer and readable native inspector crop.",
+                    "actual_action_required": "Change title and one actual spacing property.",
+                    "acceptance_evidence": "Edited property and visible layout respond consistently.",
+                    "on_screen_text": "Make it yours.",
+                    "optional_voiceover_draft": "Then change the details yourself.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S04",
+                    "start_frame": 390,
+                    "end_frame_exclusive": 510,
+                    "start_s": 13,
+                    "end_s": 17,
+                    "duration_frames": 120,
+                    "capture_ids": [
+                        "C06"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI05"
+                    ],
+                    "picture": "The same saved and reopened native document.",
+                    "actual_action_required": "Save/reload and select the edited layer.",
+                    "acceptance_evidence": "Edits persist and text remains selectable as a native layer.",
+                    "on_screen_text": "Keep the layers.",
+                    "optional_voiceover_draft": "Keep the document and its layers.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S05",
+                    "start_frame": 510,
+                    "end_frame_exclusive": 600,
+                    "start_s": 17,
+                    "end_s": 20,
+                    "duration_frames": 90,
+                    "capture_ids": [
+                        "C17",
+                        "C06"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI04"
+                    ],
+                    "picture": "Actual finished native design close-up and editorial CTA.",
+                    "actual_action_required": "End on the genuine saved design.",
+                    "acceptance_evidence": "No screenshot substituted for native document.",
+                    "on_screen_text": "KronOS",
+                    "optional_voiceover_draft": "Build it in your workspace.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": null,
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                }
+            ]
+        },
+        {
+            "id": "SOC-04",
+            "title": "A real scene, a real change.",
+            "duration_s": 18,
+            "duration_frames": 540,
+            "carrier": "One identifiable native Blend scene object.",
+            "hook_frame_zero": "Selected object moves in the actual transparent scene surface.",
+            "availability_labels": [
+                "Private-beta development",
+                "Development integration · Requires Blender"
+            ],
+            "cta": {
+                "text": "Watch full tour",
+                "destination": "unconfirmed",
+                "link_in_video": null
+            },
+            "claim_limits": [
+                "Native Blender dependency and bounded transparent viewport materials remain explicit.",
+                "No automatic KronRender/KronFlow scene exchange is claimed.",
+                "Existing screenshots establish orientation only; new property/undo take remains unrecorded."
+            ],
+            "scenes": [
+                {
+                    "id": "S01",
+                    "start_frame": 0,
+                    "end_frame_exclusive": 90,
+                    "start_s": 0,
+                    "end_s": 3,
+                    "duration_frames": 90,
+                    "capture_ids": [
+                        "C07"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI06"
+                    ],
+                    "picture": "Selected native object moves while nearby canvas context stays visible.",
+                    "actual_action_required": "Perform an actual bounded native transform.",
+                    "acceptance_evidence": "Object movement corresponds to actual native state.",
+                    "on_screen_text": "Move the scene.",
+                    "optional_voiceover_draft": "A real scene in your workspace.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S02",
+                    "start_frame": 90,
+                    "end_frame_exclusive": 240,
+                    "start_s": 3,
+                    "end_s": 8,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C07"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI07"
+                    ],
+                    "picture": "Object hierarchy and readable transform value.",
+                    "actual_action_required": "Select object and inspect its changed property.",
+                    "acceptance_evidence": "Exact object and property value match recorded transform.",
+                    "on_screen_text": "Native scene state.",
+                    "optional_voiceover_draft": "Change the object and inspect its transform.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S03",
+                    "start_frame": 240,
+                    "end_frame_exclusive": 390,
+                    "start_s": 8,
+                    "end_s": 13,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C07"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI07"
+                    ],
+                    "picture": "Actual undo operation and restored transform value.",
+                    "actual_action_required": "Invoke native undo once.",
+                    "acceptance_evidence": "Exact previous value and object position restored.",
+                    "on_screen_text": "Undo the change.",
+                    "optional_voiceover_draft": "Undo brings it back.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S04",
+                    "start_frame": 390,
+                    "end_frame_exclusive": 480,
+                    "start_s": 13,
+                    "end_s": 16,
+                    "duration_frames": 90,
+                    "capture_ids": [
+                        "C07"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI06"
+                    ],
+                    "picture": "Wider genuine scene and local project context on unchanged canvas.",
+                    "actual_action_required": "Reframe editorially without changing native app layout.",
+                    "acceptance_evidence": "Scene and surrounding workspace really coexist.",
+                    "on_screen_text": "Keep context close.",
+                    "optional_voiceover_draft": "Keep the project context close.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S05",
+                    "start_frame": 480,
+                    "end_frame_exclusive": 540,
+                    "start_s": 16,
+                    "end_s": 18,
+                    "duration_frames": 60,
+                    "capture_ids": [
+                        "C17",
+                        "C07"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI06"
+                    ],
+                    "picture": "Actual restored scene with brand/CTA overlay.",
+                    "actual_action_required": "End on restored state.",
+                    "acceptance_evidence": "No unsupported render-fidelity or pipeline statement.",
+                    "on_screen_text": "KronOS",
+                    "optional_voiceover_draft": "",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": null,
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                }
+            ]
+        },
+        {
+            "id": "SOC-05",
+            "title": "Keep the plan beside the build.",
+            "duration_s": 24,
+            "duration_frames": 720,
+            "carrier": "Matching project name on separate local records.",
+            "hook_frame_zero": "A genuine same-sheet formula recalculates.",
+            "availability_labels": [
+                "Private-beta development",
+                "Local workspace"
+            ],
+            "cta": {
+                "text": "Watch full tour",
+                "destination": "unconfirmed",
+                "link_in_video": null
+            },
+            "claim_limits": [
+                "Local records are distinct stores; matching titles do not establish automatic synchronization.",
+                "No Excel compatibility, cloud collaboration or remote account claims.",
+                "No existing spreadsheet/document orientation image was selected; scenes intentionally have no stand-in image."
+            ],
+            "scenes": [
+                {
+                    "id": "S01",
+                    "start_frame": 0,
+                    "end_frame_exclusive": 90,
+                    "start_s": 0,
+                    "end_s": 3,
+                    "duration_frames": 90,
+                    "capture_ids": [
+                        "C09"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [],
+                    "picture": "Readable spreadsheet input and real formula result.",
+                    "actual_action_required": "Change one input in prepared local workbook.",
+                    "acceptance_evidence": "The actual same-sheet SUM value updates correctly.",
+                    "on_screen_text": "Keep the details.",
+                    "optional_voiceover_draft": "Keep the details with the work.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S02",
+                    "start_frame": 90,
+                    "end_frame_exclusive": 240,
+                    "start_s": 3,
+                    "end_s": 8,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C08"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI09"
+                    ],
+                    "picture": "Actual local project/task detail with matching demo identity.",
+                    "actual_action_required": "Open task and update its real status.",
+                    "acceptance_evidence": "Saved task status survives reopen.",
+                    "on_screen_text": "Plan the work.",
+                    "optional_voiceover_draft": "Track the task.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S03",
+                    "start_frame": 240,
+                    "end_frame_exclusive": 390,
+                    "start_s": 8,
+                    "end_s": 13,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C08"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [],
+                    "picture": "Actual document title and short brief section.",
+                    "actual_action_required": "Edit and explicitly save brief.",
+                    "acceptance_evidence": "Saved text survives reopen; title matches demo identity.",
+                    "on_screen_text": "Save the brief.",
+                    "optional_voiceover_draft": "Save the brief.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S04",
+                    "start_frame": 390,
+                    "end_frame_exclusive": 570,
+                    "start_s": 13,
+                    "end_s": 19,
+                    "duration_frames": 180,
+                    "capture_ids": [
+                        "C09"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [],
+                    "picture": "Formula bar and three input rows, followed by reopened workbook.",
+                    "actual_action_required": "Enter =SUM(B2:B4), check result, reopen workbook.",
+                    "acceptance_evidence": "Actual numeric sum and persisted formula/cells verified.",
+                    "on_screen_text": "Check the numbers.",
+                    "optional_voiceover_draft": "Keep a simple estimate.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S05",
+                    "start_frame": 570,
+                    "end_frame_exclusive": 720,
+                    "start_s": 19,
+                    "end_s": 24,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C17",
+                        "C08",
+                        "C09"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI08"
+                    ],
+                    "picture": "Real page beside available planning context; editorial CTA.",
+                    "actual_action_required": "Compose existing real records beside page.",
+                    "acceptance_evidence": "No animated data transfer implying automatic cross-record sync.",
+                    "on_screen_text": "Beside the build.",
+                    "optional_voiceover_draft": "All beside the build.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": null,
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                }
+            ]
+        },
+        {
+            "id": "SOC-06",
+            "title": "A routine with a result you can open.",
+            "duration_s": 22,
+            "duration_frames": 660,
+            "carrier": "One actual routine and its real execution record.",
+            "hook_frame_zero": "A real completed run opens its actual short report.",
+            "availability_labels": [
+                "Private-beta development",
+                "Requires running agent runtime"
+            ],
+            "cta": {
+                "text": "Watch full tour",
+                "destination": "unconfirmed",
+                "link_in_video": null
+            },
+            "claim_limits": [
+                "Run now demonstrates manual triggering, not unattended scheduled execution.",
+                "Runtime must remain available; do not imply execution when runtime is stopped.",
+                "Legacy cron screenshot is orientation only and requires identity/privacy review before any use."
+            ],
+            "scenes": [
+                {
+                    "id": "S01",
+                    "start_frame": 0,
+                    "end_frame_exclusive": 90,
+                    "start_s": 0,
+                    "end_s": 3,
+                    "duration_frames": 90,
+                    "capture_ids": [
+                        "C10"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI10"
+                    ],
+                    "picture": "Actual completed routine run and readable output excerpt.",
+                    "actual_action_required": "Open real completed run; label opening Result preview when chronology is reordered.",
+                    "acceptance_evidence": "Run metadata and output identity match.",
+                    "on_screen_text": "Open the result.",
+                    "optional_voiceover_draft": "A routine should leave something you can inspect.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S02",
+                    "start_frame": 90,
+                    "end_frame_exclusive": 240,
+                    "start_s": 3,
+                    "end_s": 8,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C10"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI10"
+                    ],
+                    "picture": "Real saved prompt and schedule with a neutral profile identity.",
+                    "actual_action_required": "Inspect prepared routine configuration.",
+                    "acceptance_evidence": "Actual runtime-returned prompt/schedule, not fixture records.",
+                    "on_screen_text": "Set the routine.",
+                    "optional_voiceover_draft": "Save the task and its schedule.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S03",
+                    "start_frame": 240,
+                    "end_frame_exclusive": 390,
+                    "start_s": 8,
+                    "end_s": 13,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C10"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI10"
+                    ],
+                    "picture": "Actual Run now control and genuine running state.",
+                    "actual_action_required": "Explicitly trigger benign project-check routine.",
+                    "acceptance_evidence": "A corresponding execution starts; any compressed wait is labeled.",
+                    "on_screen_text": "Run it now.",
+                    "optional_voiceover_draft": "Run it when you need it.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S04",
+                    "start_frame": 390,
+                    "end_frame_exclusive": 540,
+                    "start_s": 13,
+                    "end_s": 18,
+                    "duration_frames": 150,
+                    "capture_ids": [
+                        "C10"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI10"
+                    ],
+                    "picture": "Actual returned execution metadata and project-check output.",
+                    "actual_action_required": "Open completed run and inspect result.",
+                    "acceptance_evidence": "Exact run identity and recorded completion state agree with output.",
+                    "on_screen_text": "Review the run.",
+                    "optional_voiceover_draft": "Then review what happened.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": "motion-showvideo-swipe-exp-cut-at-peak",
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                },
+                {
+                    "id": "S05",
+                    "start_frame": 540,
+                    "end_frame_exclusive": 660,
+                    "start_s": 18,
+                    "end_s": 22,
+                    "duration_frames": 120,
+                    "capture_ids": [
+                        "C17",
+                        "C10"
+                    ],
+                    "capture_status": "unrecorded",
+                    "orientation_candidate_ids": [
+                        "ORI10"
+                    ],
+                    "picture": "Genuine run result beside available project context and CTA.",
+                    "actual_action_required": "End on actual result.",
+                    "acceptance_evidence": "No claim of scheduled firing without its own real timestamped capture.",
+                    "on_screen_text": "KronOS",
+                    "optional_voiceover_draft": "Keep repeat work in view.",
+                    "motion": {
+                        "status": "design_gate_pending",
+                        "entry": "Real captured product motion, or the parent-approved design treatment. Never simulate a successful product action.",
+                        "camera": "Frame one readable control cluster; approach and exit use selected authored curves after style lock.",
+                        "transition_out_candidate": null,
+                        "transition_duration_frames": "Resolve from authored library data after design lock; effect must fit inside these scene ranges without changing total coverage."
+                    },
+                    "sound": {
+                        "status": "unselected",
+                        "cue": "Align approved UI/transition cue to the real interaction or motion peak; no sound file or generated audio has been selected."
+                    },
+                    "proof_status": "awaiting_live_capture",
+                    "frame": null
+                }
+            ]
+        }
+    ],
+    "validation": {
+        "method": "Deterministic integer-frame coverage and reference checks performed at file creation.",
+        "result": "PASS",
+        "fps": 30,
+        "clip_count": 6,
+        "scene_count": 30,
+        "total_independent_clip_frames": 3780,
+        "total_independent_clip_duration_s": 126,
+        "checks": [
+            "Each clip starts at frame zero.",
+            "Every scene starts exactly at its predecessor end.",
+            "All frame ranges are positive integers and half-open.",
+            "Seconds and duration fields agree exactly with 30fps frame indices.",
+            "Each clip ends exactly at its declared duration.",
+            "Each clip is 18–24 seconds.",
+            "Every capture ID and orientation ID resolves.",
+            "Every selected orientation image exists and dimensions were read with Pillow.",
+            "All planned campaign takes remain explicitly unrecorded."
+        ],
+        "errors": [],
+        "not_validated": [
+            "No action or outcome has been recorded.",
+            "No rendered still, transition, safe-zone layout, audio, readability, smoothness, asset license or privacy review has been approved."
+        ]
+    }
+}

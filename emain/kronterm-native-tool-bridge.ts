@@ -309,8 +309,40 @@ export class KronTermNativeToolBridge extends WshBridge {
         const context = this.context();
         if (context.hostMode === "web-fullscreen") return;
         let window = windows.getWaveWindowByTabId(tabId) ?? windows.getWaveWindowByWorkspaceId(context.workspaceId);
+        const operation = ToolOperationContext.getStore();
+        const waitForRenderer = async () => {
+            operation?.signal.throwIfAborted();
+            const ready = window?.allLoadedTabViews?.get(tabId)?.waveReadyPromise;
+            if (!ready) return;
+            let timer: ReturnType<typeof setTimeout>;
+            let onAbort: () => void;
+            try {
+                await Promise.race([
+                    ready,
+                    new Promise<never>((_, reject) => {
+                        const timeout = operation ? Math.max(1, operation.deadline - Date.now()) : 30_000;
+                        timer = setTimeout(
+                            () => reject(new ToolFailure(
+                                "SURFACE_NOT_READY",
+                                "The owning workspace is still connecting. Retry after it finishes loading.",
+                                true
+                            )),
+                            timeout
+                        );
+                        onAbort = () => reject(new ToolFailure(
+                            "CANCELLED", "Cancelled while waiting for the owning workspace."
+                        ));
+                        operation?.signal.addEventListener("abort", onAbort, { once: true });
+                    }),
+                ]);
+            } finally {
+                clearTimeout(timer);
+                operation?.signal.removeEventListener("abort", onAbort);
+            }
+            operation?.signal.throwIfAborted();
+        };
         if (nativeDesktopHudActive(tabId)) {
-            if (window?.allLoadedTabViews?.has(tabId)) return;
+            if (window?.allLoadedTabViews?.has(tabId)) return waitForRenderer();
             throw new ToolFailure(
                 "SURFACE_UNAVAILABLE",
                 "The assigned HUD tab is not mounted. Select its workspace before controlling its widgets."
@@ -321,10 +353,10 @@ export class KronTermNativeToolBridge extends WshBridge {
             window = windows.getWaveWindowByWorkspaceId(context.workspaceId);
         }
         if (!window) throw new ToolFailure("SURFACE_UNAVAILABLE", "No window owns the requested workspace");
-        const operation = ToolOperationContext.getStore();
         const foregroundRequired = !operation?.readOnly || operation.name.includes("screenshot");
-        if (!foregroundRequired && window.allLoadedTabViews?.has(tabId)) return;
+        if (!foregroundRequired && window.allLoadedTabViews?.has(tabId)) return waitForRenderer();
         if (window.activeTabView?.waveTabId !== tabId) await window.setActiveTab(tabId, true);
+        await waitForRenderer();
     }
 
     constructor(contextProvider: SurfaceContextProvider) {
@@ -501,7 +533,7 @@ export class KronTermNativeToolBridge extends WshBridge {
             (command.startsWith("widget") || command === "captureblockscreenshot" || command === "webselector")
         )
             route = nativeHudWidgetRoute(context.tabId, target);
-        if (route && operation && !route.includes(":island:")) await this.ensureTabReady(context.tabId);
+        if (route?.startsWith("tab:") && operation && !route.includes(":island:")) await this.ensureTabReady(context.tabId);
         if (operation?.signal.aborted)
             throw new ToolFailure("CANCELLED", "Tool execution was cancelled", false, !operation.readOnly);
         const options: RpcOpts & { signal?: AbortSignal; waitForCancelAck?: boolean } = route ? { route } : {};
@@ -528,7 +560,7 @@ export class KronTermNativeToolBridge extends WshBridge {
                     retryable: operation.readOnly && staleRoute,
                     uncertain: !operation.readOnly && !staleRoute,
                 };
-            if (!operation?.readOnly || operation.attempts > 0 || !route || !staleRoute) throw error;
+            if (!operation?.readOnly || operation.attempts > 0 || !route || route === "electron" || !staleRoute) throw error;
             operation.attempts++;
             const recoveryRoute = target ? nativeHudWidgetRoute(context.tabId, target) : this.tabRoute();
             if (recoveryRoute.includes(":island:")) throw error;
@@ -574,6 +606,13 @@ export class KronTermNativeToolBridge extends WshBridge {
 
     async getWorkspaceInfo(): Promise<string> {
         return json(await this.rpc("workspacelist", null));
+    }
+
+    async workbenchCommand(input: Record<string, unknown>): Promise<unknown> {
+        await this.ensureTabReady(this.context().tabId);
+        return JSON.parse(String(await this.rpc("workspacesurfacecontrol", {
+            action: "workbench.command", text: JSON.stringify(input),
+        }, this.tabRoute())));
     }
 
     async workspaceSurfaceSnapshot(): Promise<string> {
@@ -1207,15 +1246,19 @@ export class KronTermNativeToolBridge extends WshBridge {
         character = 0,
         maxResults = 100
     ): Promise<string> {
-        const result = (await this.rpc("lspquery", {
-            workspacepath: process.cwd(),
-            filepath: filePath,
-            language,
-            query,
-            line,
-            character,
-            maxresults: maxResults,
-        })) as { resultjson?: unknown; truncated?: unknown };
+        const result = (await this.rpc(
+            "lspquery",
+            {
+                workspacepath: this.context().agentWorkspace ?? process.cwd(),
+                filepath: filePath,
+                language,
+                query,
+                line,
+                character,
+                maxresults: maxResults,
+            },
+            "electron"
+        )) as { resultjson?: unknown; truncated?: unknown };
         return typeof result.resultjson === "string" ? result.resultjson : json(result);
     }
 

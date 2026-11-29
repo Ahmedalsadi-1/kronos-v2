@@ -41,7 +41,7 @@ export function resolveN8nPaths(): { root: string; bin: string; extensions: stri
             }
         }
     }
-    throw new Error("n8n is not built. Run node integrations/n8n/prepare.mjs with Node.js 24 or newer.");
+    throw new Error("The Workflows runtime is unavailable. Reinstall KronOS to restore it.");
 }
 
 async function freePort(): Promise<number> {
@@ -111,7 +111,7 @@ export class N8nRuntime {
         if (!context?.workspaceId || !context.tabId) return Promise.reject(new Error("Open a workspace tab first."));
         const key = n8nScopeKey(context);
         if (this.owner && !this.owner.startsWith(`n8n:${key}:`)) {
-            return Promise.reject(new Error("Stop n8n before attaching it to another workspace tab."));
+            return Promise.reject(new Error("Stop Workflows before attaching it to another workspace tab."));
         }
         if (this.startPromise) return this.startPromise;
         if (this.ready) return Promise.resolve(this.status());
@@ -143,7 +143,7 @@ export class N8nRuntime {
         let startupError: Error;
         const assertCurrent = () => {
             if (startupError) throw startupError;
-            if (generation !== this.generation) throw new Error("n8n startup was cancelled.");
+            if (generation !== this.generation) throw new Error("Workflows startup was cancelled.");
         };
         const bridge = await startKronTermToolServer(() => context, owner);
         if (generation !== this.generation) {
@@ -220,13 +220,13 @@ export class N8nRuntime {
         child.once("error", (error) => {
             failure = error.message;
             if (this.child === child) {
-                startupError = new Error(`n8n stopped during startup. ${failure}`);
+                startupError = new Error(`Workflows stopped during startup. ${failure}`);
                 this.stop();
             }
         });
         child.once("exit", (code, signal) => {
             if (this.child === child) {
-                startupError = new Error(`n8n stopped during startup (exit ${code ?? signal}). ${failure}`);
+                startupError = new Error(`Workflows stopped during startup (exit ${code ?? signal}). ${failure}`);
                 this.stop();
             }
         });
@@ -235,7 +235,7 @@ export class N8nRuntime {
         while (Date.now() < deadline) {
             assertCurrent();
             if (this.child !== child || child.exitCode != null || child.signalCode != null) {
-                throw new Error(`n8n stopped during startup. ${failure}`);
+                throw new Error(`Workflows stopped during startup. ${failure}`);
             }
             assertCurrent();
             try {
@@ -244,7 +244,7 @@ export class N8nRuntime {
                 if (health.ok) {
                     const [catalogReady] = await Promise.all([n8nCatalogReady(data), workflowAccount(this.url)]);
                     assertCurrent();
-                    if (this.child !== child) throw new Error("n8n stopped during startup.");
+                    if (this.child !== child) throw new Error("Workflows stopped during startup.");
                     if (catalogReady) {
                         this.ready = true;
                         return this.status();
@@ -257,7 +257,7 @@ export class N8nRuntime {
             }
             await delay(300);
         }
-        throw new Error(`n8n did not become ready within 90 seconds. ${readinessFailure} ${failure}`);
+        throw new Error(`Workflows did not become ready within 90 seconds. ${readinessFailure} ${failure}`);
     }
 
     stop(): N8nRuntimeStatus {

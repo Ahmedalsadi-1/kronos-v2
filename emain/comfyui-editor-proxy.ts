@@ -56,7 +56,7 @@ export async function startComfyEditorProxy(origin: string, rendererOrigin: stri
             (response) => {
                 if (response.statusCode >= 300 && response.statusCode < 400) {
                     response.resume();
-                    outgoing.writeHead(502).end("ComfyUI redirected the editor request");
+                    outgoing.writeHead(502).end("KronRender redirected the editor request");
                     return;
                 }
                 for (const key of [
@@ -72,10 +72,10 @@ export async function startComfyEditorProxy(origin: string, rendererOrigin: stri
                 response.pipe(outgoing);
             }
         );
-        upstream.on("timeout", () => upstream.destroy(new Error("ComfyUI request timed out")));
+        upstream.on("timeout", () => upstream.destroy(new Error("KronRender request timed out")));
         upstream.on("error", () => {
             if (outgoing.headersSent) outgoing.destroy();
-            else outgoing.writeHead(502).end("ComfyUI could not be reached");
+            else outgoing.writeHead(502).end("KronRender could not be reached");
         });
         outgoing.on("close", () => upstream.destroy());
         incoming.pipe(upstream);

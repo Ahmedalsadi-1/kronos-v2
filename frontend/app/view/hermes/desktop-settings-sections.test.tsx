@@ -16,6 +16,10 @@ vi.mock("@/app/view/kronsettings/kronsettings-browser-setup", () => ({ KronSetti
 vi.mock("@/app/view/kronsettings/kronsettings-theme", () => ({ KronSettingsThemeContent: () => null }));
 vi.mock("@/app/view/kronsettings/kronsettings-workspace", () => ({ KronSettingsWorkspaceContent: () => null }));
 vi.mock("@hermes/app/settings/pen-canvas-settings", () => ({ PenCanvasSettings: () => null }));
+vi.mock("@/app/view/workbench/mail-preferences-settings", () => ({
+    MailPreferencesSettings: () => <p>Mail preferences</p>,
+}));
+vi.mock("@/app/view/workbench/calendar-settings", () => ({ CalendarSettings: () => <p>Calendar preferences</p> }));
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
 function Location() {
@@ -24,7 +28,18 @@ function Location() {
 
 it("registers browser, widget, canvas, and theme sections for both native hosts", () => {
     expect(DesktopSettingsSections.map((section) => section.id)).toEqual(
-        expect.arrayContaining(["user", "browser", "browser-sessions", "browser-setup", "widgets", "canvas", "theme"])
+        expect.arrayContaining([
+            "user",
+            "browser",
+            "browser-sessions",
+            "browser-setup",
+            "widgets",
+            "canvas",
+            "theme",
+            "mail",
+            "calendar",
+            "tripo",
+        ])
     );
 });
 

@@ -70,6 +70,8 @@ const previewRuntimes = new Map<
 >();
 
 const previewElectronApi: ElectronApi = {
+    componentNativeApps: async () => {throw new Error("Native app assignments require the live Electron app.");},
+    claimNotificationCue: async () => true,
     onGoogleWorkspaceChanged: () => () => {},
     googleWorkspace: async <C extends import("../../types/google-workspace").GoogleWorkspaceCommand>(command: C): Promise<import("../../types/google-workspace").GoogleWorkspaceResult<C>> => {
         if (command.action === "status") return { configured: false, connected: false } as import("../../types/google-workspace").GoogleWorkspaceResult<C>;
@@ -105,11 +107,12 @@ const previewElectronApi: ElectronApi = {
     getZoomFactor: () => 1.0,
     setHudWindowMode: (_active: boolean, _sessionId?: string, _options?: { keepWorkspaceVisible?: boolean }) => {},
     setWindowIgnoreMouse: (_ignore: boolean) => {},
+    fullComputerWindow: async (input) => ({ enabled: input?.enabled ?? false, compact: input?.compact ?? false }),
     openNativeHudIsland: (_input: { blockId: string; title?: string; view?: string }) => Promise.resolve(false),
     setNativeHudIslandVisibility: (_blockId: string, _visible: boolean) => Promise.resolve(false),
     requestNativeHudLaunch: (_app: "web" | "files" | "terminal" | "widget" | "apps") => {},
     comfyUiRequest: async () => {
-        throw new Error("Image Studio requires a local ComfyUI server and the desktop runtime.");
+        throw new Error("Image Studio requires a local KronRender server and the desktop runtime.");
     },
     workflowCommand: async () => ({ runs: [], workflows: [] }),
     workflowContext: async () => ({ workspaceId: "preview-workspace", tabId: "preview-tab", blocks: [] }),
@@ -253,6 +256,9 @@ const previewElectronApi: ElectronApi = {
             microphone: "granted",
         }),
     appStreamInput: async () => {},
+    blenderWorkspace: async () => { throw new Error("Native Blender editors require the desktop runtime."); },
+    tripoSettings: async () => ({configured:false,saved:false,environment:false,encryptionAvailable:false}),
+    scene3dWorkspace: async () => { throw new Error("Scene file operations and Tripo require the desktop runtime."); },
     prepareNativeSurfaceCapture: (input: { appId: string; appName: string }) =>
         Promise.resolve({ sourceId: `preview:${input.appId}`, title: input.appName }),
     acpApplyGitIdentity: (_opts: { workspace: string; userName: string; userEmail: string }) =>
@@ -265,11 +271,11 @@ const previewElectronApi: ElectronApi = {
     onDesktopPetSurfaceActivity: (_callback) => () => {},
     publishAgentSurfaceActivity: (_activity) => {},
     sendHermesContext: async () => {
-        throw new Error("Hermes is unavailable in component preview");
+        throw new Error("KronOS Agent is unavailable in component preview");
     },
     onHermesContext: () => () => {},
     sendHermesSelection: async () => {
-        throw new Error("Hermes is unavailable in component preview");
+        throw new Error("KronOS Agent is unavailable in component preview");
     },
     onHermesSelection: () => () => {},
     requestAgentTakeover: () => {},
@@ -484,9 +490,9 @@ const previewElectronApi: ElectronApi = {
     lspStop: (_sessionId: string) => {},
     onLspMessage: (_callback: (msg: { sessionId: string; content: string }) => void) => () => {},
     hermesGetConnection: (_context?: HermesSurfaceContext) =>
-        Promise.reject(new Error("Hermes is only available in the Electron app")),
+        Promise.reject(new Error("KronOS Agent is only available in the Electron app")),
     getKronTermAccountStatus: () => Promise.resolve({ configured: true, encryptionAvailable: true }),
-    hermesApi: () => Promise.reject(new Error("Hermes is only available in the Electron app")),
+    hermesApi: () => Promise.reject(new Error("KronOS Agent is only available in the Electron app")),
     swarmRecovery: async () => [],
     onHermesConnection: () => () => {},
     onHermesRuntimeFailure: () => () => {},

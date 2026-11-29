@@ -38,7 +38,7 @@ export async function streamPenOpenCode(
     if (codexSubscription) {
         const claims = JSON.parse(Buffer.from(config.apiKey.split(".")[1], "base64url").toString());
         const accountId = claims["https://api.openai.com/auth"]?.chatgpt_account_id;
-        if (!accountId || claims.exp * 1000 <= Date.now()) throw new Error("Hermes has no current Codex subscription token.");
+        if (!accountId || claims.exp * 1000 <= Date.now()) throw new Error("KronOS Agent has no current Codex subscription token.");
         authHome = await mkdtemp(join(tmpdir(), "pen-opencode-"));
         try {
             await mkdir(join(authHome, "opencode"), { mode: 0o700 });
@@ -55,7 +55,7 @@ export async function streamPenOpenCode(
     const model = `${openRouter ? "openrouter" : codexSubscription ? "openai" : "kronos-hermes"}/${config.model}`;
     const customConfig = openRouter || codexSubscription ? undefined : JSON.stringify({
         provider: { "kronos-hermes": {
-            npm: "@ai-sdk/openai-compatible", name: "Hermes provider",
+            npm: "@ai-sdk/openai-compatible", name: "KronOS Agent provider",
             options: { baseURL: config.baseUrl, ...(config.apiKey && { apiKey: "{env:KRONOS_OPENCODE_PROVIDER_KEY}" }) },
             models: { [config.model]: { name: config.model, reasoning: config.reasoning !== "off",
                 variants: { [config.reasoning]: { reasoningEffort: config.reasoning } } } },

@@ -126,6 +126,15 @@ export function buildTabContextMenu(
         },
         { type: "separator" }
     );
-    menu.push({ label: "Close Tab", click: () => onClose(null) });
+    menu.push(
+        { label: "Close Tab", click: () => onClose(null) },
+        {
+            label: "Delete workspace",
+            click: () => {
+                if (window.confirm("Delete this workspace tab and its contents? Other workspace tabs will remain."))
+                    onClose(null);
+            },
+        }
+    );
     return menu;
 }

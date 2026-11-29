@@ -59,6 +59,7 @@ const windowMocks = vi.hoisted(() => ({
     hudActive: false,
     missing: false,
     createWindow: vi.fn(),
+    ready: undefined as Promise<void> | undefined,
 }));
 vi.mock("./emain-window", () => ({
     getWaveWindowByTabId: () =>
@@ -66,7 +67,7 @@ vi.mock("./emain-window", () => ({
             ? undefined
             : {
                   activeTabView: { waveTabId: "other-tab" },
-                  allLoadedTabViews: new Map([["tab", {}]]),
+                  allLoadedTabViews: new Map([["tab", { waveReadyPromise: windowMocks.ready }]]),
                   setActiveTab: windowMocks.setActiveTab,
               },
     focusedWaveWindow: { workspaceId: "workspace", activeTabView: { waveTabId: "other-tab" }, isFocused: () => true },
@@ -780,4 +781,85 @@ test("parallel terminal opens reuse the created shell in the owning tab", async 
     expect(create).toHaveBeenCalledTimes(2);
     await bridge.openTerminal("/other");
     expect(create).toHaveBeenCalledTimes(3);
+});
+
+
+test("Office reads wait for the owning renderer handshake before dispatch", async () => {
+  let release: () => void;
+  windowMocks.ready = new Promise<void>((resolve) => (release = resolve));
+  const rpc = vi.mocked(ElectronWshClient.wshRpcCall).mockResolvedValue("{}");
+  const bridge = new KronTermNativeToolBridge(() => ({ tabId: "tab", workspaceId: "workspace" }));
+  try {
+    const pending = bridge.workbenchCommand({ action: "query", collection: "documents" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(rpc).not.toHaveBeenCalled();
+    release();
+    await expect(pending).resolves.toEqual({});
+    expect(rpc).toHaveBeenCalledOnce();
+  } finally {
+    release();
+    windowMocks.ready = undefined;
+    rpc.mockReset();
+  }
+});
+
+test("cancelling renderer readiness never dispatches a delayed Office write", async () => {
+  let release: () => void;
+  windowMocks.ready = new Promise<void>((resolve) => (release = resolve));
+  const rpc = vi.mocked(ElectronWshClient.wshRpcCall).mockResolvedValue("{}");
+  const bridge = new KronTermNativeToolBridge(() => ({ tabId: "tab", workspaceId: "workspace" }));
+  const controller = new AbortController();
+  try {
+    const pending = executeTool(
+      "workbench_save",
+      {},
+      false,
+      () => bridge.workbenchCommand({ action: "save", collection: "documents" }),
+      controller.signal
+    );
+    controller.abort();
+    expect((await pending).isError).toBe(true);
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(rpc).not.toHaveBeenCalled();
+  } finally {
+    release();
+    windowMocks.ready = undefined;
+    rpc.mockReset();
+  }
+});
+
+test("LSP queries route to Electron rather than the unimplemented Go handler", async () => {
+  const rpc = vi.mocked(ElectronWshClient.wshRpcCall).mockResolvedValue({ resultjson: "[]" });
+  const bridge = new KronTermNativeToolBridge(() => ({ tabId: "tab", agentWorkspace: "/project" }));
+  try {
+    await expect(bridge.lspQuery("/project/main.go", "go", "symbols")).resolves.toBe("[]");
+    expect(rpc).toHaveBeenLastCalledWith(
+      "lspquery",
+      expect.objectContaining({
+        workspacepath: "/project",
+        filepath: "/project/main.go",
+        query: "symbols",
+      }),
+      expect.objectContaining({ route: "electron" })
+    );
+  } finally {
+    rpc.mockReset();
+  }
+});
+
+test("an explicit surface rejection is classified as a known action failure", async () => {
+  const rpc = vi
+    .mocked(ElectronWshClient.wshRpcCall)
+    .mockResolvedValue(JSON.stringify({ success: false, message: "Note not found." }));
+  const bridge = new KronTermNativeToolBridge(() => ({ tabId: "tab" }));
+  try {
+    const result = await executeTool("workspace_canvas_delete_object", {}, false, () =>
+      bridge.workspaceSurfaceControl({ action: "delete_object", objectId: "missing" })
+    );
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text)).toMatchObject({ code: "ACTION_FAILED", outcome: "failed" });
+  } finally {
+    rpc.mockReset();
+  }
 });

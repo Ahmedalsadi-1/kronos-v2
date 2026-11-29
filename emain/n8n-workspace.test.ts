@@ -269,7 +269,7 @@ it("preserves unsaved canvas edits and rejects stale agent versions before writi
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
         Response.json({ data: { id: "flow1", versionId: "current", nodes: [], connections: {} } })
     );
-    const executeJavaScript = vi.fn(async () => ({ dirty: true }));
+    const executeJavaScript = vi.fn(async (_source: string) => ({ dirty: true }));
     mocks.contents = [
         {
             isDestroyed: () => false,
@@ -312,7 +312,7 @@ it("creates workflows with the Hermes agent and retains authentication errors", 
         .mockResolvedValueOnce(new Response("Unauthorized", { status: 401 }))
         .mockResolvedValueOnce(new Response("Unauthorized", { status: 401 }));
     await expect(workspace.command({ operation: "workflows" }, context)).rejects.toThrow(
-        "Hermes workflow session expired"
+        "KronOS Agent workflow session expired"
     );
 });
 

@@ -168,12 +168,21 @@ function LiveBlock({ entry }: { entry: Entry }) {
             let clipPath = "none";
             const osRoot = slot?.closest(".os-mode-root");
             const ownerWindow = slot?.closest<HTMLElement>(".os-window");
+            const blenderCanvas = !hudPreview && ownerWindow?.hasAttribute("data-blender-canvas") === true;
+            element.toggleAttribute("data-live-blender-canvas", blenderCanvas);
+            const blendPresentation = slot?.closest('[aria-label="Blend media panel"]') ? "media" : "canvas";
+            if(element.dataset.blenderPresentation !== blendPresentation) element.dataset.blenderPresentation=blendPresentation;
+            const blendActive = slot?.closest<HTMLElement>('[aria-label="Blend media panel"]')?.dataset.blendMediaActive ?? "true";
+            if(element.dataset.blenderActive !== blendActive)element.dataset.blenderActive=blendActive;
+            (element as HTMLDivElement & { kronosBlenderViewport?: DOMRect }).kronosBlenderViewport = blenderCanvas
+                ? ownerWindow.closest(".os-kronos-live-plane")?.getBoundingClientRect()
+                : undefined;
             element.toggleAttribute(
                 "data-live-canvas-widget",
                 !hudPreview && ownerWindow?.classList.contains("is-canvas-widget") === true
             );
             const sceneRoot = osRoot ?? slot?.closest(".workspace-canvas");
-            if (rect && sceneRoot) {
+            if (rect && sceneRoot && !blenderCanvas) {
                 let visibleRect = intersectSurfaceRects(rect, sceneRoot.getBoundingClientRect());
                 for (
                     let ancestor = slot.parentElement;
@@ -211,7 +220,7 @@ function LiveBlock({ entry }: { entry: Entry }) {
             const css = hudPreview
                 ? previewCss
                 : rect
-                  ? `position:absolute;pointer-events:${passThrough ? "none" : "auto"};overflow:hidden;left:${rect.x - rootRect.x}px;top:${rect.y - rootRect.y}px;width:${slotWidth}px;height:${slotHeight}px;transform-origin:top left;transform:scale(${rect.width / slotWidth},${rect.height / slotHeight});z-index:${zIndex};opacity:${surfaceOpacity};clip-path:${clipPath};isolation:isolate`
+                  ? `position:absolute;pointer-events:${passThrough || blenderCanvas ? "none" : "auto"};overflow:${blenderCanvas ? "visible" : "hidden"};left:${rect.x - rootRect.x}px;top:${rect.y - rootRect.y}px;width:${slotWidth}px;height:${slotHeight}px;transform-origin:top left;transform:scale(${rect.width / slotWidth},${rect.height / slotHeight});z-index:${zIndex};opacity:${surfaceOpacity};clip-path:${clipPath};isolation:isolate`
                   : "display:none";
             const appearanceProperties = new Map<string, string>();
             if (slotStyle) {

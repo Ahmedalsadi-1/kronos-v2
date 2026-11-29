@@ -34,5 +34,15 @@ describe("native settings destinations", () => {
         expect(settingsCategory("kronterm:widgets")).toBe("Workspace");
         expect(settingsCategory("kronterm:canvas")).toBe("Workspace");
         expect(settingsCategory("integrations")).toBe("Integrations");
+        const entries = makeNativeSettingsNavigation(
+            [
+                { id: "mail", label: "Mail" },
+                { id: "calendar", label: "Calendar" },
+            ],
+            "kronterm:mail",
+            vi.fn()
+        );
+        expect(entries.map(({ id }) => id)).toEqual(["kronterm:mail", "kronterm:calendar"]);
+        expect(entries.every(({ id }) => settingsCategory(id) === "Workspace")).toBe(true);
     });
 });

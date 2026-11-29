@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { useI18n } from '@hermes/i18n'
-import { modelOptionsQueryKey, requestModelOptions, useAgentEngine } from '@hermes/lib/model-options'
+import { isModelSelectable, modelOptionsQueryKey, requestModelOptions, useAgentEngine } from '@hermes/lib/model-options'
 import { modelSearchText } from '@hermes/lib/model-search-text'
 import { currentPickerSelection } from '@hermes/lib/model-status-label'
 import { normalize } from '@hermes/lib/text'
@@ -212,6 +212,7 @@ function ModelResults({
               const isCurrent = model === currentModel && provider.slug === currentProvider
               const price = provider.pricing?.[model]
               const locked = unavailable.has(model)
+              const disabled = !isModelSelectable(provider, model)
 
               return (
                 <CommandItem
@@ -219,12 +220,12 @@ function ModelResults({
                     'flex items-center gap-2 pl-6 font-mono',
                     isCurrent &&
                       'bg-primary text-primary-foreground data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground',
-                    locked && 'cursor-not-allowed opacity-45'
+                    disabled && 'cursor-pointer opacity-45'
                   )}
-                  disabled={locked}
+                  disabled={disabled}
                   key={`${provider.slug}:${model}`}
                   onSelect={() => {
-                    if (!locked) {
+                    if (!disabled) {
                       onSelectModel(provider, model)
                     }
                   }}

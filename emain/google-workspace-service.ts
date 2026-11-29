@@ -13,8 +13,16 @@ import type {
     GoogleWorkspaceStatus,
 } from "../frontend/types/google-workspace";
 
-export type GoogleOAuthClient = { clientId: string; clientSecret?: string };
-export type GoogleTokens = { accessToken: string; refreshToken?: string; expiresAt: number; scope?: string };
+export type GoogleOAuthClient = { clientId: string; clientSecret?: string; authMode?: "kronos" };
+export type GoogleTokens = {
+    accessToken: string;
+    refreshToken?: string;
+    expiresAt: number;
+    scope?: string;
+    kronosUserId?: string;
+    authOrigin?: string;
+    kronosRefreshToken?: string;
+};
 export type GoogleStoredAccount = {
     client: GoogleOAuthClient;
     tokens?: GoogleTokens;
@@ -30,6 +38,7 @@ export type GoogleWorkspaceDependencies = {
     write: (account: GoogleStoredAccount) => Promise<void>;
     configure: () => Promise<GoogleOAuthClient | undefined>;
     authorize: (client: GoogleOAuthClient) => Promise<GoogleTokens>;
+    refreshManagedTokens?: (tokens: GoogleTokens) => Promise<GoogleTokens>;
     fetch: typeof fetch;
     now?: () => number;
     onStatusChanged?: (status: GoogleWorkspaceStatus) => void;
@@ -229,9 +238,44 @@ export function normalizeGoogleEvent(event: any, calendarTimeZone?: string): Goo
 
 type GoogleApiBinding = { generation: number; expectedEmail?: string; email?: string };
 
+function googleApiFailure(status: number, path: string, body: any): string {
+    const error = body?.error;
+    const reasons = new Set<string>();
+    if (Array.isArray(error?.errors)) {
+        for (const item of error.errors) if (typeof item?.reason === "string") reasons.add(item.reason);
+    }
+    const details = Array.isArray(error?.details) ? error.details : [];
+    for (const item of details) if (typeof item?.reason === "string") reasons.add(item.reason);
+    if (status === 403 && (reasons.has("SERVICE_DISABLED") || reasons.has("accessNotConfigured"))) {
+        const service = new URL(path).hostname === "gmail.googleapis.com" ? "Gmail API" : "Google Calendar API";
+        const consumer = details.find((item: any) => item?.reason === "SERVICE_DISABLED")?.metadata?.consumer;
+        const project = typeof consumer === "string" ? /^projects\/(\d{1,30})$/.exec(consumer)?.[1] : undefined;
+        return `${service} is disabled in ${project ? `Google Cloud project ${project}` : "the app's Google Cloud project"}. Enable it in Google Cloud Console, wait a few minutes, then try again.`;
+    }
+    if (status === 403 && (reasons.has("ACCESS_TOKEN_SCOPE_INSUFFICIENT") || reasons.has("insufficientPermissions"))) {
+        return "Reconnect Google from Settings → Connections and approve the requested Gmail and Calendar permissions.";
+    }
+    if (
+        status === 429 ||
+        (status === 403 &&
+            ["rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded", "RESOURCE_EXHAUSTED"].some((reason) =>
+                reasons.has(reason)
+            ))
+    ) {
+        return "Google request limit reached. Wait a few minutes, then try again.";
+    }
+    if (status === 403) {
+        return "Google denied this request (403). Check that this account can access the selected mailbox or calendar and that your Google Workspace administrator allows KronOS.";
+    }
+    return `Google request failed (${status}). Try again later.`;
+}
+
 class GoogleApiError extends Error {
-    constructor(public status: number) {
-        super(`Google request failed (${status}). Check your account permissions and try again.`);
+    constructor(
+        public status: number,
+        message: string
+    ) {
+        super(message);
     }
 }
 
@@ -292,6 +336,20 @@ export class GoogleWorkspaceService {
         if (this.refresh) return this.refresh;
         const generation = this.generation;
         this.refresh = (async () => {
+            if (account.client.authMode === "kronos") {
+                if (!this.deps.refreshManagedTokens)
+                    throw new Error("Google access expired. Reconnect Google from Connections.");
+                try {
+                    const refreshed = await this.deps.refreshManagedTokens(account.tokens);
+                    return await this.update((latest) => {
+                        if (!latest?.tokens) throw new Error("Google connection changed during refresh.");
+                        return { ...latest, tokens: refreshed };
+                    }, generation);
+                } catch (error) {
+                    await this.update((latest) => this.clearTokens(latest), generation).catch(() => {});
+                    throw error;
+                }
+            }
             const response = await this.deps.fetch("https://oauth2.googleapis.com/token", {
                 method: "POST",
                 headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -432,7 +490,9 @@ export class GoogleWorkspaceService {
         await this.boundAccount(binding);
         if (!response.ok) {
             if (response.status === 401) throw new Error("Google authorization expired. Reconnect your account.");
-            throw new GoogleApiError(response.status);
+            // Only known reason codes and a numeric project ID may cross the IPC boundary.
+            const failure = await response.json().catch(() => undefined);
+            throw new GoogleApiError(response.status, googleApiFailure(response.status, path, failure));
         }
         return response.status === 204 ? undefined : response.json();
     }
@@ -486,7 +546,16 @@ export class GoogleWorkspaceService {
                         const tokens = await this.deps.authorize(account.client);
                         if (generation !== this.generation)
                             throw new Error("Google connection changed during sign-in.");
-                        await this.update((latest) => ({ ...latest, tokens }), generation);
+                        await this.update(
+                            (latest) => ({
+                                ...latest,
+                                ...(tokens.kronosUserId && tokens.authOrigin
+                                    ? { client: { clientId: "kronos-onboarding", authMode: "kronos" as const } }
+                                    : {}),
+                                tokens,
+                            }),
+                            generation
+                        );
                         const profile = await api("https://gmail.googleapis.com/gmail/v1/users/me/profile");
                         if (typeof profile.emailAddress !== "string" || !profile.emailAddress.includes("@"))
                             throw new Error("Google did not return an account email address.");

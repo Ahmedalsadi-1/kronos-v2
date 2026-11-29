@@ -12,7 +12,7 @@ import (
 	"github.com/wavetermdev/waveterm/pkg/wshutil"
 )
 
-const lspCommandTimeout = 15000
+const lspCommandTimeout = 90000
 
 var lspLine int
 var lspCharacter int

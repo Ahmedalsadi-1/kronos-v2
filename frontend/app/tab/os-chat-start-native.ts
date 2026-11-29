@@ -13,6 +13,21 @@ export function nativeStartComposer(doc: Document): NativeComposer {
     return slot.kronosControls;
 }
 
+export async function nativeStartChat(doc: Document, text: string) {
+    const editor = doc.querySelector<HTMLElement>(
+        "[data-kronos-pen-island-bar] [data-component-reference-input], [data-chat-fullscreen] textarea"
+    );
+    const draft = editor?.tagName === "TEXTAREA" ? (editor as HTMLTextAreaElement).value : editor?.innerText;
+    const button = editor
+        ?.closest("[data-kronos-pen-island-bar]")
+        ?.querySelector<HTMLButtonElement>('[data-component-reference-live-control][aria-label="Send message"]');
+    if (button && !button.disabled && draft?.trim() === text.trim()) {
+        button.click();
+        return;
+    }
+    await nativeStartComposer(doc).send(text);
+}
+
 export function nativeStartCanvasButton(doc: Document): HTMLButtonElement {
     const button = [...doc.querySelectorAll<HTMLButtonElement>("button")].find(
         (node) => node.textContent.trim() === "Open canvas" || node.getAttribute("aria-label") === "Open canvas"

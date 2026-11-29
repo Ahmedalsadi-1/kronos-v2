@@ -22,7 +22,7 @@ export function makeSwarmRuntime(inventory: (context: HermesSurfaceContext) => P
                 connection = await HermesRuntime.ensure();
                 input.signal.throwIfAborted();
             } catch (error) {
-                throw new SwarmWorkerError(error instanceof Error ? error.message : "Hermes is unavailable", false);
+                throw new SwarmWorkerError(error instanceof Error ? error.message : "KronOS Agent is unavailable", false);
             }
             return runSwarmHermesWorker({
                 connection,

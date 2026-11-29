@@ -18,7 +18,7 @@ export function hudSections(kronTermSections: readonly { id: string; label: stri
                 .split("-")
                 .map((word) => word[0].toUpperCase() + word.slice(1))
                 .join(" "),
-            detail: "Hermes workspace",
+            detail: "KronOS Agent workspace",
             route: route.path,
             kind: "section",
         })),
@@ -33,7 +33,7 @@ export function hudSections(kronTermSections: readonly { id: string; label: stri
                     >
                 )[view] ??
                 view[0].toUpperCase() + view.slice(1),
-            detail: "Hermes settings",
+            detail: "KronOS Agent settings",
             route: `/settings?tab=${view}`,
             kind: "setting",
         })),

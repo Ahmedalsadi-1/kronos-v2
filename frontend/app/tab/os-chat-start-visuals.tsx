@@ -23,6 +23,8 @@ export function ChromeBackground({
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas || typeof window.matchMedia !== "function") return;
+        const doc = canvas.ownerDocument;
+        const view = doc.defaultView;
         const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false });
         if (!gl) return;
         const shaders: WebGLShader[] = [];
@@ -64,7 +66,7 @@ export function ChromeBackground({
         const revealFromDark = gl.getUniformLocation(program, "revealFromDark");
         const revealOrigin = gl.getUniformLocation(program, "revealOrigin");
         const revealRadius = gl.getUniformLocation(program, "revealRadius");
-        const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const motion = view.matchMedia("(prefers-reduced-motion: reduce)");
         let visible = false;
         let frame = 0;
         let lastFrame = 0;
@@ -76,7 +78,7 @@ export function ChromeBackground({
         const draw = () => {
             if (gl.isContextLost()) return;
             const palette = paletteRef.current;
-            const now = performance.now();
+            const now = view.performance.now();
             if (palette.reveal?.sequence !== sequence) {
                 fromPurple = targetPurple;
                 started = now;
@@ -106,20 +108,23 @@ export function ChromeBackground({
             gl.drawArrays(gl.TRIANGLES, 0, 6);
         };
         const tick = (now: number) => {
+            frame = 0;
             if (gl.isContextLost()) return;
             if (now - lastFrame >= 1000 / 24) {
                 elapsed += Math.min((now - lastFrame) / 1000, 0.08);
                 lastFrame = now;
                 draw();
             }
-            frame = requestAnimationFrame(tick);
+            frame = view.requestAnimationFrame(tick);
         };
         const sync = () => {
-            cancelAnimationFrame(frame);
+            view.cancelAnimationFrame(frame);
+            frame = 0;
+            if (!visible || doc.hidden) return;
             draw();
-            if (visible && !document.hidden && !motion.matches && !canvas.closest('[data-reduced-motion="true"]')) {
-                lastFrame = performance.now();
-                frame = requestAnimationFrame(tick);
+            if (!motion.matches && !canvas.closest('[data-reduced-motion="true"]') && !gl.isContextLost()) {
+                lastFrame = view.performance.now();
+                frame = view.requestAnimationFrame(tick);
             }
         };
         redrawRef.current = sync;
@@ -129,7 +134,7 @@ export function ChromeBackground({
                 1,
                 Math.round((canvas.width * canvas.clientHeight) / Math.max(1, canvas.clientWidth))
             );
-            draw();
+            sync();
         });
         resize.observe(canvas);
         const intersection = new IntersectionObserver(([entry]) => {
@@ -137,14 +142,19 @@ export function ChromeBackground({
             sync();
         });
         intersection.observe(canvas);
+        const preferences = new MutationObserver(sync);
+        for (let element: HTMLElement = canvas; element; element = element.parentElement) {
+            preferences.observe(element, { attributes: true, attributeFilter: ["data-reduced-motion"] });
+        }
         motion.addEventListener("change", sync);
-        document.addEventListener("visibilitychange", sync);
+        doc.addEventListener("visibilitychange", sync);
         return () => {
-            cancelAnimationFrame(frame);
+            view.cancelAnimationFrame(frame);
+            preferences.disconnect();
             resize.disconnect();
             intersection.disconnect();
             motion.removeEventListener("change", sync);
-            document.removeEventListener("visibilitychange", sync);
+            doc.removeEventListener("visibilitychange", sync);
             gl.deleteBuffer(buffer);
             shaders.forEach((shader) => gl.deleteShader(shader));
             gl.deleteProgram(program);

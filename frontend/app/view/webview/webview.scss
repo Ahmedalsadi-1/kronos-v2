@@ -1322,7 +1322,8 @@
     .webview-toolbar-menu-select { font-size: 14px; padding: 8px 7px; }
 }
 
-.webview-extension-button {
+.webview-extension-button,
+.webview-toolbar-icon-button {
     display: grid;
     flex: none;
     width: 28px;
@@ -1342,7 +1343,8 @@
     }
 }
 
-[data-browser-companion] .webview-extension-button {
+[data-browser-companion] .webview-extension-button,
+[data-browser-companion] .webview-toolbar-icon-button {
     width: 44px;
     height: 44px;
     background: #2c2c2c;

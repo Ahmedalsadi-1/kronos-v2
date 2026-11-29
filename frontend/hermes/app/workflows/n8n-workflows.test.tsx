@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { WorkflowManagementOpenEvent } from "@hermes/shared/workflow-management";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -14,6 +15,11 @@ it("opens real workflow and management content from one left navigation without 
     const root = createRoot(host);
     const previous = window.hermesDesktop;
     const opened = vi.fn();
+    const managed = vi.fn();
+    const management = (event: CustomEvent) => {
+        event.detail.handled = true;
+        managed(event.detail);
+    };
     let selectedWorkflowId = "flow-a";
     const api = vi.fn(async (request) => {
         const { operation, workflowId } = request.body;
@@ -37,7 +43,8 @@ it("opens real workflow and management content from one left navigation without 
     });
     window.hermesDesktop = { ...previous, api: api as unknown as Window["hermesDesktop"]["api"] };
     window.addEventListener("kronterm:workflow-open", opened);
-    $workflowContext.set({ tabId: "tab-a", workflowId: "flow-a", hasExecutions: false });
+    window.addEventListener(WorkflowManagementOpenEvent, management);
+    $workflowContext.set({ tabId: "tab-a", workspaceId: "workspace-a", workflowId: "flow-a", hasExecutions: false });
     try {
         await act(async () => root.render(<N8nWorkflows />));
         expect(host.textContent).toContain("Research");
@@ -60,10 +67,21 @@ it("opens real workflow and management content from one left navigation without 
             workflowId: "flow-b",
         });
         await click("Credentials");
-        expect(api).toHaveBeenCalledWith(
+        expect(api).not.toHaveBeenCalledWith(
             expect.objectContaining({ body: { operation: "open", surface: "credentials", workflowId: "flow-b" } })
         );
-        expect(opened.mock.calls.at(-1)[0].detail).toEqual({ tabId: "tab-a", surface: "credentials" });
+        expect(managed).toHaveBeenLastCalledWith(
+            expect.objectContaining({ tabId: "tab-a", workspaceId: "workspace-a", surface: "credentials" })
+        );
+        await click("Data tables");
+        expect(managed).toHaveBeenLastCalledWith(
+            expect.objectContaining({ tabId: "tab-a", workspaceId: "workspace-a", surface: "data-tables" })
+        );
+        expect(
+            api.mock.calls
+                .filter(([request]) => request.body.operation === "open")
+                .map(([request]) => request.body.surface)
+        ).toEqual(["canvas"]);
         expect(host.querySelector('[aria-label="Workflow management"]').textContent).not.toContain("Executions");
     } finally {
         await act(async () => root.unmount());
@@ -71,6 +89,7 @@ it("opens real workflow and management content from one left navigation without 
         window.hermesDesktop = previous;
         $workflowContext.set({});
         window.removeEventListener("kronterm:workflow-open", opened);
+        window.removeEventListener(WorkflowManagementOpenEvent, management);
     }
 });
 
@@ -115,7 +134,8 @@ it("waits for an explicit connection switch when another tab owns the workflow r
     let confirm = false;
     const api = vi.fn(async (request) => {
         const { operation, expectedGeneration } = request.body;
-        if (operation === "state") return { running: switched, occupiedGeneration: switched ? undefined : 5, folders: [] };
+        if (operation === "state")
+            return { running: switched, occupiedGeneration: switched ? undefined : 5, folders: [] };
         if (operation === "switch-workspace") {
             expect(expectedGeneration).toBe(5);
             switched = confirm;
@@ -150,7 +170,7 @@ it("keeps command failures through polling while clearing recovered status failu
     const previous = window.hermesDesktop;
     let failStatus = true;
     const api = vi.fn(async (request) => {
-        if (request.body.operation === "open") throw new Error("Credentials unavailable");
+        if (request.body.operation === "open") throw new Error("Management unavailable");
         if (failStatus) throw new Error("Status unavailable");
         if (request.body.operation === "workflows") return [];
         return { running: true, folders: [], workflows: [], accountRequired: false };
@@ -164,13 +184,13 @@ it("keeps command failures through polling while clearing recovered status failu
             await vi.advanceTimersByTimeAsync(5000);
         });
         expect(host.querySelector('[role="alert"]')).toBeNull();
-        const credentials = [...host.querySelectorAll("button")].find((button) => button.textContent === "Credentials");
-        await act(async () => credentials.click());
-        expect(host.querySelector('[role="alert"]').textContent).toBe("Credentials unavailable");
+        const users = [...host.querySelectorAll("button")].find((button) => button.textContent === "Users");
+        await act(async () => users.click());
+        expect(host.querySelector('[role="alert"]').textContent).toBe("Management unavailable");
         await act(async () => {
             await vi.advanceTimersByTimeAsync(5000);
         });
-        expect(host.querySelector('[role="alert"]').textContent).toBe("Credentials unavailable");
+        expect(host.querySelector('[role="alert"]').textContent).toBe("Management unavailable");
         expect(host.textContent).not.toContain("No workflows yet.");
         const retry = [...host.querySelectorAll("button")].find((button) => button.textContent === "Try again");
         await act(async () => retry.click());

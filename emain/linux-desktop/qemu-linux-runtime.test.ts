@@ -334,7 +334,7 @@ describe("VM idle shutdown and driver input", () => {
         }
     });
     it("uses the Linux driver's global route and separates shortcut modifiers", async () => {
-        const runner = vi.fn(async () => ({ stdout: "{}" }));
+        const runner = vi.fn(async (_command: string, _args: string[]) => ({ stdout: "{}" }));
         const runtime = new QemuLinuxDesktopRuntime(runner, "darwin", "arm64");
         vi.spyOn(runtime, "list").mockResolvedValue([{ id: "linux-vm:ubuntu", ready: true } as any]);
         await runtime.perform({
@@ -420,7 +420,7 @@ describe("VM input result and shortcut consistency", () => {
         expect(runner).not.toHaveBeenCalled();
     });
     it("accepts canonical Control and Meta modifier names from agent shortcuts", async () => {
-        const runner = vi.fn(async () => ({ stdout: "{}" }));
+        const runner = vi.fn(async (_command: string, _args: string[]) => ({ stdout: "{}" }));
         const runtime = new QemuLinuxDesktopRuntime(runner, "darwin", "arm64");
         vi.spyOn(runtime, "list").mockResolvedValue([{ id: "linux-vm:ubuntu", ready: true } as any]);
         await runtime.perform({

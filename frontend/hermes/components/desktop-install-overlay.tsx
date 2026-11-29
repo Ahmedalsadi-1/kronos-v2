@@ -1,3 +1,4 @@
+import { productLogText } from '@hermes/shared/product-branding'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { BrandMark } from '@hermes/components/brand-mark'
@@ -118,7 +119,6 @@ function StageRow({ descriptor, result, now }: StageRowProps) {
         return <Loader className="size-6" type="fourier-flow" />
 
       case 'succeeded':
-
       case 'skipped':
         return <Codicon className="text-muted-foreground" name="check" size="0.8125rem" />
 
@@ -126,7 +126,6 @@ function StageRow({ descriptor, result, now }: StageRowProps) {
         return <ErrorIcon size="1rem" />
 
       case 'pending':
-
       default:
         return <div className="size-1.5 rounded-full border border-(--ui-stroke-secondary)" />
     }
@@ -593,7 +592,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
               <ErrorIcon className="mt-0.5 shrink-0" size="1rem" />
               <div className="min-w-0">
                 <div className="font-medium text-destructive">{copy.error}</div>
-                <p className="mt-0.5 whitespace-pre-wrap break-words text-foreground/90">{state.error}</p>
+                <p className="mt-0.5 whitespace-pre-wrap break-words text-foreground/90">{productLogText(state.error)}</p>
               </div>
             </div>
           )}
@@ -628,7 +627,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
                     {state.log.map((entry, i) => (
                       <div className={cn(entry.stream === 'stderr' && 'text-muted-foreground/70')} key={i}>
                         {entry.stage ? <span className="text-muted-foreground/60">[{entry.stage}] </span> : null}
-                        <span>{entry.line}</span>
+                        <span>{productLogText(entry.line)}</span>
                       </div>
                     ))}
                     <div ref={logEndRef} />
@@ -670,16 +669,16 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">
                 {copy.transcriptSaved}{' '}
-                <code className="font-mono text-(--ui-text-secondary)">%LOCALAPPDATA%\hermes\logs\</code>
+                <span className="text-(--ui-text-secondary)">Agent runtime logs</span>
               </span>
               <div className="flex gap-2">
                 <Button
                   onClick={async () => {
                     const text = state.log
-                      .map(entry => (entry.stage ? `[${entry.stage}] ${entry.line}` : entry.line))
+                      .map(entry => productLogText(entry.stage ? `[${entry.stage}] ${entry.line}` : entry.line))
                       .join('\n')
 
-                    const fullText = state.error ? `Error: ${state.error}\n\n${text}` : text
+                    const fullText = state.error ? `Error: ${productLogText(state.error)}\n\n${text}` : text
 
                     try {
                       await navigator.clipboard.writeText(fullText)

@@ -158,7 +158,6 @@ export const FocusedSurface = ({
         resizeObserver.observe(terminalElementRef.current);
         const focusFrame = window.requestAnimationFrame(() => {
             fit();
-            terminal.focus();
         });
         const inputSubscription = terminal.onData((data) => {
             void onTerminalInput(data).catch((reason) => {
@@ -633,21 +632,24 @@ export const FocusedSurface = ({
                 >
                     <AgentAvatar small />
                 </button>
-                <div className="focus-safety-row">
-                    <span>
-                        <LockKeyhole />
-                        {directTerminal
-                            ? "Direct terminal input"
-                            : hasLease
-                              ? `Direct control · ${formatLease(leaseEndsAt, now)}`
-                              : "Read-only observation"}
-                    </span>
-                    {surface.capabilities.includes("stop") ? (
-                        <button type="button" onClick={() => void onStop()}>
-                            <CircleStop /> Stop
-                        </button>
-                    ) : null}
-                </div>
+                <details className="focus-secondary-controls">
+                    <summary>Session controls</summary>
+                    <div className="focus-safety-row">
+                        <span>
+                            <LockKeyhole />
+                            {directTerminal
+                                ? "Direct terminal input"
+                                : hasLease
+                                  ? `Direct control · ${formatLease(leaseEndsAt, now)}`
+                                  : "Read-only observation"}
+                        </span>
+                        {surface.capabilities.includes("stop") ? (
+                            <button type="button" onClick={() => void onStop()}>
+                                <CircleStop /> Stop
+                            </button>
+                        ) : null}
+                    </div>
+                </details>
             </footer>
             {handoffOpen && (
                 <div className="widget-handoff-backdrop">

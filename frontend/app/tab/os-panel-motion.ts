@@ -15,11 +15,19 @@ export function transitionOSPanels(doc: Document, update: () => void | Promise<u
     ) {
         return Promise.resolve(update()).then(() => {});
     }
-    const transition = doc.startViewTransition(async () => {
-        await update();
-        // Rendering is paused during capture; let React commit without waiting for a paint.
-        await new Promise<void>((resolve) => doc.defaultView.setTimeout(resolve, 0));
-    });
+    let updateDone: Promise<unknown>;
+    const applyUpdate = () => (updateDone ??= Promise.resolve().then(update));
+    let transition: ViewTransition;
+    try {
+        transition = doc.startViewTransition(async () => {
+            await applyUpdate();
+            // Rendering is paused during capture; let React commit without waiting for a paint.
+            await new Promise<void>((resolve) => doc.defaultView.setTimeout(resolve, 0));
+        });
+    } catch {
+        // Snapshot failures must not swallow the navigation or apply it twice.
+        return applyUpdate().then(() => {});
+    }
     ActiveTransitions.set(doc, transition);
     // A second click can skip the visual transition while its state update still completes.
     void transition.ready.catch(() => {});

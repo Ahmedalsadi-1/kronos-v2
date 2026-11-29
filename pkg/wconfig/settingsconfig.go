@@ -387,7 +387,7 @@ type AIModeConfigType struct {
 	DisplayOrder         float64  `json:"display:order,omitempty"`
 	DisplayIcon          string   `json:"display:icon,omitempty"`
 	DisplayDescription   string   `json:"display:description,omitempty"`
-	Provider             string   `json:"ai:provider,omitempty" jsonschema:"enum=wave,enum=google,enum=groq,enum=openrouter,enum=nanogpt,enum=openai,enum=azure,enum=azure-legacy,enum=ollama,enum=opencode,enum=kronos,enum=custom"`
+	Provider             string   `json:"ai:provider,omitempty" jsonschema:"enum=wave,enum=google,enum=groq,enum=openrouter,enum=nanogpt,enum=openai,enum=azure,enum=azure-legacy,enum=ollama,enum=opencode,enum=kronos,enum=nvidia,enum=custom"`
 	APIType              string   `json:"ai:apitype,omitempty" jsonschema:"enum=google-gemini,enum=openai-responses,enum=openai-chat,enum=kronos-session"`
 	Model                string   `json:"ai:model,omitempty"`
 	Agent                string   `json:"ai:agent,omitempty"`

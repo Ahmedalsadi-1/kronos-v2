@@ -83,7 +83,7 @@ describe("managed n8n runtime", () => {
         const runtime = new N8nRuntime();
         await expect(runtime.start({})).rejects.toThrow("workspace tab");
         vi.spyOn(fs, "existsSync").mockReturnValue(false);
-        expect(resolveN8nPaths).toThrow("n8n is not built");
+        expect(resolveN8nPaths).toThrow("The Workflows runtime is unavailable");
         expect(mocks.spawn).not.toHaveBeenCalled();
     });
 
@@ -116,7 +116,7 @@ describe("managed n8n runtime", () => {
             tabId: context.tabId,
         });
         expect(() => runtime.handoffOwner(other, occupied.occupiedGeneration + 1)).toThrow(/changed/);
-        await expect(runtime.start(other)).rejects.toThrow("Stop n8n");
+        await expect(runtime.start(other)).rejects.toThrow("Stop Workflows");
         expect(mocks.spawn).toHaveBeenCalledTimes(1);
         child.emit("exit", 1);
         expect(runtime.status()).toEqual({ running: false });

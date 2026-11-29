@@ -32,6 +32,7 @@ it("moves the same toolbar and edited address into the sidebar and back without 
     try {
         await act(async () => root.render(<OSPenBrowserToolbar blockId="browser" />));
         const input = home.querySelector("input");
+        expect(input.closest(".pen-browser-toolbar").hasAttribute("data-live-block-occluder")).toBe(true);
         input.value = "unfinished query";
         await act(async () => root.render(<OSPenBrowserToolbar blockId="browser" target={sidebar} />));
         expect(home.querySelector('[role="toolbar"]')).toBeNull();

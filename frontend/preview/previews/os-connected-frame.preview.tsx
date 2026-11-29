@@ -21,7 +21,7 @@ export function OSConnectedFramePreview() {
             detail: "Improve the workspace",
             phase: step > 2 ? "succeeded" : "running",
         });
-        ["Read existing widgets", "Connect Hermes file explorer", "Verify device controls", "Run checks"].forEach(
+        ["Read existing widgets", "Connect KronOS Agent file explorer", "Verify device controls", "Run checks"].forEach(
             (detail, index) =>
                 publishAgentActivity({
                     id: `task-${index}`,
@@ -68,7 +68,7 @@ export function OSConnectedFramePreview() {
                 </div>
                 <aside className="os-agent-sidebar">
                     <div className="h-full p-4 text-xs" style={{ color: "white" }}>
-                        <strong>Hermes</strong>
+                        <strong>KronOS Agent</strong>
                         <p className="py-4">New session</p>
                         <p className="py-2">Capabilities</p>
                         <p className="py-2">Bots</p>
@@ -132,7 +132,7 @@ export function OSConnectedFramePreview() {
                 >
                     <h2 className="text-sm font-medium">Connected workspace preview</h2>
                     <p className="py-3 text-xs">
-                        Drag files from Hermes onto the desktop. Images open in preview windows.
+                        Drag files from KronOS Agent onto the desktop. Images open in preview windows.
                     </p>
                     <div className="kt-system-segmented">
                         <button className="kt-system-button is-small is-selected">Editor</button>

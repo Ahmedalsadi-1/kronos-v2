@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>KronTerm</string>
+	<string>KronOS</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -41,7 +41,7 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>KronTerm connects to KronLink Hosts and KronosCode surfaces you explicitly pair on your local network.</string>
+	<string>KronOS connects to the computers and workspaces you explicitly pair on your local network.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>KronTerm uses the microphone only when you start voice input in Hermes.</string>
 	<key>NSSupportsLiveActivities</key>

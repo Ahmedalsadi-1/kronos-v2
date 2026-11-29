@@ -1,3 +1,4 @@
+import { BotPixelAvatar } from "@hermes/components/bot-pixel-avatar"
 /**
  * Hermes Bot Mode — a "one chat per agent" roster for the Hermes desktop.
  *
@@ -73,6 +74,8 @@ const NAME_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/
 
 /** Captured in register() so components can reach plugin storage. */
 let pluginCtx = null
+let conversationGateway = null
+let conversationStorage = null
 
 /** Live roster snapshot for imperative handlers (context menus). */
 const $lastRoster = atom([])
@@ -1116,94 +1119,8 @@ function startFaceClock() {
   window.__hbFaceFrame = window.requestAnimationFrame(tick)
 }
 
-/**
- * Live math face. Photos still use <img>. Shape avatars stay SVG so
- * the clock can move them (a baked PNG cannot).
- */
-function BotFace({ shape, color, image, size = 36, name = 'agent', mood = 'idle' }) {
-  startFaceClock()
-
-  if (image) {
-    return jsx('img', {
-      src: image,
-      alt: '',
-      'aria-hidden': true,
-      style: { width: size, height: size, borderRadius: '22%', objectFit: 'cover', display: 'block' }
-    })
-  }
-
-  // Sigils are line art (no filled body) — the math clock rebuilds filled
-  // outlines, which would turn a stored sigil pick into a blank circle.
-  // Keep the legacy static render for them so old picks still draw.
-  if (shape.startsWith('sigil-')) {
-    const eyes = jsxs('g', {
-      children: [
-        jsx('circle', { cx: 16, cy: 14, r: 2.4, fill: color }),
-        jsx('circle', { cx: 24, cy: 14, r: 2.4, fill: color })
-      ]
-    })
-    return jsxs('svg', {
-      'data-bot-face': name,
-      viewBox: '0 0 40 40',
-      width: size,
-      height: size,
-      'aria-hidden': true,
-      children: [shapeNode(shape, color, name), eyes]
-    })
-  }
-
-  const working = mood === 'work'
-  const eyeFill = isDarkColor(color) ? 'rgba(232,220,195,0.95)' : 'rgba(0,0,0,0.85)'
-  const ring = sampleFaceRing(shape)
-  const rest = facePose(working ? 'work' : 'idle', 0)
-
-  return jsxs('svg', {
-    'data-bot-face': name,
-    'data-hb-math': '1',
-    'data-hb-mood': working ? 'work' : 'idle',
-    'data-hb-shape': shape || 'circle',
-    viewBox: '0 0 40 44',
-    width: size,
-    height: size,
-    'aria-hidden': true,
-    style: { overflow: 'visible', display: 'block' },
-    children: [
-      jsx('path', {
-        'data-hb-body': '1',
-        d: shape === 'cloud'
-          ? 'M11 32 a7.5 7.5 0 0 1 -1 -14.9 A9.5 9.5 0 0 1 29 12.5 A7 7 0 0 1 30 32 Z'
-          : ringToPath(ring),
-        fill: color
-      }),
-      jsxs('g', {
-        'data-hb-open': '1',
-        children: [
-          jsx('ellipse', { 'data-hb-el': '1', cx: 15.4, cy: 17.2, rx: 2.2, ry: working ? 2.6 : 2.3, fill: eyeFill }),
-          jsx('ellipse', { 'data-hb-er': '1', cx: 24.6, cy: 17.2, rx: 2.2, ry: working ? 2.6 : 2.3, fill: eyeFill }),
-          jsx('circle', { cx: 14.8, cy: 16.5, r: 0.65, fill: 'rgba(255,255,255,0.85)' }),
-          jsx('circle', { cx: 24, cy: 16.5, r: 0.65, fill: 'rgba(255,255,255,0.85)' })
-        ]
-      }),
-      jsx('path', {
-        'data-hb-shut': '1',
-        d: 'M12.8 17.2 L18 17.2 M22 17.2 L27.2 17.2',
-        stroke: eyeFill,
-        strokeWidth: 2,
-        strokeLinecap: 'round',
-        fill: 'none',
-        opacity: 0
-      }),
-      working
-        ? jsxs('g', {
-            children: [
-              jsx('circle', { 'data-hb-dot': '1', cx: 16.4, cy: 41.2, r: 1.15, fill: color, opacity: rest.d0 }),
-              jsx('circle', { 'data-hb-dot': '1', cx: 20, cy: 41.2, r: 1.15, fill: color, opacity: rest.d1 }),
-              jsx('circle', { 'data-hb-dot': '1', cx: 23.6, cy: 41.2, r: 1.15, fill: color, opacity: rest.d2 })
-            ]
-          })
-        : null
-    ]
-  })
+function BotFace({ size = 36, name = 'agent', mood = 'idle' }) {
+  return jsx(BotPixelAvatar, { id: `bot:${name}`, size, busy: mood === 'work' })
 }
 
 // -- inline MCP setup (per-profile), driven by the mcp.servers.* gateway RPCs --
@@ -1467,6 +1384,13 @@ function botAppearance(name, meta) {
     color: meta?.color || profileColor(name),
     image: meta?.image || null
   }
+}
+
+export const BotAvatarShapes = AVATAR_SHAPES
+
+export function BotAvatar({ name, size = 24, shape }) {
+  const meta = useValue($botMeta)[name]
+  return jsx(BotFace, { ...botAppearance(name, meta), ...(shape ? { shape } : {}), name, size })
 }
 
 // ── image avatars: upload from device + generate via image.generate ─────────
@@ -1758,7 +1682,7 @@ function AvatarPicker({ shape, color, image, onShape, onColor, onImage, generate
               className: 'px-2 py-3 text-center text-xs leading-5 text-(--ui-text-tertiary)',
               children:
                 imagen === false
-                  ? 'No image model available. If you just enabled one (or updated Hermes), restart the gateway: Ctrl+K → "Restart gateway".'
+                  ? 'No image model available. If you just enabled one (or updated KronOS Agent), restart the gateway: Ctrl+K → "Restart gateway".'
                   : 'Checking image backend…'
             })
         : null,
@@ -1891,7 +1815,7 @@ function PetTab({ image, onImage }) {
   if (!pets.length) {
     return jsx('div', {
       className: 'px-2 py-3 text-center text-xs text-(--ui-text-tertiary)',
-      children: 'No pets in the petdex gallery. Run `hermes pets` to explore.'
+      children: 'No pets in the gallery. Open Pets to browse companions.'
     })
   }
 
@@ -2161,7 +2085,7 @@ function displayName(bot, meta) {
   // that reads like nobody bothered. Present it as Hermes (the agent it is)
   // unless the user gives it a real title.
   if ((bot.name || '').trim().toLowerCase() === 'default' && !bot.title) {
-    return 'Hermes'
+    return 'KronOS Agent'
   }
 
   const raw = (bot.title || bot.name || '').replace(/[-_]+/g, ' ').trim()
@@ -2169,11 +2093,23 @@ function displayName(bot, meta) {
 }
 
 export async function listBotRoster() {
-  const { profiles = [] } = await host.request('profiles.list', {})
+  const gateway = conversationGateway ? await conversationGateway() : host.getGateway()
+  if (!gateway) throw new Error('KronOS Agent gateway unavailable')
+  const { profiles = [] } = await gateway.request('profiles.list', {})
   mergeServerMeta(profiles)
+  await Promise.all(profiles.filter(bot => bot.has_avatar && !$botMeta.get()[bot.name]?.image).map(async bot => {
+    try {
+      const asset = await gateway.request('profiles.get_asset', { name: bot.name, asset: 'avatar' })
+      if (asset?.data) {
+        const current = $botMeta.get()
+        $botMeta.set({ ...current, [bot.name]: { ...current[bot.name], image: asset.data } })
+      }
+    } catch { /* Keep the bot's generated avatar when its saved image is unavailable. */ }
+  }))
   const meta = $botMeta.get()
 
-  return profiles.map(bot => ({
+  const roster = profiles.length ? profiles : [{ name: 'default', title: 'KronOS Agent' }]
+  return roster.map(bot => ({
     id: bot.name,
     title: displayName(bot, meta[bot.name]),
     handle: botHandle(bot.name),
@@ -2343,6 +2279,7 @@ function formatGroupChatLine(entry, viewerName) {
  *  delta. Rules travel in the turn payload (not SOUL) so every existing bot
  *  can join a group chat without a profile migration. */
 function buildGroupChatTurnPrompt({ groupName, members, viewer, deltaLines }) {
+  const admins = members.filter(m => m.role === 'Admin')
   const peers = members.filter(m => m.name !== viewer.name)
   const peerNames = peers.map(m => (m.title ? `${m.title} (@${m.name})` : `@${m.name}`)).join(', ')
 
@@ -2353,6 +2290,9 @@ function buildGroupChatTurnPrompt({ groupName, members, viewer, deltaLines }) {
     ...deltaLines.map(line => `  ${line}`),
     '',
     'Rules for this room:',
+    ...(admins.length ? [viewer.role === 'Admin'
+      ? '- You are a team admin. Break the user task into concrete jobs, dispatch them by @handle, review teammates’ reported work, request corrections when needed, and summarize the verified outcome. Do not claim work is complete without evidence.'
+      : `- Team admins: ${admins.map(m => `@${m.name}`).join(', ')}. Carry out the assigned job and report results, evidence, and blockers to the assigning admin by @handle.`] : []),
     '- Reply with ONE short conversational message (1-3 sentences) ONLY if you have something new worth adding: build on what was just said, claim or hand off work, answer a question aimed at you, or report a real result.',
     '- If you have nothing new to add, reply with exactly "(pass)". Passing is good — it lets the conversation settle.',
     '- To hand off, address one teammate by @name and say exactly what you need them to do or answer. Mention @user for a judgment call. Do not repeat points already made.',
@@ -2394,15 +2334,64 @@ function updateGroupChat(group, mutate) {
     const durable = {}
 
     for (const [name, room] of Object.entries(all)) {
-      durable[name] = { log: room.log, watermarks: room.watermarks, sessions: room.sessions || {} }
+      durable[name] = { log: room.log, watermarks: room.watermarks, sessions: room.sessions || {}, title: room.title, members: room.members, kind: room.kind, instructions: room.instructions, sessionGeneration: room.sessionGeneration, model: room.model, provider: room.provider }
     }
 
-    Promise.resolve(pluginCtx?.storage?.set?.('group-chats', durable)).catch(() => undefined)
+    Promise.resolve((conversationStorage || pluginCtx?.storage)?.set?.('group-chats', durable)).catch(() => undefined)
   } catch {
     /* storage unavailable — room survives for this window only */
   }
 
   return next
+}
+
+export function initializeBotConversationRuntime(getGateway, storage) {
+  conversationGateway = getGateway
+  if (conversationStorage === storage) return
+  conversationStorage = storage
+  Promise.resolve(storage?.get?.('group-chats')).then(value => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return
+    const rooms = {}
+    for (const [id, room] of Object.entries(value)) {
+      if (!room || !Array.isArray(room.log)) continue
+      rooms[id] = { ...room, epoch: 0, running: false, speaker: null, failures: [] }
+    }
+    $groupChats.set({ ...rooms, ...$groupChats.get() })
+  }).catch(() => undefined)
+}
+
+export const botConversationRooms = $groupChats
+
+export function createBotConversation(title, members, kind = 'group') {
+  const names = [...new Set(members.map(member => member.name))]
+  if (!String(title || '').trim()) throw new Error('Give the conversation a name.')
+  if (kind === 'side' ? names.length !== 1 : names.length < 2 || names.length > GROUP_CHAT_MAX_MEMBERS) {
+    throw new Error(kind === 'side' ? 'Choose a bot.' : 'Choose two to six bots.')
+  }
+  const id = `room:${crypto.randomUUID()}`
+  updateGroupChat(id, room => ({ ...room, title: title.trim(), members: names, kind }))
+  return id
+}
+
+export function configureBotConversation(id, settings) {
+  if ($groupChats.get()[id]?.running) throw new Error('Stop the conversation before editing its settings.')
+  updateGroupChat(id, room => ({ ...room,
+    ...('instructions' in settings ? { instructions: String(settings.instructions || '') } : {}),
+    ...(settings.model && settings.provider ? { model: settings.model, provider: settings.provider, sessions: {}, watermarks: {}, sessionGeneration: (room.sessionGeneration || 0) + 1 } : {})
+  }))
+}
+
+export function invalidateBotConversationSessions(name) {
+  for (const [id, room] of Object.entries($groupChats.get())) {
+    if (!room.members?.includes(name)) continue
+    stopBotConversation(id)
+    updateGroupChat(id, current => ({ ...current, sessions: {}, watermarks: {}, sessionGeneration: (current.sessionGeneration || 0) + 1 }))
+  }
+}
+
+export function stopBotConversation(id) {
+  stopGroupChatDrive(id)
+  updateGroupChat(id, room => ({ ...room, epoch: room.epoch + 1, running: false, speaker: null }))
 }
 
 function appendGroupChatEntry(group, from, text) {
@@ -2425,7 +2414,7 @@ const GROUP_TURN_TIMEOUT_MS = 300000
 const groupChatDrives = new Map()
 
 async function ensureGroupChatSession(group, memberName, gateway, signal) {
-  const title = `Group: ${group}`
+  const title = `Group: ${group}${$groupChats.get()[group]?.sessionGeneration ? `:v${$groupChats.get()[group].sessionGeneration}` : ""}`
   const known = $groupChats.get()[group]?.sessions?.[memberName]
   const resume = identity => gateway.request('session.resume', {
     ...identity, profile: memberName, omit_messages: true
@@ -2436,10 +2425,7 @@ async function ensureGroupChatSession(group, memberName, gateway, signal) {
     if (known) {
       session = await resume({ session_id: known })
     } else {
-      session = await resume({ title }).catch(error => {
-        if (error?.code !== 4006) throw error
-        return resume({ session_id: title })
-      })
+      session = await resume({ session_id: title })
     }
   } catch (error) {
     if (error?.data?.reason !== 'not_found' && ![4007, 404].includes(error?.code) &&
@@ -2456,6 +2442,7 @@ async function ensureGroupChatSession(group, memberName, gateway, signal) {
     session = await gateway.request('session.create', {
       profile: memberName,
       source: 'desktop',
+      ...($groupChats.get()[group]?.model ? { model: $groupChats.get()[group].model, provider: $groupChats.get()[group].provider } : {}),
       title,
       ...($hideBotChats.get() ? { hidden: true } : {})
     }, undefined, signal)
@@ -2480,7 +2467,7 @@ async function ensureGroupChatSession(group, memberName, gateway, signal) {
 }
 
 async function runGroupChatMemberTurn(group, member, prompt, driveSignal) {
-  const gateway = host.getGateway()
+  const gateway = conversationGateway ? await conversationGateway() : host.getGateway()
   if (!gateway) throw new Error('KronOS Agent is disconnected')
 
   const signal = AbortSignal.any([driveSignal, AbortSignal.timeout(GROUP_TURN_TIMEOUT_MS)])
@@ -2528,6 +2515,12 @@ async function runGroupChatMemberTurn(group, member, prompt, driveSignal) {
       void gateway.request('prompt.submit', {
         session_id: runtime, text: prompt, submission_id: crypto.randomUUID()
       }, GROUP_TURN_TIMEOUT_MS, signal)
+        .catch(error => {
+          if (![-32602, 4000].includes(error?.code) || !/submission_id.*(?:extra inputs|unexpected|not permitted|unknown)/i.test(String(error?.message))) throw error
+          // Schema rejection happens before admission, so retrying the legacy shape cannot duplicate a turn.
+          earlyEvents.length = 0
+          return gateway.request('prompt.submit', { session_id: runtime, text: prompt }, GROUP_TURN_TIMEOUT_MS, signal)
+        })
         .then(receipt => {
           admissionId = receipt?.admission_id
           accepted = true
@@ -2549,7 +2542,11 @@ async function runGroupChatMemberTurn(group, member, prompt, driveSignal) {
 }
 
 async function runGroupChatRounds(group, members, userMessages, epoch, signal) {
-  let responders = [...new Set(userMessages.flatMap(text => groupResponders(text, members, true)))]
+  const admins = members.filter(member => member.role === 'Admin')
+  let responders = [...new Set(userMessages.flatMap(text => {
+    const directed = groupResponders(text, members)
+    return directed.length ? directed : admins.length ? [admins[0]] : members
+  }))]
   let posted = 0
   const current = () => !signal.aborted && $groupChats.get()[group]?.epoch === epoch
 
@@ -2563,12 +2560,16 @@ async function runGroupChatRounds(group, members, userMessages, epoch, signal) {
 
       updateGroupChat(group, r => ({ ...r, speaker: member.name }))
       try {
-        const reply = await runGroupChatMemberTurn(group, member, buildGroupChatTurnPrompt({
-          groupName: group,
-          members,
-          viewer: member,
-          deltaLines: delta.slice(-GROUP_CHAT_HISTORY_LIMIT).map(entry => formatGroupChatLine(entry, member.name))
-        }), signal)
+        const deltaLines = delta.slice(-GROUP_CHAT_HISTORY_LIMIT).map(entry => formatGroupChatLine(entry, member.name))
+        const prompt = room.kind === 'side'
+          ? [
+              `[Separate conversation: "${room.title}"] You are @${member.name}, chatting directly with the user.`,
+              'Respond to the user normally. This conversation is separate from any group chats.',
+              'New messages since your last turn:',
+              ...deltaLines
+            ].join('\n')
+          : buildGroupChatTurnPrompt({ groupName: room.title || group, members, viewer: member, deltaLines })
+        const reply = await runGroupChatMemberTurn(group, member, room.instructions ? `${prompt}\n\nUser instructions for this conversation:\n${room.instructions}` : prompt, signal)
         if (signal.aborted || !$groupChats.get()[group]) return
         const entry = isGroupPassText(reply) ? null : appendGroupChatEntry(group, { kind: 'member', name: member.name }, reply)
         updateGroupChat(group, r => {
@@ -2578,6 +2579,7 @@ async function runGroupChatRounds(group, members, userMessages, epoch, signal) {
         })
         if (entry) {
           posted += 1
+          if (member.role !== 'Admin' && admins.length) handoffs.set(admins[0].name, entry)
           for (const peer of groupResponders(reply, members)) {
             if (peer.name !== member.name) handoffs.set(peer.name, entry)
           }
@@ -2604,7 +2606,14 @@ async function driveGroupChat(group, drive) {
     while (drive.pending.length && !drive.controller.signal.aborted) {
       const epoch = $groupChats.get()[group]?.epoch
       if (epoch == null) return
-      await runGroupChatRounds(group, drive.members, drive.pending.splice(0), epoch, drive.controller.signal)
+      const gateway = conversationGateway ? await conversationGateway() : host.getGateway()
+      if (!gateway) throw new Error('KronOS Agent is disconnected')
+      const { profiles = [] } = await gateway.request('profiles.list', {})
+      const members = drive.members.map(member => {
+        const profile = profiles.find(profile => profile.name === member.name)
+        return { ...member, role: profile?.ui_meta?.['kronos-chat']?.role || 'Member' }
+      })
+      await runGroupChatRounds(group, members, drive.pending.splice(0), epoch, drive.controller.signal)
     }
   } finally {
     if (groupChatDrives.get(group) === drive) {
@@ -3266,7 +3275,7 @@ function AdvancedProfileConfig({ bot, state, setState }) {
   if (unsupported) {
     return jsx('div', {
       className: 'px-2 py-3 text-center text-xs text-(--ui-text-tertiary)',
-      children: 'Full configuration needs a newer gateway (restart it after updating Hermes).'
+      children: 'Full configuration needs a newer gateway (restart it after updating KronOS Agent).'
     })
   }
 
@@ -3658,7 +3667,7 @@ function HubSkillsSection({ forProfile, onInstalled }) {
                 },
                 children: jsx('iframe', {
                   src: HUB_PICKER_URL,
-                  title: 'Hermes Skills Hub',
+                  title: 'KronOS Agent Skills Hub',
                   ref: frameRef,
                   style: {
                     width: '133.34%',
@@ -4530,7 +4539,7 @@ function CreateAgentDialog({ open, onClose, roster }) {
                         ? jsx('div', {
                             className: 'px-2 py-3 text-center text-xs text-(--ui-text-tertiary)',
                             children:
-                              'Capability catalog needs a newer gateway (restart it after updating Hermes).'
+                              'Capability catalog needs a newer gateway (restart it after updating KronOS Agent).'
                           })
                         : !caps
                           ? jsx('div', {
@@ -5490,7 +5499,7 @@ async function openProfileSession(botName, storedId, gatewayGeneration) {
   const id = String(storedId || '')
   if (!NAME_RE.test(profile) || !id || gatewayGeneration !== $sessionsGatewayGeneration.get()) return
   if (typeof host.openSession !== 'function') {
-    throw new Error('This Hermes Desktop version cannot open stored sessions')
+    throw new Error('This KronOS Agent version cannot open stored sessions')
   }
   await host.openSession(id, { profile })
   if (gatewayGeneration !== $sessionsGatewayGeneration.get()) return
@@ -6156,7 +6165,7 @@ export function BotsPane() {
               children: [
                 'This will permanently delete the bot ',
                 jsx('span', { className: 'font-medium text-foreground', children: deleting.name }),
-                ' and its associated Hermes profile at ',
+                ' and its associated KronOS Agent profile at ',
                 jsx('span', { className: 'font-mono text-xs', children: deleting.path }),
                 '. This cannot be undone.'
               ]
@@ -6261,6 +6270,12 @@ export default {
             for (const [name, room] of Object.entries(value)) {
               if (room && Array.isArray(room.log)) {
                 rooms[name] = {
+                  model: room.model, provider: room.provider,
+                  instructions: typeof room.instructions === 'string' ? room.instructions : '',
+                  sessionGeneration: Number(room.sessionGeneration) || 0,
+                  title: typeof room.title === 'string' ? room.title : undefined,
+                  members: Array.isArray(room.members) ? room.members.filter(name => typeof name === 'string') : undefined,
+                  kind: room.kind === 'side' ? 'side' : 'group',
                   log: room.log,
                   watermarks: room.watermarks && typeof room.watermarks === 'object' ? room.watermarks : {},
                   sessions: room.sessions && typeof room.sessions === 'object' ? room.sessions : {},

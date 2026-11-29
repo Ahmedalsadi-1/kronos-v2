@@ -21,6 +21,7 @@ const config = {
         if (context.electronPlatformName !== "darwin") return;
         const { execFile } = require("node:child_process");
         const { promisify } = require("node:util");
+        await promisify(execFile)(process.execPath, ["scripts/build-blender-capture.mjs", Arch[context.arch]], {cwd:__dirname});
         await promisify(execFile)(process.execPath, ["scripts/build-vm-process.mjs", Arch[context.arch]], {
             cwd: __dirname,
         });
@@ -61,6 +62,7 @@ const config = {
         "!node_modules", // We don't need electron-builder to package in Node modules as Vite has already bundled any code that our program is using.
     ],
     extraResources: [
+        {from:"integrations/blender",to:"blender",filter:["host.mjs","native-capture.mjs","sections.mjs","surface.mjs","bridge.py","inline_controls.py","scene_controls.py","agent_script.py","catalog.py","native_window.py","viewer.html","viewer.css","viewer.js"]},
         {
             from: "assets/onboarding",
             to: "onboarding",
@@ -179,6 +181,7 @@ const config = {
         "dist/schema/**/*", // schema files for Monaco editor
     ],
     mac: {
+        extraResources: [{from:"dist/native/blender-capture.${arch}",to:"blender/native-capture"}],
         icon: "build/kronos.icns",
         target: [
             {

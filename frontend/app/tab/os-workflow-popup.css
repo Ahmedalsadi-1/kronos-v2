@@ -1,0 +1,246 @@
+:host {
+    --kf-surface: var(--ui-chat-surface-background, var(--kt-content, #f4f4f6));
+    --kf-raised: var(--ui-sidebar-surface-background, var(--kt-sidebar, #f2f2f5));
+    --kf-inset: #f0f1f3;
+    --kf-hover: #e7e9ed;
+    --kf-border: #d2d5db;
+    --kf-text: var(--kt-label, #1d1d1f);
+    --kf-muted: #5c626e;
+    --kf-focus: #366bc6;
+}
+
+:host([data-theme="dark"]) {
+    --kf-surface: var(--ui-chat-surface-background, var(--kt-content, #18191c));
+    --kf-raised: var(--ui-sidebar-surface-background, var(--kt-sidebar, #242427));
+    --kf-inset: #17181b;
+    --kf-hover: #303135;
+    --kf-border: #3c3d42;
+    --kf-text: var(--kt-label, #d9dbe1);
+    --kf-muted: var(--kt-label-secondary, #b0b1bb);
+    --kf-focus: #9bbcff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :host(:not([data-theme])) {
+        --kf-surface: var(--ui-chat-surface-background, var(--kt-content, #18191c));
+        --kf-raised: var(--ui-sidebar-surface-background, var(--kt-sidebar, #242427));
+        --kf-inset: #17181b;
+        --kf-hover: #303135;
+        --kf-border: #3c3d42;
+        --kf-text: var(--kt-label, #d9dbe1);
+        --kf-muted: var(--kt-label-secondary, #b0b1bb);
+        --kf-focus: #9bbcff;
+    }
+}
+
+/* Portal-local tokens keep the canvas node colors independent of popup chrome. */
+:is(
+    [data-workflow-node-editor],
+    .kronterm-native-modal-root,
+    .el-popper,
+    [role="dialog"],
+    [role="menu"],
+    [role="listbox"],
+    [data-test-id="node-creator"]
+) {
+    --color--background: var(--kf-surface);
+    --color--background--light-1: var(--kf-raised);
+    --color--background--light-2: var(--kf-inset);
+    --color--background--light-3: var(--kf-hover);
+    --color--foreground: var(--kf-border);
+    --color--foreground--tint-1: var(--kf-border);
+    --color--foreground--tint-2: var(--kf-hover);
+    --color--text: var(--kf-text);
+    --color--text--tint-1: var(--kf-muted);
+    --color--text--tint-2: var(--kf-muted);
+    --border-color: var(--kf-border);
+    --background--surface: var(--kf-surface);
+    --background--subtle: var(--kf-inset);
+    --background--hover: var(--kf-hover);
+    --text-color: var(--kf-text);
+    --text-color--subtle: var(--kf-muted);
+    --text-color--subtler: var(--kf-muted);
+    --ndv--background--color: var(--kf-surface);
+    --ndv--run-data--color--background: var(--kf-surface);
+    --run-data--color--background: var(--kf-surface);
+    --ndv--header--color: var(--kf-surface);
+    --dialog--color--background: var(--kf-surface);
+    --input--color--background: var(--kf-inset);
+    --input--border-color: var(--kf-border);
+    --input--color--text: var(--kf-text);
+    --radius--lg: 12px;
+    --radius--md: 8px;
+    --radius--sm: 6px;
+    color: var(--kf-text);
+}
+
+[data-workflow-node-editor],
+.kronterm-native-modal-root .el-dialog,
+.kronterm-native-modal-root .el-message-box,
+.el-popper,
+[role="dialog"]:not(.el-overlay-dialog),
+[role="menu"],
+[role="listbox"] {
+    background: var(--kf-surface) !important;
+    border: 1px solid var(--kf-border) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 24%);
+}
+
+[data-workflow-node-editor] {
+    border: 0 !important;
+    border-radius: 0 13px 13px 13px !important;
+    box-shadow: none;
+    background: transparent !important;
+}
+
+:host(:not(.os-canvas-focus-slot)) [data-workflow-node-editor] {
+    border: var(--kronos-frame-inset, 9px) solid transparent !important;
+    border-radius: 19px !important;
+    background: var(--kronos-frame-material, var(--kf-raised)) !important;
+    backdrop-filter: blur(var(--kronos-frame-blur, 0px));
+    box-shadow: 0 18px 60px rgb(0 0 0 / 24%);
+}
+
+[data-workflow-node-editor] > div:has(> main) {
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+}
+
+[data-workflow-node-editor] > div:has(> main) > main {
+    background: var(--kf-surface);
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+[data-workflow-node-editor] header [data-test-id="node-title-container"] {
+    min-width: 0;
+    padding-top: 0;
+}
+
+[data-workflow-node-editor] header a:has(svg) {
+    display: none;
+}
+
+[data-workflow-node-editor] [data-test-id="ndv-close-button"],
+.kronterm-expand-node-editor {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--kf-muted);
+    transition:
+        background-color 120ms ease,
+        color 120ms ease;
+}
+
+[data-workflow-node-editor] [data-test-id="ndv-close-button"]:hover,
+.kronterm-expand-node-editor:hover {
+    background: var(--kf-hover);
+    color: var(--kf-text);
+}
+
+.kronterm-native-modal-root :is(.el-dialog, .el-message-box) {
+    --kf-actions-width: 44px;
+    border: var(--kronos-frame-inset, 9px) solid transparent !important;
+    border-radius: 19px !important;
+    padding: 0;
+    background: var(--kronos-frame-material, var(--kf-raised)) !important;
+    background-clip: border-box;
+    backdrop-filter: blur(var(--kronos-frame-blur, 0px));
+}
+
+.kronterm-native-modal-root .el-overlay {
+    background: rgb(0 0 0 / 38%) !important;
+}
+
+.kronterm-native-modal-root :is(.el-dialog__headerbtn, .el-message-box__headerbtn) {
+    top: 6px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--kf-text);
+}
+
+.kronterm-native-modal-root :is(.el-dialog__body, .el-message-box__content) {
+    padding: 20px;
+    background: var(--kf-surface);
+    border-radius: 0 13px 0 0;
+}
+
+.kronterm-native-modal-root :is(.el-dialog__body, .el-message-box__content):last-child {
+    border-radius: 0 13px 13px 13px;
+}
+
+.kronterm-native-modal-root :is(.el-dialog__footer, .el-message-box__btns) {
+    padding: 12px 20px;
+    border-top: 1px solid var(--kf-border);
+    background: var(--kf-surface);
+    border-radius: 0 0 13px 13px;
+}
+
+:is(
+        [data-workflow-node-editor],
+        .kronterm-native-modal-root,
+        .el-popper,
+        [role="dialog"],
+        [role="menu"],
+        [role="listbox"],
+        [data-test-id="node-creator"]
+    )
+    :is(button, [role="button"], [role="option"], [role="menuitem"]) {
+    cursor: pointer;
+}
+
+:is(
+        [data-workflow-node-editor],
+        .kronterm-native-modal-root,
+        .el-popper,
+        [role="dialog"],
+        [role="menu"],
+        [role="listbox"],
+        [data-test-id="node-creator"]
+    )
+    :is(button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--kf-focus);
+    outline-offset: 2px;
+}
+
+.kronterm-expand-node-editor {
+    top: 6px;
+    right: 44px;
+    border: 0;
+}
+
+[data-test-id="node-creator"] {
+    --color--background--light-1: var(--kf-surface);
+    --color--background--light-2: var(--kf-surface);
+    --color--background--light-3: var(--kf-surface);
+    background: var(--kf-surface) !important;
+}
+
+:is([data-workflow-node-editor], .kronterm-native-modal-root) .n8n-input {
+    --input--color--background: var(--kf-inset);
+    --input--color--text: var(--kf-text);
+    --input--border-color: var(--kf-border);
+    --input--border-color--focus: var(--kf-focus);
+    --input--placeholder--color: var(--kf-muted);
+}
+
+:is([data-workflow-node-editor], .kronterm-native-modal-root, [data-test-id="node-creator"])
+    .n8n-input__wrapper:focus-within {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--kf-focus);
+}
+
+:is([data-workflow-node-editor], .kronterm-native-modal-root, [data-test-id="node-creator"])
+    .n8n-input
+    :is(input, textarea):focus-visible {
+    outline: none;
+}

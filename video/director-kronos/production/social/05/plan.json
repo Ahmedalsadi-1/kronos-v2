@@ -1,0 +1,91 @@
+{
+    "title": "Keep the plan beside the build",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "shots": [
+        {
+            "id": "T01",
+            "source": "/Users/albsheralsadi/kronterm/output/playwright/kronos-workbench/task-detail-final.png",
+            "duration": 6,
+            "title": "Keep the plan close.",
+            "subtitle": "Your tasks share the same workspace as your tools.",
+            "label": "LOCAL WORKSPACE / DEVELOPMENT BUILD",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 200,
+                "y": 100,
+                "width": 850,
+                "height": 850
+            }
+        },
+        {
+            "id": "T02",
+            "source": "/Users/albsheralsadi/kronterm/output/playwright/kronos-workbench/task-detail-final.png",
+            "duration": 6,
+            "title": "Give work its details.",
+            "subtitle": "Status, priority and description in the task panel.",
+            "label": "LOCAL WORKSPACE / DEVELOPMENT BUILD",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 1090,
+                "y": 220,
+                "width": 345,
+                "height": 700
+            }
+        },
+        {
+            "id": "T03",
+            "source": "/Users/albsheralsadi/kronterm/output/playwright/kronos-workbench/task-saved.png",
+            "duration": 6,
+            "title": "Find the next thing.",
+            "subtitle": "Tasks, projects, documents and planning within reach.",
+            "label": "LOCAL WORKSPACE / DEVELOPMENT BUILD",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 10,
+                "y": 140,
+                "width": 200,
+                "height": 780
+            }
+        },
+        {
+            "id": "T04",
+            "source": "/Users/albsheralsadi/kronterm/output/playwright/kronos-workbench/task-detail-final.png",
+            "duration": 6,
+            "title": "KronOS",
+            "subtitle": "Keep project context beside the work itself.",
+            "label": "LOCAL WORKSPACE / DEVELOPMENT BUILD",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 200,
+                "y": 100,
+                "width": 1230,
+                "height": 880
+            }
+        }
+    ],
+    "music": "/Users/albsheralsadi/kronterm/video/public/launch-v2/score.wav",
+    "source_notes": "Real recorded product footage and actual interface screenshots. Editorial reframing only; no newly recorded Field Notes actions or fabricated results. Static scenes demonstrate interface state rather than live execution.",
+    "duration": 24
+}

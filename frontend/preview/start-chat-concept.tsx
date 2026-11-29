@@ -611,7 +611,7 @@ function StartChatConcept() {
                                                 }}
                                             >
                                                 <Bot size={15} />
-                                                <span>Hermes · {name}</span>
+                                                <span>KronOS Agent · {name}</span>
                                                 {model === name && <Check size={14} />}
                                             </button>
                                         ))}
@@ -753,7 +753,7 @@ function StartChatConcept() {
                             {expanded ? (
                                 <>
                                     <span>
-                                        Hermes · {model}
+                                        KronOS Agent · {model}
                                         {sideAgent ? " + side agent" : ""}
                                     </span>
                                     <span>{computer} · Shift + Enter for a new line</span>

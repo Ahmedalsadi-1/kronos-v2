@@ -14,6 +14,10 @@ import {
 import { registerSwarmTools } from "./swarm-tools.js";
 export { setSwarmToolBridge } from "./swarm-tools.js";
 import { registerComputerTargetTools } from "./computer-target-tools.js";
+import { registerLocalComputerDeciderTools } from "./local-computer-decider.js";
+import { registerKronRenderAgentTools } from "./kronrender-agent-tools.js";
+import { registerBlenderTools } from "./blender-tools.js";
+import { registerScene3dTools } from "./scene3d-tools.js";
 import { registerComfyUiTools } from "./comfyui-tools.js";
 import { DeveloperActionRegistry, DeveloperMemoryStore } from "./developer-memory.js";
 import { runInteraction, type InteractionAction, type InteractionResult } from "./interaction-contract.js";
@@ -26,9 +30,12 @@ import {
 import { registerLinuxDesktopTools } from "./linux-desktop-tools.js";
 import { registerN8nTools } from "./n8n-tools.js";
 import { callPenEditor } from "./pen-editor-tools.js";
+import { registerWorkbenchTools } from "./workbench-tools.js";
+export { setWorkbenchToolBridge } from "./workbench-tools.js";
 import { registerProductivityTools } from "./productivity-tools.js";
 import { registerSandboxComputerTools } from "./sandbox-computer-tools.js";
 import { SharedSkillCatalog } from "./shared-skills.js";
+import { taskSkillGuidance } from "./task-skills.js";
 import { SurfaceOperatingProtocol } from "./surface-operating-protocol.js";
 import { isToolAllowedBySurfaceCapability } from "./surface-policy.js";
 import { appWorkflow, searchTools } from "./tool-discovery.js";
@@ -37,6 +44,9 @@ import { executeTool, normalizeToolResult, ToolOperationContext, toolExecutionDi
 import { WorkflowCommandShape } from "./workflow-command-schema.js";
 import { isAbsoluteLocalFilePath, WshBridge } from "./wsh-bridge.js";
 export { setComputerTargetToolBridge } from "./computer-target-tools.js";
+export { setKronRenderAgentBridge } from "./kronrender-agent-tools.js";
+export { setBlenderToolBridge } from "./blender-tools.js";
+export { setScene3dToolBridge } from "./scene3d-tools.js";
 export { setComfyUiToolBridge } from "./comfyui-tools.js";
 export { setLinuxDesktopToolBridge } from "./linux-desktop-tools.js";
 export { setN8nWorkflowBridge } from "./n8n-tools.js";
@@ -59,6 +69,7 @@ export const server = new McpServer({
 });
 
 registerComputerTargetTools(server);
+registerLocalComputerDeciderTools(server);
 registerBackgroundWorkspaceTools(
     server,
     async () => {
@@ -74,8 +85,12 @@ registerBackgroundWorkspaceTools(
 registerLinuxDesktopTools(server);
 registerSandboxComputerTools(server);
 registerProductivityTools(server);
+registerWorkbenchTools(server);
 registerN8nTools(server);
 registerComfyUiTools(server);
+registerBlenderTools(server);
+registerScene3dTools(server);
+registerKronRenderAgentTools(server);
 const disableSwarmTools = registerSwarmTools(server);
 
 server.tool(
@@ -211,7 +226,7 @@ function nativeInputSchema(schema?: z.ZodRawShape | z.ZodType): Record<string, u
     const cached = NativeSchemaCache.get(schema);
     if (cached) return cached;
     const converted = (schema as any)._zod
-        ? (z4.toJSONSchema(schema as any) as Record<string, unknown>)
+        ? (z4.toJSONSchema(schema as any, { io: "input" }) as Record<string, unknown>)
         : (zodToJsonSchema(isZodSchema(schema) ? schema : z.object(schema)) as Record<string, unknown>);
     NativeSchemaCache.set(schema, converted);
     return converted;
@@ -886,7 +901,7 @@ server.tool(
 
 server.tool(
     "kron_computer_status",
-    "Report whether the optional kron-computer-use native desktop runtime is installed and running.",
+    "Report the Open Computer Use runtime path, backend and measured native-tool latency. Shared by KronOS and Pi with their selected provider. Does not grant macOS permissions.",
     {},
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     async () => ({
@@ -896,7 +911,7 @@ server.tool(
 
 server.tool(
     "kron_computer_list_apps",
-    "List native desktop applications available to kron-computer-use. Returns running apps and recently used apps.",
+    "List native desktop applications through Open Computer Use. Shared by KronOS and Pi in Full computer mode. Resolve an exact app name, bundle identifier or full path before observation.",
     {},
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     async () => {
@@ -910,7 +925,7 @@ server.tool(
 
 server.tool(
     "kron_computer_get_app_state",
-    "Observe a native desktop app window. Returns an accessibility tree and screenshot. Call this before each group of app actions.",
+    "Observe a native desktop app through Open Computer Use. Returns an accessibility tree and screenshot. Call before each group of actions and again after navigation, mode changes or stale references. Full app paths resolve ambiguous bundle identifiers.",
     {
         app: z.string().min(1).describe("App name or bundle identifier"),
     },
@@ -1237,7 +1252,7 @@ server.tool(
 
 server.tool(
     "workspace_design_editor_state",
-    "Inspect the live Pen editor in KronOS Design, including its document and selection. Opens Design automatically with a blank document when needed; no .pen import is required. Use this for the Design editor, and workspace_design_layers only for retained native OS canvas layers.",
+    "Inspect the live Pen document and selection, including canvas designs and notes. On an already-mounted KronOS v2 canvas this read leaves the current widget/chat and foreground unchanged. In legacy OS mode it can open Design automatically when needed; do not use that fallback during background-only work. Use workspace_design_layers only for retained native OS canvas layers.",
     {},
     workspaceReadAnnotations,
     wrapActivity("workspace_design_editor_state")(async () => callPenEditor(wsh, "get_app_state"))
@@ -1494,7 +1509,7 @@ server.tool(
 
 server.tool(
     "workspace_open_app",
-    "Open a live application block in the active KronOS workspace.",
+    "Open a live application block in the active KronOS workspace using a registered view type.",
     { view: z.string().min(1) },
     workspaceWriteAnnotations,
     wrapActivity("workspace_open_app")(async ({ view }) => {
@@ -4499,6 +4514,7 @@ server.tool(
         const tools = nativeToolManifest((name) => isToolAllowedBySurfaceCapability(name, capability));
         return jsonText({
             ...searchTools(tools, query, { limit, offset, family, readOnly, includeSchemas }),
+            taskGuidance: taskSkillGuidance(query || family || "", tools.map((tool) => tool.name), sharedSkills),
             observedAt: new Date().toISOString(),
             scope: capability ? {
                 workspaceId: capability.workspaceId,

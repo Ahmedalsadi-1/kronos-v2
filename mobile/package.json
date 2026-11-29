@@ -12,7 +12,8 @@
         "ios:add": "cap add ios",
         "ios:sync": "npm run build && cap sync ios",
         "ios:open": "cap open ios",
-        "host": "node host/kronlink-host.mjs"
+        "host": "node host/kronlink-host.mjs",
+        "pair:mac": "node host/kronlink-host.mjs --lan --open"
     },
     "dependencies": {
         "@aparajita/capacitor-secure-storage": "^8.0.0",

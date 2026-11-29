@@ -141,11 +141,84 @@
 .workbench-modal-backdrop .workbench-overlay {
     position: relative;
     inset: auto;
-    width: min(var(--kronos-settings-dialog-width, 1280px), 100%);
-    height: min(var(--kronos-settings-dialog-height, 900px), calc(100vh - 48px));
+    width: min(1040px, calc(100vw - 64px), 100%);
+    height: min(740px, calc(100dvh - 96px));
     border-radius: 12px;
 }
+.workbench-modal-backdrop .workbench-overlay[data-integrated-frame] {
+    display: flex;
+    flex-direction: column;
+    border: var(--kronos-frame-inset) solid transparent;
+    border-radius: 19px;
+    background: var(--kronos-frame-material);
+    background-clip: border-box;
+    backdrop-filter: blur(var(--kronos-frame-blur));
+    -webkit-backdrop-filter: blur(var(--kronos-frame-blur));
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--wb-text) 20%, transparent),
+        0 24px 80px var(--wb-shadow-color);
+    outline: none;
+}
+.workbench-overlay[data-integrated-frame] > .workbench-shell {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    background: transparent;
+}
+.workbench-overlay[data-integrated-frame] .workbench-surface-actions {
+    position: relative;
+    z-index: 1;
+    min-height: 40px;
+    padding: 0 5px;
+    gap: 5px;
+    pointer-events: none;
+}
+.workbench-overlay[data-integrated-frame] .workbench-surface-actions button {
+    pointer-events: auto;
+    border-radius: 50%;
+}
+.workbench-overlay[data-integrated-frame] .workbench-shell-body {
+    position: relative;
+    border-radius: 13px;
+    background: var(--wb-bg);
+    overflow: visible;
+}
+.workbench-overlay[data-integrated-frame] .workbench-shell-body::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: 0;
+    right: 88px;
+    top: -32px;
+    height: 45px;
+    border-radius: 20px 20px 0 0;
+    background: var(--wb-bg);
+}
+.workbench-overlay[data-integrated-frame] .workbench-shell-body::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    right: 68px;
+    top: -20px;
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle at 100% 0, transparent 20px, var(--wb-bg) 20.5px);
+}
+.workbench-overlay[data-integrated-frame] .workbench-shell-content {
+    position: relative;
+    border-radius: 13px;
+}
+.workbench-overlay[data-integrated-frame] > .workbench-transition-error {
+    flex-shrink: 0;
+}
 @media (max-width: 700px) {
+    .workbench-modal-backdrop {
+        padding: 16px;
+    }
+    .workbench-modal-backdrop .workbench-overlay {
+        width: 100%;
+        height: min(740px, calc(100dvh - 48px));
+    }
     .workbench-shell:not([data-presentation="popup"]) .workbench-shell-nav {
         width: 46px;
         padding: 8px 4px;

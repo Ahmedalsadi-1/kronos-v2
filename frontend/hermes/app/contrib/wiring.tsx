@@ -89,7 +89,7 @@ import { useSkinCommand } from "@hermes/themes/use-skin-command";
 import { closeWorkspaceTab } from "../chat/close-tab";
 import { requestComposerInsert } from "../chat/composer/focus";
 import { useComposerActions } from "../chat/hooks/use-composer-actions";
-import { CommandPalette } from "../command-palette";
+import { CommandPalette, NodePickerActions } from "../command-palette";
 import { triggerAndRefreshCronJobs } from "../cron/cron-actions";
 import { useGatewayBoot } from "../gateway/hooks/use-gateway-boot";
 import { useGatewayRequest } from "../gateway/hooks/use-gateway-request";
@@ -1181,7 +1181,7 @@ export function ContribWiring({ children, runtimeOnly = false }: { children: Rea
                     </Suspense>
                 )}
                 <PetGenerateOverlay contentClassName="pen-hermes-dialog" />
-                <CommandPalette contentClassName="pen-hermes-dialog" />
+                <NodePickerActions />
                 <NotificationStack />
                 {createPortal(
                     <div
@@ -1253,7 +1253,7 @@ export function ContribWiring({ children, runtimeOnly = false }: { children: Rea
             <UpdatesOverlay />
             <GatewayConnectingOverlay />
             <BootFailureOverlay />
-            <CommandPalette />
+            {isKronTermWidgetHost() ? <NodePickerActions /> : <CommandPalette />}
             <PetGenerateOverlay />
             <SessionSwitcher />
             <FileActionDialogs />

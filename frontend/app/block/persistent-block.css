@@ -17,3 +17,15 @@
 [data-live-canvas-widget] > .block.block-integrated-chrome > .block-mask {
     border: 0 !important;
 }
+
+[data-live-blender-canvas],
+[data-live-blender-canvas] :is(.block, .block-frame-default-inner, .block-content) {
+    overflow: visible !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+[data-live-blender-canvas] .block-mask {
+    display: none;
+}

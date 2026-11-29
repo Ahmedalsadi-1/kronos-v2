@@ -6,7 +6,7 @@ import { hermesSurfaceController } from "@/app/view/hermes/hermes-surface-contro
 import { atoms, createBlock, globalStore, refocusNode } from "@/store/global";
 import * as WOS from "@/store/wos";
 import { $krontermSidebarOwner, $workspaceCanvasPanels } from "@hermes/lib/kronterm-sidebar";
-import { openCommandPalettePopup } from "@hermes/store/command-palette";
+import { $workflowPickerSource, closeWorkflowPicker, openWorkflowPicker } from "@hermes/store/command-palette";
 import { useEffect } from "react";
 import { CommandCenterToggleEvent } from "./command-center-events";
 import { applyWorkspaceAppearance, readWorkspaceAppearance } from "./workspace-appearance";
@@ -60,7 +60,8 @@ const WorkspacePaletteShortcuts = () => {
             if (!$workspaceCanvasPanels.get() || !$krontermSidebarOwner.get()) {
                 hermesSurfaceController.requestOpenChat();
             }
-            openCommandPalettePopup();
+            if ($workflowPickerSource.get()) closeWorkflowPicker();
+            else openWorkflowPicker();
         };
         let openingReview: Promise<void>;
         const onReview = (event: CustomEvent<{ scopeCwd?: string }>) => {

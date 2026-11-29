@@ -61,7 +61,7 @@ it.each(["success", "failure"])(
                 select.dispatchEvent(new Event("change", { bubbles: true }));
             });
             const send = [...container.querySelectorAll("button")].find(
-                (button) => button.textContent === "Send to Hermes"
+                (button) => button.textContent === "Send to KronOS Agent"
             );
             expect(send.disabled).toBe(false);
             await act(async () => send.click());

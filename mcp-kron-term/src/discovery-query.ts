@@ -18,6 +18,14 @@ const QueryNoise = new Set([
     "use",
 ]);
 const QueryWords: Record<string, string> = {
+    blend: "blender",
+    office: "workbench",
+    cronflow: "n8n",
+    cronrender: "comfyui",
+    kronflow: "n8n",
+    kronrender: "comfyui",
+    designer: "design",
+    macro: "workflow",
     coding: "code",
     emulators: "emulator",
     simulators: "simulator",

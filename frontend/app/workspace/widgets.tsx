@@ -1101,7 +1101,7 @@ const Widgets = memo((props: WidgetsProps) => {
                             {appearancePanel === "typography" &&
                                 (
                                     [
-                                        ["hermes", "Hermes Mono"],
+                                        ["hermes", "KronOS Agent Mono"],
                                         ["mono", "Compact Mono"],
                                         ["system", "System Sans"],
                                     ] as const

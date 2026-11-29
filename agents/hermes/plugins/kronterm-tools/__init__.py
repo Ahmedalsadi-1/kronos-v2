@@ -178,7 +178,9 @@ def _bridge_request(payload: Dict[str, Any]) -> Dict[str, Any]:
     name = payload.get("name", "")
     arguments = payload.get("arguments") or {}
     timeout = _READ_TIMEOUT_SECONDS if name in _readonly_tools else _TIMEOUT_SECONDS
-    if name == "delegate_pi_coding":
+    if name.startswith("lsp_"):
+        timeout = 95
+    elif name == "delegate_pi_coding":
         timeout = 165
     elif name == "acp_run_agent":
         timeout = _timeout_number(arguments.get("timeoutSeconds", 180), 180, 15, 600) + 10
@@ -188,8 +190,18 @@ def _bridge_request(payload: Dict[str, Any]) -> Dict[str, Any]:
         timeout = 125
     elif name in {"workspace_design_editor_state", "workspace_design_execute", "workspace_design_read_skill", "workspace_design_save"}:
         timeout = 95
-    elif name.startswith("comfyui_"):
+    elif name.startswith("blender_"):
+        timeout = 100 if name == "blender_run_python" else 25
+    elif name.startswith("scene3d_"):
+        timeout = 135 if name == "scene3d_tripo_import" else 45
+    elif name in {"comfyui_status", "comfyui_submit", "comfyui_prepare_canvas"}:
+        timeout = 125
+    elif name.startswith("comfyui_") or name.startswith("kronrender_"):
         timeout = 40
+    elif name.startswith("workbench_service_"):
+        timeout = 125
+    elif name.startswith("workbench_google_"):
+        timeout = 95
     elif name in {"linux_desktop_start", "sandbox_task_start"}:
         timeout = 185
     elif name.startswith("sandbox_vm_"):
@@ -270,6 +282,13 @@ def _availability_key(identity: str, task_id: str = "") -> tuple[str, ...]:
             identity, lease["token"] if lease else "", task_id)
 
 
+def _read_bridge_scope(payload: Dict[str, Any]) -> Dict[str, Any]:
+    response = _bridge_request(payload)
+    if response.get("failure", {}).get("code") == "TRANSPORT_FAILED":
+        return _bridge_request(payload)
+    return response
+
+
 def _allowed_tools(identity: str | None = None, task_id: str = "") -> frozenset[str]:
     if identity is None:
         identity = _runtime_identity()
@@ -294,7 +313,7 @@ def _allowed_tools(identity: str | None = None, task_id: str = "") -> frozenset[
             payload["sessionId"] = identity
         if task_id:
             payload["taskId"] = task_id
-        tools = _bridge_request(payload).get("tools")
+        tools = _read_bridge_scope(payload).get("tools")
         valid = isinstance(tools, list)
         allowed = frozenset()
         if valid:
@@ -464,7 +483,7 @@ def _register_swarm_middleware(ctx, bridge_tools):
             identity = _runtime_identity() or session_id
             if not identity and not task_id:
                 return True, frozenset()
-            response = _bridge_request({"method": "scope", "sessionId": identity, "taskId": task_id})
+            response = _read_bridge_scope({"method": "scope", "sessionId": identity, "taskId": task_id})
             scope = response.get("scope")
             scoped = scope.get("swarm") if isinstance(scope, dict) else None
             if scoped is False:

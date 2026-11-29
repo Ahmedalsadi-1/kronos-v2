@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { type CommandCenterSection } from '@hermes/app/command-center'
+import { isKronTermWidgetHost } from '@hermes/lib/kronterm-host'
+import { $workspaceCanvasPanels } from '@hermes/lib/kronterm-sidebar'
+import { toggleCommandPalette } from '@hermes/store/command-palette'
 import {
   AGENTS_ROUTE,
   appViewForPath,
@@ -59,6 +62,10 @@ export function useOverlayRouting() {
   )
 
   const toggleCommandCenter = useCallback(() => {
+    if (isKronTermWidgetHost() || $workspaceCanvasPanels.get()) {
+      toggleCommandPalette()
+      return
+    }
     if (commandCenterOpen) {
       closeOverlayToPreviousRoute()
     } else {

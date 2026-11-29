@@ -14,7 +14,6 @@
         let scheduled;
         let overlayOpen = false;
         let toolsSlot;
-        let navigation;
         let libraries;
         let workflowContent;
         let workflowSnapshot;
@@ -91,6 +90,7 @@
         };
         let floatingChat;
         let chatDrag;
+        let suppressChatClick;
         const positionChat = (panel, offset) => {
             panel.toggleAttribute("data-kronos-floating-chat", Boolean(offset));
             if (offset) panel.style.setProperty("--kronos-chat-offset", `${offset.x}px ${offset.y}px`);
@@ -117,13 +117,11 @@
         const isChatDockTarget = ({ x, y }) => Math.abs(x) <= 96 && Math.abs(y) <= 32;
         const startChatDrag = (event) => {
             const target = event.target;
-            const grip = target?.closest?.("[data-kronos-pen-drag-chat]");
+            const grip = target?.closest?.("[data-kronos-pen-drag-chat], [data-agent-notch-header]");
             const panel = target?.closest?.("[data-agent-spotlight]");
             if (!panel || event.button !== 0 || chatDrag) return;
             if (!grip && (target !== panel || !panel.querySelector("[data-kronos-pen-drag-chat]"))) return;
             const handle = grip ?? panel;
-            event.preventDefault();
-            handle.setPointerCapture(event.pointerId);
             const start = floatingChat?.panel === panel ? floatingChat.offset : undefined;
             chatDrag = {
                 handle, panel, id: event.pointerId, start, current: start ?? { x: 0, y: 0 },
@@ -136,6 +134,7 @@
             const dx = event.clientX - drag.x;
             const dy = event.clientY - drag.y;
             if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+            if (!drag.moved) drag.handle.setPointerCapture(event.pointerId);
             drag.moved = true;
             event.preventDefault();
             drag.current = fitChat(drag.panel, drag.current, {
@@ -150,6 +149,7 @@
             chatDrag = undefined;
             drag.panel.removeAttribute("data-kronos-chat-dock-target");
             if (!drag.moved) return;
+            if (event.type === "pointerup") suppressChatClick = { handle: drag.handle, until: Date.now() + 500 };
             const offset = event.type === "pointerup"
                 ? isChatDockTarget(drag.current) ? undefined : drag.current
                 : drag.start;
@@ -194,15 +194,26 @@
             if (panel.picker.matches(":popover-open")) panel.picker.hidePopover();
         };
         const showCompletion = (panel) => {
-            const rect = panel.tools.getBoundingClientRect();
-            let composer = panel.tools.parentElement;
+            let composer = panel.tools.closest(".island-shine") || panel.tools.parentElement;
             while (composer.parentElement && !composer.querySelector('textarea, [contenteditable="true"]')) {
                 composer = composer.parentElement;
             }
+            const toolRect = panel.tools.getBoundingClientRect();
+            const composerRect = composer.getBoundingClientRect();
+            const contextRect = document.querySelector(".os-chat-opening-context")?.getBoundingClientRect();
+            // Suggestions sit above the opening-page context bar, whose original tools button is hidden.
+            const rect = contextRect?.width && contextRect?.height ? contextRect
+                : toolRect.width && toolRect.height ? toolRect : composerRect;
             const width = panel.picker.offsetWidth;
-            const right = Math.min(composer.getBoundingClientRect().right, view.innerWidth - 8);
-            panel.picker.style.left = Math.max(8, right - width) + "px";
-            if (rect.top > view.innerHeight / 2) {
+            const right = Math.min(composerRect.right, view.innerWidth - 8);
+            panel.picker.style.margin = "0";
+            panel.picker.style.right = "auto";
+            const left = contextRect?.width && contextRect?.height ? contextRect.left : right - width;
+            panel.picker.style.left = Math.max(8, Math.min(left, view.innerWidth - width - 8)) + "px";
+            const above = rect.top > view.innerHeight / 2;
+            const available = above ? rect.top - 14 : view.innerHeight - rect.bottom - 14;
+            panel.picker.style.maxHeight = Math.max(80, Math.min(420, available)) + "px";
+            if (above) {
                 panel.picker.style.bottom = view.innerHeight - rect.top + 6 + "px";
                 panel.picker.style.top = "auto";
             } else {
@@ -343,6 +354,8 @@
             }
             const x = (left + right) / 2;
             const y = (top + bottom) / 2;
+            const titlebar = document.querySelector('[data-titlebar-left="true"]');
+            voicePanel.layer.style.setProperty("--voice-content-top", `${titlebar?.getBoundingClientRect().bottom ?? 0}px`);
             voicePanel.layer.style.setProperty("--orb-center-x", `${x}px`);
             voicePanel.layer.style.setProperty("--orb-center-y", `${y}px`);
             voicePanel.layer.style.setProperty("--orb-room", `${right - left}px`);
@@ -516,10 +529,13 @@
             const sandbox = document.createElement("div");
             sandbox.popover = "auto";
             sandbox.dataset.kronosPenSandbox = "";
+            sandbox.dataset.kronosComputerPicker = "";
             sandbox.setAttribute("role", "dialog");
             sandbox.setAttribute("aria-label", "Sandbox computer");
             const requestSandbox = (action, desktopId, mode) => {
-                sandbox.textContent = action === "list" ? "Loading computers…" : "Updating computer…";
+                if (sandbox.getAttribute("aria-busy") === "true") return;
+                if (!sandbox.childElementCount) sandbox.textContent = "Loading computers…";
+                sandbox.setAttribute("aria-busy", "true");
                 emit({ type: "composer-sandbox", conversationId: id, action, desktopId, mode });
             };
             const computer = button("Choose sandbox computer", "M2 3h12v8H2z M6 14h4 M8 11v3", () => {
@@ -527,11 +543,12 @@
                     sandbox.hidePopover();
                     return;
                 }
-                const rect = computer.getBoundingClientRect();
+                const rect = (document.querySelector("[data-kronos-computer-trigger]") || computer).getBoundingClientRect();
                 sandbox.style.right = Math.max(8, view.innerWidth - rect.right) + "px";
                 const above = rect.top > view.innerHeight / 2;
                 sandbox.style.top = above ? "auto" : rect.bottom + 6 + "px";
                 sandbox.style.bottom = above ? view.innerHeight - rect.top + 6 + "px" : "auto";
+                sandbox.toggleAttribute("data-centered", document.documentElement.hasAttribute("data-kronos-full-chat"));
                 sandbox.showPopover();
                 requestSandbox("list");
             });
@@ -546,18 +563,18 @@
             picker.dataset.kronosPenSandbox = "";
             picker.dataset.kronosPenCompletions = "";
             picker.setAttribute("role", "dialog");
-            picker.setAttribute("aria-label", "Hermes chat tools and suggestions");
+            picker.setAttribute("aria-label", "KronOS Agent chat tools and suggestions");
             picker.addEventListener("toggle", () => {
                 tools.setAttribute("aria-expanded", String(picker.matches(":popover-open")));
                 if (activeCompletion?.panel.picker === picker && !picker.matches(":popover-open")) closeCompletion();
             });
-            const tools = button("Hermes chat tools", "M2 4h12 M2 8h12 M2 12h12 M5 2v4 M10 6v4 M7 10v4", () => {
+            const tools = button("KronOS Agent chat tools", "M2 4h12 M2 8h12 M2 12h12 M5 2v4 M10 6v4 M7 10v4", () => {
                 const wasOpen = picker.matches(":popover-open");
                 closeCompletion();
                 if (wasOpen) return;
                 activeCompletion = { slot, panel: composerPanels.get(slot) };
                 renderCompletions([
-                    { text: "/", display: "Hermes commands" },
+                    { text: "/", display: "KronOS Agent commands" },
                     { text: "@tool:", display: "Tools" },
                     { text: "@file:", display: "Files" },
                     { text: "@folder:", display: "Folders" },
@@ -590,20 +607,21 @@
             const pi = button("KronOS Side Agent (Pi)", "M2 5h12 M5 5v7 M11 5v6a1 1 0 0 0 2 0",
                 () => selectAgent("pi"));
             const updatePiTitle = () => {
+                pi.hidden = !document.documentElement.hasAttribute("data-kronos-full-chat") && view.location?.port !== "9124";
                 const active = slot.dataset.kronosPenAgent ?? "hermes";
-                const mode = { pi: "KronOS Side Agent (Pi)", hermes: "Hermes" }[active];
+                const mode = { pi: "KronOS Side Agent (Pi)", hermes: "KronOS Agent" }[active];
                 const timings = [...(agentTimings.get(id) ?? [])]
-                    .map(([agent, ms]) => `${agent} ${(ms / 1000).toFixed(2)}s to first text`);
+                    .map(([agent, ms]) => `${agent === "Hermes" ? "KronOS Agent" : agent} ${(ms / 1000).toFixed(2)}s to first text`);
                 pi.title = [`${mode} active`, ...timings].join(" · ");
                 pi.setAttribute("aria-pressed", String(active === "pi"));
                 tools.hidden = !pi.hidden && active !== "hermes";
             };
-            pi.hidden = view.location?.port !== "9124";
+            pi.hidden = !document.documentElement.hasAttribute("data-kronos-full-chat") && view.location?.port !== "9124";
             updatePiTitle();
             tools.setAttribute("aria-haspopup", "dialog");
             tools.setAttribute("aria-expanded", "false");
             tools.addEventListener("mousedown", (event) => event.preventDefault());
-            slot.replaceChildren(tools, ...(!pi.hidden ? [pi] : []), computer, mic, speech, picker, sandbox, notice);
+            slot.replaceChildren(tools, pi, computer, mic, speech, picker, sandbox, notice);
             composerPanels.get(slot)?.layer.remove();
             composerPanels.set(slot, { id, speech, mic, computer, sandbox, notice, requestSandbox, tools, picker,
                 composer, layer, voiceStop, voiceLabel, updatePiTitle });
@@ -613,6 +631,7 @@
             for (const slot of slots) {
                 if (composerPanels.get(slot)?.id !== slot.dataset.kronosPenComposerControls)
                     mountComposerControls(slot);
+                composerPanels.get(slot)?.updatePiTitle();
             }
             if (voiceId && !slots.some((slot) => slot.dataset.kronosPenComposerControls === voiceId)) {
                 emit({ type: "composer-voice", conversationId: voiceId, action: "cancel" });
@@ -678,7 +697,7 @@
                 const label = document.createElement("label");
                 label.textContent = "Profile";
                 const select = document.createElement("select");
-                select.setAttribute("aria-label", "Hermes profile");
+                select.setAttribute("aria-label", "KronOS Agent profile");
                 for (const { id, title } of profiles) {
                     const option = document.createElement("option");
                     option.value = id;
@@ -840,7 +859,12 @@
             status.setAttribute("role", "status");
             const list = document.createElement("div");
             botPanel = { slot, input, status, list };
-            libraries.append(input, status, list, libraryButton("Refresh bots", () => emit({ type: "bot-roster-load" })));
+            libraries.append(
+                ...(document.documentElement.hasAttribute("data-kronos-full-chat")
+                    ? [libraryButton("Group chats", () => emit({ type: "bot-group-open" }))]
+                    : []),
+                input, status, list, libraryButton("Refresh bots", () => emit({ type: "bot-roster-load" }))
+            );
             renderBots();
             emit({ type: "bot-roster-load" });
         };
@@ -865,23 +889,11 @@
                 libraries.append(libraryButton(label, () => emit({ type: "render-library-open", library })));
             }
         };
-        let selectedMode = "sessions";
-        const navigationLabels = {
-            sessions: "Sessions",
-            workflows: "KronFlow",
-            comfy: "KronRender",
-        };
-        const selectNavigation = (mode) => {
-            selectedMode = mode;
-            navigation?.querySelectorAll("button").forEach((button) => {
-                button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
-            });
-        };
         const createdAt = Date.now();
         const style = document.createElement("style");
         style.id = "kronos-pen-shell-layout";
         style.textContent = `
-            button[aria-label="pen.dev menu"], button[aria-label="Goodies"] { display: none !important; }
+            button[aria-label="pen.dev menu"], button[aria-label="KronOS Canvas menu"], button[aria-label="Goodies"] { display: none !important; }
             [data-kronos-pen-action] {
                 padding: 4px 8px;
                 border-radius: 6px;
@@ -889,30 +901,22 @@
                 cursor: pointer;
             }
             [data-kronos-pen-action]:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-            :is([data-titlebar-left="true"], [data-titlebar-right="true"], [data-kronos-pen-navigation]) {
+            :is([data-titlebar-left="true"], [data-titlebar-right="true"]) {
                 translate: 0 -6px;
             }
-            ${view.navigator?.platform?.startsWith("Mac") ? `
-                [data-titlebar-left="true"] { margin-inline-start: 72px; }
-            ` : ""}
-            [data-titlebar-left="true"]:has(+ [data-kronos-pen-navigation]) {
-                max-inline-size: min(168px, 24%);
-                min-inline-size: 0;
-                padding-inline: 7px;
+            [role="toolbar"][aria-label="Chat panel controls"].grid {
+                position: absolute;
+                top: 8px;
+                left: 8px;
+                display: flex;
+                gap: 12px;
+                height: 44px;
+                max-width: calc(100% - 16px);
+                margin-top: 0 !important;
             }
-            [data-titlebar-left="true"]:has(+ [data-kronos-pen-navigation]) > .mx-2 { margin-inline: 4px; }
-            [data-titlebar-left="true"]:has(+ [data-kronos-pen-navigation]) span.text-muted-foreground { display: none; }
-            [data-kronos-pen-navigation] {
-                margin-inline-end: auto; padding-inline: 5px; gap: 2px;
-                min-width: 0; flex-shrink: 1; overflow-x: auto; scrollbar-width: none;
-            }
-            [data-kronos-pen-navigation] button {
-                flex: none; border-radius: 999px; padding: 4px 8px; white-space: nowrap;
-                font-size: 12px; cursor: pointer; color: var(--foreground);
-            }
-            [data-kronos-pen-navigation] button:hover,
-            [data-kronos-pen-navigation] button[aria-pressed="true"] {
-                background: color-mix(in srgb, currentColor 10%, transparent);
+            [role="toolbar"][aria-label="Chat panel controls"].grid > div:not([aria-hidden]) {
+                justify-content: flex-start;
+                padding-inline: 0;
             }
             [data-kronos-pen-composer-controls] { position: relative; display: flex; align-items: center; gap: 1px; flex: none; }
             [data-kronos-pen-composer-controls] > button {
@@ -926,8 +930,33 @@
                 color: var(--foreground); background: var(--control-hover, color-mix(in srgb, currentColor 10%, transparent));
             }
             [data-kronos-pen-composer-controls] > button:disabled { opacity: .45; cursor: default; }
+            @media (max-width: 520px) {
+                [data-chat-fullscreen] [data-kronos-attach-files] > span { display: none; }
+                [data-chat-fullscreen] :has(> [data-kronos-pen-composer-controls]) {
+                    flex-wrap: wrap; row-gap: 4px;
+                }
+                [data-chat-fullscreen] [data-kronos-pen-composer-controls] {
+                    flex-wrap: wrap; max-width: 100%;
+                }
+            }
             html[data-kronos-pen-voice-focused] :is([data-kronos-pen-voice-active], [data-kronos-mini-chat], [aria-label="Chat"]) {
                 visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
+            }
+            html[data-kronos-full-chat][data-kronos-pen-voice-focused]:not([data-kronos-floating-chat]) [data-chat-fullscreen] {
+                visibility: hidden !important;
+            }
+            html[data-kronos-full-chat][data-kronos-pen-voice-focused]:not([data-kronos-floating-chat]) [data-kronos-pen-voice-panel][data-active] {
+                inset: var(--voice-content-top, 0px) 0 0;
+                width: auto; height: auto; translate: none; transform: none;
+                border-radius: 0; background: var(--background, #1e1e1e);
+                animation: none; transition: none;
+            }
+            html[data-kronos-full-chat][data-kronos-pen-voice-focused]:not([data-kronos-floating-chat]) [data-kronos-pen-voice-panel] > button {
+                position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+                transform: translateY(var(--orb-drag-y, 0px));
+            }
+            html[data-kronos-full-chat][data-kronos-pen-voice-focused]:not([data-kronos-floating-chat]) [data-kronos-pen-voice-label] {
+                top: calc(50% + var(--orb-ui-size) / 2 + 5px);
             }
             [data-kronos-pen-voice-panel] {
                 --orb-ui-size: max(64px, min(var(--orb-size-cap, 264px), calc(var(--orb-height, 100dvh) * .42), calc(var(--orb-room, 100vw) - 32px)));
@@ -1001,6 +1030,23 @@
             [data-kronos-pen-sandbox] button {
                 display: block; padding: 5px 6px; width: 100%; text-align: start; border-radius: 5px; cursor: pointer;
             }
+
+            [data-kronos-computer-picker][data-centered] {
+                inset: 50% auto auto 50% !important; transform: translate(-50%, -50%); margin: 0;
+                width: min(576px, calc(100vw - 48px)); max-height: min(620px, calc(100vh - 80px));
+                padding: 24px; border-radius: 24px; font-size: 14px;
+                background: var(--kt-popover, #292929);
+                box-shadow: 0 20px 80px #0005;
+            }
+            [data-kronos-computer-picker][data-centered]::backdrop { background: #0005; }
+            [data-kronos-computer-picker] header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+            [data-kronos-computer-picker] h2 { margin:0; font-size:23px; font-weight:600; }
+            [data-kronos-computer-picker] header button { width:32px; text-align:center; font-size:22px; }
+            [data-kronos-computer-picker] input { width:100%; box-sizing:border-box; padding:12px; margin-bottom:12px; border:1px solid var(--border); border-radius:10px; background:transparent; color:inherit; font:inherit; }
+            [data-kronos-computer-picker] button { padding:10px; min-height:36px; }
+            [data-kronos-computer-picker] button[hidden] { display:none; }
+            [data-kronos-computer-picker] p { margin:12px 8px; opacity:.7; }
+            [data-kronos-computer-picker] :is(button,input):focus-visible { outline:2px solid var(--foreground); outline-offset:2px; }
             [data-kronos-pen-completions] { width: min(320px, calc(100vw - 16px)); }
             [data-kronos-pen-completions] button span,
             [data-kronos-pen-completions] button small { display: block; overflow-wrap: anywhere; }
@@ -1017,6 +1063,9 @@
                 width: 68px; height: 18px; display: grid; place-items: center; cursor: grab !important;
                 touch-action: none; border-radius: 8px;
             }
+            [data-agent-notch-header] { pointer-events: auto !important; cursor: grab; touch-action: none; }
+            [data-agent-notch-header] button { pointer-events: auto !important; cursor: pointer; }
+            [data-agent-notch-header]:active { cursor: grabbing; }
             [data-kronos-pen-drag-chat]:active { cursor: grabbing !important; }
             [data-kronos-chat-dock-target] [data-kronos-pen-drag-chat] {
                 outline: 1px solid var(--ring, currentColor);
@@ -1136,6 +1185,16 @@
             }
             [data-kronos-pen-libraries] details button { padding-inline-start: 18px; }
             [data-kronos-pen-libraries] p:not(:empty) { padding: 4px 6px; opacity: .7; }
+            .sidebar-tab-switcher button:is([aria-label="Chat"], [aria-label="Bots"]) {
+                width: 30px; min-width: 30px; padding-inline: 0; gap: 0; font-size: 0;
+                justify-content: center;
+            }
+            .sidebar-tab-switcher button:is([aria-label="Chat"], [aria-label="Bots"]) svg {
+                width: 15px; height: 15px; flex: none;
+            }
+            .sidebar-tab-switcher button:is([aria-label="Chat"], [aria-label="Bots"]) span:not(:has(svg)) {
+                display: none;
+            }
             .sidebar-tab-switcher:has(button[aria-label="Bots"]) {
                 overflow-x: auto; scrollbar-width: none;
             }
@@ -1227,25 +1286,6 @@
                 emit({ type: "render-controls-slot" });
             }
             if (voicePanel) fitVoicePanel();
-            const titlebarLeft = document.querySelector('[data-titlebar-left="true"]');
-            if (titlebarLeft && titlebarLeft.nextElementSibling !== navigation) {
-                navigation?.remove();
-                navigation = document.createElement("div");
-                navigation.dataset.kronosPenNavigation = "";
-                navigation.className = titlebarLeft.className.split(/\s+/).filter((name) => !/^p[lr]-/.test(name)).join(" ");
-                navigation.setAttribute("role", "group");
-                navigation.setAttribute("aria-label", "Workspace navigation");
-                for (const [mode, label] of Object.entries(navigationLabels)) {
-                    const button = document.createElement("button");
-                    button.type = "button";
-                    button.dataset.mode = mode;
-                    button.textContent = label;
-                    button.addEventListener("click", () => emit({ type: "workspace-navigation", mode }));
-                    navigation.append(button);
-                }
-                selectNavigation(selectedMode);
-                titlebarLeft.after(navigation);
-            }
             const librarySlot = document.querySelector("[data-kronos-pen-library-panel]");
             if (librarySlot && (libraries?.parentElement !== librarySlot ||
                 libraries.dataset.panel !== librarySlot.dataset.kronosPenLibraryPanel)) {
@@ -1320,6 +1360,13 @@
             attributeFilter: ["data-kronos-chat-split", "data-kronos-widget-expanded"],
         });
         const click = (event) => {
+            if (suppressChatClick && Date.now() < suppressChatClick.until && event.detail !== 0 &&
+                (suppressChatClick.handle === event.target || suppressChatClick.handle.contains?.(event.target))) {
+                suppressChatClick = undefined;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return;
+            }
             const button = event.target?.closest?.("button");
             if (!button) return;
             let type;
@@ -1542,13 +1589,83 @@
                 }
                 renderCompletions(items);
             },
-            setComposerSandbox({ conversationId, desktops = [], access, error }) {
+            setComposerSandbox(update) {
+                const { conversationId } = update;
                 for (const slot of composerSlots()) {
                     const panel = composerPanels.get(slot);
                     if (panel?.id !== conversationId) continue;
-                    panel.computer.setAttribute("aria-pressed", String(Boolean(access?.enabled)));
+                    const state = panel.sandboxState ?? { desktops: [] };
+                    for (const key of ["desktops", "access", "fullComputer", "devices", "selectedDeviceId", "deviceError"]) {
+                        if (Object.prototype.hasOwnProperty.call(update, key)) state[key] = update[key];
+                    }
+                    if ("desktops" in update || "error" in update) state.error = update.error;
+                    if ("fullComputer" in update || "fullComputerError" in update)
+                        state.fullComputerError = update.fullComputerError;
+                    panel.sandboxState = state;
+                    const { desktops = [], access, error, fullComputer, fullComputerError } = state;
+                    panel.computer.setAttribute("aria-pressed", String(Boolean(access?.enabled || fullComputer?.enabled)));
+                    panel.computer.title = fullComputer?.enabled ? "Full computer · This Mac" :
+                        access?.enabled ? `${access.mode === "hybrid" ? "Hybrid" : "Sandbox"} computer enabled` : "Choose computer";
                     const { sandbox, requestSandbox } = panel;
+                    const selectedName = state.devices?.find((item) => item.id === state.selectedDeviceId)?.name
+                        || (access?.enabled && desktops.find((item) => item.id === access.desktopId)?.name)
+                        || "This computer";
+                    document.documentElement.dataset.kronosComputerLabel = selectedName;
+                    view.dispatchEvent(new view.CustomEvent("kronos:computer-selection", { detail: { name: selectedName } }));
+                    sandbox.removeAttribute("aria-busy");
+                    if (update.dismiss) sandbox.hidePopover?.();
+                    const searchFocused = document.activeElement === sandbox.querySelector("input");
                     sandbox.replaceChildren();
+                    const fullChat = document.documentElement.hasAttribute("data-kronos-full-chat");
+                    const header = document.createElement("header");
+                    const title = document.createElement("h2");
+                    title.textContent = "Choose computer";
+                    header.append(title, libraryButton("Close computer picker", () => sandbox.hidePopover?.()));
+                    header.lastElementChild.textContent = "×";
+                    const search = document.createElement("input");
+                    search.type = "search";
+                    search.placeholder = "Search computers and emulators";
+                    search.setAttribute("aria-label", "Search computers and emulators");
+                    search.value = panel.computerQuery || "";
+                    const filter = () => {
+                        panel.computerQuery = search.value;
+                        let matches = 0;
+                        for (const row of sandbox.querySelectorAll("[data-computer-choice]")) {
+                            row.hidden = !row.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
+                            if (!row.hidden) matches++;
+                        }
+                        empty.hidden = matches > 0;
+                    };
+                    const empty = document.createElement("p");
+                    empty.textContent = "No matching computers or emulators.";
+                    empty.hidden = true;
+                    search.addEventListener("input", filter);
+                    sandbox.append(header, search);
+                    const choice = (label, action) => {
+                        const row = libraryButton(label, action);
+                        row.dataset.computerChoice = "";
+                        return row;
+                    };
+                    if (fullComputer?.enabled || (fullComputer?.available && fullChat)) {
+                        const full = choice(fullComputer.enabled ? "Exit full computer" : "Full computer · This Mac",
+                            () => requestSandbox(fullComputer.enabled ? "exit-full-computer" : "full-computer"));
+                        full.setAttribute("aria-pressed", String(Boolean(fullComputer.enabled)));
+                        sandbox.append(full);
+                        if (fullComputer.enabled && fullComputer.compact === false && fullChat) {
+                            sandbox.append(libraryButton("Return chat to corner", () => requestSandbox("full-computer")));
+                        }
+                        const detail = document.createElement("p");
+                        detail.textContent = fullComputer.enabled && fullComputer.compact === false
+                            ? "Computer access stays active at regular window size."
+                            : "Compact chat in the top-right corner. Your current agent and conversation stay here.";
+                        sandbox.append(detail);
+                    }
+                    if (fullComputerError) {
+                        const warning = document.createElement("p");
+                        warning.setAttribute("role", "status");
+                        warning.textContent = fullComputerError;
+                        sandbox.append(warning);
+                    }
                     const heading = document.createElement("p");
                     heading.textContent = error || (desktops.length ? "Sandbox computer" : "No sandbox computers available.");
                     sandbox.append(heading);
@@ -1557,12 +1674,31 @@
                         const ready = desktop.imagePrepared || desktop.status === "running";
                         for (const mode of ready ? ["sandbox", "hybrid"] : ["sandbox"]) {
                             const label = !ready ? "Set up" : mode === "hybrid" ? "Hybrid" : "Sandbox";
-                            const row = libraryButton(label + " · " + desktop.name, () => requestSandbox("select", desktop.id, mode));
-                            row.setAttribute("aria-pressed", String(Boolean(access?.enabled &&
+                            const row = choice(label + " · " + desktop.name, () => requestSandbox("select", desktop.id, mode));
+                            row.setAttribute("aria-pressed", String(Boolean(!fullComputer?.enabled && access?.enabled &&
                                 access.desktopId === desktop.id && (access.mode || "sandbox") === mode)));
                             sandbox.append(row);
                         }
                     }
+                    const deviceHeading = document.createElement("p");
+                    deviceHeading.textContent = "Mobile emulators · Labs";
+                    sandbox.append(deviceHeading);
+                    for (const device of state.devices || []) {
+                        const row = choice(device.name + " · " + device.status,
+                            () => requestSandbox("select-device", device.id));
+                        row.disabled = device.status === "unavailable";
+                        row.setAttribute("aria-pressed", String(device.id === state.selectedDeviceId));
+                        sandbox.append(row);
+                    }
+                    if (state.selectedDeviceId) sandbox.append(libraryButton("Clear mobile selection", () => requestSandbox("clear-device")));
+                    if (state.deviceError || !state.devices?.length) {
+                        const note = document.createElement("p");
+                        note.textContent = state.deviceError || "No mobile emulators found.";
+                        sandbox.append(note);
+                    }
+                    sandbox.append(empty);
+                    filter();
+                    if (sandbox.matches(":popover-open") && (searchFocused || document.activeElement === document.body)) search.focus();
                     if (access?.enabled) sandbox.append(libraryButton("Disable Computer mode", () => requestSandbox("disable")));
                     if (error) sandbox.append(libraryButton("Refresh computers", () => requestSandbox("list")));
                 }
@@ -1599,9 +1735,8 @@
                 workflowSnapshot = snapshot;
                 renderWorkflows();
             },
-            setNavigation(mode) {
-                if (mode === "design" || Object.hasOwn(navigationLabels, mode)) selectNavigation(mode);
-            },
+            // Retained for hosts that still send navigation state.
+            setNavigation() {},
             setContext(next) {
                 if (!next || typeof next.workspaceId !== "string") throw new Error("Expected KronOS workspace context");
                 context = {
@@ -1648,7 +1783,7 @@
                         emit({ type: "new-workspace" });
                         return { success: true };
                     case "documents-remove":
-                        throw new Error("Manage workspaces from the KronOS workspace menu.");
+                        throw new Error("Delete workspaces from the workspace tab's right-click menu.");
                 }
             },
             dispose() {
@@ -1674,7 +1809,6 @@
                 mutations.disconnect();
                 style.remove();
                 toolsSlot?.remove();
-                navigation?.remove();
                 systemControls?.remove();
                 inspector?.remove();
                 if (view.__kronosInspectorOpen !== undefined) {

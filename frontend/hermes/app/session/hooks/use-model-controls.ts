@@ -4,7 +4,6 @@ import { useCallback, useRef } from 'react'
 import type { ModelSelection } from '@hermes/app/shell/model-menu-panel'
 import { getGlobalModelInfo } from '@hermes/hermes'
 import { useI18n } from '@hermes/i18n'
-import { isBusySessionModelSwitch } from '@hermes/lib/gateway-rpc'
 import { manualPickRemoved, modelOptionsQueryKey } from '@hermes/lib/model-options'
 import { notifyError } from '@hermes/store/notifications'
 import { $activeGatewayProfile } from '@hermes/store/profile'
@@ -191,6 +190,8 @@ export function useModelControls({ queryClient, requestGateway }: ModelControlsO
         ? $currentProvider.get()
         : ($sessionStates.get()[liveSessionId!]?.provider ?? '')
 
+      const prevSessionModel = liveSessionId ? ($sessionStates.get()[liveSessionId]?.model ?? prevModel) : ''
+      const prevSessionProvider = liveSessionId ? ($sessionStates.get()[liveSessionId]?.provider ?? prevProvider) : ''
       const prevSource = getCurrentModelSource()
       const liveGatewayProfile = $activeGatewayProfile.get()
 
@@ -198,8 +199,10 @@ export function useModelControls({ queryClient, requestGateway }: ModelControlsO
         setCurrentModel(selection.model)
         setCurrentProvider(selection.provider)
         markComposerSelectionManual()
-      } else if (liveSessionId) {
-        // Optimistic tile paint — session.info will confirm; rollback on error.
+      }
+
+      if (liveSessionId) {
+        // Optimistic session paint — session.info will confirm; rollback on error.
         sessionTileDelegate()?.updateSession(liveSessionId, state => ({
           ...state,
           model: selection.model,
@@ -239,11 +242,21 @@ export function useModelControls({ queryClient, requestGateway }: ModelControlsO
         const persistsAsDefault = touchesPrimary && !isSessionOnlyPreset
         const scope = persistsAsDefault ? '--global' : '--session'
 
-        const result = await requestGateway<{ deferred?: boolean }>('config.set', {
+        const result = await requestGateway<{
+          confirm_message?: string
+          confirm_required?: boolean
+          deferred?: boolean
+          warning?: string
+        }>('config.set', {
           session_id: liveSessionId,
           key: 'model',
-          value: `${selection.model} --provider ${selection.provider} ${scope}`
+          value: `${selection.model} --provider ${selection.provider} ${scope}`,
+          confirm_expensive_model: true
         })
+
+        if (result?.confirm_required) {
+          throw new Error(result.confirm_message || result.warning || 'Model switch requires confirmation.')
+        }
 
         // A pick made DURING a turn is queued by the gateway and applied at the
         // next turn start (`deferred`). Re-fetching now would answer with the
@@ -256,24 +269,17 @@ export function useModelControls({ queryClient, requestGateway }: ModelControlsO
 
         return true
       } catch (err) {
-        // An OLDER gateway refuses a mid-turn switch outright (4009) instead of
-        // deferring it. Don't punish the user for a backend they haven't
-        // updated: keep the pick painted as the composer's selection, which is
-        // what the NEXT turn runs anyway. Current gateways never take this
-        // path — they answer `deferred`.
-        if (isBusySessionModelSwitch(err)) {
-          return true
-        }
-
         if (touchesPrimary) {
           setCurrentModel(prevModel)
           setCurrentProvider(prevProvider)
           setCurrentModelSource(prevSource)
-        } else if (liveSessionId) {
+        }
+
+        if (liveSessionId) {
           sessionTileDelegate()?.updateSession(liveSessionId, state => ({
             ...state,
-            model: prevModel,
-            provider: prevProvider
+            model: prevSessionModel,
+            provider: prevSessionProvider
           }))
         }
 

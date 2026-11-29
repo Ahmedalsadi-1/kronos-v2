@@ -20,9 +20,21 @@ export type ToolOperation = {
 export const ToolOperationContext = new AsyncLocalStorage<ToolOperation>();
 
 export function toolTimeoutMs(name: string, args: Record<string, unknown>, readOnly: boolean): number {
-    if (["workspace_design_editor_state", "workspace_design_execute", "workspace_design_read_skill", "workspace_design_save"].includes(name))
+    if (name.startsWith("lsp_")) return 90_000;
+    if (
+        [
+            "workspace_design_editor_state",
+            "workspace_design_execute",
+            "workspace_design_read_skill",
+            "workspace_design_save",
+        ].includes(name)
+    )
         return 90_000;
-    if (name.startsWith("comfyui_")) return 35_000;
+    if (name.startsWith("blender_")) return name === "blender_run_python" ? 95_000 : 20_000;
+    if (name.startsWith("workbench_service_")) return 120_000;
+    if (name.startsWith("workbench_google_")) return 90_000;
+    if (["comfyui_status", "comfyui_submit", "comfyui_prepare_canvas"].includes(name)) return 120_000;
+    if (name.startsWith("comfyui_") || name.startsWith("kronrender_")) return 35_000;
     if (name.startsWith("sandbox_vm_")) return name === "sandbox_vm_status" ? 30_000 : 120_000;
     if (name === "swarm_start" || name === "swarm_replan") return 120_000;
     if (name.startsWith("kron_computer_")) return 125_000;
@@ -34,7 +46,10 @@ export function toolTimeoutMs(name: string, args: Record<string, unknown>, readO
         return 100_000;
     if (name === "sandbox_task_finish") return 60_000;
     if (name.startsWith("linux_desktop_") && name !== "linux_desktop_start") return 60_000;
-    if (name === "acp_run_agent" || name === "n8n_run_agent") return Math.min(600, Math.max(15, Number(args.timeoutSeconds) || 180)) * 1000 + 5000;
+    if (name === "n8n_run_agent")
+        return Math.min(600, Math.max(15, Number(args.timeoutSeconds) || 180)) * 1000 + 120_000;
+    if (name.startsWith("n8n_")) return 120_000;
+    if (name === "acp_run_agent") return Math.min(600, Math.max(15, Number(args.timeoutSeconds) || 180)) * 1000 + 5000;
     if (name === "linux_desktop_start" || name === "sandbox_task_start") return 180_000;
     if (name === "widget_wait_for") return Math.min(60_000, Math.max(100, Number(args.timeoutMs) || 10_000)) + 2000;
     return readOnly ? 10_000 : 30_000;
@@ -91,9 +106,11 @@ export function toolExecutionDiagnostics() {
             presentation: sample.presentation ?? "model-or-unknown",
             durations: [],
             failures: 0,
+            retries: 0,
         };
         group.durations.push(sample.durationMs);
         if (sample.outcome === "error") group.failures++;
+        group.retries += Number(sample.attempts) || 0;
         groups.set(key, group);
     }
     const summary = [...groups.values()].map((group) => {
@@ -104,6 +121,8 @@ export function toolExecutionDiagnostics() {
             presentation: group.presentation,
             calls: samples.length,
             failures: group.failures,
+            retries: group.retries,
+            successRate: (samples.length - group.failures) / samples.length,
             medianMs: samples[Math.floor(samples.length * 0.5)],
             p95Ms: samples[Math.floor(samples.length * 0.95)],
         };
@@ -133,6 +152,7 @@ export async function executeTool(
     };
     let timer: ReturnType<typeof setTimeout>;
     let result: any;
+    let dispatched = false;
     let onAbort: () => void;
     const interrupted = new Promise((_, reject) => {
         onAbort = () => {
@@ -144,8 +164,32 @@ export async function executeTool(
     try {
         if (externalSignal?.aborted) throw new ToolFailure("CANCELLED", `${name} was cancelled before execution`);
         result = await ToolOperationContext.run(context, () => {
-            const running = operation();
-            trackOperation?.(running);
+            const run = async () => {
+                for (let attempt = 0; ; attempt++) {
+                    context.signal.throwIfAborted();
+                    dispatched = true;
+                    try {
+                        const pending = operation();
+                        trackOperation?.(pending);
+                        return await pending;
+                    } catch (error) {
+                        if (
+                            !readOnly ||
+                            attempt > 0 ||
+                            context.attempts > 0 ||
+                            !(error instanceof ToolFailure) ||
+                            !error.retryable ||
+                            error.uncertain ||
+                            context.signal.aborted ||
+                            Date.now() >= context.deadline
+                        )
+                            throw error;
+                        context.attempts++;
+                        context.failure = undefined;
+                    }
+                }
+            };
+            const running = run();
             return Promise.race([
                 running.then(normalizeToolResult),
                 interrupted,
@@ -193,7 +237,12 @@ export async function executeTool(
         const failure =
             error instanceof ToolFailure
                 ? error
-                : new ToolFailure("TOOL_FAILED", error instanceof Error ? error.message : String(error));
+                : new ToolFailure(
+                      context.failure?.code ?? "TOOL_FAILED",
+                      error instanceof Error ? error.message : String(error),
+                      context.failure?.retryable ?? false,
+                      context.failure?.uncertain ?? (!readOnly && dispatched)
+                  );
         result = {
             isError: true,
             content: [

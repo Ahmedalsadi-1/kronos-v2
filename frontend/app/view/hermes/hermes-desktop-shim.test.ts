@@ -47,6 +47,35 @@ afterEach(() => {
 });
 
 describe("Kronos profile routing", () => {
+    it("routes Google account controls through preload and keeps verification results bounded", async () => {
+        const status = { configured: true, connected: true, email: "owner@example.com" };
+        const googleWorkspace = vi.fn(async (command) => command.action === "calendar.list"
+            ? { calendars: [{ id: "private-calendar", summary: "Private calendar" }] }
+            : status);
+        const stop = vi.fn();
+        const onGoogleWorkspaceChanged = vi.fn(() => stop);
+        Object.defineProperty(window, "api", { configurable: true, value: { googleWorkspace, onGoogleWorkspaceChanged } });
+        replaceHermesDesktopShim();
+        const google = window.hermesDesktop.googleAccount;
+        await expect(google.status()).resolves.toEqual(status);
+        await google.configure();
+        await google.connect();
+        await expect(google.verify(status.email)).resolves.toEqual({ calendarCount: 1 });
+        expect(googleWorkspace).toHaveBeenLastCalledWith({ action: "calendar.list", expectedEmail: status.email });
+        await google.disconnect(status.email);
+        expect(googleWorkspace).toHaveBeenLastCalledWith({ action: "disconnect", expectedEmail: status.email });
+        const listener = vi.fn();
+        expect(google.onChanged(listener)).toBe(stop);
+        expect(onGoogleWorkspaceChanged).toHaveBeenCalledWith(listener);
+    });
+
+    it("reports a missing Google desktop runtime as a rejected operation", async () => {
+        Object.defineProperty(window, "api", { configurable: true, value: {} });
+        replaceHermesDesktopShim();
+        await expect(window.hermesDesktop.googleAccount.status()).rejects.toThrow("desktop app");
+        expect(() => window.hermesDesktop.googleAccount.onChanged(vi.fn())()).not.toThrow();
+    });
+
     it("opens preview files through the native external browser bridge", async () => {
         const openExternal = vi.fn();
         Object.defineProperty(window, "api", { configurable: true, value: { openExternal } });

@@ -314,7 +314,7 @@ export const host = {
             const result = await bridge.openSplit(blockId);
 
             if (!result.ok) {
-                throw new Error(result.error || "KronOS could not open that surface beside Hermes.");
+                throw new Error(result.error || "KronOS could not open that surface beside KronOS Agent.");
             }
         },
         promote: async (blockId: string): Promise<void> => {

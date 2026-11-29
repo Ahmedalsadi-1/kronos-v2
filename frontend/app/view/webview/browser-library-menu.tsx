@@ -22,6 +22,7 @@ export function BrowserPagePin({ page }: { page: Partial<SavedBrowserPage> }) {
     return (
         <button
             type="button"
+            className="webview-toolbar-icon-button"
             disabled={!normalized}
             aria-pressed={Boolean(pinned)}
             aria-label={pinned ? "Unpin page" : "Pin page"}
@@ -72,6 +73,7 @@ export function BrowserLibraryMenu({ onOpen }: { onOpen?: (page: SavedBrowserPag
             <style>{libraryStyles}</style>
             <button
                 type="button"
+                className="webview-toolbar-icon-button"
                 aria-label="History and saved pages"
                 title="History and saved pages"
                 popoverTarget={id}

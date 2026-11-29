@@ -7,11 +7,16 @@ import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import type { AccountCommand, AccountStatus } from "../frontend/types/kronos-account";
+import { inspectGoogleProviderGrant } from "./google-provider-grant";
+import { GoogleWorkspaceScopes } from "./google-workspace-oauth";
+import type { GoogleTokens } from "./google-workspace-service";
 import { KronOSAuthProject } from "./kronos-auth-config";
 
 type TokenResponse = {
     access_token: string;
     refresh_token: string;
+    provider_token?: string;
+    provider_refresh_token?: string;
     user: { id: string; email?: string; user_metadata?: Record<string, unknown> };
 };
 
@@ -84,7 +89,7 @@ async function saveSession(session: TokenResponse) {
             await rm(temporary, { force: true });
         }
     }
-    tokens = session;
+    tokens = { access_token: session.access_token, refresh_token: session.refresh_token, user: session.user };
 }
 
 async function restoreSession() {
@@ -107,7 +112,7 @@ async function restoreSession() {
     await restoring;
 }
 
-async function signInWithProvider(provider: "google" | "github") {
+async function signInWithProvider(provider: "google" | "github", scopes?: readonly string[]) {
     if (pendingOAuth) throw new Error("Finish or cancel the current sign-in first.");
     const configuration = authConfiguration();
     if (!configuration) throw new Error("KronOS account sign-in is not configured.");
@@ -171,17 +176,118 @@ async function signInWithProvider(provider: "google" | "github") {
             redirect_to: `http://127.0.0.1:${address.port}${callbackPath}`,
             code_challenge: challenge,
             code_challenge_method: "s256",
+            ...(scopes
+                ? {
+                      scopes: ["openid", "email", "profile", ...scopes].join(" "),
+                      access_type: "offline",
+                      prompt: "consent select_account",
+                      login_hint: tokens?.user.email || "",
+                  }
+                : {}),
         }).toString();
         await shell.openExternal(authorization.href);
         const auth_code = await result;
         const session = await request<TokenResponse>("token?grant_type=pkce", { auth_code, code_verifier: verifier });
         controller.signal.throwIfAborted();
-        await saveSession(session);
+        return session;
     } finally {
         clearTimeout(timer);
         server.close();
         if (pendingOAuth === controller) pendingOAuth = undefined;
     }
+}
+
+export async function authorizeKronosGoogleWorkspace(): Promise<GoogleTokens> {
+    await restoreSession();
+    const owner = tokens?.user.id;
+    const origin = authConfiguration()?.origin;
+    const generation = signInGeneration;
+    if (!owner || !origin) throw new Error("Sign in to KronOS before connecting your Google account.");
+    if (
+        !safeStorage.isEncryptionAvailable() ||
+        (process.platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text")
+    ) {
+        throw new Error("Secure system credential storage is unavailable. Google was not connected.");
+    }
+    const session = await signInWithProvider("google", GoogleWorkspaceScopes);
+    const stillCurrent = () =>
+        generation === signInGeneration && tokens?.user.id === owner && authConfiguration()?.origin === origin;
+    if (!stillCurrent()) throw new Error("Your KronOS account changed during Google sign-in. Try again.");
+    if (session.user?.id !== owner)
+        throw new Error(
+            "Choose the Google account linked to your current KronOS account. Your KronOS sign-in was not changed."
+        );
+    if (
+        typeof session.provider_token !== "string" ||
+        !session.provider_token ||
+        session.provider_token.length > 16384
+    ) {
+        throw new Error("Google did not return service access. Reconnect and approve Gmail and Calendar permissions.");
+    }
+    const grant = await inspectGoogleProviderGrant(session.provider_token, fetch);
+    if (!stillCurrent()) throw new Error("Your KronOS account changed during Google sign-in. Try again.");
+    return {
+        accessToken: session.provider_token,
+        ...(typeof session.provider_refresh_token === "string" &&
+        session.provider_refresh_token.length > 0 &&
+        session.provider_refresh_token.length <= 16384
+            ? { refreshToken: session.provider_refresh_token }
+            : {}),
+        ...grant,
+        kronosUserId: owner,
+        authOrigin: origin,
+        kronosRefreshToken: session.refresh_token,
+    };
+}
+
+export async function isCurrentKronosGoogleGrant(grant: GoogleTokens): Promise<boolean> {
+    await restoreSession();
+    return Boolean(
+        tokens?.user.id && tokens.user.id === grant.kronosUserId && authConfiguration()?.origin === grant.authOrigin
+    );
+}
+
+export async function refreshKronosGoogleWorkspace(previous: GoogleTokens): Promise<GoogleTokens> {
+    await restoreSession();
+    const configuration = authConfiguration();
+    const owner = tokens?.user.id;
+    const generation = signInGeneration;
+    if (!owner || owner !== previous.kronosUserId || configuration?.origin !== previous.authOrigin) {
+        throw new Error("Sign in to the same KronOS account and reconnect Google.");
+    }
+    if (!previous.refreshToken) throw new Error("Google access expired. Reconnect Google from Connections.");
+    // Supabase sessions and Google grants have separate expiry and refresh lifecycles.
+    const session = await request<TokenResponse>("token?grant_type=refresh_token", {
+        refresh_token: previous.kronosRefreshToken || tokens.refresh_token,
+    });
+    const stillCurrent = () =>
+        generation === signInGeneration &&
+        tokens?.user.id === owner &&
+        authConfiguration()?.origin === configuration.origin;
+    if (!stillCurrent() || session.user?.id !== owner)
+        throw new Error("Your KronOS account changed. Reconnect Google.");
+    const response = await fetch(configuration.origin + "/functions/v1/google-token-refresh", {
+        method: "POST",
+        headers: {
+            apikey: configuration.key,
+            Authorization: `Bearer ${session.access_token}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ refreshToken: previous.refreshToken }),
+        redirect: "error",
+        signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok)
+        throw new Error(
+            "Google access expired. Reconnect Google from Connections. Automatic refresh is not available on this installation."
+        );
+    const body = await response.json();
+    if (!stillCurrent()) throw new Error("Your KronOS account changed. Reconnect Google.");
+    if (typeof body.accessToken !== "string" || !body.accessToken || body.accessToken.length > 16384)
+        throw new Error("Google could not refresh access. Reconnect Google.");
+    const grant = await inspectGoogleProviderGrant(body.accessToken, fetch);
+    if (!stillCurrent()) throw new Error("Your KronOS account changed. Reconnect Google.");
+    return { ...previous, accessToken: body.accessToken, kronosRefreshToken: session.refresh_token, ...grant };
 }
 
 function accountStatus(): AccountStatus {
@@ -230,7 +336,7 @@ export async function kronosAccount(command: AccountCommand): Promise<AccountSta
             return accountStatus();
         case "provider":
             if (command.provider !== "google" && command.provider !== "github") throw new Error("Unknown provider.");
-            await signInWithProvider(command.provider);
+            await saveSession(await signInWithProvider(command.provider));
             break;
         case "send-code": {
             const email = typeof command.email === "string" ? command.email.trim().toLowerCase() : "";
@@ -255,6 +361,7 @@ export async function kronosAccount(command: AccountCommand): Promise<AccountSta
             break;
         }
         case "sign-out": {
+            cancelKronosSignIn();
             const access = tokens?.access_token;
             await rm(sessionPath(), { force: true });
             tokens = undefined;

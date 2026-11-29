@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { server, setKronTermToolBridge } from "../src/index.js";
+import { nativeToolManifest, server, setKronTermToolBridge } from "../src/index.js";
 import { isToolAllowedBySurfaceCapability } from "../src/surface-policy.js";
 import { appWorkflow, searchTools } from "../src/tool-discovery.js";
 import { WshBridge } from "../src/wsh-bridge.js";
@@ -149,4 +149,46 @@ test("finds coding, browser interaction, and VM tools using task vocabulary", ()
     }
     assert.equal(searchTools(catalog, "browser click", { readOnly: true }).total, 0);
     assert.equal(searchTools(catalog.slice(0, 2), "virtual machine command").total, 0);
+});
+
+test("product names find enabled Office, designer, workflow and render tools", () => {
+  const catalog = [
+    { name: "workbench_query" },
+    { name: "workspace_design_editor_state" },
+    { name: "n8n_list_workflows" },
+    { name: "comfyui_status" },
+    { name: "blender_state" },
+  ];
+  for (const [query, name] of [
+    ["office tools", "workbench_query"],
+    ["designer", "workspace_design_editor_state"],
+    ["Cronflow", "n8n_list_workflows"],
+    ["Cronrender", "comfyui_status"],
+    ["Blend", "blender_state"],
+  ]) {
+    assert.equal(searchTools(catalog, query).tools[0]?.name, name);
+  }
+  assert.equal(
+    searchTools(
+      catalog.filter((tool) => tool.name !== "workbench_query"),
+      "office"
+    ).total,
+    0
+  );
+});
+
+
+test("a fresh native manifest includes each implemented workspace app family", () => {
+  const names = new Set(nativeToolManifest(() => true).map((tool) => tool.name));
+  for (const name of [
+    "blender_state",
+    "workbench_query",
+    "kron_computer_status",
+    "n8n_status",
+    "comfyui_status",
+    "workspace_design_editor_state",
+    "swarm_status",
+  ]) {
+    assert.equal(names.has(name), true, name);
+  }
 });

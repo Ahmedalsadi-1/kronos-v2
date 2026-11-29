@@ -107,11 +107,17 @@ const RequiredFamilies = {
         "n8n_validate_workflow",
         "n8n_run_workflow",
         "n8n_get_execution",
+        "kronrender_edit_canvas",
+        "kronrender_job",
+        "kronrender_place_on_canvas",
+        "kronrender_cancel",
         "comfyui_status",
         "comfyui_submit",
         "comfyui_job",
         "comfyui_image",
         "comfyui_cancel",
+        "comfyui_prepare_canvas",
+        "comfyui_place_on_canvas",
     ],
 } as const;
 
@@ -151,6 +157,19 @@ describe("Hermes KronOS tool parity", () => {
         });
     }
 
+    it("uses Open Computer Use for the shared native bridge and removes TipTour tools", async () => {
+        assert.equal(
+            [...toolsByName.keys()].some((name) => name.startsWith("kron_computer_tiptour_")),
+            false
+        );
+        const result = await client.callTool({ name: "kron_computer_status", arguments: {} });
+        const text = result.content.find((item) => item.type === "text");
+        assert.ok(text && text.type === "text");
+        const status = JSON.parse(text.text);
+        assert.equal(status.backend, "open-computer-use");
+        assert.equal(status.decisionProvider, "current KronOS or Pi agent");
+    });
+
     it("routes API-format ComfyUI workflows through the native tool registry", async () => {
         const { setComfyUiToolBridge } = await import("../src/index.ts");
         const workflow = { "1": { class_type: "SaveImage", inputs: { filename_prefix: "test" } } };
@@ -166,6 +185,58 @@ describe("Hermes KronOS tool parity", () => {
             assert.deepEqual(result.content, [{ type: "text", text: '{"id":"render-test"}' }]);
         } finally {
             setComfyUiToolBridge(undefined);
+        }
+    });
+
+    it("exposes the same scoped canvas render tools to agent tool discovery and invocation", async () => {
+        const { setComfyUiToolBridge } = await import("../src/index.ts");
+        const calls: string[] = [];
+        setComfyUiToolBridge(async (operation, input) => {
+            calls.push(operation);
+            if (operation === "prepare_canvas") assert.deepEqual(input.nodeIds, ["reference-a"]);
+            return { content: [{ type: "text", text: JSON.stringify({ operation }) }] };
+        });
+        try {
+            for (const [name, args] of [
+                ["comfyui_prepare_canvas", { nodeIds: ["reference-a"] }],
+                [
+                    "comfyui_place_on_canvas",
+                    { id: "owned", image: { filename: "output.png", subfolder: "", type: "output" } },
+                ],
+            ] as const) {
+                assert.equal(toolsByName.get(name)?.annotations?.readOnlyHint, false);
+                const result = await client.callTool({ name, arguments: args });
+                assert.notEqual(result.isError, true);
+            }
+            assert.deepEqual(calls, ["prepare_canvas", "place_on_canvas"]);
+        } finally {
+            setComfyUiToolBridge(undefined);
+        }
+    });
+
+    it("routes agent-account image edits without requiring ComfyUI", async () => {
+        const { setKronRenderAgentBridge } = await import("../src/index.ts");
+        const calls: string[] = [];
+        setKronRenderAgentBridge(async (operation, input) => {
+            calls.push(operation);
+            if (operation === "edit_canvas") assert.equal(input.prompt, "Blonde hair; preserve face and glasses");
+            return { content: [{ type: "text", text: "{}" }] };
+        });
+        try {
+            const id = "ddc8e41a-1dba-4dbb-90eb-dd010f42582e";
+            for (const [name, args] of [
+                [
+                    "kronrender_edit_canvas",
+                    { prompt: "Blonde hair; preserve face and glasses", nodeIds: ["portrait"], aspectRatio: "3:4" },
+                ],
+                ["kronrender_job", { id }],
+                ["kronrender_place_on_canvas", { id }],
+                ["kronrender_cancel", { id }],
+            ] as const)
+                assert.notEqual((await client.callTool({ name, arguments: args })).isError, true);
+            assert.deepEqual(calls, ["edit_canvas", "job", "place_on_canvas", "cancel"]);
+        } finally {
+            setKronRenderAgentBridge(undefined);
         }
     });
 

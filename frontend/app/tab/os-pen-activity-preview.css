@@ -205,3 +205,5 @@
 .pen-activity-details p + p {
     margin-top: 4px;
 }
+
+[data-kronos-run-open] .pen-activity-compact { display: none; }

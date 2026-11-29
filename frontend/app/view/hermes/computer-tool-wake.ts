@@ -44,7 +44,7 @@ export function createComputerToolWake(
             .then(() => open(target.desktopId, activity.sessionId))
             .catch((error) => {
                 lastWake = -Infinity;
-                console.warn("[hermes] could not open Computer widget", error);
+                console.warn("[KronOS Agent] could not open Computer widget", error);
             })
             .finally(() => {
                 opening = undefined;

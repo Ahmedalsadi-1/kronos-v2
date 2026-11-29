@@ -7,6 +7,7 @@ import {
     Globe,
     LoaderCircle,
     Monitor,
+    MoreHorizontal,
     Pause,
     Play,
     Save,
@@ -46,6 +47,7 @@ export function LocalLinuxPanel({
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
     const [tab, setTab] = useState("terminal");
+    const [toolsOpen, setToolsOpen] = useState(false);
     useEffect(() => {
         if (open) setTab(initialTab);
     }, [open, initialTab]);
@@ -96,15 +98,23 @@ export function LocalLinuxPanel({
                     <ArrowLeft />
                 </button>
                 <strong>
-                    <TerminalSquare aria-hidden="true" /> Local Linux <small>Labs</small>
+                    {(
+                        {
+                            terminal: "Terminal",
+                            desktop: "Desktop",
+                            browser: "Browser",
+                            files: "Files",
+                            sandbox: "Code",
+                        } as Record<string, string>
+                    )[tab] || "Sandbox"}
                 </strong>
                 <button
                     type="button"
-                    aria-label="Save Linux checkpoint"
-                    disabled={busy || !state.ready}
-                    onClick={() => void action(() => localLinux.save())}
+                    aria-label="Switch tool"
+                    aria-expanded={toolsOpen}
+                    onClick={() => setToolsOpen(!toolsOpen)}
                 >
-                    <Save />
+                    <MoreHorizontal />
                 </button>
                 {onAgent && (
                     <button type="button" onClick={onAgent} aria-label="Return to agent">
@@ -112,7 +122,7 @@ export function LocalLinuxPanel({
                     </button>
                 )}
             </header>
-            <div className="linux-browser-tabs" role="tablist" aria-label="Linux workspace tabs">
+            <div className="linux-browser-tabs" role="tablist" aria-label="Linux workspace tabs" hidden={!toolsOpen}>
                 {[
                     { id: "terminal", label: "Terminal", icon: TerminalSquare },
                     { id: "desktop", label: "Desktop", icon: Monitor },
@@ -127,29 +137,46 @@ export function LocalLinuxPanel({
                         id={`linux-tab-${id}`}
                         aria-controls={`linux-pane-${id}`}
                         aria-selected={tab === id}
-                        onClick={() => setTab(id)}
+                        onClick={() => {
+                            setTab(id);
+                            setToolsOpen(false);
+                        }}
                     >
                         <Icon />
                         {label}
                     </button>
                 ))}
             </div>
-            <div className="local-linux-status" role="status">
-                <span>
-                    {state.phase === "starting"
-                        ? "Booting Linux on this device…"
-                        : state.phase === "running"
-                          ? "Running on this device"
-                          : state.phase === "paused"
-                            ? "Paused on this device"
-                            : state.phase === "failed"
-                              ? "Could not start Local Linux"
-                              : "Local Linux"}
-                </span>
-                <small>
-                    {tab === "browser" ? "Web networking on" : `${tab === "desktop" ? "128" : "64"} MB · Network off`}
-                </small>
-            </div>
+            <details className="linux-session-details">
+                <summary>Session details</summary>
+                <div className="local-linux-status" role="status">
+                    <span>
+                        {state.phase === "starting"
+                            ? "Booting Linux on this device…"
+                            : state.phase === "running"
+                              ? "Running on this device"
+                              : state.phase === "paused"
+                                ? "Paused on this device"
+                                : state.phase === "failed"
+                                  ? "Could not start Local Linux"
+                                  : "Local Linux"}
+                    </span>
+                    <small>
+                        {tab === "browser"
+                            ? "Web networking on"
+                            : `${tab === "desktop" ? "128" : "64"} MB · Network off`}
+                    </small>
+                </div>
+                <button
+                    type="button"
+                    disabled={busy || !state.ready}
+                    onClick={() => void action(() => localLinux.save())}
+                >
+                    <Save />
+                    Save checkpoint
+                </button>
+                <SessionTimeline />
+            </details>
             {(error || state.error) && (
                 <p className="local-error" role="alert">
                     {error || state.error}
@@ -184,30 +211,33 @@ export function LocalLinuxPanel({
                     {state.output || "Starting the bundled Linux guest…"}
                 </pre>
                 {takeover && (
-                    <div className="terminal-keyboard-tools" role="toolbar" aria-label="Terminal keyboard tools">
-                        {[
-                            { label: "Tab", text: "\t" },
-                            { label: "Esc", text: "\x1b" },
-                            { label: "Ctrl-C", text: "\x03" },
-                            { label: "↑", text: "\x1b[A" },
-                            { label: "↓", text: "\x1b[B" },
-                        ].map(({ label, text }) => (
-                            <button
-                                key={label}
-                                type="button"
-                                disabled={busy || !state.ready || state.phase !== "running"}
-                                onPointerDown={(event) => event.preventDefault()}
-                                onClick={() => void action(() => localLinux.input(text))}
-                            >
-                                {label}
+                    <details className="linux-keyboard-details">
+                        <summary>Keyboard shortcuts</summary>
+                        <div className="terminal-keyboard-tools" role="toolbar" aria-label="Terminal keyboard tools">
+                            {[
+                                { label: "Tab", text: "\t" },
+                                { label: "Esc", text: "\x1b" },
+                                { label: "Ctrl-C", text: "\x03" },
+                                { label: "↑", text: "\x1b[A" },
+                                { label: "↓", text: "\x1b[B" },
+                            ].map(({ label, text }) => (
+                                <button
+                                    key={label}
+                                    type="button"
+                                    disabled={busy || !state.ready || state.phase !== "running"}
+                                    onPointerDown={(event) => event.preventDefault()}
+                                    onClick={() => void action(() => localLinux.input(text))}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                            <button type="button" onClick={() => commandRef.current?.focus()}>
+                                Keyboard
                             </button>
-                        ))}
-                        <button type="button" onClick={() => commandRef.current?.focus()}>
-                            Keyboard
-                        </button>
-                    </div>
+                        </div>
+                    </details>
                 )}
-                <form className="local-linux-composer" onSubmit={submit}>
+                <form className="local-linux-composer" onSubmit={submit} hidden={!takeover}>
                     <span>$</span>
                     <input
                         ref={commandRef}
@@ -229,34 +259,37 @@ export function LocalLinuxPanel({
                         {busy ? <LoaderCircle className="spin" /> : <ArrowUp />}
                     </button>
                 </form>
-                <div className="local-linux-actions">
-                    <button
-                        type="button"
-                        aria-label={state.phase === "paused" ? "Resume Linux" : "Pause Linux"}
-                        disabled={busy || !takeover || state.phase === "failed" || state.phase === "idle"}
-                        onClick={() =>
-                            void action(() => (state.phase === "paused" ? localLinux.resume() : localLinux.pause()))
-                        }
-                    >
-                        {state.phase === "paused" ? <Play /> : <Pause />}
-                    </button>
-                    <button
-                        type="button"
-                        aria-label="Send Ctrl-C to Linux"
-                        disabled={!state.ready || busy || state.phase !== "running" || !takeover}
-                        onClick={() => void action(() => localLinux.input("\x03"))}
-                    >
-                        Ctrl-C
-                    </button>
-                    <button
-                        type="button"
-                        aria-label="Import workspace files into Linux"
-                        disabled={!state.ready || busy || !takeover}
-                        onClick={() => void importFiles()}
-                    >
-                        <FolderInput />
-                    </button>
-                </div>
+                <details className="linux-terminal-options">
+                    <summary>Terminal options</summary>
+                    <div className="local-linux-actions">
+                        <button
+                            type="button"
+                            aria-label={state.phase === "paused" ? "Resume Linux" : "Pause Linux"}
+                            disabled={busy || !takeover || state.phase === "failed" || state.phase === "idle"}
+                            onClick={() =>
+                                void action(() => (state.phase === "paused" ? localLinux.resume() : localLinux.pause()))
+                            }
+                        >
+                            {state.phase === "paused" ? <Play /> : <Pause />}
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Send Ctrl-C to Linux"
+                            disabled={!state.ready || busy || state.phase !== "running" || !takeover}
+                            onClick={() => void action(() => localLinux.input("\x03"))}
+                        >
+                            Ctrl-C
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Import workspace files into Linux"
+                            disabled={!state.ready || busy || !takeover}
+                            onClick={() => void importFiles()}
+                        >
+                            <FolderInput />
+                        </button>
+                    </div>
+                </details>
             </div>
             <div
                 className="linux-tab-content linux-tool-pane"
@@ -328,7 +361,6 @@ export function LocalLinuxPanel({
                     <LinuxCodeTools controlEnabled={takeover} />
                 </details>
             </div>
-            <SessionTimeline />
             {["terminal", "browser", "desktop", "files", "sandbox"].includes(tab) && (
                 <div className="local-widget-control-bar">
                     <button
@@ -345,7 +377,6 @@ export function LocalLinuxPanel({
                                 await pauseLocalAgentForTakeover();
                                 await localLinux.resume();
                                 setTakeover(true);
-                                requestAnimationFrame(() => commandRef.current?.focus());
                             });
                         }}
                     >

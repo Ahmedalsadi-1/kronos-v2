@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { atom, Atom, PrimitiveAtom } from "jotai";
+import { blockComponentModelMap } from "./block-model-registry";
 import { globalStore } from "./jotaiStore";
 import { setWaveWindowType } from "./windowtype";
 import * as WOS from "./wos";
 
 let atoms!: GlobalAtomsType;
-const blockComponentModelMap = new Map<string, BlockComponentModel>();
 const ConnStatusMapAtom = atom(new Map<string, PrimitiveAtom<ConnStatus>>());
 const orefAtomCache = new Map<string, Map<string, Atom<any>>>();
 

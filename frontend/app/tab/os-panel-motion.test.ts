@@ -33,6 +33,22 @@ it("applies panel state immediately when view transitions are unavailable", asyn
     expect(update).toHaveBeenCalledOnce();
 });
 
+it("applies navigation once if snapshot setup throws after scheduling the callback", async () => {
+    vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    let callback: () => Promise<void>;
+    Object.defineProperty(document, "startViewTransition", {
+        configurable: true,
+        value: (update) => {
+            callback = update;
+            throw new Error("snapshot unavailable");
+        },
+    });
+    const update = vi.fn();
+    await transitionOSPanels(document, update);
+    await callback();
+    expect(update).toHaveBeenCalledOnce();
+});
+
 it("honors the app reduced-motion setting without deferring panel state", async () => {
     const { start } = installTransitions();
     document.documentElement.setAttribute("data-reduced-motion", "true");

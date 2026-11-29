@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-async function fixture() {
+async function fixture({ captions, resizeHandles } = {}) {
   const root = { toLocal: (x, y) => ({ x, y }), children: [] };
   const graph = new EventEmitter();
   graph.nodes = new Set();
@@ -52,8 +52,11 @@ async function fixture() {
   const selectedNodes = new Set();
   const scene = {
     scenegraph: graph,
+    guidesGraph: { frameNamesManager: captions },
+    resizeHandles,
     eventEmitter,
     requestFrame() {},
+    render(renderer) { for (const node of selectedNodes) renderer.renderNodeOutline(node); },
     selectionManager: {
       selectedNodes,
       selectNode(node) {
@@ -199,4 +202,102 @@ test("slide previews use current widget images without mutating or serializing t
   );
   f.bridge.dispose();
   assert.equal(node.getThumbnail, undefined);
+});
+
+test("frameless assets retain a drag caption without drawing a selection frame", async () => {
+  const captions = { shouldFrameBeVisible: () => true, frameVisibilityChanged() {} };
+  let rendered = 0;
+  const resizeHandles = { render() { rendered++; }, renderTopEdgeView() { rendered++; } };
+  const original = resizeHandles.render;
+  const f = await fixture({ captions, resizeHandles });
+  f.bridge.sync({ widgets: [{ ...f.widget, title: "Blender", frameless: true }] });
+  const node = [...f.graph.nodes][0];
+  f.scene.selectionManager.selectNode(node);
+  resizeHandles.render();
+  resizeHandles.renderTopEdgeView();
+  const renderer = { renderNodeOutline() { rendered++; } };
+  const outline = renderer.renderNodeOutline;
+  f.scene.render(renderer);
+  assert.equal(renderer.renderNodeOutline, outline);
+  assert.equal(rendered, 0);
+  assert.equal(f.scene.selectionManager.selectedNodes.has(node), true);
+  assert.equal(captions.shouldFrameBeVisible(node), true);
+  assert.equal(node.properties.resolved.name, "Blender");
+  f.bridge.sync({ widgets: [f.widget] });
+  resizeHandles.render();
+  assert.equal(rendered, 1);
+  f.bridge.dispose();
+  assert.equal(resizeHandles.render, original);
+});
+
+for (const flags of [{ frameless: true }, { frameless: false, draggableCaption: true }]) {
+test(`dragging a scene caption moves the canonical widget at zoom 2 (${JSON.stringify(flags)})`, async () => {
+  let target;
+  const captions = { frameVisibilityChanged() {}, handlePointerMove: () => ({ node: target }) };
+  const f = await fixture({ captions });
+  f.scene.camera.zoom = 2;
+  f.bridge.sync({ widgets: [{ ...f.widget, title: "Blend", ...flags }] });
+  target = [...f.graph.nodes][0];
+  const event = (extra = {}) => ({ button: 0, pointerId: 1, clientX: 100, clientY: 100,
+    preventDefault() {}, stopImmediatePropagation() {}, target: { closest() { return null; } }, ...extra });
+  f.listeners.pointerdown(event());
+  f.listeners.pointermove(event({ clientX: 180, clientY: 140 }));
+  assert.equal(target.properties.resolved.x, 140);
+  assert.equal(target.properties.resolved.y, 220);
+  f.bridge.sync({ widgets: [f.widget] });
+  assert.equal(target.properties.resolved.x, 140);
+  f.listeners.pointerup(event({ type: "pointerup", clientX: 180, clientY: 140 }));
+  await f.flush();
+  assert.equal(f.events.at(-1).widgets[0].x, 140);
+  assert.equal(f.events.at(-1).widgets[0].y, 220);
+  f.bridge.dispose();
+  assert.equal(f.listeners.pointermove, undefined);
+});
+}
+
+test("group selection includes live widget descendants and sync preserves the group", async () => {
+  const f = await fixture();
+  f.bridge.sync({ widgets: [f.widget, { ...f.widget, blockId: "second", x: 600 }] });
+  const children = [...f.graph.nodes];
+  const offset = { x: 0, y: 0 };
+  const group = { type: "group", children, properties: { resolved: {} }, toLocal: (x, y) => ({ x: x - offset.x, y: y - offset.y }) };
+  for (const child of children) {
+    child.parent = group;
+    const originalBounds = child.getWorldBounds;
+    child.getWorldBounds = () => {
+      const bounds = originalBounds();
+      return { ...bounds, x: bounds.x + offset.x, y: bounds.y + offset.y };
+    };
+  }
+  f.scene.selectionManager.selectedNodes.add(group);
+  f.scene.eventEmitter.emit("selectionChange");
+  await f.flush();
+  assert.deepEqual(f.events.at(-1).selectedBlockIds, ["canonical", "second"]);
+  offset.x = 100;
+  offset.y = 50;
+  f.graph.emit("nodePropertyChange", group, "x");
+  await f.flush();
+  assert.equal(f.events.at(-1).widgets[0].x, f.widget.x + 100);
+  assert.equal(f.events.at(-1).widgets[0].y, f.widget.y + 50);
+  f.bridge.sync({ widgets: f.events.at(-1).widgets, selectedBlockId: "canonical" });
+  assert.equal(f.scene.selectionManager.selectedNodes.has(group), true);
+  assert.equal(children[0].parent, group);
+  assert.equal(children[1].parent, group);
+  assert.equal(children[0].properties.resolved.x, f.widget.x);
+  assert.equal(children[0].properties.resolved.y, f.widget.y);
+  f.bridge.dispose();
+});
+
+test("marquee selection keeps native handles visible for multiple frameless widgets", async () => {
+  let renders = 0;
+  const resizeHandles = { render() { renders++; }, renderTopEdgeView() {} };
+  const f = await fixture({ resizeHandles });
+  f.bridge.sync({ widgets: [
+    { ...f.widget, frameless: true },
+    { ...f.widget, blockId: "second", x: 600, frameless: true },
+  ] });
+  for (const node of f.graph.nodes) f.scene.selectionManager.selectedNodes.add(node);
+  resizeHandles.render();
+  assert.equal(renders, 1);
+  f.bridge.dispose();
 });

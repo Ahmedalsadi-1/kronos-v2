@@ -47,7 +47,7 @@ export function BrowserResearchPanel({ controller }: { controller: BrowserGrabCo
                 ? "Compare the claims in these cited findings. Distinguish observations from inference and retain source citations."
                 : "Use these cited research findings as source data for our current task. Retain source citations.";
             await getApi().sendHermesContext(`${instruction}\n\n${formatResearchMarkdown(chosen)}`);
-            setMessage("Findings sent to existing Hermes chat");
+            setMessage("Findings sent to existing KronOS Agent chat");
         } catch (error) {
             setError(error instanceof Error ? error.message : "Could not attach findings");
         } finally {

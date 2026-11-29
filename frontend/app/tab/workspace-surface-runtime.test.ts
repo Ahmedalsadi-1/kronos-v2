@@ -5,6 +5,25 @@ import { describe, expect, it, vi } from "vitest";
 import { controlWorkspaceSurface, registerWorkspaceSurfaceModeProvider } from "./workspace-surface-runtime";
 
 describe("workspace surface execution", () => {
+    it("keeps renderer registrations visible to RPC clients across module reloads", async () => {
+        const control = vi.fn(() => ({ success: true, message: "Same mounted surface" }));
+        const dispose = registerWorkspaceSurfaceModeProvider("reload-owner", {
+            snapshot: () => ({ presentation: "os" }),
+            control,
+        });
+        try {
+            vi.resetModules();
+            const reloaded = await import("./workspace-surface-runtime");
+            await expect(reloaded.controlWorkspaceSurface("reload-owner", { action: "focus" })).resolves.toEqual({
+                success: true,
+                message: "Same mounted surface",
+            });
+            dispose();
+            expect(reloaded.getWorkspaceSurfaceModeProvider("reload-owner")).toBeUndefined();
+        } finally {
+            dispose();
+        }
+    });
     it("rejects an unmounted spatial surface instead of falling back to the tiled model", async () => {
         await expect(controlWorkspaceSurface("missing", { action: "focus", blockid: "browser" })).rejects.toThrow(
             "not mounted"

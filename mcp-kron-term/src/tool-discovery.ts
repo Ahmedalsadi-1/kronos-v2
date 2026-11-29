@@ -29,7 +29,14 @@ export function searchTools(
     const available = tools.filter(
         (tool) => options.readOnly == null || (tool.annotations?.readOnlyHint === true) === options.readOnly
     );
+    const familyCounts = new Map<KronTermToolFamilyId, number>();
+    for (const tool of available) {
+        const family = kronTermToolFamily(tool.name);
+        if (family) familyCounts.set(family, (familyCounts.get(family) ?? 0) + 1);
+    }
+    const macroTask = /\bmacro\b/i.test(query);
     const matches = available
+        .filter((tool) => !macroTask || tool.name.startsWith("workflow_"))
         .filter((tool) => !options.family || kronTermToolFamily(tool.name) === options.family)
         .map((tool) => {
             const name = tool.name.toLowerCase();
@@ -39,7 +46,7 @@ export function searchTools(
             const score =
                 (name === query.trim().toLowerCase() ? 100 : 0) +
                 terms.reduce((total, term) => total + (name.includes(term) ? 4 : 1), 0);
-            return { tool, score, matches: matchesDiscoveryQuery(text, terms) };
+            return { tool, score, matches: terms.length === 0 || matchesDiscoveryQuery(text, terms) };
         })
         .filter((entry) => entry.matches)
         .sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name));
@@ -52,7 +59,7 @@ export function searchTools(
         availability: "enabled_for_current_scope",
         readiness: "not_probed",
         families: Object.entries(KronTermToolFamilies).flatMap(([id, info]) => {
-            const count = available.filter((tool) => kronTermToolFamily(tool.name) === id).length;
+            const count = familyCounts.get(id as KronTermToolFamilyId) ?? 0;
             return count ? [{ id, ...info, count }] : [];
         }),
         ...(matches.length

@@ -14,7 +14,8 @@ logger = logging.getLogger(__name__)
 
 PARENT_HANDOFF = (
     "Use the inline worker evidence in results[].summary. Check each worker's status and account for partial results. "
-    "Synthesize the evidence yourself. Delegate again only for distinct work or a failed assignment whose partial changes you have checked."
+    "Verify the requested success check against that evidence before claiming completion, then synthesize it yourself. "
+    "Delegate again only for distinct work or a failed assignment whose partial changes you have checked."
 )
 
 WORKER_HANDOFF = (
@@ -133,12 +134,12 @@ def register(ctx, bridge_request, lease_context, make_budget=lambda _: None, bin
                                            "description": "Exact tools this job needs. KronOS refuses the spawn before work starts if any is unavailable."}}
 
             def description(self, config):
-                return super().description(config) + " KronOS joins workers in this call unless each task sets background=true. Delegate bounded jobs with an exact target, success check, and stopping point. Use one sandbox task per delegation; batch only jobs with the same scope."
+                return super().description(config) + " KronOS joins workers in this call unless each task sets background=true. Delegate bounded independent jobs with an exact target, success check, and stopping point. Keep small or dependent steps in the parent when worker setup would cost more than it saves. Use one sandbox task per delegation; batch only jobs with the same scope."
 
         ctx.register_delegation_provider(SmartDelegationProvider())
         ready = True
     except (ImportError, OSError, AttributeError) as exc:
-        logger.warning("Smart delegation needs Hermes >=0.22.5 and the bundled advanced-delegation plugin: %s", exc)
+        logger.warning("Smart delegation needs the managed agent runtime >=0.22.5 and the bundled advanced-delegation plugin: %s", exc)
 
     def execute(tool_name, args, next_call, session_id="", task_id="", turn_id="", **_):
         lease = lease_context.get()
@@ -153,7 +154,7 @@ def register(ctx, bridge_request, lease_context, make_budget=lambda _: None, bin
             return _error("Only the parent may delegate. Finish this worker's assigned task and return its evidence.")
         turn = (session_id, turn_id) if session_id and turn_id else None
         if not ready:
-            return _error("Smart delegation requires Hermes 0.22.5+. Prepare the managed runtime in Settings → Delegation; no worker was started.")
+            return _error("Smart delegation requires the managed agent runtime 0.22.5+. Prepare the managed runtime in Settings → Delegation; no worker was started.")
         dispatched = False
         finish = None
         workers = None

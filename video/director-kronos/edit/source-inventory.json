@@ -1,0 +1,330 @@
+{
+    "date": "2026-11-28",
+    "scope": "current local development working tree",
+    "block_registration_count": 38,
+    "block_registrations": [
+        {
+            "view": "videostudio",
+            "model": "VideoStudioViewModel",
+            "import": "@/app/view/videostudio/video-studio",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "audiostudio",
+            "model": "AudioStudioModel",
+            "import": "@/app/view/audiostudio/audiostudio",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "documentstudio",
+            "model": "DocumentStudioModel",
+            "import": "@/app/view/documentstudio/documentstudio-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "datastudio",
+            "model": "DataStudioModel",
+            "import": "@/app/view/datastudio/datastudio-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "blenderproject",
+            "model": "BlenderProjectModel",
+            "import": "@/app/view/blenderproject/blenderproject",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "imagestudio",
+            "model": "ImageStudioModel",
+            "import": "@/app/view/imagestudio/imagestudio",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "rendercomparison",
+            "model": "RenderComparisonModel",
+            "import": "@/app/view/rendercomparison/render-comparison",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "personal",
+            "model": "PersonalViewModel",
+            "import": "@/app/view/personal/personal",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "gamestudio",
+            "model": "GameStudioModel",
+            "import": "@/app/view/gamestudio/game-studio",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "floating-island",
+            "model": "FloatingIslandModel",
+            "import": "@/app/view/floatingisland/floating-island",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "plugin:kronterm.openhuman-workflow/canvas",
+            "model": "WorkflowCanvasModel",
+            "import": "@/app/view/workflowcanvas/workflowcanvas-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "plugin:kronterm.tapflow/devices",
+            "model": "TapflowModel",
+            "import": "@/app/view/tapflow/tapflow-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "workflowcanvas",
+            "model": "WorkflowCanvasModel",
+            "import": "@/app/view/workflowcanvas/workflowcanvas-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "bots",
+            "model": "BotsModel",
+            "import": "@/app/view/bots/bots",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "workbench",
+            "model": "WorkbenchModel",
+            "import": "@/app/view/workbench/workbench-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "term",
+            "model": "TermViewModel",
+            "import": "@/view/term/term-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "preview",
+            "model": "PreviewModel",
+            "import": "@/app/view/preview/preview-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "web",
+            "model": "WebViewModel",
+            "import": "@/view/webview/webview",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "waveai",
+            "model": "WaveAiModel",
+            "import": "@/view/waveai/waveai",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "warpagent",
+            "model": "WarpAgentViewModel",
+            "import": "@/app/view/warpagent/warpagent-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "workflow",
+            "model": "WorkflowViewModel",
+            "import": "@/app/workspace/workflow-view",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "cpuplot",
+            "model": "SysinfoViewModel",
+            "import": "@/app/view/sysinfo/sysinfo",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "sysinfo",
+            "model": "SysinfoViewModel",
+            "import": "@/app/view/sysinfo/sysinfo",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "vdom",
+            "model": "VDomModel",
+            "import": "@/app/view/vdom/vdom-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "tips",
+            "model": "QuickTipsViewModel",
+            "import": "../view/quicktipsview/quicktipsview",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "help",
+            "model": "HelpViewModel",
+            "import": "@/view/helpview/helpview",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "launcher",
+            "model": "LauncherViewModel",
+            "import": "@/app/view/launcher/launcher",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "tsunami",
+            "model": "TsunamiViewModel",
+            "import": "@/app/view/tsunami/tsunami",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "aifilediff",
+            "model": "AiFileDiffViewModel",
+            "import": "@/app/view/aifilediff/aifilediff",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "waveconfig",
+            "model": "WaveConfigViewModel",
+            "import": "../view/waveconfig/waveconfig-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "kronsettings",
+            "model": "KronSettingsViewModel",
+            "import": "@/app/view/kronsettings/kronsettings-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "kronoscanvas",
+            "model": "KronosCanvasViewModel",
+            "import": "@/app/view/kronoscanvas/kronoscanvas-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "review",
+            "model": "ReviewViewModel",
+            "import": "@/app/view/review/review-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "sandbox",
+            "model": "SandboxViewModel",
+            "import": "../view/sandbox/sandbox-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "appstream",
+            "model": "AppStreamViewModel",
+            "import": "@/app/view/appstream/appstream-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "installedapps",
+            "model": "InstalledAppsViewModel",
+            "import": "@/app/view/installedapps/installedapps",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "computers",
+            "model": "ComputersViewModel",
+            "import": "@/app/view/computers/computers-model",
+            "verification": "registered; operation not verified in this session"
+        },
+        {
+            "view": "linux-vms",
+            "model": "LinuxVmsViewModel",
+            "import": "@/app/view/linux-vms/linux-vms-model",
+            "verification": "registered; operation not verified in this session"
+        }
+    ],
+    "workbench_section_count": 17,
+    "workbench_sections": [
+        {
+            "id": "mail",
+            "title": "Mail",
+            "group": "Inbox"
+        },
+        {
+            "id": "mentions",
+            "title": "Mentions",
+            "group": "Inbox"
+        },
+        {
+            "id": "tasks",
+            "title": "Tasks",
+            "group": "Work"
+        },
+        {
+            "id": "projects",
+            "title": "Projects",
+            "group": "Work"
+        },
+        {
+            "id": "review",
+            "title": "Review",
+            "group": "Work"
+        },
+        {
+            "id": "documents",
+            "title": "Documents",
+            "group": "Files"
+        },
+        {
+            "id": "files",
+            "title": "Library",
+            "group": "Files"
+        },
+        {
+            "id": "calendar",
+            "title": "Calendar",
+            "group": "Planning"
+        },
+        {
+            "id": "calls",
+            "title": "Calls & recordings",
+            "group": "Planning"
+        },
+        {
+            "id": "booking",
+            "title": "Booking",
+            "group": "Planning"
+        },
+        {
+            "id": "routines",
+            "title": "Routines",
+            "group": "Automation"
+        },
+        {
+            "id": "crm",
+            "title": "CRM & pipelines",
+            "group": "KronFlow"
+        },
+        {
+            "id": "databases",
+            "title": "Databases",
+            "group": "KronFlow"
+        },
+        {
+            "id": "spreadsheets",
+            "title": "Spreadsheets",
+            "group": "KronFlow"
+        },
+        {
+            "id": "forms",
+            "title": "Forms",
+            "group": "KronFlow"
+        },
+        {
+            "id": "sharing",
+            "title": "Sharing & team access",
+            "group": "Access"
+        },
+        {
+            "id": "vault",
+            "title": "Logins & passwords",
+            "group": "Access"
+        }
+    ],
+    "compatibility": {
+        "medialibrary": "preview",
+        "chathubv2": "hermes",
+        "kronoschat": "hermes",
+        "kronoschamber": "hermes"
+    },
+    "note": "Registrations overlap with feature families. Main agent and canvas integrations also have separate host routes. Counts are inventory sizes, not release or marketing feature counts."
+}

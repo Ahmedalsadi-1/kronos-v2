@@ -1,9 +1,13 @@
-import { ArrowUp, LayoutGrid, LoaderCircle, RefreshCw, Server, Square } from "lucide-react";
+import { LayoutGrid, LoaderCircle, RefreshCw, Server } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { KronosHostClient, messageText } from "../lib/kronos-client";
-import type { HostProfile, KronosMessage, KronosSession, Surface } from "../types";
+import type { AgentInteraction, HostProfile, KronosMessage, KronosSession, Surface } from "../types";
 import { AgentAvatar } from "./agent-avatar";
-import { ComposerWidgetDock } from "./composer-widget-dock";
+import { KronosChatMessage } from "./kronos-chat-message";
+import { KronosChatStart } from "./kronos-chat-start";
+import { KronosComposer, type ContextFile } from "./kronos-composer";
+import { KronosTaskPreview } from "./kronos-task-preview";
+import { useConversationView } from "./use-conversation-view";
 
 interface AgentChatProps {
     open: boolean;
@@ -43,9 +47,12 @@ export function AgentChat({
     const [submitting, setSubmitting] = useState(false);
     const [busy, setBusy] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
+    const [interaction, setInteraction] = useState<AgentInteraction>();
+    const [answer, setAnswer] = useState("");
     const submission = useRef(false);
     const drafts = useRef(new Map<string, string>());
     const scope = `${host?.id ?? ""}:${session?.id ?? ""}`;
+    const conversation = useConversationView(open, scope, messages);
     const activeScope = useRef(scope);
     activeScope.current = scope;
     const previousScope = useRef(scope);
@@ -60,6 +67,8 @@ export function AgentChat({
         setMessages([]);
         setError("");
         setBusy(false);
+        setInteraction(undefined);
+        setAnswer("");
     }, [scope]);
 
     useEffect(() => {
@@ -78,6 +87,7 @@ export function AgentChat({
                 if (disposed) return;
                 setMessages(transcript);
                 setBusy(["busy", "retry"].includes(statuses[session.id]?.type));
+                setInteraction(client.getInteraction?.(session.id));
                 setError("");
             } catch (reason) {
                 if (!disposed) setError(reason instanceof Error ? reason.message : String(reason));
@@ -96,7 +106,7 @@ export function AgentChat({
         };
     }, [client, open, refreshKey, session?.id]);
 
-    const submit = async (event: FormEvent) => {
+    const submit = async (event: FormEvent, files: ContextFile[] = []) => {
         event.preventDefault();
         const text = draft.trim();
         if (!text || !host || !client || submission.current || busy || connectionError) return;
@@ -110,7 +120,8 @@ export function AgentChat({
             const target = session ?? (await onEnsureSession());
             targetScope = `${host.id}:${target.id}`;
             drafts.current.set(targetScope, text);
-            await client.sendMessage(target.id, text, target.directory);
+            if (files.length) await client.sendMessage(target.id, text, target.directory, files);
+            else await client.sendMessage(target.id, text, target.directory);
             drafts.current.set(submittedScope, "");
             drafts.current.set(targetScope, "");
             if (isCurrent()) {
@@ -118,6 +129,7 @@ export function AgentChat({
                 setBusy(true);
                 setRefreshKey((value) => value + 1);
             }
+            return true;
         } catch (reason) {
             if (isCurrent()) setError(reason instanceof Error ? reason.message : String(reason));
         } finally {
@@ -148,8 +160,8 @@ export function AgentChat({
                 <div className="agent-chat-shell-identity">
                     <AgentAvatar small />
                     <span>
-                        <strong>KronosCode</strong>
-                        <small>{host?.label ?? "KronTerm"} · Labs</small>
+                        <strong>KronOS Agent</strong>
+                        <small>{host?.label ?? "KronOS"} · Labs</small>
                     </span>
                 </div>
                 <div className="agent-chat-shell-actions">
@@ -165,7 +177,7 @@ export function AgentChat({
                 <div className="agent-chat-mobile-state">
                     {hostsLoaded ? <AgentAvatar /> : <LoaderCircle className="spin" />}
                     <strong>{hostsLoaded ? "Connect your agent" : "Loading your hosts"}</strong>
-                    <p>Choose a compatible KronosCode host to start or resume a conversation.</p>
+                    <p>Connect your computer to start or resume a conversation.</p>
                     {hostsLoaded && (
                         <button type="button" onClick={onOpenHosts}>
                             <Server />
@@ -183,20 +195,70 @@ export function AgentChat({
                             </button>
                         </div>
                     )}
-                    <div className="agent-chat-transcript" role="log" aria-label="Agent conversation">
+                    {conversation.searchPanel}
+                    <div
+                        className="agent-chat-transcript"
+                        ref={conversation.transcript}
+                        onScroll={conversation.onScroll}
+                        role="log"
+                        aria-label="Agent conversation"
+                    >
                         {loading && !messages.length && <p role="status">Loading conversation…</p>}
-                        {!loading && !messages.length && <p>Ask a question or give the agent a task.</p>}
-                        {messages.map((message) => {
-                            const text = messageText(message.parts);
-                            return text ? (
-                                <article key={message.info.id} className={`agent-chat-message is-${message.info.role}`}>
-                                    {message.info.role !== "user" && <AgentAvatar small />}
-                                    <p>{text}</p>
-                                </article>
-                            ) : null;
-                        })}
+                        {!loading && !messages.length && !conversation.query && <KronosChatStart onPrompt={setDraft} />}
+                        {messages
+                            .filter(
+                                (message) =>
+                                    !conversation.query ||
+                                    messageText(message.parts).toLowerCase().includes(conversation.query.toLowerCase())
+                            )
+                            .map((message) => {
+                                const text = messageText(message.parts);
+                                return text ? (
+                                    <KronosChatMessage
+                                        key={message.info.id}
+                                        role={message.info.role}
+                                        text={text}
+                                        onReply={(quote) => setDraft(`> ${quote.replaceAll("\n", "\n> ")}\n\n`)}
+                                    />
+                                ) : message.parts.some((part) => part.type === "tool") ? (
+                                    <article className="kronos-tool-call" key={message.info.id}>
+                                        {message.parts
+                                            .filter((part) => part.type === "tool")
+                                            .map((part, i) => (
+                                                <details key={i}>
+                                                    <summary>
+                                                        {part.name || part.tool || "Tool"}
+                                                        <span>{part.state?.status || "completed"}</span>
+                                                    </summary>
+                                                    <pre>
+                                                        {typeof part.output === "string"
+                                                            ? part.output
+                                                            : JSON.stringify(
+                                                                  part.output ?? part.state?.output ?? part.input,
+                                                                  null,
+                                                                  2
+                                                              )}
+                                                    </pre>
+                                                </details>
+                                            ))}
+                                    </article>
+                                ) : null;
+                            })}
+                        {onOpenSurface && messages.length > 0 && !conversation.query && (
+                            <KronosTaskPreview
+                                surfaces={surfaces}
+                                lastUsedId={lastUsedSurfaceId}
+                                agentSurfaceId={agentSurfaceId}
+                                onOpen={onOpenSurface}
+                            />
+                        )}
+                        {conversation.query &&
+                            !messages.some((message) =>
+                                messageText(message.parts).toLowerCase().includes(conversation.query.toLowerCase())
+                            ) && <p role="status">No matching loaded messages.</p>}
                         {busy && <p role="status">Agent is working…</p>}
                     </div>
+                    {conversation.jumpButton}
                     {error && (
                         <div className="agent-chat-error" role="alert">
                             <p>{error}</p>
@@ -206,35 +268,64 @@ export function AgentChat({
                             </button>
                         </div>
                     )}
-                    {onOpenSurface && (
-                        <ComposerWidgetDock
-                            surfaces={surfaces}
-                            lastUsedId={lastUsedSurfaceId}
-                            agentSurfaceId={agentSurfaceId}
-                            onOpen={onOpenSurface}
-                        />
+                    {interaction && (
+                        <div className="kronos-interaction" role="group" aria-label="Agent needs your input">
+                            <strong>{interaction.question || interaction.description || "Approve this action?"}</strong>
+                            {interaction.command && <pre>{interaction.command}</pre>}
+                            {interaction.type === "approval" ? (
+                                <div>
+                                    {["once", "deny"].map((choice) => (
+                                        <button
+                                            type="button"
+                                            key={choice}
+                                            onClick={() => {
+                                                void client
+                                                    ?.respondToInteraction(session!.id, choice)
+                                                    .then(() => setRefreshKey((value) => value + 1))
+                                                    .catch((reason) => setError(String(reason)));
+                                            }}
+                                        >
+                                            {choice === "once" ? "Allow once" : "Deny"}
+                                        </button>
+                                    ))}
+                                </div>
+                            ) : (
+                                <form
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        void client
+                                            ?.respondToInteraction(session!.id, answer)
+                                            .then(() => {
+                                                setAnswer("");
+                                                setRefreshKey((value) => value + 1);
+                                            })
+                                            .catch((reason) => setError(String(reason)));
+                                    }}
+                                >
+                                    <input
+                                        aria-label="Answer the agent"
+                                        value={answer}
+                                        onChange={(event) => setAnswer(event.target.value)}
+                                    />
+                                    <button type="submit" disabled={!answer.trim()}>
+                                        Send answer
+                                    </button>
+                                </form>
+                            )}
+                        </div>
                     )}
-                    <form className="agent-chat-composer" onSubmit={(event) => void submit(event)}>
-                        <textarea
-                            aria-label="Message the agent"
-                            placeholder="Message KronosCode"
-                            value={draft}
-                            onChange={(event) => setDraft(event.target.value)}
-                        />
-                        {busy ? (
-                            <button type="button" aria-label="Stop agent" onClick={() => void stop()}>
-                                <Square />
-                            </button>
-                        ) : (
-                            <button
-                                type="submit"
-                                aria-label="Send message"
-                                disabled={submitting || !draft.trim() || !!connectionError}
-                            >
-                                {submitting ? <LoaderCircle className="spin" /> : <ArrowUp />}
-                            </button>
-                        )}
-                    </form>
+                    <KronosComposer
+                        scope={scope}
+                        draft={draft}
+                        onDraft={setDraft}
+                        onSubmit={submit}
+                        busy={busy || submitting}
+                        submitting={submitting}
+                        disabled={!!connectionError}
+                        onStop={() => void stop()}
+                        onWorkspace={onOpenWorkspace}
+                        onSettings={onOpenHosts}
+                    />
                 </div>
             )}
         </section>

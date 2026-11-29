@@ -1,4 +1,3 @@
-import { inspectOriginalComponents } from "./component-fixture.mjs";
 import { verifyNativeOSWorkflow } from "./native-os-smoke.mjs";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
@@ -189,7 +188,10 @@ try {
   assert.ok(widgetNode, "Generated widget node missing");
   console.log(`n8n editor and backend ready; ${nodes.length} node types, including KronOS ComfyUI.`);
   const nativeWorkflowId = await verifyNativeOSWorkflow(url, cookie, nodes);
-  if (process.argv.includes("--components")) await inspectOriginalComponents(url, cookie, nativeWorkflowId);
+  if (process.argv.includes("--components")) {
+    const { inspectOriginalComponents } = await import("./component-fixture.mjs");
+    await inspectOriginalComponents(url, cookie, nativeWorkflowId);
+  }
   const widgetNodeType = widgetNode.name;
   await stop(server);
   if (calls.length) console.log("Component fixture tool calls:", calls.map((call) => call.name));

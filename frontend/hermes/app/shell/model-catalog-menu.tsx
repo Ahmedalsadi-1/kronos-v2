@@ -20,7 +20,7 @@ import { usePointerQuiet } from '@hermes/components/ui/keyboard-first'
 import { Skeleton } from '@hermes/components/ui/skeleton'
 import type { HermesGateway } from '@hermes/hermes'
 import { useI18n } from '@hermes/i18n'
-import { modelOptionsQueryKey, requestModelOptions, useAgentEngine } from '@hermes/lib/model-options'
+import { isModelSelectable, modelOptionsQueryKey, requestModelOptions, useAgentEngine } from '@hermes/lib/model-options'
 import { displayModelName, modelDisplayParts } from '@hermes/lib/model-status-label'
 import { DEFAULT_REASONING_EFFORT, reasoningEffortLabel } from '@hermes/lib/reasoning-effort'
 import { normalize } from '@hermes/lib/text'
@@ -163,7 +163,13 @@ export function ModelCatalogMenu({
   )
 
   const pickerProviders = useMemo(
-    () => providers?.filter(provider => provider.slug.toLowerCase() !== 'moa') ?? [],
+    () =>
+      providers
+        ?.filter(provider => provider.slug.toLowerCase() !== 'moa')
+        .map(provider => ({
+          ...provider,
+          models: (provider.models ?? []).filter(model => isModelSelectable(provider, model))
+        })) ?? [],
     [providers]
   )
 

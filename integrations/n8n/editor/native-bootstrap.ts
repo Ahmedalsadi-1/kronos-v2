@@ -23,6 +23,7 @@ import router from "@/app/router";
 import { IconBodyLoaderKey } from "@n8n/design-system";
 import { loadLucideIconBody } from "@n8n/design-system/icons/lucide";
 import { i18nInstance } from "@n8n/i18n";
+import { brandEditorMessages } from "./kronos-product-branding";
 
 import { GlobalComponentsPlugin } from "@/app/plugins/components";
 import { GlobalDirectivesPlugin } from "@/app/plugins/directives";
@@ -41,10 +42,12 @@ import { useRootStore } from "@n8n/stores/useRootStore";
 import { createPinia, PiniaVuePlugin } from "pinia";
 import { observeNativePanels } from "./native-panel-layout.mjs";
 import { createNativeSession } from "./native-session.mjs";
+import { installNativeCredentialResults, routeNativeManagementPath } from "./kronterm-native-management.mjs";
 
 import type { VueScanOptions } from "z-vue-scan";
 
 registerVitePreloadErrorHandler();
+brandEditorMessages(i18nInstance.global);
 const session = createNativeSession(createPinia, {
     routes: () => registerModuleRoutes(router),
     modals: registerEagerModals,
@@ -166,6 +169,11 @@ export async function mount(element: HTMLElement, host: any) {
             element,
     });
     const app = renderer.createApp(App);
+    const stopManagementRoutes = router.beforeEach((route) => routeNativeManagementPath(route.fullPath, host) ? false : undefined);
+    const stopCredentialResults = installNativeCredentialResults(host);
+    if (typeof host.openManagementSurface === "function") for (const [name, state] of Object.entries(useUIStore(pinia).modalsById)) {
+        if ((name === "editCredential" || name === "selectCredential" || name === "addDataTableModal" || name.startsWith("downloadDataTableModal-")) && state.open) useUIStore(pinia).closeModal(name);
+    }
 
     app.provide(IconBodyLoaderKey, loadLucideIconBody);
 
@@ -198,7 +206,7 @@ export async function mount(element: HTMLElement, host: any) {
     host.managementOpen = ref(false);
     host.beginDocumentMutation = async () => {
         const state = host.getDocumentState?.();
-        if (!state || state.dirty) throw new Error("Save local workflow edits before applying Hermes changes.");
+        if (!state || state.dirty) throw new Error("Save local workflow edits before applying agent changes.");
         host.documentMutation.value = true;
         await nextTick();
         return state;
@@ -266,6 +274,8 @@ export async function mount(element: HTMLElement, host: any) {
         stopDirty();
         stopPicker();
         stopRoute();
+        stopManagementRoutes();
+        stopCredentialResults();
         app.unmount();
         pickerPark.remove();
         themeObserver.disconnect();

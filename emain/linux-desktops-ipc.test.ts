@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
     initializeComputerAccessPersistence,
+    registerComputerChats,
     resolveComputerChatContext,
     sandboxComputerForTab,
 } from "./computer-access-policy";
@@ -8,6 +9,7 @@ import { registerLinuxDesktopsIpc } from "./linux-desktops-ipc";
 const fixture = vi.hoisted(() => ({
     handlers: new Map<string, (...args: any[]) => any>(),
     activeExternal: false,
+    getTab: vi.fn(async (id: string) => ({ oid: id })),
     confirmMove: vi.fn(async () => ({ response: 0 })),
     desktop: {
         id: "linux-vm:ubuntu",
@@ -47,6 +49,16 @@ const fleet = vi.hoisted(() => ({
     performAgent: vi.fn(async () => ({ desktop: { ...fixture.desktop, status: "running" } })),
     resume: vi.fn(),
 }));
+vi.mock("@/app/store/wshclientapi", () => ({
+    RpcApi: {
+        GetTabCommand: fixture.getTab,
+        WorkspaceListCommand: vi.fn(async () => [
+            { workspacedata: { oid: "sandbox-workspace", tabids: ["sandbox-tab"] } },
+            { workspacedata: { oid: "other-workspace", tabids: ["other-tab"] } },
+        ]),
+    },
+}));
+vi.mock("./emain-wsh", () => ({ ElectronWshClient: {} }));
 vi.mock("electron", () => ({
     BrowserWindow: { fromWebContents: () => null },
     dialog: { showMessageBox: fixture.confirmMove },
@@ -54,11 +66,7 @@ vi.mock("electron", () => ({
 }));
 vi.mock("./emain-tabview", () => ({
     getWaveTabViewByWebContentsId: (id) =>
-        id === 1
-            ? { waveTabId: "sandbox-tab", savedInitOpts: { workspaceId: "sandbox-workspace" } }
-            : id === 2
-              ? { waveTabId: "other-tab", savedInitOpts: { workspaceId: "other-workspace" } }
-              : undefined,
+        id === 1 ? { waveTabId: "sandbox-tab" } : id === 2 ? { waveTabId: "other-tab" } : undefined,
 }));
 vi.mock("./emain-hud", () => ({
     isTrustedNativeHudSender: (id) => id === 3,
@@ -238,4 +246,36 @@ it("starts a stopped VM with its current grant when reselected from the picker",
     });
     expect(fleet.perform).not.toHaveBeenCalled();
     expect(fleet.assign).toHaveBeenCalledTimes(1);
+});
+
+it("reattaches a resumed local chat only after its old tab is confirmed deleted", async () => {
+    registerComputerChats("deleted-tab", ["resumed-local"], "deleted-workspace");
+    fixture.getTab.mockResolvedValueOnce(null);
+    await fixture.handlers.get("computer-access")(event, { sessionIds: ["resumed-local"] });
+    expect(fixture.getTab).toHaveBeenCalledWith(expect.anything(), "deleted-tab", { timeout: 5000 });
+    expect(resolveComputerChatContext({ agentRuntime: "hermes" }, "resumed-local")).toMatchObject({
+        tabId: "sandbox-tab",
+        workspaceId: "sandbox-workspace",
+    });
+});
+
+it("does not move a local chat whose original tab still exists", async () => {
+    registerComputerChats("background-local", ["live-local"], "background-workspace");
+    await fixture.handlers.get("computer-access")(event, { sessionIds: ["live-local"] });
+    expect(resolveComputerChatContext({ agentRuntime: "hermes" }, "live-local")).toMatchObject({
+        tabId: "background-local",
+        workspaceId: "background-workspace",
+    });
+});
+
+it("keeps the chat owner when tab existence cannot be verified", async () => {
+    registerComputerChats("unreachable-tab", ["unreachable-local"], "original-workspace");
+    fixture.getTab.mockRejectedValueOnce(new Error("backend disconnected"));
+    await expect(fixture.handlers.get("computer-access")(event, { sessionIds: ["unreachable-local"] })).rejects.toThrow(
+        "backend disconnected"
+    );
+    expect(resolveComputerChatContext({ agentRuntime: "hermes" }, "unreachable-local")).toMatchObject({
+        tabId: "unreachable-tab",
+        workspaceId: "original-workspace",
+    });
 });

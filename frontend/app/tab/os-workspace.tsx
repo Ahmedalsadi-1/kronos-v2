@@ -1,9 +1,20 @@
-import { useWindowFrame } from "./os-window-frame-settings";
-import { KronosSidebarMark, setKronosMarkOrigin } from "./os-kronos-mark";
+import { ContextMenuModel } from "@/app/store/contextmenu";
 import { WorkspaceService } from "@/app/store/services";
+import {
+    floatingIslandModels,
+    FloatingIslandTitle,
+    FloatingIslandView,
+    IslandGameControls,
+    IslandLauncher,
+    IslandModelTools,
+} from "@/app/view/floatingisland/floating-island";
+import { resolveWorkbenchSection, workbenchSectionInfo } from "@/app/view/workbench/workbench-sections";
 import { DesktopGrabControl } from "@/app/workspace/kronterm-hud-controls";
+import { isBlenderCanvasSurface } from "@/util/blender-surface";
+import { BlenderSceneInspector } from "@/view/blenderproject/blender-scene-editor";
+import { BlenderSceneModel } from "@/view/blenderproject/blender-scene-model";
 import { $workflowSidebarMode } from "@hermes/app/workflows/workflow-context";
-import { $workflowPickerSource, closeWorkflowPicker } from "@hermes/store/command-palette";
+import { $workflowPickerSource, closeWorkflowPicker, openWorkflowPicker } from "@hermes/store/command-palette";
 import * as Dialog from "@radix-ui/react-dialog";
 import { createPortal } from "react-dom";
 import { OSCanvasEntity } from "./os-canvas-entity";
@@ -17,30 +28,27 @@ import {
 } from "./os-canvas-gestures";
 import { osCanvasOwnsDelete, osWidgetOwnsWheel } from "./os-canvas-input";
 import { ComfyLibraries, OSComfyWorkflow, type ComfyLibrary } from "./os-comfy-workflow";
-import { OSOriginalWorkflow } from "./os-original-workflow";
-import { OSPenCanvasActions } from "./os-pen-canvas-actions";
-import { KronOSV2AgentFollowPauseEvent } from "./os-kronos-v2-agent-pointer-event";
+import { KronosSidebarMark, setKronosMarkOrigin } from "./os-kronos-mark";
 import { KronOSV2AgentPointer } from "./os-kronos-v2-agent-pointer";
+import { KronOSV2AgentFollowPauseEvent } from "./os-kronos-v2-agent-pointer-event";
 import { KronOSV2LayerControls } from "./os-kronos-v2-layer-controls";
-import {
-    FloatingIslandTitle,
-    FloatingIslandView,
-    IslandGameControls,
-    IslandLauncher,
-    IslandModelTools,
-    floatingIslandModels,
-} from "@/app/view/floatingisland/floating-island";
 import { getKronOSV2Widget, keepKronOSV2View, updateKronOSV2Widgets } from "./os-kronos-v2-widgets";
+import { OSOriginalWorkflow } from "./os-original-workflow";
 import { samePenCamera, type PenCamera, type PenViewport } from "./os-pen-camera";
-import { type PenLiveWidget, type PenWidgetGeometry, type PenWidgetSnapshot } from "./os-pen-widgets";
-import { getMobilePreviewPlatform, getPenChatDockTitle, isPenChatDockApp, PenChatDockMeta } from "./os-pen-chat-dock-model";
-import { resolveWorkbenchSection, workbenchSectionInfo } from "@/app/view/workbench/workbench-sections";
+import { OSPenCanvasActions } from "./os-pen-canvas-actions";
+import {
+    getMobilePreviewPlatform,
+    getPenChatDockTitle,
+    isPenChatDockApp,
+    PenChatDockMeta,
+} from "./os-pen-chat-dock-model";
 import { usePenChatPresentation } from "./os-pen-chat-presentation";
 import { OSPenEditor } from "./os-pen-editor";
 import { activePenCanvasTabAtom, requestPenEditor, type PenEditorMethod } from "./os-pen-editor-bridge";
 import { readPenLayerPatch, type PenDrawingTool } from "./os-pen-import";
 import { OSPenPanel } from "./os-pen-panel";
 import { type PenProjectDocument } from "./os-pen-project";
+import { type PenLiveWidget, type PenWidgetGeometry, type PenWidgetSnapshot } from "./os-pen-widgets";
 import "./os-pen-workspace.css";
 import {
     applyOSWorkflowSelection,
@@ -49,6 +57,7 @@ import {
     getPersistedOSSceneOrder,
     selectOSSceneEntity,
 } from "./os-scene-order";
+import { useWindowFrame } from "./os-window-frame-settings";
 import { resolveWorkflowCameraIntent, workflowEventMatchesTab, workflowOwnsWheel } from "./os-workflow-host";
 import { activateOSWorkflowCanvas, keepWorkflowNodeVisible } from "./os-workflow-layout";
 import { OSWorkspaceSetup } from "./os-workspace-setup";
@@ -63,7 +72,6 @@ import {
     type PersistentBlockSurfaceInput,
 } from "@/app/block/persistent-block";
 import { AppIcon } from "@/app/components/app-icon";
-import { KronOSSignInButton } from "@/app/components/ui/kronos-sign-in-button";
 import {
     SystemButton,
     SystemMaterial,
@@ -82,8 +90,6 @@ import {
     Maximize2,
     Minimize2,
     MousePointer2,
-    PanelLeft,
-    PanelRight,
     Plus,
     Circle as ShapeCircle,
     Diamond as ShapeDiamond,
@@ -91,6 +97,7 @@ import {
     StickyNote,
     X,
 } from "@/app/components/system-ui/os-icons";
+import { KronOSSignInButton } from "@/app/components/ui/kronos-sign-in-button";
 import { hasViewIcon, viewIconId } from "@/app/components/view-icons";
 import {
     fitSpatialViewportToBounds,
@@ -98,7 +105,6 @@ import {
     zoomSpatialViewportAtPoint,
 } from "@/app/spatial/spatial-engine";
 import { systemAppIdForBlock, useInstalledAppDescriptors } from "@/app/store/app-registry";
-import { ContextMenuModel } from "@/app/store/contextmenu";
 import { globalStore } from "@/app/store/jotaiStore";
 import {
     attachOSResourceToKronos,
@@ -128,12 +134,12 @@ import { kronTermHudController } from "@/app/workspace/kronterm-hud-controller";
 import { WorkspaceWallpaper } from "@/app/workspace/workspace-wallpaper";
 import type { NodeModel } from "@/layout/lib/types";
 import { atoms, getApi, getBlockComponentModel, getSettingsKeyAtom } from "@/store/global";
-import { WebViewModel } from "@/view/webview/webview";
 import * as services from "@/store/services";
 import * as WOS from "@/store/wos";
 import { getModelPreviewFormat } from "@/util/model-preview";
 import { isMacOS } from "@/util/platformutil";
 import { cn } from "@/util/util";
+import { WebViewModel } from "@/view/webview/webview";
 import {
     $comfyControlsOpen,
     $comfyLibraryTarget,
@@ -154,7 +160,7 @@ import {
 import { $sidebarOpen, setSidebarOpen, toggleSidebarOpen } from "@hermes/store/layout";
 import { useStore } from "@nanostores/react";
 import { atom, useAtom, useAtomValue } from "jotai";
-import { LayoutGrid, PanelBottom, PanelRight as SidebarRight, Search, SlidersHorizontal } from "lucide-react";
+import { LayoutGrid, Search, PanelRight as SidebarRight } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import {
     memo,
@@ -175,6 +181,8 @@ import { OSAppDragMimeType, readOSAppDragPayload, type OSAppDragPayload } from "
 import { osDesktopInsetsForWidth, OSDesktopLayer } from "./os-desktop";
 import { OSDesktopWidgetsStorageKey, readOSDockPins, writeOSDockPins, type OSDockPin } from "./os-desktop-model";
 import { OSHermesSettings } from "./os-hermes-settings";
+import { isPenEditorReady } from "./os-pen-editor-bridge";
+import { controlPenWhiteboard, readPenWhiteboard } from "./os-pen-whiteboard";
 import { getOSSpaceSnapshot, OSSpaceOverview, useOSSpaceSnapshot } from "./os-space-overview";
 import { getOSNavigationTarget, placeOSCanvasObject, validateOSSurfaceControl } from "./os-surface-control";
 import { OSSystemCenterPanel } from "./os-system-centers";
@@ -197,8 +205,8 @@ import {
     fitOSWindowToContentAspect,
     getOSAdjacentPanes,
     getOSCarouselNeighbor,
-    getOSPaneNeighbor,
     getOSCarouselOrder,
+    getOSPaneNeighbor,
     getOSPaneTakeover,
     getOSPaneWeight,
     getOSSurfaceCamera,
@@ -218,6 +226,7 @@ import {
     type OSWindowLayout,
 } from "./os-workspace-model";
 import "./os-workspace.scss";
+import "./workflow-popup-frame.css";
 import {
     acceptsCanvasTransfer,
     allowCanvasDrop,
@@ -284,14 +293,17 @@ type BlockDescriptor = {
     subtitle: string;
     icon?: string;
     appStreamAppId?: string;
+    blenderCanvas?: boolean;
 };
 
 type DragBounds = { x: number; y: number; width: number; height: number };
 type CanvasPoint = Pick<DragBounds, "x" | "y">;
 
 function isOSCanvasBackground(target: EventTarget, viewport: HTMLElement): boolean {
-    return target === viewport ||
-        (target instanceof HTMLElement && target.matches(".os-mode-world, .os-desktop-layer, .os-desktop-column"));
+    return (
+        target === viewport ||
+        (target instanceof HTMLElement && target.matches(".os-mode-world, .os-desktop-layer, .os-desktop-column"))
+    );
 }
 
 type DockPreview = {
@@ -400,7 +412,11 @@ function makeBlockDescriptor(blockId: string, block: Block | undefined): BlockDe
         blockId,
         view,
         resolved: block != null,
-        title: view === "workbench" ? workbenchSectionInfo(block?.meta?.["workbench:section"]).title : String(block?.meta?.["frame:title"] ?? "").trim() || blockViewToName(view),
+        ...(isBlenderCanvasSurface(block?.meta) ? { blenderCanvas: true } : {}),
+        title:
+            view === "workbench"
+                ? workbenchSectionInfo(block?.meta?.["workbench:section"]).title
+                : String(block?.meta?.["frame:title"] ?? "").trim() || blockViewToName(view),
         subtitle: describeBlockContext(view, block?.meta),
         icon: hasViewIcon(view) ? viewIconId(view) : resolveBlockIcon(view, block?.meta),
         appStreamAppId: block?.meta?.["appstream:appid"] != null ? String(block.meta["appstream:appid"]) : undefined,
@@ -606,35 +622,48 @@ const OSBlockWindow = memo(
             return () => document.removeEventListener("contextmenu", onContextMenu, true);
         }, [canvasWidget, descriptor.view, showWindowMenu, toolbarHost]);
         const framelessIsland = penWidget && descriptor.view === FloatingIslandView;
-        const windowButtons = phoneWindow || framelessIsland ? null : (
-            <div
-                className={cn(
-                    "os-window-lights",
-                    descriptor.view !== "web" && "os-window-floating-lights",
-                    !isMacOS() && "is-platform-controls"
-                )}
-                role="group"
-                aria-label="Window controls"
-                onPointerDown={(event) => event.stopPropagation()}
-                onDoubleClick={(event) => event.stopPropagation()}
-            >
-                <button type="button" className="is-close" onClick={() => onClose(descriptor.blockId)} aria-label="Close">
-                    <X />
-                </button>
-                <button type="button" className="is-minimize" onClick={() => onCollapse(descriptor.blockId)} aria-label="Minimize">
-                    <Minimize2 />
-                </button>
-                <button
-                    type="button"
-                    className="is-zoom"
-                    autoFocus={maximized && !penWidget}
-                    onClick={() => onToggleFocus(descriptor.blockId)}
-                    aria-label={maximized ? "Restore window" : "Maximize window"}
+        const framelessBlender = descriptor.view === "blenderproject";
+        const inlineBlender = !!descriptor.blenderCanvas;
+        const windowButtons =
+            phoneWindow || framelessIsland || framelessBlender ? null : (
+                <div
+                    className={cn(
+                        "os-window-lights",
+                        descriptor.view !== "web" && "os-window-floating-lights",
+                        !isMacOS() && "is-platform-controls"
+                    )}
+                    role="group"
+                    aria-label="Window controls"
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onDoubleClick={(event) => event.stopPropagation()}
                 >
-                    <Maximize2 />
-                </button>
-            </div>
-        );
+                    <button
+                        type="button"
+                        className="is-close"
+                        onClick={() => onClose(descriptor.blockId)}
+                        aria-label="Close"
+                    >
+                        <X />
+                    </button>
+                    <button
+                        type="button"
+                        className="is-minimize"
+                        onClick={() => onCollapse(descriptor.blockId)}
+                        aria-label="Minimize"
+                    >
+                        <Minimize2 />
+                    </button>
+                    <button
+                        type="button"
+                        className="is-zoom"
+                        autoFocus={maximized && !penWidget}
+                        onClick={() => onToggleFocus(descriptor.blockId)}
+                        aria-label={maximized ? "Restore window" : "Maximize window"}
+                    >
+                        <Maximize2 />
+                    </button>
+                </div>
+            );
         return (
             <section
                 ref={windowElement}
@@ -652,12 +681,14 @@ const OSBlockWindow = memo(
                     kronTermHudController.isIsland(descriptor.blockId) && "is-hud-island",
                     interacting && "is-interacting"
                 )}
-                inert={penPassive}
-                data-kronos-v2-passive={penPassive ? "" : undefined}
+                inert={penPassive && !inlineBlender}
+                data-kronos-v2-passive={penPassive && !inlineBlender ? "" : undefined}
                 data-kronos-v2-frame={penWidget && !maximized ? "" : undefined}
                 data-block-id={descriptor.blockId}
                 data-phone-platform={phoneWindow ? String(block?.meta?.["machine:kind"]) : undefined}
                 data-view={descriptor.view}
+                data-blender-canvas={inlineBlender ? "" : undefined}
+                data-blender-frameless={framelessBlender ? "" : undefined}
                 data-presentation={layout.presentation}
                 aria-label={descriptor.title}
                 style={{
@@ -683,7 +714,7 @@ const OSBlockWindow = memo(
                     }
                 }}
             >
-                {canvasWidget && !penWidget && (
+                {canvasWidget && !penWidget && !framelessBlender && (
                     <button
                         type="button"
                         className="os-canvas-widget-label"
@@ -738,9 +769,12 @@ const OSBlockWindow = memo(
                                     ref={setToolbarHost}
                                     className="os-window-context"
                                     onPointerDown={(event) => {
-                                        if ((event.target as HTMLElement).closest(
-                                            "button, input, textarea, select, a, [contenteditable='true'], [role='button']"
-                                        )) event.stopPropagation();
+                                        if (
+                                            (event.target as HTMLElement).closest(
+                                                "button, input, textarea, select, a, [contenteditable='true'], [role='button']"
+                                            )
+                                        )
+                                            event.stopPropagation();
                                     }}
                                     onDoubleClick={(event) => event.stopPropagation()}
                                 />
@@ -767,7 +801,7 @@ const OSBlockWindow = memo(
                                 <BlockView
                                     nodeModel={nodeModel}
                                     preview={false}
-                                    surfaceInput={surfaceInput}
+                                    surfaceInput={inlineBlender ? ActivePenWidgetInput : surfaceInput}
                                 />
                             </BlockChromeProvider>
                         </div>
@@ -786,7 +820,8 @@ const OSBlockWindow = memo(
                         />
                     </>
                 )}
-                {!penWidget && layout.presentation === "freeform" &&
+                {!penWidget &&
+                    layout.presentation === "freeform" &&
                     OSResizeEdges.map((edge) => (
                         <span
                             key={edge}
@@ -844,31 +879,8 @@ export function OSModeShell({
     const [settingsSection, setSettingsSection] = useState<string>();
     const sidebarOpen = useStore($sidebarOpen);
     const inspectorOpen = useStore($krontermInspectorOpen);
-    const hudMode = useSyncExternalStore(
-        kronTermHudController.subscribe,
-        kronTermHudController.getSnapshot,
-        kronTermHudController.getSnapshot
-    );
     const penCanvasTab = useAtomValue(activePenCanvasTabAtom);
     const penChat = !!shellTabId && penCanvasTab === shellTabId;
-    const showPenChat = useCallback(() => {
-        void requestPenEditor(shellTabId, "show_chat").catch(() => {});
-    }, [shellTabId]);
-    const toggleHudMode = useCallback(() => {
-        if (penChat) return showPenChat();
-        const current = kronTermHudController.getSnapshot();
-        if (current.active && current.keepWorkspaceVisible) {
-            kronTermHudController.openExclusiveHud();
-            hermesSurfaceController.requestOpenHud();
-            return;
-        }
-        const active = kronTermHudController.toggle();
-        if (active) {
-            hermesSurfaceController.requestOpenHud();
-        } else {
-            hermesSurfaceController.dismiss();
-        }
-    }, [penChat, showPenChat]);
     useEffect(() => {
         const handleSystemCenterOpen = (event: Event) => {
             const center = (event as CustomEvent<{ center?: SystemCenterTarget }>).detail?.center;
@@ -944,6 +956,13 @@ export function OSModeShell({
                                     key={workspace.id}
                                     className={cn(workspace.id === currentWorkspaceId && "is-active")}
                                     onClick={() => onWorkspace(workspace.id)}
+                                    onContextMenu={(event) => {
+                                        event.preventDefault();
+                                        ContextMenuModel.getInstance().showContextMenu(
+                                            [{ label: "Delete workspace", click: () => getApi().deleteWorkspace(workspace.id) }],
+                                            event
+                                        );
+                                    }}
                                     aria-label={`Workspace ${index + 1}: ${workspace.name}`}
                                     title={`Workspace ${index + 1}: ${workspace.name}`}
                                     aria-current={workspace.id === currentWorkspaceId ? "page" : undefined}
@@ -955,101 +974,72 @@ export function OSModeShell({
                                 <Plus />
                             </button>
                         </nav>
-                        <div id={`workflow-shell-controls-${shellTabId}`} className="flex shrink-0 items-center gap-1" />
+                        <div
+                            id={`workflow-shell-controls-${shellTabId}`}
+                            className="flex shrink-0 items-center gap-1"
+                        />
                         <div id={`hermes-hud-shell-${shellTabId}`} className="os-shell-chat" />
                     </div>
                 )}
                 {(osView !== "kronos-v2" || systemControlsSlot) && (
-                <CanvasToolsPortal target={systemControlsSlot}>
-                    <SystemToolbar
-                        className={systemControlsSlot ? undefined : "os-shell-right"}
-                        aria-label={osView === "kronos-v2" ? "Workspace controls" : "System controls"}
-                    >
-                        <KronOSSignInButton showName />
-                        <SystemButton
-                            type="button"
-                            size="small"
-                            className="os-system-entry"
-                            onClick={() => {
-                                setActiveSystemCenter(undefined);
-                                toggleCommandCenter();
-                            }}
-                            data-pen-chat-hide=""
-                            aria-label="Open Command Center"
-                            title="Command Center (Command+Shift+Space)"
+                    <CanvasToolsPortal target={systemControlsSlot}>
+                        <SystemToolbar
+                            className={systemControlsSlot ? undefined : "os-shell-right"}
+                            aria-label={osView === "kronos-v2" ? "Workspace controls" : "System controls"}
                         >
-                            <Search />
-                            <span className="os-command-label">Search</span>
-                            <kbd className="os-command-shortcut">{isMacOS() ? "⌘⇧Space" : "Ctrl⇧Space"}</kbd>
-                        </SystemButton>
-                        <Dialog.Trigger asChild>
+                            <KronOSSignInButton showName />
                             <SystemButton
                                 type="button"
                                 size="small"
                                 className="os-shell-icon"
-                                selected={activeSystemCenter === "control"}
+                                onClick={() => {
+                                    setActiveSystemCenter(undefined);
+                                    openWorkflowPicker();
+                                }}
                                 data-pen-chat-hide=""
-                                aria-label="Open Hermes Settings"
-                                title="Hermes Settings"
+                                aria-label="Open node picker"
+                                title="Node picker"
                             >
-                                <SlidersHorizontal aria-hidden="true" />
+                                <Search />
                             </SystemButton>
-                        </Dialog.Trigger>
-                        <SystemButton
-                            type="button"
-                            size="small"
-                            selected={hudMode.active && !hudMode.keepWorkspaceVisible}
-                            className="os-shell-icon"
-                            onClick={toggleHudMode}
-                            aria-label={
-                                hudMode.active && !hudMode.keepWorkspaceVisible
-                                    ? "Exit KronOS HUD mode"
-                                    : "Enter KronOS HUD mode"
-                            }
-                            aria-pressed={hudMode.active && !hudMode.keepWorkspaceVisible}
-                            data-pen-chat-hide=""
-                            title="KronOS HUD mode"
-                        >
-                            <PanelBottom />
-                        </SystemButton>
-                        <SystemButton
-                            type="button"
-                            size="small"
-                            className="os-shell-icon os-all-apps-button"
-                            onClick={onShowApps}
-                            data-pen-chat-hide=""
-                            aria-label="Show all apps"
-                        >
-                            <LayoutGrid />
-                        </SystemButton>
-                        <SystemButton
-                            type="button"
-                            size="small"
-                            className="os-shell-icon"
-                            aria-label={
-                                (penChat || hasComfyPanels)
-                                    ? inspectorOpen
-                                        ? "Hide inspector"
-                                        : "Show inspector"
-                                    : inspectorOpen
-                                      ? "Hide files and changes"
-                                      : "Show files and changes"
-                            }
-                            aria-expanded={inspectorOpen}
-                            data-pen-chat-hide=""
-                            aria-controls={penChat ? "kronos-pen-workspace-inspector" : "kronterm-right-inspector"}
-                            selected={inspectorOpen}
-                            title={penChat || hasComfyPanels ? "Workspace inspector" : "Files and changes"}
-                            onClick={() => {
-                                if (!$krontermInspectorOpen.get() && !hasComfyPanels)
-                                    $krontermInspectorSection.set("files");
-                                $krontermInspectorOpen.set(!$krontermInspectorOpen.get());
-                            }}
-                        >
-                            <SidebarRight />
-                        </SystemButton>
-                    </SystemToolbar>
-                </CanvasToolsPortal>
+                            <SystemButton
+                                type="button"
+                                size="small"
+                                className="os-shell-icon os-all-apps-button"
+                                onClick={onShowApps}
+                                data-pen-chat-hide=""
+                                aria-label="Show all apps"
+                            >
+                                <LayoutGrid />
+                            </SystemButton>
+                            <SystemButton
+                                type="button"
+                                size="small"
+                                className="os-shell-icon"
+                                aria-label={
+                                    penChat || hasComfyPanels
+                                        ? inspectorOpen
+                                            ? "Hide inspector"
+                                            : "Show inspector"
+                                        : inspectorOpen
+                                          ? "Hide files and changes"
+                                          : "Show files and changes"
+                                }
+                                aria-expanded={inspectorOpen}
+                                data-pen-chat-hide=""
+                                aria-controls={penChat ? "kronos-pen-workspace-inspector" : "kronterm-right-inspector"}
+                                selected={inspectorOpen}
+                                title={penChat || hasComfyPanels ? "Workspace inspector" : "Files and changes"}
+                                onClick={() => {
+                                    if (!$krontermInspectorOpen.get() && !hasComfyPanels)
+                                        $krontermInspectorSection.set("files");
+                                    $krontermInspectorOpen.set(!$krontermInspectorOpen.get());
+                                }}
+                            >
+                                <SidebarRight />
+                            </SystemButton>
+                        </SystemToolbar>
+                    </CanvasToolsPortal>
                 )}
                 {activeSystemCenter === "activity" && (
                     <OSSystemCenterPanel
@@ -1156,6 +1146,7 @@ function OSGroupFrame({ group, layouts }: { group: OSWindowGroup; layouts: Recor
 }
 
 function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
+    const activeTabId = useAtomValue(atoms.staticTabId);
     const windowFrame = useWindowFrame();
     const sidebarOpen = useStore($sidebarOpen);
     const inspectorOpen = useStore($krontermInspectorOpen);
@@ -1173,18 +1164,34 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
         kronTermHudController.getSnapshot
     );
     const allBlockIds = tabData.blockids ?? [];
-    const chatDockTabsAtom = useMemo(() => atom((get) => allBlockIds.flatMap((id) => {
-        const block = get(WOS.getWaveObjectAtom<Block>(WOS.makeORef("block", id)));
-        const app = block?.meta?.[PenChatDockMeta];
-        if (!isPenChatDockApp(app)) return [];
-        const meta = block.meta as MetaType & { "web:title"?: string };
-        const title = getPenChatDockTitle(app, meta);
-        return [{ id, app, title, section: app === "workbench" ? resolveWorkbenchSection(meta["workbench:section"]) : undefined, url: app === "browser" ? meta.url : undefined, partition: app === "browser" ? meta["web:partition"] as string : undefined, path: app === "files" ? meta.file : undefined, mobilePreview: app === "browser" ? getMobilePreviewPlatform(meta.url) : undefined }];
-    })), [allBlockIds]);
-    const dedicatedChatDockTabs = useAtomValue(chatDockTabsAtom);
-    const blockIds = allBlockIds.filter((blockId) =>
-        (!hudMode.active || !kronTermHudController.isIsland(blockId))
+    const chatDockTabsAtom = useMemo(
+        () =>
+            atom((get) =>
+                allBlockIds.flatMap((id) => {
+                    const block = get(WOS.getWaveObjectAtom<Block>(WOS.makeORef("block", id)));
+                    const app = block?.meta?.[PenChatDockMeta];
+                    if (!isPenChatDockApp(app)) return [];
+                    const meta = block.meta as MetaType & { "web:title"?: string };
+                    const title = getPenChatDockTitle(app, meta);
+                    return [
+                        {
+                            id,
+                            app,
+                            title,
+                            section:
+                                app === "workbench" ? resolveWorkbenchSection(meta["workbench:section"]) : undefined,
+                            url: app === "browser" ? meta.url : undefined,
+                            partition: app === "browser" ? (meta["web:partition"] as string) : undefined,
+                            path: app === "files" ? meta.file : undefined,
+                            mobilePreview: app === "browser" ? getMobilePreviewPlatform(meta.url) : undefined,
+                        },
+                    ];
+                })
+            ),
+        [allBlockIds]
     );
+    const dedicatedChatDockTabs = useAtomValue(chatDockTabsAtom);
+    const blockIds = allBlockIds.filter((blockId) => !hudMode.active || !kronTermHudController.isIsland(blockId));
     const blockIdsKey = blockIds.join(":");
     const [state, setState] = useState<OSModeState>(() =>
         makeInitialOSModeState(tabData, blockIds, resolvedViewsByBlockId(blockIds.map(readBlockDescriptor)))
@@ -1206,8 +1213,8 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
     const [workflowWorldTarget, setWorkflowWorldTarget] = useState<HTMLDivElement>(null);
     const [comfyWorldTarget, setComfyWorldTarget] = useState<HTMLDivElement>(null);
     const [comfyWorkflowOpen, setComfyWorkflowOpen] = useAtom(comfyWorkflowOpenAtom);
-    const workflowCanvasVisible = state.view === "kronos-v2" ||
-        (state.view === "canvas" && state.scene.kind === "freeform");
+    const workflowCanvasVisible =
+        state.view === "kronos-v2" || (state.view === "canvas" && state.scene.kind === "freeform");
     const comfyWorkflowVisible = comfyWorkflowOpen && workflowCanvasVisible;
     const [comfyReady, setComfyReady] = useState(false);
     const comfyLibrarySlot = useStore($comfyLibraryTarget);
@@ -1228,14 +1235,19 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
     const [penViewport, setPenViewport] = useState<PenViewport>();
     const updatePenViewport = useCallback((next: PenViewport) => {
         setPenViewport((current) =>
-            current?.x === next.x && current.y === next.y && current.width === next.width && current.height === next.height
+            current?.x === next.x &&
+            current.y === next.y &&
+            current.width === next.width &&
+            current.height === next.height
                 ? current
                 : next
         );
     }, []);
     const updatePenCamera = useCallback((camera: PenCamera) => {
-        if (camera.zoom < penCameraRef.current.zoom - 0.001 &&
-            Math.abs(camera.zoom - requestedPenCameraRef.current.zoom) > 0.001) {
+        if (
+            camera.zoom < penCameraRef.current.zoom - 0.001 &&
+            Math.abs(camera.zoom - requestedPenCameraRef.current.zoom) > 0.001
+        ) {
             penAgentFollowPaused.current = true;
         }
         penCameraRef.current = camera;
@@ -1270,6 +1282,11 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
     penInputWidgetRef.current = penInputWidget;
     const [penLayerWidget, setPenLayerWidget] = useState<string>();
     const [penWidgetControlsSlot, setPenWidgetControlsSlot] = useState<HTMLElement>();
+    const blenderControlsRequest = useAtomValue(BlenderSceneModel.getInstance().controlsRequest);
+    useEffect(() => {
+        if (!kronosV2 || penFullChat || !blenderControlsRequest) return;
+        void requestPenEditor(tabId, "show_blender_controls").catch((error) => setCanvasHint(String(error)));
+    }, [blenderControlsRequest, kronosV2, penFullChat, tabId]);
     const leavePenWidget = useCallback(() => {
         setPenInputWidget(undefined);
         setPenActiveWidget(undefined);
@@ -1279,12 +1296,15 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
         leavePenWidget();
         void requestPenEditor(tabId, "focus_canvas").catch(() => {});
     }, [leavePenWidget, tabId]);
-    const interactWithPenWidget = useCallback((blockId: string | null) => {
-        if (blockId == null) {
-            penAgentFollowPaused.current = true;
-            leavePenWidget();
-        } else setPenActiveWidget(blockId);
-    }, [leavePenWidget]);
+    const interactWithPenWidget = useCallback(
+        (blockId: string | null) => {
+            if (blockId == null) {
+                penAgentFollowPaused.current = true;
+                leavePenWidget();
+            } else setPenActiveWidget(blockId);
+        },
+        [leavePenWidget]
+    );
 
     useLayoutEffect(() => {
         if (kronosV2) return;
@@ -1300,9 +1320,13 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
             if (event.key !== "Escape") return;
             penAgentFollowPaused.current = true;
             if (!penActiveWidget || event.defaultPrevented) return;
-            if (!(event.target instanceof Element) || !event.target.closest(
-                `[data-live-blockid="${CSS.escape(penActiveWidget)}"], [data-block-id="${CSS.escape(penActiveWidget)}"]`
-            )) return;
+            if (
+                !(event.target instanceof Element) ||
+                !event.target.closest(
+                    `[data-live-blockid="${CSS.escape(penActiveWidget)}"], [data-block-id="${CSS.escape(penActiveWidget)}"]`
+                )
+            )
+                return;
             event.preventDefault();
             event.stopPropagation();
             returnToPenCanvas();
@@ -1438,7 +1462,11 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
     const systemLayerEnabled = useAtomValue(getSettingsKeyAtom("feature:systemlayer" as never)) ?? true;
     stateRef.current = state;
 
-    const descriptors = useBlockDescriptors(blockIds, blockIdsKey);
+    const allDescriptors = useBlockDescriptors(blockIds, blockIdsKey);
+    const descriptors = useMemo(
+        () => allDescriptors.filter((descriptor) => descriptor.view !== "managedapp"),
+        [allDescriptors]
+    );
     const compactDeviceBlocks = useAtomValue(CompactDeviceBlocksAtom);
     const viewsKey = descriptors.map((descriptor) => (descriptor.resolved ? descriptor.view : "?")).join(":");
 
@@ -1560,35 +1588,48 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
         [persist]
     );
 
-    const onPenWidgets = useCallback(({ widgets, selectedBlockIds }: PenWidgetSnapshot) => {
-        setPenLayerWidget(selectedBlockIds.length === 1 ? selectedBlockIds[0] : undefined);
-        const focusedWidget = widgets.find((widget) => widget.blockId === penActiveWidget);
-        if (focusedWidget && !focusedWidget.visible) leavePenWidget();
-        setAndPersist((current) => {
-            if (current.view !== "kronos-v2" || widgets.length === 0) return current;
-            const kronosV2Widgets = updateKronOSV2Widgets(current.kronosV2Widgets, widgets);
-            return kronosV2Widgets === current.kronosV2Widgets ? current : { ...current, kronosV2Widgets };
-        });
-    }, [leavePenWidget, penActiveWidget, setAndPersist]);
+    const onPenWidgets = useCallback(
+        ({ widgets, selectedBlockIds }: PenWidgetSnapshot) => {
+            setPenLayerWidget(selectedBlockIds.length === 1 ? selectedBlockIds[0] : undefined);
+            const focusedWidget = widgets.find((widget) => widget.blockId === penActiveWidget);
+            if (focusedWidget && !focusedWidget.visible) leavePenWidget();
+            setAndPersist((current) => {
+                if (current.view !== "kronos-v2" || widgets.length === 0) return current;
+                const kronosV2Widgets = updateKronOSV2Widgets(current.kronosV2Widgets, widgets);
+                return kronosV2Widgets === current.kronosV2Widgets ? current : { ...current, kronosV2Widgets };
+            });
+        },
+        [leavePenWidget, penActiveWidget, setAndPersist]
+    );
 
-    const updatePenWidget = useCallback((blockId: string, patch: Partial<PenWidgetGeometry>) => {
-        setAndPersist((current) => {
-            const widget = getKronOSV2Widget(current, blockId);
-            if (current.view !== "kronos-v2" || !widget) return current;
-            const kronosV2Widgets = updateKronOSV2Widgets(current.kronosV2Widgets, [{ ...widget, ...patch }]);
-            return kronosV2Widgets === current.kronosV2Widgets ? current : { ...current, kronosV2Widgets };
-        });
-    }, [setAndPersist]);
+    const updatePenWidget = useCallback(
+        (blockId: string, patch: Partial<PenWidgetGeometry>) => {
+            setAndPersist((current) => {
+                const widget = getKronOSV2Widget(current, blockId);
+                if (current.view !== "kronos-v2" || !widget) return current;
+                const kronosV2Widgets = updateKronOSV2Widgets(current.kronosV2Widgets, [{ ...widget, ...patch }]);
+                return kronosV2Widgets === current.kronosV2Widgets ? current : { ...current, kronosV2Widgets };
+            });
+        },
+        [setAndPersist]
+    );
 
-    const setPenWidgetVisible = useCallback((blockId: string, visible: boolean) => {
-        updatePenWidget(blockId, { visible });
-        if (!visible && (penActiveWidgetRef.current === blockId || penInputWidgetRef.current === blockId)) returnToPenCanvas();
-    }, [returnToPenCanvas, updatePenWidget]);
+    const setPenWidgetVisible = useCallback(
+        (blockId: string, visible: boolean) => {
+            updatePenWidget(blockId, { visible });
+            if (!visible && (penActiveWidgetRef.current === blockId || penInputWidgetRef.current === blockId))
+                returnToPenCanvas();
+        },
+        [returnToPenCanvas, updatePenWidget]
+    );
 
-    const togglePenWidgetExpansion = useCallback((blockId: string) => {
-        if (penActiveWidget === blockId) returnToPenCanvas();
-        else setPenActiveWidget(blockId);
-    }, [penActiveWidget, returnToPenCanvas]);
+    const togglePenWidgetExpansion = useCallback(
+        (blockId: string) => {
+            if (penActiveWidget === blockId) returnToPenCanvas();
+            else setPenActiveWidget(blockId);
+        },
+        [penActiveWidget, returnToPenCanvas]
+    );
 
     useEffect(() => {
         if (!designSelected) {
@@ -1733,7 +1774,13 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         const width = target.width / 2;
                         const sourceX = action.side === "left" ? target.x : target.x + width;
                         const targetX = action.side === "left" ? target.x + width : target.x;
-                        updatePenWidget(action.blockId, { x: sourceX, y: target.y, width, height: target.height, visible: true });
+                        updatePenWidget(action.blockId, {
+                            x: sourceX,
+                            y: target.y,
+                            width,
+                            height: target.height,
+                            visible: true,
+                        });
                         updatePenWidget(target.blockId, { x: targetX, width });
                         leavePenWidget();
                         return;
@@ -1817,50 +1864,64 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                 color: "slate",
                 render: resource.render,
             };
-            setAndPersist((current) => ({
-                ...current,
-                view: current.view === "kronos-v2" ? "kronos-v2" : "canvas",
-                scene: { kind: "freeform" },
-                objects: [
-                    ...current.objects,
-                    !keepPlacement && (isFile || isFolder) ? placeOSCanvasObject(current, object) : object,
-                ],
-                selectedEntityId: object.id,
-            }), true);
+            setAndPersist(
+                (current) => ({
+                    ...current,
+                    view: current.view === "kronos-v2" ? "kronos-v2" : "canvas",
+                    scene: { kind: "freeform" },
+                    objects: [
+                        ...current.objects,
+                        !keepPlacement && (isFile || isFolder) ? placeOSCanvasObject(current, object) : object,
+                    ],
+                    selectedEntityId: object.id,
+                }),
+                true
+            );
             return object.id;
         },
         [setAndPersist, viewport]
     );
 
-    const importResources = useCallback((resources: OSResourceReference[], clientPoint?: CanvasPoint) => {
-        const viewportBounds = viewportRef.current?.getBoundingClientRect();
-        if (!viewportBounds) return;
-        const v2 = stateRef.current.view === "kronos-v2";
-        const bounds = (v2 && penLivePlaneRef.current?.getBoundingClientRect()) || viewportBounds;
-        const penCamera = penCameraRef.current;
-        const camera = v2 ? {
-            ...penCamera,
-            x: penCamera.x - (bounds.left - viewportBounds.left),
-            y: penCamera.y - (bounds.top - viewportBounds.top),
-        } : stateRef.current.camera;
-        const center = clientPoint
-            ? { x: clientPoint.x - bounds.left, y: clientPoint.y - bounds.top }
-            : { x: bounds.width / 2, y: bounds.height / 2 };
-        for (const [index, resource] of resources.entries()) {
-            const { width, height } = canvasResourceCardSize(resource);
-            const inset = 12;
-            const x = Math.max(inset, Math.min(
-                center.x - width * camera.zoom / 2 + index * 22,
-                bounds.width - width * camera.zoom - inset
-            ));
-            const y = Math.max(inset, Math.min(
-                center.y - height * camera.zoom / 2 + index * 22,
-                bounds.height - height * camera.zoom - inset
-            ));
-            const point = screenRectToWorld({ x, y, width: 0, height: 0 }, camera);
-            pinResource(resource, point, true);
-        }
-    }, [pinResource]);
+    const importResources = useCallback(
+        (resources: OSResourceReference[], clientPoint?: CanvasPoint) => {
+            const viewportBounds = viewportRef.current?.getBoundingClientRect();
+            if (!viewportBounds) return;
+            const v2 = stateRef.current.view === "kronos-v2";
+            const bounds = (v2 && penLivePlaneRef.current?.getBoundingClientRect()) || viewportBounds;
+            const penCamera = penCameraRef.current;
+            const camera = v2
+                ? {
+                      ...penCamera,
+                      x: penCamera.x - (bounds.left - viewportBounds.left),
+                      y: penCamera.y - (bounds.top - viewportBounds.top),
+                  }
+                : stateRef.current.camera;
+            const center = clientPoint
+                ? { x: clientPoint.x - bounds.left, y: clientPoint.y - bounds.top }
+                : { x: bounds.width / 2, y: bounds.height / 2 };
+            for (const [index, resource] of resources.entries()) {
+                const { width, height } = canvasResourceCardSize(resource);
+                const inset = 12;
+                const x = Math.max(
+                    inset,
+                    Math.min(
+                        center.x - (width * camera.zoom) / 2 + index * 22,
+                        bounds.width - width * camera.zoom - inset
+                    )
+                );
+                const y = Math.max(
+                    inset,
+                    Math.min(
+                        center.y - (height * camera.zoom) / 2 + index * 22,
+                        bounds.height - height * camera.zoom - inset
+                    )
+                );
+                const point = screenRectToWorld({ x, y, width: 0, height: 0 }, camera);
+                pinResource(resource, point, true);
+            }
+        },
+        [pinResource]
+    );
 
     const openCanvasFolderEntry = useCallback(
         (folder: OSCanvasObject, path: string, name: string) => {
@@ -1882,7 +1943,11 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
             const folderLeft = folder.x * camera.zoom + camera.x;
             const right = folderRight + width * camera.zoom + 24 <= bounds.width;
             importResources([resource], {
-                x: bounds.left + (right ? folderRight + 24 + width * camera.zoom / 2 : folderLeft - 24 - width * camera.zoom / 2),
+                x:
+                    bounds.left +
+                    (right
+                        ? folderRight + 24 + (width * camera.zoom) / 2
+                        : folderLeft - 24 - (width * camera.zoom) / 2),
                 y: bounds.top + (folder.y + height / 2) * camera.zoom + camera.y,
             });
         },
@@ -1892,17 +1957,17 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
     useEffect(() => {
         const onPaste = (event: ClipboardEvent) => {
             const canvas = viewportRef.current;
-            if (!canvas || !event.clipboardData || event.defaultPrevented || !["canvas", "kronos-v2"].includes(stateRef.current.view)) return;
+            if (
+                !canvas ||
+                !event.clipboardData ||
+                event.defaultPrevented ||
+                !["canvas", "kronos-v2"].includes(stateRef.current.view)
+            )
+                return;
             const target = event.target;
             if (!(target instanceof Node) || !isCanvasPasteTarget(target)) return;
             if (!canvas.contains(target) && target !== document.body && target !== document.documentElement) return;
-            if (importCanvasTransfer(
-                event.clipboardData,
-                getApi(),
-                importResources,
-                setCanvasHint,
-                true
-            )) {
+            if (importCanvasTransfer(event.clipboardData, getApi(), importResources, setCanvasHint, true)) {
                 event.preventDefault();
             }
         };
@@ -2338,17 +2403,15 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
             const current = stateRef.current;
             const usePen = current.view === "kronos-v2" && penViewport != null;
             const camera = usePen ? penCameraRef.current : current.camera;
-            const visible = current.zOrder.filter((id) => usePen
-                ? getKronOSV2Widget(current, id)?.visible
-                : current.windows[id] && !current.windows[id].collapsed);
+            const visible = current.zOrder.filter((id) =>
+                usePen ? getKronOSV2Widget(current, id)?.visible : current.windows[id] && !current.windows[id].collapsed
+            );
             if (visible.length === 0) return 0;
             const rects = computeOSArrangement(arrangement, visible.length, usePen ? penViewport : osWorkArea());
             dispatch({ type: "os.view.set", view: "canvas" });
             dispatch({
                 type: "os.window.arrangeBounds",
-                bounds: Object.fromEntries(
-                    visible.map((id, index) => [id, screenRectToWorld(rects[index], camera)])
-                ),
+                bounds: Object.fromEntries(visible.map((id, index) => [id, screenRectToWorld(rects[index], camera)])),
             });
             if (usePen) leavePenWidget();
             return visible.length;
@@ -2508,8 +2571,16 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
             return items;
         },
         [
-            arrangeWindows, descriptors, dispatch, dockBlock, expandCanvasWidget, handleClose, placeWindow,
-            returnToPenCanvas, setPenWidgetVisible, togglePenWidgetExpansion,
+            arrangeWindows,
+            descriptors,
+            dispatch,
+            dockBlock,
+            expandCanvasWidget,
+            handleClose,
+            placeWindow,
+            returnToPenCanvas,
+            setPenWidgetVisible,
+            togglePenWidgetExpansion,
         ]
     );
 
@@ -2681,29 +2752,66 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
 
     const penWidgets = useMemo<PenLiveWidget[]>(() => {
         if (!kronosV2) return undefined;
-        return descriptors.flatMap(({ blockId, title, resolved }) => {
+        return descriptors.flatMap(({ blockId, title, resolved, blenderCanvas }) => {
             const widget = getKronOSV2Widget(state, blockId);
-            return resolved && widget ? [{ ...widget, title }] : [];
+            return resolved && widget
+                ? [{ ...widget, title, ...(blenderCanvas ? { frameless: false, draggableCaption: true } : {}) }]
+                : [];
         });
     }, [kronosV2, descriptors, state.windows, state.kronosV2Widgets]);
-    const chatDockTabs = useMemo(() => [
-        ...dedicatedChatDockTabs.map((tab) => ({ ...tab, canvas: kronosV2 })),
-        ...(kronosV2 ? descriptors.filter(({ blockId, resolved }) =>
-            resolved && !dedicatedChatDockTabs.some((tab) => tab.id === blockId) &&
-            getKronOSV2Widget(state, blockId)?.visible
-        ).map(({ blockId, title, view }) => ({
-            id: blockId,
-            app: view === "web" ? "browser" as const : view === "term" ? "terminal" as const : "widget" as const,
-            title,
-            canvas: true,
-        })) : []),
-    ], [dedicatedChatDockTabs, kronosV2, descriptors, state.windows, state.kronosV2Widgets]);
+    const nativeBlendWidget = penWidgets?.find(
+        (widget) =>
+            widget.visible &&
+            descriptors.some((descriptor) => descriptor.blockId === widget.blockId && descriptor.blenderCanvas) &&
+            globalStore.get(WOS.getWaveObjectAtom<Block>(WOS.makeORef("block", widget.blockId)))?.meta?.[
+                "scene3d:procedural"
+            ] !== true
+    );
+    const chatDockTabs = useMemo(
+        () => [
+            ...dedicatedChatDockTabs.map((tab) => ({ ...tab, canvas: kronosV2 })),
+            ...(kronosV2
+                ? descriptors
+                      .filter(
+                          ({ blockId, resolved, view }) =>
+                              resolved &&
+                              !dedicatedChatDockTabs.some((tab) => tab.id === blockId) &&
+                              getKronOSV2Widget(state, blockId)?.visible
+                      )
+                      .map(({ blockId, title, view }) => ({
+                          id: blockId,
+                          app:
+                              view === "web"
+                                  ? ("browser" as const)
+                                  : view === "blenderproject"
+                                    ? ("blend" as const)
+                                    : view === "term"
+                                      ? ("terminal" as const)
+                                      : ("widget" as const),
+                          title,
+                          canvas: true,
+                      }))
+                : []),
+        ],
+        [dedicatedChatDockTabs, kronosV2, descriptors, state.windows, state.kronosV2Widgets]
+    );
     const penWidgetsById = useMemo(() => new Map(penWidgets?.map((widget) => [widget.blockId, widget])), [penWidgets]);
-    const penFocusedWidget = !penPresentation.active && penWidgetsById.get(penActiveWidget)?.visible
-        ? penActiveWidget
-        : undefined;
+    const penFocusedWidget =
+        !penPresentation.active &&
+        !descriptors.find((descriptor) => descriptor.blockId === penActiveWidget)?.blenderCanvas &&
+        penWidgetsById.get(penActiveWidget)?.visible
+            ? penActiveWidget
+            : undefined;
     const followPenAgentPointer = (point: { x: number; y: number }) => {
-        if (penAgentFollowPaused.current || !penViewport || penFocusedWidget || penPresentation.active || penOverlayOpen || penFullChat) return;
+        if (
+            penAgentFollowPaused.current ||
+            !penViewport ||
+            penFocusedWidget ||
+            penPresentation.active ||
+            penOverlayOpen ||
+            penFullChat
+        )
+            return;
         const canvas = viewportRef.current?.getBoundingClientRect();
         if (!canvas) return;
         const centerX = penViewport.x + penViewport.width / 2;
@@ -2714,12 +2822,18 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
         const camera = penCameraRef.current;
         setPenRequestedCamera({ x: camera.x + dx, y: camera.y + dy, zoom: camera.zoom });
     };
-    const penSlideWidget = penPresentation.active && penWidgetsById.get(penPresentation.blockId)?.visible
-        ? penPresentation.blockId
-        : undefined;
-    const penLivePlaneVisible = !!penViewport && penWidgetsReady && !penOverlayOpen && !penFullChat &&
+    const penSlideWidget =
+        penPresentation.active && penWidgetsById.get(penPresentation.blockId)?.visible
+            ? penPresentation.blockId
+            : undefined;
+    const penLivePlaneVisible =
+        !!penViewport &&
+        penWidgetsReady &&
+        !penOverlayOpen &&
+        !penFullChat &&
         (!penPresentation.active || !!penSlideWidget);
-    const workflowGraphVisible = workflowCanvasVisible && (!kronosV2 || (penLivePlaneVisible && !penFocusedWidget && !penPresentation.active));
+    const workflowGraphVisible =
+        workflowCanvasVisible && (!kronosV2 || (penLivePlaneVisible && !penFocusedWidget && !penPresentation.active));
     const renderCamera = useMemo(() => {
         if (!kronosV2 || !penViewport) return state.camera;
         return {
@@ -2750,7 +2864,16 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
 
     useLayoutEffect(() => {
         if (kronosV2) syncPersistentBlockGeometry(viewportRef.current);
-    }, [kronosV2, penViewport, penWidgets, penLivePlaneVisible, penFocusedWidget, penSlideWidget, state.objects, state.sceneOrder]);
+    }, [
+        kronosV2,
+        penViewport,
+        penWidgets,
+        penLivePlaneVisible,
+        penFocusedWidget,
+        penSlideWidget,
+        state.objects,
+        state.sceneOrder,
+    ]);
 
     useEffect(() => {
         if (!kronosV2 || !penLivePlaneVisible || penDidFit.current) return;
@@ -2772,9 +2895,10 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
             ]),
         [state.objects, windowLayouts]
     );
-    const multiSelection = kronOSCanvasVisible && marqueeSelection.includes(state.selectedEntityId)
-        ? marqueeSelection.filter((id) => canvasRects[id] != null)
-        : [];
+    const multiSelection =
+        kronOSCanvasVisible && marqueeSelection.includes(state.selectedEntityId)
+            ? marqueeSelection.filter((id) => canvasRects[id] != null)
+            : [];
     const highlightedSelection = marquee
         ? osMarqueeSelection(screenRectToWorld(marquee, state.camera), canvasRects)
         : multiSelection.length > 1
@@ -2796,38 +2920,53 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
     const [islandFitId, setIslandFitId] = useState<string>();
     const islandId = descriptors.find(({ view }) => view === FloatingIslandView)?.blockId;
     const islandModels = useAtomValue(floatingIslandModels);
-    const islandModel = penLivePlaneVisible && penWidgetsById.get(islandId)?.visible &&
-        (!penFocusedWidget || penFocusedWidget === islandId) && !penPresentation.active
-        ? islandModels.get(islandId)
-        : undefined;
+    const islandModel =
+        penLivePlaneVisible &&
+        penWidgetsById.get(islandId)?.visible &&
+        (!penFocusedWidget || penFocusedWidget === islandId) &&
+        !penPresentation.active
+            ? islandModels.get(islandId)
+            : undefined;
     const openFloatingIsland = async () => {
         if (launchingIsland) return;
         setLaunchingIsland(true);
         try {
-            const blockId = islandId ?? WOS.splitORef(await RpcApi.CreateBlockCommand(TabRpcClient, {
-                tabid: tabId,
-                blockdef: { meta: { view: FloatingIslandView, "frame:title": FloatingIslandTitle } },
-            }))[1];
+            const blockId =
+                islandId ??
+                WOS.splitORef(
+                    await RpcApi.CreateBlockCommand(TabRpcClient, {
+                        tabid: tabId,
+                        blockdef: { meta: { view: FloatingIslandView, "frame:title": FloatingIslandTitle } },
+                    })
+                )[1];
             if (stateRef.current.view !== "kronos-v2") return;
             setAndPersist((current) => {
                 const existing = islandId && getKronOSV2Widget(current, blockId);
                 const camera = penCameraRef.current;
                 const width = 960;
                 const height = 480;
-                const widget = existing || findNonOverlappingCanvasRect(
-                    {
-                        width,
-                        height,
-                        x: ((penViewport ? penViewport.x + penViewport.width / 2 : viewport.width / 2) - camera.x)
-                            / camera.zoom - width / 2,
-                        y: ((penViewport ? penViewport.y + penViewport.height / 2 : viewport.height / 2) - camera.y)
-                            / camera.zoom - height / 2,
-                    },
-                    [
-                        ...penWidgets.filter((widget) => widget.visible && widget.blockId !== blockId),
-                        ...current.objects,
-                    ]
-                );
+                const widget =
+                    existing ||
+                    findNonOverlappingCanvasRect(
+                        {
+                            width,
+                            height,
+                            x:
+                                ((penViewport ? penViewport.x + penViewport.width / 2 : viewport.width / 2) -
+                                    camera.x) /
+                                    camera.zoom -
+                                width / 2,
+                            y:
+                                ((penViewport ? penViewport.y + penViewport.height / 2 : viewport.height / 2) -
+                                    camera.y) /
+                                    camera.zoom -
+                                height / 2,
+                        },
+                        [
+                            ...penWidgets.filter((widget) => widget.visible && widget.blockId !== blockId),
+                            ...current.objects,
+                        ]
+                    );
                 const kronosV2Widgets = updateKronOSV2Widgets(current.kronosV2Widgets, [
                     { ...widget, blockId, visible: true },
                 ]);
@@ -2849,10 +2988,13 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
         setPenRequestedCamera(fitSpatialViewportToBounds(widget, penViewport, 28, 1));
         setIslandFitId(undefined);
     }, [islandFitId, kronosV2, penIslandControlsSlot, penLivePlaneVisible, penViewport, penWidgetsById]);
-    const attachPenRenderControls = useCallback((slot: HTMLElement | null) => {
-        setPenRenderControlsSlot(slot);
-        if (slot) setComfyWorkflowOpen(true);
-    }, [setComfyWorkflowOpen]);
+    const attachPenRenderControls = useCallback(
+        (slot: HTMLElement | null) => {
+            setPenRenderControlsSlot(slot);
+            if (slot) setComfyWorkflowOpen(true);
+        },
+        [setComfyWorkflowOpen]
+    );
     const penContext = useMemo(
         () => ({
             workspaceId: tabId,
@@ -2914,9 +3056,10 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
             event.stopPropagation();
             const current = stateRef.current;
             const onCanvas = current.view === "canvas" && current.scene.kind === "freeform";
-            const group = onCanvas && kind === "move" && multiSelection.length > 1 && multiSelection.includes(blockId)
-                ? Object.fromEntries(multiSelection.map((id) => [id, canvasRects[id]]))
-                : undefined;
+            const group =
+                onCanvas && kind === "move" && multiSelection.length > 1 && multiSelection.includes(blockId)
+                    ? Object.fromEntries(multiSelection.map((id) => [id, canvasRects[id]]))
+                    : undefined;
             if (!group && (kind === "resize" || (kind === "move" && layout.presentation === "freeform"))) {
                 focusBlock(blockId);
             }
@@ -2955,18 +3098,23 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                     interaction.kind !== "resize"
                         ? { ...interaction.bounds, x: interaction.bounds.x + dx, y: interaction.bounds.y + dy }
                         : resizeBoundsFromEdge(interaction.bounds, interaction.edge, dx, dy);
-                const { bounds, guides } = interaction.snapTargets && !event.altKey
-                    ? snapOSCanvasBounds(
-                          proposed,
-                          interaction.snapTargets,
-                          interaction.scale,
-                          { width: OSWindowMinWidth, height: OSWindowMinHeight },
-                          interaction.kind === "resize" ? interaction.edge : undefined
-                      )
-                    : { bounds: proposed, guides: [] };
+                const { bounds, guides } =
+                    interaction.snapTargets && !event.altKey
+                        ? snapOSCanvasBounds(
+                              proposed,
+                              interaction.snapTargets,
+                              interaction.scale,
+                              { width: OSWindowMinWidth, height: OSWindowMinHeight },
+                              interaction.kind === "resize" ? interaction.edge : undefined
+                          )
+                        : { bounds: proposed, guides: [] };
                 interaction.latestBounds = bounds;
                 const moved = interaction.group
-                    ? translateOSCanvasRects(interaction.group, bounds.x - interaction.bounds.x, bounds.y - interaction.bounds.y)
+                    ? translateOSCanvasRects(
+                          interaction.group,
+                          bounds.x - interaction.bounds.x,
+                          bounds.y - interaction.bounds.y
+                      )
                     : { [interaction.blockId]: bounds };
                 setDragBounds((current) => ({ ...current, ...moved }));
                 if (interaction.kind !== "resize" && !interaction.freeDrag) {
@@ -3068,11 +3216,13 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         windows: Object.fromEntries(
                             Object.entries(current.windows).map(([id, widget]) => [
                                 id,
-                                moved[id] ? {
-                                    ...widget,
-                                    provisional: undefined,
-                                    bounds: { ...widget.bounds, x: moved[id].x, y: moved[id].y },
-                                } : widget,
+                                moved[id]
+                                    ? {
+                                          ...widget,
+                                          provisional: undefined,
+                                          bounds: { ...widget.bounds, x: moved[id].x, y: moved[id].y },
+                                      }
+                                    : widget,
                             ])
                         ),
                         objects: current.objects.map((object) =>
@@ -3315,9 +3465,12 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                     const boxSelected = freeform && marqueeSelection.includes(current.selectedEntityId);
                     const ids = boxSelected ? marqueeSelection : [current.selectedEntityId];
                     const objects = ids.filter((id) =>
-                        current.objects.some((object) =>
-                            object.id === id &&
-                            (v2 ? ["folder", "file", "generated-artifact"].includes(object.kind) : object.kind !== "workflow-node")
+                        current.objects.some(
+                            (object) =>
+                                object.id === id &&
+                                (v2
+                                    ? ["folder", "file", "generated-artifact"].includes(object.kind)
+                                    : object.kind !== "workflow-node")
                         )
                     );
                     const widgets = boxSelected ? ids.filter((id) => current.windows[id] != null) : [];
@@ -3405,17 +3558,23 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                     presentation: "os",
                     osview: stateRef.current.view,
                     penchatmode: stateRef.current.view === "kronos-v2" ? (penFullChat ? "tabs" : "canvas") : undefined,
-                    selectedblockid: stateRef.current.view === "kronos-v2"
-                        ? penFullChat ? penChatDockActive ?? penChatDockFocus?.id : penActiveWidgetRef.current ?? penInputWidgetRef.current
-                        : stateRef.current.windows[stateRef.current.selectedEntityId ?? ""]
-                          ? stateRef.current.selectedEntityId
-                          : undefined,
+                    selectedblockid:
+                        stateRef.current.view === "kronos-v2"
+                            ? penFullChat
+                                ? (penChatDockActive ?? penChatDockFocus?.id)
+                                : (penActiveWidgetRef.current ?? penInputWidgetRef.current)
+                            : stateRef.current.windows[stateRef.current.selectedEntityId ?? ""]
+                              ? stateRef.current.selectedEntityId
+                              : undefined,
                     selectedobjectid: stateRef.current.objects.some(
                         (object) => object.id === stateRef.current.selectedEntityId
                     )
                         ? stateRef.current.selectedEntityId
                         : undefined,
-                    camera: stateRef.current.view === "kronos-v2" ? penCameraRef.current : getOSSurfaceCamera(stateRef.current),
+                    camera:
+                        stateRef.current.view === "kronos-v2"
+                            ? penCameraRef.current
+                            : getOSSurfaceCamera(stateRef.current),
                     rects: Object.fromEntries(
                         descriptors.map((block) => [
                             block.blockId,
@@ -3440,7 +3599,8 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                             stateRef.current.view === "kronos-v2"
                                 ? penActiveWidgetRef.current === block.blockId
                                     ? "focused"
-                                    : !penActiveWidgetRef.current && getKronOSV2Widget(stateRef.current, block.blockId)?.visible
+                                    : !penActiveWidgetRef.current &&
+                                        getKronOSV2Widget(stateRef.current, block.blockId)?.visible
                                       ? "freeform"
                                       : "collapsed"
                                 : computeOSWindowLayout(
@@ -3453,33 +3613,97 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         ])
                     ),
                 }),
+                readObjects: async () => {
+                    if (stateRef.current.view !== "kronos-v2")
+                        return { objects: [], coverage: { penNotes: "not_applicable" } };
+                    if (!isPenEditorReady(tabId)) throw new Error("The Pen editor is still connecting.");
+                    return readPenWhiteboard((code) => requestPenEditor(tabId, "execute", { code }));
+                },
                 control: async (rawInput) => {
                     const input = resolveOSControlAction(rawInput);
                     const inKronOSV2 = stateRef.current.view === "kronos-v2";
-                    if (inKronOSV2 && penFullChat && ["focus", "spatial.focus", "os.widget.input"].includes(input.action) &&
-                        chatDockTabs.some(({ id }) => id === input.blockid)) {
+                    if (
+                        inKronOSV2 &&
+                        penFullChat &&
+                        ["focus", "spatial.focus", "os.widget.input"].includes(input.action) &&
+                        chatDockTabs.some(({ id }) => id === input.blockid)
+                    ) {
                         const background = input.presentation !== "foreground";
                         setPenChatDockFocus({ id: input.blockid, background });
-                        return { success: true, message: background ? "Selected chat tab in the background." : "Focused right-side chat tab." };
+                        return {
+                            success: true,
+                            message: background
+                                ? "Selected chat tab in the background."
+                                : "Focused right-side chat tab.",
+                        };
                     }
-                    if (inKronOSV2 && penFullChat &&
+                    if (
+                        inKronOSV2 &&
+                        penFullChat &&
                         ["focus", "spatial.focus", "os.widget.input"].includes(input.action) &&
-                        allBlockIds.includes(input.blockid)) {
+                        allBlockIds.includes(input.blockid)
+                    ) {
                         const ref = WOS.makeORef("block", input.blockid);
                         const block = globalStore.get(WOS.getWaveObjectAtom<Block>(ref));
-                        const app = block?.meta?.view === "web" ? "browser" :
-                            block?.meta?.view === "term" ? "terminal" :
-                            block?.meta?.view === "preview" ? "files" : undefined;
+                        const app =
+                            block?.meta?.view === "web"
+                                ? "browser"
+                                : block?.meta?.view === "term"
+                                  ? "terminal"
+                                  : block?.meta?.view === "preview"
+                                    ? "files"
+                                    : undefined;
                         if (app) {
                             await RpcApi.SetMetaCommand(TabRpcClient, {
-                                oref: ref, meta: { [PenChatDockMeta]: app } as MetaType,
+                                oref: ref,
+                                meta: { [PenChatDockMeta]: app } as MetaType,
                             });
                             const background = input.presentation !== "foreground";
                             setPenChatDockFocus({ id: input.blockid, background });
-                            return { success: true, message: background ? "Prepared the widget in the chat dock." : "Opened the widget in the chat side panel." };
+                            return {
+                                success: true,
+                                message: background
+                                    ? "Prepared the widget in the chat dock."
+                                    : "Opened the widget in the chat side panel.",
+                            };
                         }
                     }
-                    if (inKronOSV2 && penFullChat && input.action === "spatial.open" && input.view === "web" && input.text) {
+                    if (
+                        inKronOSV2 &&
+                        penFullChat &&
+                        input.action === "spatial.open" &&
+                        input.view === "blenderproject"
+                    ) {
+                        const existing = chatDockTabs.find(({ id, app }) => {
+                            const meta = globalStore.get(WOS.getWaveObjectAtom<Block>(WOS.makeORef("block", id)))?.meta;
+                            return (
+                                app === "blend" && meta?.["scene3d:procedural"] !== true && isBlenderCanvasSurface(meta)
+                            );
+                        });
+                        const id =
+                            existing?.id ??
+                            WOS.splitORef(
+                                await RpcApi.CreateBlockCommand(TabRpcClient, {
+                                    tabid: tabId,
+                                    blockdef: {
+                                        meta: {
+                                            view: "blenderproject",
+                                            [PenChatDockMeta]: "blend",
+                                            "frame:title": "Blend",
+                                        } as MetaType,
+                                    },
+                                })
+                            )[1];
+                        setPenChatDockFocus({ id, background: input.presentation !== "foreground" });
+                        return { success: true, message: `block:${id}` };
+                    }
+                    if (
+                        inKronOSV2 &&
+                        penFullChat &&
+                        input.action === "spatial.open" &&
+                        input.view === "web" &&
+                        input.text
+                    ) {
                         let url: URL;
                         try {
                             url = new URL(input.text);
@@ -3489,39 +3713,73 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
                             return { success: false, message: "An HTTP or HTTPS browser URL is required." };
                         }
-                        const existing = chatDockTabs.find(({ id, app }) =>
-                            app === "browser" &&
-                            globalStore.get(WOS.getWaveObjectAtom<Block>(WOS.makeORef("block", id)))?.meta?.url === url.href
+                        const existing = chatDockTabs.find(
+                            ({ id, app }) =>
+                                app === "browser" &&
+                                globalStore.get(WOS.getWaveObjectAtom<Block>(WOS.makeORef("block", id)))?.meta?.url ===
+                                    url.href
                         );
-                        const id = existing?.id ?? WOS.splitORef(await RpcApi.CreateBlockCommand(TabRpcClient, {
-                            tabid: tabId,
-                            blockdef: { meta: { view: "web", url: url.href, [PenChatDockMeta]: "browser" } as MetaType },
-                        }))[1];
+                        const id =
+                            existing?.id ??
+                            WOS.splitORef(
+                                await RpcApi.CreateBlockCommand(TabRpcClient, {
+                                    tabid: tabId,
+                                    blockdef: {
+                                        meta: { view: "web", url: url.href, [PenChatDockMeta]: "browser" } as MetaType,
+                                    },
+                                })
+                            )[1];
                         setPenChatDockFocus({ id, background: input.presentation !== "foreground" });
                         return { success: true, message: `block:${id}` };
                     }
                     if (inKronOSV2 && penFullChat && input.action === "spatial.openFile") {
-                        if (!input.file?.startsWith("/")) return { success: false, message: "An absolute file path is required." };
-                        const existing = chatDockTabs.find(({ id, app }) =>
-                            app === "files" &&
-                            globalStore.get(WOS.getWaveObjectAtom<Block>(WOS.makeORef("block", id)))?.meta?.file === input.file
+                        if (!input.file?.startsWith("/"))
+                            return { success: false, message: "An absolute file path is required." };
+                        const existing = chatDockTabs.find(
+                            ({ id, app }) =>
+                                app === "files" &&
+                                globalStore.get(WOS.getWaveObjectAtom<Block>(WOS.makeORef("block", id)))?.meta?.file ===
+                                    input.file
                         );
-                        const id = existing?.id ?? WOS.splitORef(await RpcApi.CreateBlockCommand(TabRpcClient, {
-                            tabid: tabId,
-                            blockdef: { meta: { view: "preview", file: input.file, [PenChatDockMeta]: "files" } as MetaType },
-                        }))[1];
+                        const id =
+                            existing?.id ??
+                            WOS.splitORef(
+                                await RpcApi.CreateBlockCommand(TabRpcClient, {
+                                    tabid: tabId,
+                                    blockdef: {
+                                        meta: {
+                                            view: "preview",
+                                            file: input.file,
+                                            [PenChatDockMeta]: "files",
+                                        } as MetaType,
+                                    },
+                                })
+                            )[1];
                         if (existing) {
-                            const model = getBlockComponentModel(id)?.viewModel as import("@/app/view/preview/preview-model").PreviewModel;
+                            const model = getBlockComponentModel(id)
+                                ?.viewModel as import("@/app/view/preview/preview-model").PreviewModel;
                             if (model?.refreshVersion) globalStore.set(model.refreshVersion, (version) => version + 1);
                         }
                         const background = input.presentation !== "foreground";
                         setPenChatDockFocus({ id, background });
-                        return { success: true, message: background ? `Prepared a preview of ${input.file} in the background (block:${id}).` : `Showing ${input.file} in the right panel (block:${id}).` };
+                        return {
+                            success: true,
+                            message: background
+                                ? `Prepared a preview of ${input.file} in the background (block:${id}).`
+                                : `Showing ${input.file} in the right panel (block:${id}).`,
+                        };
                     }
-                    const validationError = validateOSSurfaceControl(stateRef.current, rawInput);
+                    const penObjectTarget =
+                        inKronOSV2 &&
+                        ["update_object", "delete_object"].includes(input.action) &&
+                        !stateRef.current.objects.some((object) => object.id === input.objectid);
+                    const validationError = validateOSSurfaceControl(stateRef.current, rawInput, penObjectTarget);
                     if (validationError) return { success: false, message: validationError };
+                    if (penObjectTarget)
+                        return controlPenWhiteboard(input, (code) => requestPenEditor(tabId, "execute", { code }));
                     if (inKronOSV2 && input.action === "os.widget.input") {
-                        if (penFullChat) return { success: false, message: "Return to Canvas to interact with this widget." };
+                        if (penFullChat)
+                            return { success: false, message: "Return to Canvas to interact with this widget." };
                         const widget = getKronOSV2Widget(stateRef.current, input.blockid);
                         if (!widget) return { success: false, message: "OS window not found." };
                         setPenWidgetVisible(input.blockid, true);
@@ -3529,22 +3787,27 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         const camera = penCameraRef.current;
                         const x = widget.x * camera.zoom + camera.x;
                         const y = widget.y * camera.zoom + camera.y;
-                        const outsideViewport = penViewport && (
-                            x >= penViewport.x + penViewport.width ||
-                            y >= penViewport.y + penViewport.height ||
-                            x + widget.width * camera.zoom <= penViewport.x ||
-                            y + widget.height * camera.zoom <= penViewport.y
-                        );
+                        const outsideViewport =
+                            penViewport &&
+                            (x >= penViewport.x + penViewport.width ||
+                                y >= penViewport.y + penViewport.height ||
+                                x + widget.width * camera.zoom <= penViewport.x ||
+                                y + widget.height * camera.zoom <= penViewport.y);
                         if (penActiveWidgetRef.current || outsideViewport) setPenActiveWidget(input.blockid);
                         return { success: true, message: "Widget ready for input on the Pen canvas." };
                     }
                     if (inKronOSV2 && (input.action.startsWith("os.tabs.") || input.action === "spatial.detach"))
-                        return { success: false, message: "KronOS v2 widgets are individual Pen frames. Use Pen’s layer and layout tools to organize them." };
+                        return {
+                            success: false,
+                            message:
+                                "KronOS v2 widgets are individual Pen frames. Use Pen’s layer and layout tools to organize them.",
+                        };
                     if (input.action === "os.design.editor") {
                         try {
                             const { method, params = {} } = JSON.parse(input.text ?? "{}");
                             if (!inKronOSV2) dispatch({ type: "os.view.set", view: "design" });
-                            else if (["execute", "undo", "redo", "fit", "focus_canvas"].includes(method)) leavePenWidget();
+                            else if (["execute", "undo", "redo", "fit", "focus_canvas"].includes(method))
+                                leavePenWidget();
                             const result = await requestPenEditor(tabId, method as PenEditorMethod, params);
                             return { success: true, message: JSON.stringify(result) ?? "null" };
                         } catch (error) {
@@ -3585,7 +3848,9 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                                        Update(id, {...props, ...paint});
                                        Print(id);`;
                                 leavePenWidget();
-                                const result = await requestPenEditor(tabId, "execute", { code: operation }) as { isError?: boolean };
+                                const result = (await requestPenEditor(tabId, "execute", { code: operation })) as {
+                                    isError?: boolean;
+                                };
                                 return { success: result?.isError !== true, message: JSON.stringify(result) ?? "null" };
                             }
                             if (creating) {
@@ -3720,7 +3985,10 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                             return { success: false, message: "OS window not found." };
                         if (inKronOSV2) {
                             if (penFullChat)
-                                return { success: false, message: "This widget is on Canvas. Return to Canvas to focus it." };
+                                return {
+                                    success: false,
+                                    message: "This widget is on Canvas. Return to Canvas to focus it.",
+                                };
                             setPenWidgetVisible(input.blockid, true);
                             setPenActiveWidget(input.blockid);
                             return { success: true, message: "Focused widget on the Pen canvas." };
@@ -3787,35 +4055,27 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                     }
                     if (input.action === "add_note") {
                         if (inKronOSV2) {
-                            const note = JSON.stringify({
-                                type: "note",
-                                content: input.text ?? "New note",
-                                x: input.x,
-                                y: input.y,
-                                width: input.width ?? 240,
-                                height: input.height ?? 180,
-                            });
                             leavePenWidget();
-                            const result = await requestPenEditor(tabId, "execute", {
-                                code: `const note = ${note};
-                                       const {x, y} = FindEmptySpace({width: note.width, height: note.height});
-                                       Print(Insert(document, {x, y, ...note}));`,
-                            }) as { isError?: boolean };
-                            return { success: result?.isError !== true, message: JSON.stringify(result) ?? "null" };
+                            return controlPenWhiteboard(input, (code) => requestPenEditor(tabId, "execute", { code }));
                         }
                         addObject("note", input.text, input);
                         return { success: true, message: "Created OS note." };
                     }
                     if (input.action === "navigate") {
                         const state = stateRef.current;
-                        const navigationState = inKronOSV2 ? {
-                            ...state,
-                            selectedEntityId: penActiveWidgetRef.current ?? penInputWidgetRef.current ?? input.blockid,
-                            windows: Object.fromEntries(Object.entries(state.windows).map(([id, window]) => {
-                                const widget = getKronOSV2Widget(state, id);
-                                return [id, { ...window, bounds: widget, collapsed: !widget.visible }];
-                            })),
-                        } : state;
+                        const navigationState = inKronOSV2
+                            ? {
+                                  ...state,
+                                  selectedEntityId:
+                                      penActiveWidgetRef.current ?? penInputWidgetRef.current ?? input.blockid,
+                                  windows: Object.fromEntries(
+                                      Object.entries(state.windows).map(([id, window]) => {
+                                          const widget = getKronOSV2Widget(state, id);
+                                          return [id, { ...window, bounds: widget, collapsed: !widget.visible }];
+                                      })
+                                  ),
+                              }
+                            : state;
                         const target = getOSNavigationTarget(navigationState, input.direction);
                         if (!target) return { success: false, message: "No window in that direction." };
                         dispatch({ type: "spatial.focus", blockId: target });
@@ -4019,7 +4279,9 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                                     resizeSessionSidebar(drag.width + event.clientX - drag.x);
                                 }
                             }}
-                            onLostPointerCapture={() => { sessionSidebarDrag.current = null; }}
+                            onLostPointerCapture={() => {
+                                sessionSidebarDrag.current = null;
+                            }}
                             onKeyDown={(event) => {
                                 if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
                                 event.preventDefault();
@@ -4232,7 +4494,9 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                             dispatch({ type: "os.view.set", view: "design" });
                         }
                         void requestPenEditor(tabId, "show_workspaces").catch((error: unknown) => {
-                            setCanvasHint(error instanceof Error ? error.message : "Could not open the Workspace dashboard.");
+                            setCanvasHint(
+                                error instanceof Error ? error.message : "Could not open the Workspace dashboard."
+                            );
                         });
                     }}
                     osView={state.view}
@@ -4397,6 +4661,7 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         objectOrder={sceneZIndices}
                         selectedObjectId={state.selectedEntityId}
                         visible={workflowGraphVisible}
+                        pickerActive={tabId === activeTabId}
                         onCameraIntent={moveWorkflowCamera}
                         onObjects={(objects) =>
                             setState((current) => {
@@ -4511,10 +4776,8 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         event.currentTarget.setPointerCapture(event.pointerId);
                     }}
                     onContextMenu={(event) => {
-                        if (
-                            state.scene.kind !== "freeform" ||
-                            !isOSCanvasBackground(event.target, event.currentTarget)
-                        ) return;
+                        if (state.scene.kind !== "freeform" || !isOSCanvasBackground(event.target, event.currentTarget))
+                            return;
                         event.preventDefault();
                         showDesktopContextMenu(event);
                     }}
@@ -4539,15 +4802,24 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                             chatDockTabs={chatDockTabs}
                             chatDockFocus={penChatDockFocus}
                             onChatDockActive={setPenChatDockActive}
-                            onOpenActivityWidget={kronosV2 ? (id) => {
-                                if (!chatDockTabs.some((tab) => tab.id === id)) {
-                                    if (!descriptors.some((block) => block.blockId === id && block.resolved) ||
-                                        !getKronOSV2Widget(stateRef.current, id)) return false;
-                                    setPenWidgetVisible(id, true);
-                                }
-                                setPenChatDockFocus({ id });
-                                return true;
-                            } : undefined}
+                            onOpenActivityWidget={
+                                kronosV2
+                                    ? (id) => {
+                                          if (!chatDockTabs.some((tab) => tab.id === id)) {
+                                              if (
+                                                  !descriptors.some(
+                                                      (block) => block.blockId === id && block.resolved
+                                                  ) ||
+                                                  !getKronOSV2Widget(stateRef.current, id)
+                                              )
+                                                  return false;
+                                              setPenWidgetVisible(id, true);
+                                          }
+                                          setPenChatDockFocus({ id });
+                                          return true;
+                                      }
+                                    : undefined
+                            }
                             onFullChat={kronosV2 ? setPenFullChat : undefined}
                             onPresentation={kronosV2 ? updatePenPresentation : undefined}
                             context={penContext}
@@ -4585,7 +4857,20 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         <button
                             type="button"
                             className="kronos-v2-add-folder"
-                            style={windowFrame.enabled ? { right: windowFrame.inset + 4, bottom: windowFrame.inset, width: 32, height: 32, background: "transparent", border: 0, borderLeft: "1px solid #ffffff20", borderRadius: 0 } : undefined}
+                            style={
+                                windowFrame.enabled
+                                    ? {
+                                          right: windowFrame.inset + 4,
+                                          bottom: windowFrame.inset,
+                                          width: 32,
+                                          height: 32,
+                                          background: "transparent",
+                                          border: 0,
+                                          borderLeft: "1px solid #ffffff20",
+                                          borderRadius: 0,
+                                      }
+                                    : undefined
+                            }
                             aria-label="Add folder to canvas"
                             title="Add folder to canvas"
                             onClick={async () => {
@@ -4601,39 +4886,71 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                             <FolderOpen size={17} aria-hidden="true" />
                         </button>
                     )}
-                    {kronosV2 && penWidgetControlsSlot && createPortal(
-                        <KronOSV2LayerControls
-                            widgets={penWidgets}
-                            selectedBlockId={penFocusedWidget ?? penLayerWidget ?? penInputWidget}
-                            focusedBlockId={penFocusedWidget}
-                            onToggleVisibility={setPenWidgetVisible}
-                            onToggleFocus={togglePenWidgetExpansion}
-                            onClose={handleClose}
-                        />,
-                        penWidgetControlsSlot
-                    )}
-                    {kronosV2 && penToolsSlot?.isConnected && workflowGraphVisible && createPortal(
-                        <details data-kronos-v2-workflow-tools="">
-                            <summary aria-label="KronFlow tools" title="KronFlow tools">
-                                <Link2 size={16} aria-hidden="true" />
-                            </summary>
-                            <div className="kronos-v2-workflow-tool-popover">
-                                <div ref={setWorkflowToolsTarget} data-workflow-tool-rail="" data-kronos-v2-tool-rail="" />
-                            </div>
-                        </details>,
-                        penToolsSlot
-                    )}
-                    {kronosV2 && penToolsSlot?.isConnected && createPortal(
-                        <>
-                            <IslandLauncher busy={launchingIsland} onOpen={openFloatingIsland} />
-                            <IslandModelTools model={islandModel} />
-                        </>,
-                        penToolsSlot
-                    )}
-                    {kronosV2 && penIslandControlsSlot?.isConnected && islandModel && createPortal(
-                        <IslandGameControls model={islandModel} />,
-                        penIslandControlsSlot
-                    )}
+                    {kronosV2 &&
+                        penWidgetControlsSlot &&
+                        createPortal(
+                            <>
+                                {nativeBlendWidget && (
+                                    <>
+                                        <BlenderSceneInspector
+                                            key="compact-controls-10"
+                                            onReveal={() => {
+                                                const widget = nativeBlendWidget;
+                                                if (!widget) return;
+                                                setPenRequestedCamera(
+                                                    fitSpatialViewportToBounds(
+                                                        spatialBoundsForRects([widget]),
+                                                        penViewport,
+                                                        96,
+                                                        1
+                                                    )
+                                                );
+                                            }}
+                                        />
+                                    </>
+                                )}
+                                <KronOSV2LayerControls
+                                    widgets={penWidgets}
+                                    selectedBlockId={penFocusedWidget ?? penLayerWidget ?? penInputWidget}
+                                    focusedBlockId={penFocusedWidget}
+                                    onToggleVisibility={setPenWidgetVisible}
+                                    onToggleFocus={togglePenWidgetExpansion}
+                                    onClose={handleClose}
+                                />
+                            </>,
+                            penWidgetControlsSlot
+                        )}
+                    {kronosV2 &&
+                        penToolsSlot?.isConnected &&
+                        workflowGraphVisible &&
+                        createPortal(
+                            <details data-kronos-v2-workflow-tools="">
+                                <summary aria-label="KronFlow tools" title="KronFlow tools">
+                                    <Link2 size={16} aria-hidden="true" />
+                                </summary>
+                                <div className="kronos-v2-workflow-tool-popover">
+                                    <div
+                                        ref={setWorkflowToolsTarget}
+                                        data-workflow-tool-rail=""
+                                        data-kronos-v2-tool-rail=""
+                                    />
+                                </div>
+                            </details>,
+                            penToolsSlot
+                        )}
+                    {kronosV2 &&
+                        penToolsSlot?.isConnected &&
+                        createPortal(
+                            <>
+                                <IslandLauncher busy={launchingIsland} onOpen={openFloatingIsland} />
+                                <IslandModelTools model={islandModel} />
+                            </>,
+                            penToolsSlot
+                        )}
+                    {kronosV2 &&
+                        penIslandControlsSlot?.isConnected &&
+                        islandModel &&
+                        createPortal(<IslandGameControls model={islandModel} />, penIslandControlsSlot)}
                     {systemLayerEnabled && kronOSCanvasVisible && (
                         <>
                             <div
@@ -4760,7 +5077,6 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                                     <X />
                                 </SystemButton>
                             </div>
-
                         </>
                     )}
                     {(kronosV2 || (systemLayerEnabled && kronOSCanvasVisible)) && (
@@ -4793,15 +5109,19 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         data-kronos-v2-focused={kronosV2 && penFocusedWidget ? "" : undefined}
                         data-kronos-v2-presenting={kronosV2 && penSlideWidget ? "" : undefined}
                         hidden={penCanvasVisible && (!kronosV2 || !penLivePlaneVisible)}
-                        style={kronosV2 && penViewport ? {
-                            inset: "auto",
-                            left: penViewport.x,
-                            top: penViewport.y,
-                            width: penViewport.width,
-                            height: penViewport.height,
-                            "--pen-viewport-x": `${penViewport.x}px`,
-                            "--pen-viewport-y": `${penViewport.y}px`,
-                        } as CSSProperties : undefined}
+                        style={
+                            kronosV2 && penViewport
+                                ? ({
+                                      inset: "auto",
+                                      left: penViewport.x,
+                                      top: penViewport.y,
+                                      width: penViewport.width,
+                                      height: penViewport.height,
+                                      "--pen-viewport-x": `${penViewport.x}px`,
+                                      "--pen-viewport-y": `${penViewport.y}px`,
+                                  } as CSSProperties)
+                                : undefined
+                        }
                     >
                         <OSComfyWorkflow
                             tabId={tabId}
@@ -4869,16 +5189,20 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                         />
                         <div
                             className="os-mode-world"
-                            style={{
-                                transform: kronosV2
-                                    ? penFocusedWidget
-                                        ? "none"
-                                        : "translate3d(calc(var(--pen-camera-x, 0px) - var(--pen-viewport-x)), calc(var(--pen-camera-y, 0px) - var(--pen-viewport-y)), 0) scale(var(--pen-camera-zoom, 1))"
-                                    : worldTransform,
-                                "--os-canvas-zoom": kronosV2
-                                    ? penFocusedWidget ? 1 : "var(--pen-camera-zoom, 1)"
-                                    : state.camera.zoom,
-                            } as CSSProperties}
+                            style={
+                                {
+                                    transform: kronosV2
+                                        ? penFocusedWidget
+                                            ? "none"
+                                            : "translate3d(calc(var(--pen-camera-x, 0px) - var(--pen-viewport-x)), calc(var(--pen-camera-y, 0px) - var(--pen-viewport-y)), 0) scale(var(--pen-camera-zoom, 1))"
+                                        : worldTransform,
+                                    "--os-canvas-zoom": kronosV2
+                                        ? penFocusedWidget
+                                            ? 1
+                                            : "var(--pen-camera-zoom, 1)"
+                                        : state.camera.zoom,
+                                } as CSSProperties
+                            }
                         >
                             <div
                                 ref={setComfyWorldTarget}
@@ -4895,43 +5219,61 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                                 hidden={!workflowGraphVisible}
                                 style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
                             />
-                            {((!kronosV2 && state.scene.kind === "freeform") || (kronosV2 && !penFocusedWidget && !penPresentation.active)) && (
+                            {((!kronosV2 && state.scene.kind === "freeform") ||
+                                (kronosV2 && !penFocusedWidget && !penPresentation.active)) && (
                                 <>
-                                    {!kronosV2 && <svg className="os-connectors" aria-hidden="true">
-                                        {connectorObjects.map((connector) => {
-                                            const from = dragBounds[connector.fromObjectId] ??
-                                                getOSCanvasEntityBounds(state, connector.fromObjectId);
-                                            const to = dragBounds[connector.toObjectId] ??
-                                                getOSCanvasEntityBounds(state, connector.toObjectId);
-                                            if (!from || !to) return null;
-                                            return (
-                                                <line
-                                                    key={connector.id}
-                                                    x1={from.x + from.width / 2}
-                                                    y1={from.y + from.height / 2}
-                                                    x2={to.x + to.width / 2}
-                                                    y2={to.y + to.height / 2}
-                                                />
-                                            );
-                                        })}
-                                    </svg>}
+                                    {!kronosV2 && (
+                                        <svg className="os-connectors" aria-hidden="true">
+                                            {connectorObjects.map((connector) => {
+                                                const from =
+                                                    dragBounds[connector.fromObjectId] ??
+                                                    getOSCanvasEntityBounds(state, connector.fromObjectId);
+                                                const to =
+                                                    dragBounds[connector.toObjectId] ??
+                                                    getOSCanvasEntityBounds(state, connector.toObjectId);
+                                                if (!from || !to) return null;
+                                                return (
+                                                    <line
+                                                        key={connector.id}
+                                                        x1={from.x + from.width / 2}
+                                                        y1={from.y + from.height / 2}
+                                                        x2={to.x + to.width / 2}
+                                                        y2={to.y + to.height / 2}
+                                                    />
+                                                );
+                                            })}
+                                        </svg>
+                                    )}
                                     {state.objects
-                                        .filter((object) => kronosV2
-                                            ? ["file", "folder", "generated-artifact"].includes(object.kind)
-                                            : object.kind !== "workflow-node")
+                                        .filter((object) =>
+                                            kronosV2
+                                                ? ["file", "folder", "generated-artifact"].includes(object.kind)
+                                                : object.kind !== "workflow-node"
+                                        )
                                         .map((object) => (
                                             <OSCanvasEntity
                                                 key={object.id}
-                                                object={dragBounds[object.id] ? { ...object, ...dragBounds[object.id] } : object}
-                                                selected={(!marquee && state.selectedEntityId === object.id) ||
-                                                    highlightedSelection.includes(object.id)}
-                                                zIndex={(sceneZIndices[object.id] ?? 0) + (kronosV2 ? descriptors.length + 1 : 0)}
+                                                object={
+                                                    dragBounds[object.id]
+                                                        ? { ...object, ...dragBounds[object.id] }
+                                                        : object
+                                                }
+                                                selected={
+                                                    (!marquee && state.selectedEntityId === object.id) ||
+                                                    highlightedSelection.includes(object.id)
+                                                }
+                                                zIndex={
+                                                    (sceneZIndices[object.id] ?? 0) +
+                                                    (kronosV2 ? descriptors.length + 1 : 0)
+                                                }
                                                 zoom={state.camera.zoom}
                                                 getZoom={kronosV2 ? () => penCameraRef.current.zoom : undefined}
                                                 browseFolderOnClick={kronosV2}
                                                 onSelect={selectCanvasObject}
                                                 onGroupDragStart={
-                                                    !kronosV2 && multiSelection.length > 1 && multiSelection.includes(object.id)
+                                                    !kronosV2 &&
+                                                    multiSelection.length > 1 &&
+                                                    multiSelection.includes(object.id)
                                                         ? (event) =>
                                                               beginWindowInteraction(
                                                                   event,
@@ -4952,7 +5294,8 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                                                     void openRenderComparison(tabId, source.resource, source.render)
                                                         .then((ref) => {
                                                             const [, id] = WOS.splitORef(ref);
-                                                            if (stateRef.current.view === "kronos-v2") setPenActiveWidget(id);
+                                                            if (stateRef.current.view === "kronos-v2")
+                                                                setPenActiveWidget(id);
                                                         })
                                                         .catch((failure) => setCanvasHint(String(failure)));
                                                 }}
@@ -4965,24 +5308,33 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                                 const blockId = descriptor.blockId;
                                 const widget = penWidgetsById.get(blockId);
                                 const penActive = penFocusedWidget === blockId;
-                                const penVisible = widget?.visible && (
-                                    penPresentation.active ? penSlideWidget === blockId : !penFocusedWidget || penActive
-                                );
+                                const penVisible =
+                                    widget?.visible &&
+                                    (penPresentation.active
+                                        ? penSlideWidget === blockId
+                                        : !penFocusedWidget || penActive);
                                 const penAcceptsInput = penVisible && penLivePlaneVisible;
                                 const nativeLayout = windowLayouts[blockId];
-                                const layout: OSWindowLayout = kronosV2 ? {
-                                    bounds: penActive && penViewport ? {
-                                        x: 8,
-                                        y: 8,
-                                        width: Math.max(1, penViewport.width - 16),
-                                        height: Math.max(1, penViewport.height - 16),
-                                    } : widget ?? nativeLayout.bounds,
-                                    presentation: penVisible ? "freeform" : "collapsed",
-                                    opacity: penVisible ? 1 : 0,
-                                    scale: 1,
-                                    rotateY: 0,
-                                    zIndex: penActive ? descriptors.length + 1 : state.zOrder.indexOf(blockId) + 1,
-                                } : nativeLayout;
+                                const layout: OSWindowLayout = kronosV2
+                                    ? {
+                                          bounds:
+                                              penActive && penViewport
+                                                  ? {
+                                                        x: 8,
+                                                        y: 8,
+                                                        width: Math.max(1, penViewport.width - 16),
+                                                        height: Math.max(1, penViewport.height - 16),
+                                                    }
+                                                  : (widget ?? nativeLayout.bounds),
+                                          presentation: penVisible ? "freeform" : "collapsed",
+                                          opacity: penVisible ? 1 : 0,
+                                          scale: 1,
+                                          rotateY: 0,
+                                          zIndex: penActive
+                                              ? descriptors.length + 1
+                                              : state.zOrder.indexOf(blockId) + 1,
+                                      }
+                                    : nativeLayout;
                                 const docked = !!activeGroup?.blockIds.includes(descriptor.blockId);
                                 return (
                                     <OSBlockWindow
@@ -4995,15 +5347,21 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                                         }
                                         penWidget={kronosV2}
                                         penPassive={kronosV2 && !penAcceptsInput}
-                                        canvasWidget={kronosV2 ? !!penVisible : kronOSCanvasVisible && layout.presentation === "freeform"}
+                                        canvasWidget={
+                                            kronosV2
+                                                ? !!penVisible
+                                                : kronOSCanvasVisible && layout.presentation === "freeform"
+                                        }
                                         multiSelected={!kronosV2 && highlightedSelection.includes(blockId)}
-                                        selected={kronosV2 ? penAcceptsInput && (penActive || penInputWidget === blockId) : (
-                                            (!marquee && state.selectedEntityId === descriptor.blockId) ||
-                                            (state.scene.kind === "focused" &&
-                                                state.scene.blockId === descriptor.blockId) ||
-                                            (state.scene.kind === "overview" &&
-                                                state.scene.selectedBlockId === descriptor.blockId)
-                                        )}
+                                        selected={
+                                            kronosV2
+                                                ? penAcceptsInput && (penActive || penInputWidget === blockId)
+                                                : (!marquee && state.selectedEntityId === descriptor.blockId) ||
+                                                  (state.scene.kind === "focused" &&
+                                                      state.scene.blockId === descriptor.blockId) ||
+                                                  (state.scene.kind === "overview" &&
+                                                      state.scene.selectedBlockId === descriptor.blockId)
+                                        }
                                         docked={!kronosV2 && docked}
                                         maximized={kronosV2 ? penActive : state.windows[blockId]?.maximized}
                                         agentPresence={agentPresenceByBlock.get(descriptor.blockId)}
@@ -5012,8 +5370,13 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                                             kronosV2 || resizingPane || !!paneTakeover || !!dragBounds[blockId]
                                         }
                                         onFocus={kronosV2 ? setPenInputWidget : focusBlock}
-                                        surfaceInput={kronosV2 ? penAcceptsInput
-                                            ? ActivePenWidgetInput : PassivePenWidgetInput : surfaceInput}
+                                        surfaceInput={
+                                            kronosV2
+                                                ? penAcceptsInput
+                                                    ? ActivePenWidgetInput
+                                                    : PassivePenWidgetInput
+                                                : surfaceInput
+                                        }
                                         onTitlePointerDown={(event, blockId, nextLayout) => {
                                             if (!kronosV2) beginWindowInteraction(event, blockId, nextLayout, "move");
                                         }}
@@ -5021,24 +5384,37 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                                             beginWindowInteraction(event, blockId, nextLayout, "resize", edge)
                                         }
                                         onClose={handleClose}
-                                        onCollapse={kronosV2 ? (blockId) => setPenWidgetVisible(blockId, false)
-                                            : (blockId) => dispatch({ type: "spatial.collapse", blockId })}
-                                        onToggleFocus={kronosV2 ? togglePenWidgetExpansion : (blockId) =>
-                                            state.windows[blockId]?.maximized
-                                                ? dispatch({ type: "os.window.restore", blockId })
-                                                : expandCanvasWidget(blockId)
+                                        onCollapse={
+                                            kronosV2
+                                                ? (blockId) => setPenWidgetVisible(blockId, false)
+                                                : (blockId) => dispatch({ type: "spatial.collapse", blockId })
                                         }
-                                        onExitFocus={kronosV2 ? penActive ? returnToPenCanvas : undefined :
-                                            state.view === "canvas" &&
-                                            state.scene.kind === "focused" &&
-                                            state.scene.blockId === descriptor.blockId
-                                                ? () => {
-                                                      if (state.windows[descriptor.blockId]?.maximized) {
-                                                          dispatch({ type: "os.window.restore", blockId: descriptor.blockId });
-                                                      }
-                                                      dispatch({ type: "spatial.freeform" });
-                                                  }
-                                                : undefined
+                                        onToggleFocus={
+                                            kronosV2
+                                                ? togglePenWidgetExpansion
+                                                : (blockId) =>
+                                                      state.windows[blockId]?.maximized
+                                                          ? dispatch({ type: "os.window.restore", blockId })
+                                                          : expandCanvasWidget(blockId)
+                                        }
+                                        onExitFocus={
+                                            kronosV2
+                                                ? penActive
+                                                    ? returnToPenCanvas
+                                                    : undefined
+                                                : state.view === "canvas" &&
+                                                    state.scene.kind === "focused" &&
+                                                    state.scene.blockId === descriptor.blockId
+                                                  ? () => {
+                                                        if (state.windows[descriptor.blockId]?.maximized) {
+                                                            dispatch({
+                                                                type: "os.window.restore",
+                                                                blockId: descriptor.blockId,
+                                                            });
+                                                        }
+                                                        dispatch({ type: "spatial.freeform" });
+                                                    }
+                                                  : undefined
                                         }
                                         onTitleContextMenu={showWindowContextMenu}
                                     />
@@ -5080,7 +5456,9 @@ function OSModeView({ tabId, tabData }: { tabId: string; tabData: Tab }) {
                             </span>
                         </div>
                     )}
-                    {state.view === "canvas" && activeGroup && <OSGroupFrame group={activeGroup} layouts={windowLayouts} />}
+                    {state.view === "canvas" && activeGroup && (
+                        <OSGroupFrame group={activeGroup} layouts={windowLayouts} />
+                    )}
                     {adjacentPanes.map(({ left, right }) => {
                         const leftWeight = getOSPaneWeight(state, left.id, activeGroup);
                         const rightWeight = getOSPaneWeight(state, right.id, activeGroup);
@@ -5123,33 +5501,39 @@ function WorkflowFocusPanel({
     setTarget: (target: HTMLDivElement) => void;
 }) {
     const appearance = useSystemAppearance();
+    const frame = useWindowFrame();
     return (
         <section
-            className={cn("kt-system-ui os-canvas-focus-frame", editing && "is-editing")}
+            className={cn(
+                "kt-system-ui os-canvas-focus-frame os-kronflow-popup",
+                editing && "is-editing workflow-popup-frame"
+            )}
+            data-workflow-popup-frame={editing ? "" : undefined}
             hidden={!visible}
             aria-label="Workflow focus panel"
+            style={frame.style}
             data-color-scheme={appearance.colorScheme}
             data-contrast={appearance.contrast}
             data-live-block-occluder=""
         >
-            <div className="os-canvas-tools-heading">
-                <span>{editing ? "Node configuration" : "Focus panel"}</span>
-                <SystemButton
-                    size="small"
-                    aria-label="Close workflow focus panel"
-                    onClick={() =>
-                        window.dispatchEvent(
-                            editing
-                                ? new CustomEvent("kronterm:workflow-close-node-config")
-                                : new CustomEvent("kronterm:canvas-toolbar-action", {
-                                      detail: { action: "workflow-focus" },
-                                  })
-                        )
-                    }
-                >
-                    <X />
-                </SystemButton>
-            </div>
+            {!editing && (
+                <div className="os-canvas-tools-heading">
+                    <span>Focus panel</span>
+                    <SystemButton
+                        size="small"
+                        aria-label="Close workflow focus panel"
+                        onClick={() =>
+                            window.dispatchEvent(
+                                new CustomEvent("kronterm:canvas-toolbar-action", {
+                                    detail: { action: "workflow-focus" },
+                                })
+                            )
+                        }
+                    >
+                        <X />
+                    </SystemButton>
+                </div>
+            )}
             <div ref={setTarget} className="os-canvas-focus-slot" />
         </section>
     );

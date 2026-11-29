@@ -8,16 +8,41 @@ import { listNativeHudWebContents } from "./emain-hud";
 import { getWaveDataDir } from "./emain-platform";
 import { getWaveTabViewByWebContentsId } from "./emain-tabview";
 import { getAllWaveWindows } from "./emain-window";
+import { agentGoogleCommand } from "./google-workspace-agent";
 import { broadcastGoogleWorkspaceChanged } from "./google-workspace-broadcast";
 import { isTrustedGoogleCaller } from "./google-workspace-caller";
+import { defaultGoogleAccount } from "./google-workspace-client";
 import { authorizeGoogleDesktop } from "./google-workspace-oauth";
 import { GoogleWorkspaceService, parseGoogleClient } from "./google-workspace-service";
 import { GoogleEncryptedAccountStore } from "./google-workspace-storage";
+import {
+    authorizeKronosGoogleWorkspace,
+    isCurrentKronosGoogleGrant,
+    isKronosAccountConfigured,
+    refreshKronosGoogleWorkspace,
+} from "./kronos-auth";
+
+let agentService: GoogleWorkspaceService;
+
+export async function commandAgentGoogleWorkspace(input: Record<string, unknown>) {
+    if (!agentService) throw new Error("Google workspace service is unavailable.");
+    return agentGoogleCommand(agentService, input);
+}
 
 export function registerGoogleWorkspaceIpc() {
     const storage = new GoogleEncryptedAccountStore(path.join(getWaveDataDir(), "accounts", "google.enc"), safeStorage);
     const service = new GoogleWorkspaceService({
-        read: () => storage.read(),
+        read: async () => {
+            let saved = await storage.read();
+            if (
+                saved?.client.authMode === "kronos" &&
+                saved.tokens &&
+                !(await isCurrentKronosGoogleGrant(saved.tokens))
+            ) {
+                saved = { client: saved.client };
+            }
+            return defaultGoogleAccount(saved, process.env.KRONOS_GOOGLE_CLIENT_ID, isKronosAccountConfigured());
+        },
         write: (account) => storage.write(account),
         fetch,
         onStatusChanged: (status) => {
@@ -39,8 +64,12 @@ export function registerGoogleWorkspaceIpc() {
             return parseGoogleClient(JSON.parse(await readFile(file, "utf8")));
         },
         authorize: (client) =>
-            authorizeGoogleDesktop(client, { openExternal: (url) => shell.openExternal(url), fetch }),
+            isKronosAccountConfigured()
+                ? authorizeKronosGoogleWorkspace()
+                : authorizeGoogleDesktop(client, { openExternal: (url) => shell.openExternal(url), fetch }),
+        refreshManagedTokens: refreshKronosGoogleWorkspace,
     });
+    agentService = service;
     ipcMain.handle("google-workspace", (event, input) => {
         if (
             !isTrustedGoogleCaller(

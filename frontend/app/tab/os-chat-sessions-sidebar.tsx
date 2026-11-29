@@ -1,4 +1,6 @@
-import { normalizeChatAppearance, type ChatAppearance } from "./os-chat-appearance-model";
+import { BotAvatar, botConversationRooms } from "@hermes/plugins/bots/upstream/hermes-bot-mode.js";
+import { useStore } from "@nanostores/react";
+import { normalizeChatAppearance, type ChatAppearance, type ChatSidebarSection } from "./os-chat-appearance-model";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -54,6 +56,7 @@ export function OSChatSessionsSidebar({
     onExpand: () => void;
     footerRef: (node: HTMLDivElement | null) => void;
 }) {
+    const rooms = useStore(botConversationRooms);
     const [query, setQuery] = useState("");
     const [rows, setRows] = useState<HTMLButtonElement[]>([]);
     const [toolLabels, setToolLabels] = useState<string[]>([]);
@@ -67,7 +70,12 @@ export function OSChatSessionsSidebar({
             );
             const signature = JSON.stringify([
                 labels,
-                next.map((row) => [row.textContent, row.getAttribute("aria-selected")]),
+                next.map((row) => [
+                    row.textContent,
+                    row.getAttribute("aria-selected"),
+                    row.dataset.conversationProjectId,
+                    row.dataset.conversationProjectName,
+                ]),
             ]);
             if (
                 signature === previous &&
@@ -87,11 +95,13 @@ export function OSChatSessionsSidebar({
             subtree: true,
             characterData: true,
             attributes: true,
-            attributeFilter: ["aria-selected"],
+            attributeFilter: ["aria-selected", "data-conversation-project-id", "data-conversation-project-name"],
         });
         return () => observer.disconnect();
     }, [nativeRail]);
+    const closeBotChannel = () => window.dispatchEvent(new Event("kronos:close-bot-channel"));
     const newChat = () => {
+        closeBotChannel();
         const button = [...nativeRail.querySelectorAll<HTMLButtonElement>("button")].find((item) =>
             /^(New|New chat|New conversation)$/i.test(item.textContent?.trim() || item.getAttribute("aria-label") || "")
         );
@@ -101,6 +111,24 @@ export function OSChatSessionsSidebar({
         [...nativeRail.querySelectorAll<HTMLButtonElement>('nav[aria-label="KronOS tools"] button')]
             .find((button) => button.textContent?.trim() === label)
             ?.click();
+    const term = query.trim().toLowerCase();
+    const projectGroups = new Map<string, { name: string; rows: HTMLButtonElement[] }>();
+    for (const row of rows) {
+        const name = row.dataset.conversationProjectName || "No project";
+        if (term && !`${name} ${row.textContent || ""}`.toLowerCase().includes(term)) continue;
+        const id = row.dataset.conversationProjectId || "";
+        if (!projectGroups.has(id)) projectGroups.set(id, { name, rows: [] });
+        projectGroups.get(id).rows.push(row);
+    }
+    const orderedProjects = [...projectGroups].sort(([leftId, left], [rightId, right]) => {
+        if (!leftId) return rightId ? 1 : 0;
+        if (!rightId) return -1;
+        return left.name.localeCompare(right.name);
+    });
+    const sectionOrder: ChatSidebarSection[] = appearance.sectionorder.filter(
+        (section) => section !== "history" && section !== "apps"
+    );
+    sectionOrder.splice(sectionOrder.indexOf("tools") + 1, 0, "history", "apps");
     const sections = {
         search: (
             <label className="sessions-search">
@@ -160,21 +188,68 @@ export function OSChatSessionsSidebar({
                     </button>
                 )}
                 <div className="sessions-expanded-content" hidden={compact}>
-                    <div className="sessions-heading">Chat history</div>
-                    <nav className="sessions-history" aria-label="Chat history">
-                        {rows
-                            .filter((row) => !query || row.textContent?.toLowerCase().includes(query.toLowerCase()))
-                            .map((row, index) => (
+                    <div className="sessions-heading">Bot channels</div>
+                    <nav className="sessions-history" aria-label="Bot channels">
+                        {Object.entries(rooms)
+                            .filter(
+                                ([, room]) =>
+                                    room.members?.length && (!term || room.title?.toLowerCase().includes(term))
+                            )
+                            .map(([id, room]) => (
                                 <button
-                                    key={index}
-                                    title={row.textContent?.trim()}
-                                    aria-pressed={row.getAttribute("aria-selected") === "true"}
-                                    onClick={() => row.click()}
+                                    key={id}
+                                    title={room.title || "Bot chat"}
+                                    onClick={() =>
+                                        window.dispatchEvent(new CustomEvent("kronos:open-bot-channel", { detail: id }))
+                                    }
                                 >
-                                    <Columns2 />
-                                    <span>{row.textContent?.trim()}</span>
+                                    <span
+                                        aria-hidden="true"
+                                        style={{
+                                            display: "inline-flex",
+                                            flexShrink: 0,
+                                            width: 24 + (Math.min(3, room.members.length) - 1) * 20,
+                                        }}
+                                    >
+                                        {room.members.slice(0, 3).map((name, index) => (
+                                            <span
+                                                key={name}
+                                                style={{ display: "inline-flex", marginLeft: index ? -4 : 0 }}
+                                            >
+                                                <BotAvatar name={name} size={24} />
+                                            </span>
+                                        ))}
+                                    </span>
+                                    <span>{room.title || "Bot chat"}</span>
                                 </button>
                             ))}
+                    </nav>
+                    <div className="sessions-heading">Conversations</div>
+                    <nav className="sessions-history" aria-label="Chat history">
+                        {orderedProjects.map(([id, project]) => (
+                            <section key={id} aria-label={project.name}>
+                                <div className="sessions-heading">{project.name}</div>
+                                {project.rows.map((row, index) => (
+                                    <button
+                                        key={index}
+                                        title={row.textContent?.trim()}
+                                        aria-pressed={row.getAttribute("aria-selected") === "true"}
+                                        onClick={() => {
+                                            closeBotChannel();
+                                            row.click();
+                                        }}
+                                    >
+                                        <Columns2 />
+                                        <span>{row.textContent?.trim()}</span>
+                                    </button>
+                                ))}
+                            </section>
+                        ))}
+                        {!orderedProjects.length && (
+                            <p className="sessions-heading">
+                                {term ? "No matching conversations" : "No conversations yet"}
+                            </p>
+                        )}
                     </nav>
                 </div>
             </div>
@@ -183,7 +258,7 @@ export function OSChatSessionsSidebar({
     return (
         <>
             <div className="sessions-scroll">
-                {appearance.sectionorder.map((section) => (
+                {sectionOrder.map((section) => (
                     <div key={section} hidden={appearance.hiddensections.includes(section)}>
                         {sections[section]}
                     </div>

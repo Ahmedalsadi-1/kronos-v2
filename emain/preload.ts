@@ -3,6 +3,15 @@
 
 import { contextBridge, ipcRenderer, Rectangle, WebviewTag, webUtils } from "electron";
 import type { HermesSelection } from "../frontend/types/hermes-selection";
+import { productLogText } from "../frontend/hermes-shared/product-branding";
+
+async function invokeProduct(channel: string, ...args: unknown[]) {
+    try {
+        return await ipcRenderer.invoke(channel, ...args);
+    } catch (error) {
+        throw new Error(productLogText(error instanceof Error ? error.message : String(error)));
+    }
+}
 
 let nativeNotchAvailable = false;
 ipcRenderer.on("native-notch-availability", (_event, available: unknown) => {
@@ -11,6 +20,7 @@ ipcRenderer.on("native-notch-availability", (_event, available: unknown) => {
 
 // update type in custom.d.ts (ElectronApi type)
 contextBridge.exposeInMainWorld("api", {
+    claimNotificationCue: (key: string) => invokeProduct("claim-notification-cue", key),
     googleWorkspace: (command) => ipcRenderer.invoke("google-workspace", command),
     onGoogleWorkspaceChanged: (callback: (status: import("../frontend/types/google-workspace").GoogleWorkspaceStatus) => void) => {
         const listener = (_event, status) => callback(status);
@@ -54,6 +64,7 @@ contextBridge.exposeInMainWorld("api", {
     setHudWindowMode: (active: boolean, sessionId?: string, options?: { keepWorkspaceVisible?: boolean }) =>
         ipcRenderer.send("set-hud-window-mode", active, sessionId, options),
     setWindowIgnoreMouse: (ignore: boolean) => ipcRenderer.send("set-window-ignore-mouse", ignore),
+    fullComputerWindow: (input) => ipcRenderer.invoke("full-computer-window", input),
     openNativeHudIsland: (input: { blockId: string; title?: string; view?: string; select?: boolean }) =>
         ipcRenderer.invoke("open-native-hud-island", input),
     setNativeHudIslandVisibility: (blockId: string, visible: boolean) =>
@@ -83,7 +94,7 @@ contextBridge.exposeInMainWorld("api", {
         ipcRenderer.on("native-hud-summon", listener);
         return () => ipcRenderer.removeListener("native-hud-summon", listener);
     },
-    comfyUiRequest: (request) => ipcRenderer.invoke("comfyui-command", request),
+    comfyUiRequest: (request) => invokeProduct("comfyui-command", request),
     workflowCommand: (command) => ipcRenderer.invoke("workflow-command", command),
     workflowContext: () => ipcRenderer.invoke("workflow-context"),
     workflowOpen: (runId) => ipcRenderer.invoke("workflow-open", runId),
@@ -267,6 +278,9 @@ contextBridge.exposeInMainWorld("api", {
     requestHostPermission: (permission: "screen-capture" | "accessibility" | "microphone") =>
         ipcRenderer.invoke("request-host-permission", permission),
     appStreamInput: (input) => ipcRenderer.invoke("appstream-input", input),
+    blenderWorkspace: (input) => ipcRenderer.invoke("blender-workspace", input),
+    tripoSettings: (input) => ipcRenderer.invoke("tripo-settings", input),
+    scene3dWorkspace: (input) => ipcRenderer.invoke("scene3d-workspace", input),
     prepareNativeSurfaceCapture: (input: { appId: string; appName: string }) =>
         ipcRenderer.invoke("prepare-native-surface-capture", input),
     acpApplyGitIdentity: (opts) => ipcRenderer.invoke("acp-apply-git-identity", opts),
@@ -298,6 +312,7 @@ contextBridge.exposeInMainWorld("api", {
         return () => ipcRenderer.removeListener("hermes-context", handler);
     },
     requestAgentTakeover: (sessionId?: string) => ipcRenderer.send("request-agent-takeover", sessionId),
+    componentNativeApps: (input) => ipcRenderer.invoke("component-native-apps", input),
     manageNativeTaskGroups: (input) => ipcRenderer.invoke("native-task-groups:manage", input),
     manageComputerPlugins: (command) => ipcRenderer.invoke("computer-plugins:manage", command),
     sandboxComputerAccess: (input) => ipcRenderer.invoke("computer-access", input),
@@ -369,8 +384,8 @@ contextBridge.exposeInMainWorld("api", {
     },
 
     hermesGetConnection: (context?: { tabId?: string; blockId?: string }) =>
-        ipcRenderer.invoke("hermes-get-connection", context),
-    hermesApi: (input) => ipcRenderer.invoke("hermes-api", input),
+        invokeProduct("hermes-get-connection", context),
+    hermesApi: (input) => invokeProduct("hermes-api", input),
     swarmRecovery: (command) => ipcRenderer.invoke("swarm-recovery", command),
     getKronTermAccountStatus: () => ipcRenderer.invoke("kronterm-account-status"),
     onHermesConnection: (callback) => {

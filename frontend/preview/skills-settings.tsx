@@ -50,7 +50,7 @@ function SkillsSettingsPreview() {
                     </h1>
                     <p className="text-muted-foreground" style={{ marginBottom: 28 }}>
                         {section === "plugins"
-                            ? "Your existing Hermes desktop and agent plugins."
+                            ? "Your existing KronOS Agent and agent plugins."
                             : "Install from Skills Hub. Successful installs refresh the agent’s skills and slash commands."}
                     </p>
                     <div
@@ -72,7 +72,7 @@ function SkillsSettingsPreview() {
                                     ? "Sample plugin · Installed"
                                     : installed
                                       ? "Installed · Skills reloaded · Ready to use"
-                                      : "Sample skill · Browse and install through the existing Hermes hub"}
+                                      : "Sample skill · Browse and install through the existing KronOS Agent hub"}
                             </p>
                         </div>
                         <button
@@ -95,7 +95,7 @@ function SkillsSettingsPreview() {
                         </button>
                     </div>
                     <p className="text-muted-foreground" style={{ marginTop: 24, fontSize: 12 }}>
-                        Preview controls change sample state only. The app uses the existing Hermes installer and
+                        Preview controls change sample state only. The app uses the existing KronOS Agent installer and
                         gateway.
                     </p>
                 </main>

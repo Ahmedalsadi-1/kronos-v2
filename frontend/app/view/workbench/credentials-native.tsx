@@ -48,7 +48,8 @@ export function CredentialEditor({
     const working = useRef(false);
     const alive = useRef(true);
     const schema = schemas.find((entry) => entry.name === type);
-    const dirty = !item || name !== item.name || Object.values(values).some((value) => value !== "") || uncertain;
+    const dirty =
+        !item || name !== item.name || Object.values(values).some((value) => value !== "") || uncertain || busy;
     useWorkbenchRecordState(item?.id, dirty);
     useEffect(() => {
         onDirty(dirty);

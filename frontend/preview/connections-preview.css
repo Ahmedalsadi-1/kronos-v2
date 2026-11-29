@@ -1,0 +1,12 @@
+/* Copyright 2026, KronOS. SPDX-License-Identifier: Apache-2.0 */
+/* The standalone preview has no desktop theme provider to supply portal surfaces. */
+:root[data-preview-theme="dark"] [data-hermes-portal] {
+    --ui-chat-bubble-background: #252525;
+    --ui-bg-elevated: #252525;
+    --stroke-nous: #3b3b3b;
+}
+:root[data-preview-theme="light"] [data-hermes-portal] {
+    --ui-chat-bubble-background: #ffffff;
+    --ui-bg-elevated: #ffffff;
+    --stroke-nous: #d5d5d0;
+}

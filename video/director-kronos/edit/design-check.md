@@ -1,0 +1,188 @@
+# Static design review checks
+
+Scope: six static scene designs and their HTML comparison. This is not a motion-preview or final approval.
+Parent visually inspected every selected full-size still and tested the comparison controls. Original B files are superseded for review by contrast-corrected v02 files.
+
+Measured overlay text contrast: #f6f2eb on #17171a: 16.03:1; #b6b1ac on #17171a: 8.41:1; #d8bf9e on #17171a: 10.11:1; #24211e on #f1eee8: 13.83:1; #726b62 on #f1eee8: 4.54:1; #806248 on #f1eee8: 4.83:1
+
+- [H-workflow-qualitaet-1] PASS: current KronOS branding and English appear in the approved brief and six inspected stills.
+- [H-workflow-qualitaet-2] PASS: existing reference sheet and six actual project renders/contact sheet were inspected.
+- [H-workflow-qualitaet-3] PASS FOR DESIGN ONLY: brief and concept A approved; detailed storyboard remains pending before animation.
+- [H-workflow-qualitaet-4] DEFERRED: this is the design comparison before the detailed visual storyboard; no storyboard approval claimed.
+- [H-workflow-qualitaet-5] PASS: two actual treatments of three real captured scenes, with explanatory text; HTML controls tested.
+- [H-workflow-qualitaet-6] PASS FOR STATIC REVIEW: shipped reference studied; measured motion candidates remain unimplemented.
+- [H-workflow-qualitaet-7] DEFERRED TO CAMPAIGN TAKES: older captures explicitly used as design orientation only.
+- [H-workflow-qualitaet-8] NOT APPLICABLE: no frame-by-frame reference clone, generator UI reconstruction or system app-icon export.
+- [H-workflow-qualitaet-9] NOT APPLICABLE: no frame-by-frame reference clone, generator UI reconstruction or system app-icon export.
+- [H-workflow-qualitaet-10] PASS: parent independently opened every full-size selected still and comparison sheet.
+- [H-workflow-qualitaet-11] NOT APPLICABLE: no frame-by-frame reference clone, generator UI reconstruction or system app-icon export.
+- [H-workflow-qualitaet-12] PASS: three agents assigned disjoint files before starting.
+- [H-workflow-qualitaet-13] PASS: layout/contrast changes corrected in shared design source, applicable scenes rerendered.
+- [H-workflow-qualitaet-14] PASS: source, evidence, script, checklists and version snapshot preserved.
+- [H-workflow-qualitaet-15] PASS: no invented statistics, campaign actions or successful Field Notes runs in scene copy.
+- [H-workflow-qualitaet-16] PASS: only static review renders; no final or full motion render.
+- [H-workflow-qualitaet-17] NOT APPLICABLE: no user correction round exists for this design.
+- [H-workflow-qualitaet-18] NOT APPLICABLE: no approved visual render changed.
+- [H-workflow-qualitaet-19] NOT APPLICABLE: no approved motion/style values changed.
+- [H-workflow-qualitaet-20] PASS: originals and corrected B files retained separately; v01 snapshot preserved.
+- [H-motion-21] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-22] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-23] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-24] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-25] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-26] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-27] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-28] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-29] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-30] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-31] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-32] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-33] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-34] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-35] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-36] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-37] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-38] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-39] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-40] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-41] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-42] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-43] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-44] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-45] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-46] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-47] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-48] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-49] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-50] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-51] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-52] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-53] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-54] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-55] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-56] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-57] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-58] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-59] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-60] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-61] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-62] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-63] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-64] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-65] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-66] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-motion-67] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-schnitt-pacing-68] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-schnitt-pacing-69] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-schnitt-pacing-70] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-schnitt-pacing-71] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-schnitt-pacing-72] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-schnitt-pacing-73] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-schnitt-pacing-74] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-schnitt-pacing-75] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-schnitt-pacing-76] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-schnitt-pacing-77] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-text-captions-78] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-text-captions-79] PASS: A side-led and B editorial top-led typographic layouts visibly differ.
+- [H-text-captions-80] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-text-captions-81] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-text-captions-82] PASS: Inter loaded from the actual local file through FontFace with a render wait.
+- [H-text-captions-83] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-text-captions-84] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-text-captions-85] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-text-captions-86] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-text-captions-87] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-text-captions-88] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-text-captions-89] NOT APPLICABLE: static stills have no animated camera, text, transition, zoom or cursor. Recheck on motion render.
+- [H-text-captions-90] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-text-captions-91] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-text-captions-92] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-text-captions-93] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-sound-94] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-95] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-96] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-97] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-98] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-99] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-100] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-101] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-102] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-103] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-104] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-105] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-106] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-107] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-108] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-109] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-110] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-111] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-sound-112] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-design-farbe-layout-113] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-design-farbe-layout-114] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-design-farbe-layout-115] PASS: actual workspace, browser/computer and Blend content carry their scene meanings.
+- [H-design-farbe-layout-116] NOT APPLICABLE: no timed caption layer or duplicate caption/graphic system.
+- [H-design-farbe-layout-117] PASS: wording names the actual native captured surfaces shown.
+- [H-design-farbe-layout-118] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-design-farbe-layout-119] PASS: current project identity and own palette; no foreign footage/font/SFX transfer.
+- [H-design-farbe-layout-120] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-design-farbe-layout-121] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-design-farbe-layout-122] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-design-farbe-layout-123] PASS: authentic UI pixels/proportions retained; visible account rows excluded; source labels present.
+- [H-design-farbe-layout-124] PASS: identical source crops in both treatments; only surrounding composition differs.
+- [H-design-farbe-layout-125] PASS: real captures used before considering authored UI; no invented controls.
+- [H-design-farbe-layout-126] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-design-farbe-layout-127] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-design-farbe-layout-128] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-design-farbe-layout-129] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-design-farbe-layout-130] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-design-farbe-layout-131] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-design-farbe-layout-132] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-design-farbe-layout-133] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-design-farbe-layout-134] NOT APPLICABLE: no captions, handwriting, animated action/marker or portrait output; vertical safe bounds exist in social plan.
+- [H-werkzeug-fallen-135] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-werkzeug-fallen-136] PASS: B correction has new filenames; original outputs preserved.
+- [H-werkzeug-fallen-137] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-werkzeug-fallen-138] NOT APPLICABLE: no authored glass/phone/Apple scene, vignette, SVG blur, zoomed filter or physical-scene reconstruction.
+- [H-werkzeug-fallen-139] PASS: local font file loaded; no fallback relied on in six rendered scenes.
+- [H-werkzeug-fallen-140] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-werkzeug-fallen-141] NOT APPLICABLE: no frame-by-frame reference clone, generator UI reconstruction or system app-icon export.
+- [H-werkzeug-fallen-142] PASS: constant/quoted shell paths; no unquoted environment splitting.
+- [H-werkzeug-fallen-143] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-werkzeug-fallen-144] NOT APPLICABLE: no timed moving preview, voice, audio mix, transcript or encoded segment. Production check remains pending.
+- [H-3d-145] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-146] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-147] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-148] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-149] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-150] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-151] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-152] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-153] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-154] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-155] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-156] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-3d-157] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-158] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-159] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-160] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-161] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-162] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-163] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-164] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-165] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-166] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-167] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-168] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-169] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-170] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-171] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-172] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-173] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-174] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-175] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-176] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-177] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-178] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-179] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-180] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.
+- [H-figuren-2d-181] NOT APPLICABLE: a captured native 3D viewport is shown; no physical 3D/character scene, authored lighting or engine handoff rendered.

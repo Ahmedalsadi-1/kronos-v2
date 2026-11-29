@@ -5,7 +5,6 @@ import { browserNavigationSnapshot } from "../../../types/browser-navigation";
 import { reportDesktopPetActivity, type AgentWidgetActivity } from "@/app/aipanel/desktop-pet-activity";
 import { BlockNodeModel } from "@/app/block/blocktypes";
 import { Search, useSearch } from "@/app/element/search";
-import { getMobilePreviewPlatform, PenChatDockMeta } from "@/app/tab/os-pen-chat-dock-model";
 import { globalStore } from "@/app/store/jotaiStore";
 import { getSimpleControlShiftAtom } from "@/app/store/keymodel";
 import type { TabModel } from "@/app/store/tab-model";
@@ -16,17 +15,13 @@ import {
     SuggestionControlNoData,
     SuggestionControlNoResults,
 } from "@/app/suggestion/suggestion";
+import { PenChatDockMeta, getMobilePreviewPlatform } from "@/app/tab/os-pen-chat-dock-model";
 import { useAgentPresenceForBlock } from "@/app/view/agent-control-indicator";
 import { AgentSurfaceCursor } from "@/app/view/agent-surface-cursor";
 import { reportCursorToPet } from "@/app/view/cursor-overlay";
 import { requestAgentTakeover } from "@/app/view/hermes/hermes-tool-activity";
 import { useAgentOverlays } from "@/app/view/use-agent-overlays";
 import { BrowserAddressBar, clearBrowserAddressHistory } from "@/app/view/webview/browser-address-bar";
-import { BrowserLibraryModel, isPrivateBrowserPartition, openSavedBrowserPage } from "./browser-library";
-import { BrowserLibraryMenu, BrowserPagePin } from "./browser-library-menu";
-import { createPortal } from "react-dom";
-import { BrowserDownloadsButton, BrowserSiteSettingsPanel } from "./browser-site-settings";
-import { BrowserMigrationDialog } from "./browser-migration-dialog";
 import { BrowserMarkupEvent } from "@/app/view/webview/browser-markup-overlay";
 import {
     BrowserChromeToolbar,
@@ -36,22 +31,28 @@ import {
 import { BrowserToolbarMenu, type BrowserDeviceProfile } from "@/app/view/webview/browser-toolbar-menu";
 import { MockBoundary } from "@/app/waveenv/mockboundary";
 import { useWaveEnv } from "@/app/waveenv/waveenv";
+import { openSystemCenter } from "@/app/workspace/command-center-events";
 import { getApi } from "@/store/global";
+import type { BrowserGrabTarget } from "@/types/browser-grab";
 import { adaptFromReactOrNativeKeyEvent, checkKeyPressed } from "@/util/keyutil";
 import { fireAndForget, useAtomValueSafe } from "@/util/util";
 import clsx from "clsx";
 import type { WebviewTag } from "electron";
 import { Atom, PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
 import { Code2, Cookie, ExternalLink, Home, Pause, Puzzle, SquareDashedMousePointer } from "lucide-react";
-import type { BrowserGrabTarget } from "@/types/browser-grab";
 import { Fragment, createRef, memo, useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { makeBrowserPayload, publishCrossViewEvent } from "../../../types/cross-view-bus";
+import { BrowserAccountPanel } from "./browser-account-panel";
 import { getBrowserAnnotationsAtom } from "./browser-annotations";
 import { BrowserGrabController, type BrowserGrabIntent } from "./browser-grab-controller";
+import { BrowserLibraryModel, isPrivateBrowserPartition, openSavedBrowserPage } from "./browser-library";
+import { BrowserLibraryMenu, BrowserPagePin } from "./browser-library-menu";
 import { BrowserMarkupOverlay } from "./browser-markup-overlay";
+import { BrowserMigrationDialog } from "./browser-migration-dialog";
 import { BrowserPreviewActions, BrowserPreviewLinks, BrowserPreviewStatus } from "./browser-preview-chrome";
 import { BrowserResearchPanel } from "./browser-research-panel";
-import { BrowserAccountPanel } from "./browser-account-panel";
+import { BrowserDownloadsButton, BrowserSiteSettingsPanel } from "./browser-site-settings";
 import "./webview.scss";
 import type { WebViewEnv } from "./webviewenv";
 
@@ -60,7 +61,12 @@ function hasBrowserPreviewChrome(meta: MetaType): boolean {
 }
 
 export const BrowserPageToolbar = memo(
-    ({ model, islandControls, companion, downloadsTarget }: {
+    ({
+        model,
+        islandControls,
+        companion,
+        downloadsTarget,
+    }: {
         model: WebViewModel;
         islandControls?: React.ReactNode;
         companion?: boolean;
@@ -173,12 +179,7 @@ export const BrowserPageToolbar = memo(
             setCookieStatus("");
             setCookieDialog(true);
         };
-        const openSettings = () =>
-            void model.env.createBlock(
-                { meta: { view: "preview", file: `${model.env.electron.getConfigDir()}/settings.json` } },
-                false,
-                true
-            );
+        const openSettings = () => openSystemCenter("control", "browser");
         const navControls: BrowserNavigationControls = {
             canGoBack,
             canGoForward,
@@ -215,16 +216,18 @@ export const BrowserPageToolbar = memo(
                                 <SquareDashedMousePointer size={16} aria-hidden="true" />
                                 Annotate
                             </button>
-                        ) : preview && (
-                            <button
-                                type="button"
-                                onClick={() => model.handleHome()}
-                                aria-label="Home"
-                                title="Home"
-                                disabled={!domReady || !homepageUrl || pageUrl === homepageUrl}
-                            >
-                                <Home aria-hidden="true" />
-                            </button>
+                        ) : (
+                            preview && (
+                                <button
+                                    type="button"
+                                    onClick={() => model.handleHome()}
+                                    aria-label="Home"
+                                    title="Home"
+                                    disabled={!domReady || !homepageUrl || pageUrl === homepageUrl}
+                                >
+                                    <Home aria-hidden="true" />
+                                </button>
+                            )
                         )
                     }
                     groupHistory={companion}
@@ -233,11 +236,22 @@ export const BrowserPageToolbar = memo(
                     reloadLabel={isLoading ? "Stop" : "Reload"}
                 >
                     <BrowserPagePin page={{ url: pageUrl, title: pageTitle, partition }} />
-                    <BrowserLibraryMenu onOpen={page => openSavedBrowserPage(page, undefined, next =>
-                        model.env.rpc.SetMetaCommand(TabRpcClient, { oref: makeORef("block", model.blockId), meta: { url: next.url, "web:partition": next.partition || null } })
-                    )} />
+                    <BrowserLibraryMenu
+                        onOpen={(page) =>
+                            openSavedBrowserPage(page, undefined, (next) =>
+                                model.env.rpc.SetMetaCommand(TabRpcClient, {
+                                    oref: makeORef("block", model.blockId),
+                                    meta: { url: next.url, "web:partition": next.partition || null },
+                                })
+                            )
+                        }
+                    />
                     {preview && (
-                        <BrowserPreviewActions model={model} page={{ title: pageTitle, url: pageUrl }} ready={domReady} />
+                        <BrowserPreviewActions
+                            model={model}
+                            page={{ title: pageTitle, url: pageUrl }}
+                            ready={domReady}
+                        />
                     )}
                     {!companion && (
                         <>
@@ -288,18 +302,27 @@ export const BrowserPageToolbar = memo(
                     >
                         <Puzzle size={16} aria-hidden="true" />
                     </button>
-                    {!preview && (downloadsTarget
-                        ? createPortal(<BrowserDownloadsButton guestId={webContentsId} url={pageUrl} />, downloadsTarget)
-                        : <BrowserDownloadsButton guestId={webContentsId} url={pageUrl} />)}
+                    {!preview &&
+                        (downloadsTarget ? (
+                            createPortal(
+                                <BrowserDownloadsButton guestId={webContentsId} url={pageUrl} />,
+                                downloadsTarget
+                            )
+                        ) : (
+                            <BrowserDownloadsButton guestId={webContentsId} url={pageUrl} />
+                        ))}
                     <BrowserToolbarMenu
                         companion={companion}
-                        settingsPanel={companion && webContentsId != null && (
-                            <BrowserSiteSettingsPanel
-                                guestId={webContentsId}
-                                url={url}
-                                navigate={(nextUrl) => model.loadUrl(nextUrl, "navigation-row")}
-                            />
-                        )}
+                        settingsPanel={
+                            companion &&
+                            webContentsId != null && (
+                                <BrowserSiteSettingsPanel
+                                    guestId={webContentsId}
+                                    url={url}
+                                    navigate={(nextUrl) => model.loadUrl(nextUrl, "navigation-row")}
+                                />
+                            )
+                        }
                         deviceProfile={userAgentType}
                         inspectMode={inspectMode}
                         onInspect={toggleInspect}
@@ -527,10 +550,14 @@ export class WebViewModel implements ViewModel {
         this.webviewRef = createRef<WebviewTag>();
         this.domReady = atom(false);
         const hideNavMeta = this.env.getBlockMetaKeyAtom(blockId, "web:hidenav");
-        this.hideNav = atom((get) => get(hideNavMeta) || Boolean(
-            get(this.blockAtom)?.meta?.[PenChatDockMeta] &&
-            getMobilePreviewPlatform(get(this.url) || get(this.blockAtom)?.meta?.url)
-        ));
+        this.hideNav = atom(
+            (get) =>
+                get(hideNavMeta) ||
+                Boolean(
+                    get(this.blockAtom)?.meta?.[PenChatDockMeta] &&
+                    getMobilePreviewPlatform(get(this.url) || get(this.blockAtom)?.meta?.url)
+                )
+        );
         this.typeaheadOpen = atom(false);
         this.partitionOverride = null;
         this.userAgentType = this.env.getBlockMetaKeyAtom(blockId, "web:useragenttype");
@@ -1421,7 +1448,11 @@ function BrowserAnnotationComposer({ controller, zoom }: { controller: BrowserGr
     if (intent !== "annotate" || !selection) return null;
     return (
         <BrowserAnnotationPopup
-            key={JSON.stringify([selection.target.annotationPoint, selection.target.rectViewport, selection.target.selector])}
+            key={JSON.stringify([
+                selection.target.annotationPoint,
+                selection.target.rectViewport,
+                selection.target.selector,
+            ])}
             target={selection.target}
             zoom={zoom}
             onCancel={() => globalStore.set(controller.selection, null)}
@@ -1531,7 +1562,6 @@ function BrowserAnnotationPopup({
         </form>
     );
 }
-
 
 const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps) => {
     const env = useWaveEnv<WebViewEnv>();
@@ -1740,10 +1770,12 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
                 publishCrossViewEvent("browser:navigate", model.blockId, makeBrowserPayload(model.blockId, e.url));
             }
             model.updateNavState();
-            if (e.isMainFrame !== false) BrowserLibraryModel.getInstance().recordVisit({
-                url: e.url, title: globalStore.get(model.blockAtom)?.meta?.["web:title"] as string,
-                partition: webview.getAttribute("partition") ?? "",
-            });
+            if (e.isMainFrame !== false)
+                BrowserLibraryModel.getInstance().recordVisit({
+                    url: e.url,
+                    title: globalStore.get(model.blockAtom)?.meta?.["web:title"] as string,
+                    partition: webview.getAttribute("partition") ?? "",
+                });
             void rememberHistory();
         };
         const newWindowHandler = (e: any) => {
@@ -1759,7 +1791,11 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
                 return;
             }
             model.setBrowserTitle(e.title);
-            BrowserLibraryModel.getInstance().updateTitle({ url: webview.getURL(), title: e.title, partition: webview.getAttribute("partition") ?? "" });
+            BrowserLibraryModel.getInstance().updateTitle({
+                url: webview.getURL(),
+                title: e.title,
+                partition: webview.getAttribute("partition") ?? "",
+            });
             publishCrossViewEvent(
                 "browser:title-change",
                 model.blockId,
@@ -1807,7 +1843,9 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
                 Boolean(globalStore.get(model.blockAtom)?.meta?.[PenChatDockMeta])
             ) {
                 // serve-sim otherwise caps the phone at its saved manual width when the dock grows.
-                void webview.insertCSS(`
+                void webview
+                    .insertCSS(
+                        `
                     .h-screen.bg-page {
                         padding-inline: 12px !important;
                     }
@@ -1815,7 +1853,9 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
                     .h-screen.bg-page > .min-w-0 + .max-h-full {
                         width: min(calc(100vw - 32px), calc((100dvh - 96px) * 0.46)) !important;
                     }
-                `).catch(() => {});
+                `
+                    )
+                    .catch(() => {});
             }
             void restoreHistory().then(() => model.updateNavState());
             globalStore.set(model.webContentsId, webview.getWebContentsId());
@@ -1901,7 +1941,8 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
                 void webview
                     .capturePage()
                     .then((image) => {
-                        if (previewDisposed || document.hidden || webview.hasAttribute("data-browser-account-private")) return;
+                        if (previewDisposed || document.hidden || webview.hasAttribute("data-browser-account-private"))
+                            return;
                         const previewImageUrl = image.toDataURL();
                         if (!previewImageUrl || previewImageUrl === "data:image/png;base64,") {
                             return;
@@ -1955,9 +1996,10 @@ const WebView = memo(({ model, onFailLoad, blockRef, initialSrc }: WebViewProps)
     const { waterflowActive, markers } = useAgentOverlays("browser", model.blockId);
     const stageRef = useRef<HTMLDivElement>(null);
     useEffect(
-        () => getApi().onBrowserElementSelection?.((guestId, intent, selection, comment) => {
-            model.grabController.acceptGuestSelection(guestId, intent, selection, comment);
-        }),
+        () =>
+            getApi().onBrowserElementSelection?.((guestId, intent, selection, comment) => {
+                model.grabController.acceptGuestSelection(guestId, intent, selection, comment);
+            }),
         [model]
     );
 

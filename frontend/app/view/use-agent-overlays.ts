@@ -3,8 +3,8 @@
 
 import { useEffect, useState } from "react";
 import { subscribeAgentActivityStream, type LiveAgentSurfaceActivity } from "../../types/agent-activity";
-import { KronOSV2AgentPointerEvent, type KronOSV2AgentPointerDetail } from "../tab/os-kronos-v2-agent-pointer-event";
 import { agentLabelForSource } from "../tab/os-agent-presence";
+import { KronOSV2AgentPointerEvent, type KronOSV2AgentPointerDetail } from "../tab/os-kronos-v2-agent-pointer-event";
 
 interface OverlayMarker {
     id: string;
@@ -20,6 +20,7 @@ interface AgentOverlayState {
     cursorPoint: { x: number; y: number } | null;
     cursorActive: boolean;
     cursorLabel?: string;
+    cursorAction?: string;
     clickFlashCount?: number;
 }
 
@@ -85,6 +86,7 @@ export function useAgentOverlays(surface?: string, blockId?: string, surfaceId?:
     const [cursorActive, setCursorActive] = useState(false);
     const [clickFlashCount, setClickFlashCount] = useState<number>();
     const [cursorLabel, setCursorLabel] = useState<string>();
+    const [cursorAction, setCursorAction] = useState<string>();
 
     useEffect(() => {
         setWaterflowActive(false);
@@ -92,6 +94,7 @@ export function useAgentOverlays(surface?: string, blockId?: string, surfaceId?:
         setCursorPoint(null);
         setCursorActive(false);
         setCursorLabel(undefined);
+        setCursorAction(undefined);
         setClickFlashCount(undefined);
         const acceptActivity = createAgentOverlayOwner();
         let expiry: ReturnType<typeof setTimeout>;
@@ -102,6 +105,7 @@ export function useAgentOverlays(surface?: string, blockId?: string, surfaceId?:
             setCursorPoint(null);
             setMarkers([]);
             setCursorLabel(undefined);
+            setCursorAction(undefined);
             setClickFlashCount(undefined);
         };
         const unsub = subscribeAgentActivityStream((activity: LiveAgentSurfaceActivity) => {
@@ -134,6 +138,12 @@ export function useAgentOverlays(surface?: string, blockId?: string, surfaceId?:
 
             if (activity.phase === "running" || activity.phase === "verifying") {
                 setWaterflowActive(true);
+                setCursorAction(activity.action);
+                setCursorLabel(
+                    activity.detail
+                        ? `${agentLabelForSource(activity.source)} · ${activity.detail}`
+                        : agentLabelForSource(activity.source)
+                );
                 const usePenPointer =
                     (activity.surface === "browser" || activity.surface === "file" || activity.surface === "panel") &&
                     ["click", "doubleClick", "scroll", "drag", "move", "type"].includes(activity.action) &&
@@ -178,6 +188,7 @@ export function useAgentOverlays(surface?: string, blockId?: string, surfaceId?:
             clearTimeout(expiry);
             expiry = setTimeout(dim, 3000);
             setWaterflowActive(true);
+            setCursorAction(detail.action);
             setCursorPoint(detail.point);
             setCursorActive(true);
             setCursorLabel(
@@ -205,5 +216,5 @@ export function useAgentOverlays(surface?: string, blockId?: string, surfaceId?:
         };
     }, [surface, blockId, surfaceId]);
 
-    return { waterflowActive, markers, cursorPoint, cursorActive, cursorLabel, clickFlashCount };
+    return { waterflowActive, markers, cursorPoint, cursorActive, cursorLabel, cursorAction, clickFlashCount };
 }

@@ -1,13 +1,18 @@
 // Copyright 2026, KronTerm.
 // SPDX-License-Identifier: Apache-2.0
 
+import workflowPopupCss from "./os-workflow-popup.css?raw";
+import workflowFrameCss from "./workflow-popup-frame.css?raw";
+
 export type WorkflowSlotKind = "chrome" | "details" | "inspector" | "world";
 
 export function getWorkflowSlotStyle(kind: WorkflowSlotKind): string {
     const bounds = kind === "chrome" || kind === "details" ? "height:auto;width:auto;" : "";
     const details =
         kind === "details"
-            ? "[data-workflow-node-editor]{overflow:auto!important} [data-workflow-node-editor]>div:has(>main){min-width:720px}"
+            ? `[data-workflow-node-editor]{overflow:auto!important}
+            [data-workflow-node-editor]>div:has(>main){min-width:720px}
+            :host(.os-canvas-focus-slot) [data-workflow-node-editor]{inset:0!important;width:100%!important;height:100%!important;max-width:100%!important}`
             : "";
     const world =
         kind === "world" ? ".vue-flow__nodes{--canvas-node--border-color:var(--os-canvas-frame-border,#000)}" : "";
@@ -18,17 +23,7 @@ export function getWorkflowSlotStyle(kind: WorkflowSlotKind): string {
             :host([data-kronos-v2-tool-rail]) [data-workflow-controls] [role="group"]{flex-wrap:wrap}
             :host([data-kronos-v2-tool-rail]) button{--kronterm-canvas-tool-color:var(--foreground,CanvasText)}`
             : "";
-    const panelPalette =
-        kind === "world"
-            ? ""
-            : `
-        :host([data-theme="dark"]) [data-workflow-slot-root] {
-            --color--background: #242528;
-            --color--background--light-1: #202124;
-            --color--background--light-2: #1d1e20;
-            --color--background--light-3: #191a1c;
-        }
-    `;
+    const panelPalette = kind === "world" ? "" : workflowPopupCss + workflowFrameCss;
     const picker =
         kind === "inspector"
             ? `
@@ -38,7 +33,7 @@ export function getWorkflowSlotStyle(kind: WorkflowSlotKind): string {
         .kronterm-catalog-row {
             width: calc(100% - 24px);
             margin-inline: 12px;
-            min-height: 48px;
+            min-height: 38px;
             padding: var(--spacing--xs) var(--spacing--2xs);
             display: flex;
             align-items: center;
@@ -52,7 +47,7 @@ export function getWorkflowSlotStyle(kind: WorkflowSlotKind): string {
         }
         .kronterm-catalog-overflow .kronterm-catalog-row {
             content-visibility: auto;
-            contain-intrinsic-block-size: auto 48px;
+            contain-intrinsic-block-size: auto 38px;
         }
         .kronterm-catalog-row:hover, .kronterm-catalog-row:focus-visible {
             background: var(--color--background--light-1);

@@ -60,6 +60,7 @@ export const KronTermToolFamilies = {
 export type KronTermToolFamilyId = keyof typeof KronTermToolFamilies;
 
 export function kronTermToolFamily(name: string): KronTermToolFamilyId | null {
+    if (name.startsWith("blender_") || name.startsWith("scene3d_")) return "canvas";
     if (name.startsWith("workspace_canvas_") || name.startsWith("canvas_")) return "canvas";
     if (name === "block_run_command" || name.startsWith("terminal_")) return "terminal";
     if (/^(linux_desktop_|sandbox_task_|sandbox_vm_|device_)/.test(name)) return "sandbox";
@@ -72,8 +73,8 @@ export function kronTermToolFamily(name: string): KronTermToolFamilyId | null {
     if (name.startsWith("file_")) return "file";
     if (name.startsWith("widget_") || ["trigger_widget", "list_widgets", "get_block_content"].includes(name))
         return "widget";
-    if (/^(workflow_|n8n_|comfyui_)/.test(name)) return "workflow";
-    if (name.startsWith("productivity_")) return "productivity";
+    if (/^(workflow_|n8n_|comfyui_|kronrender_)/.test(name)) return "workflow";
+    if (name.startsWith("workbench_") || name.startsWith("productivity_")) return "productivity";
     if (name.startsWith("tool_") || name === "app_workflow") return "discovery";
     if (
         /^(developer_|get_memor|search_memor|create_memory$|edit_memory$|delete_memory$|promote_memory$|.*workspace_session|.*conversation|.*action_item|ingest_workspace_event$)/.test(

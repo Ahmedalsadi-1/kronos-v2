@@ -71,7 +71,7 @@ export function OSHermesSettings({
                         </>
                     )}
                     <Dialog.Close asChild>
-                        <SystemButton type="button" size="small" aria-label="Close Hermes Settings">
+                        <SystemButton type="button" size="small" aria-label="Close KronOS Agent Settings">
                             <X aria-hidden="true" />
                         </SystemButton>
                     </Dialog.Close>
@@ -83,7 +83,7 @@ export function OSHermesSettings({
                                 <Suspense
                                     fallback={
                                         <div role="status" className="m-auto">
-                                            Loading Hermes Settings…
+                                            Loading KronOS Agent Settings…
                                         </div>
                                     }
                                 >

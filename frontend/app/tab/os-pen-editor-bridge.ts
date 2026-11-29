@@ -7,6 +7,11 @@ export const activePenCanvasTabAtom = atom("");
 
 export const PenEditorMethods = [
     "get_app_state",
+    "get_render_selection",
+    "place_render_image",
+    "read_render_chunk",
+    "write_render_chunk",
+    "discard_render_transfer",
     "get_camera",
     "set_camera",
     "sync_widgets",
@@ -18,7 +23,10 @@ export const PenEditorMethods = [
     "set_context",
     "agent_reply",
     "show_chat",
+    "show_canvas",
+    "show_blender_controls",
     "stage_image_review",
+    "stage_chat_selection",
     "show_workspaces",
     "focus_canvas",
     "get_tools",
@@ -34,7 +42,6 @@ export const PenEditorMethods = [
 export type PenEditorMethod = (typeof PenEditorMethods)[number];
 type PenFrameMethod =
     | PenEditorMethod
-    | "stage_chat_selection"
     | "agent_workers"
     | "show_full_chat"
     | "show_canvas"
@@ -62,6 +69,10 @@ export function registerPenEditor(tabId: string, request: EditorRequest) {
     return () => {
         if (Editors.get(tabId) === request) Editors.delete(tabId);
     };
+}
+
+export function isPenEditorReady(tabId: string): boolean {
+    return Editors.has(tabId);
 }
 
 export function savePenEditorIfReady(tabId: string) {

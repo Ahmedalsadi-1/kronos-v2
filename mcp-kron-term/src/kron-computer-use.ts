@@ -74,6 +74,9 @@ export class KronComputerUseClient {
     diagnostics(): Record<string, unknown> {
         return {
             name: "kron-computer-use",
+            backend: "open-computer-use",
+            upstream: "https://github.com/iFurySt/open-computer-use",
+            decisionProvider: "current KronOS or Pi agent",
             binary: this.resolveBinary(),
             running: this.child != null && !this.child.killed,
             visualCursor: process.env.OPEN_COMPUTER_USE_VISUAL_CURSOR !== "0",
@@ -294,6 +297,11 @@ export class KronComputerUseClient {
             return configured;
         }
         const candidates = [
+            join(homedir(), ".kronterm", "runtimes", "open-computer-use", "node_modules", ".bin", "open-computer-use"),
+            ...(process.env.PATH ?? "")
+                .split(delimiter)
+                .filter(Boolean)
+                .map((directory) => join(directory, "open-computer-use")),
             join(homedir(), ".nvm", "versions", "node", "v24.13.0", "bin", "open-computer-use"),
             "/opt/homebrew/bin/open-computer-use",
             "/usr/local/bin/open-computer-use",

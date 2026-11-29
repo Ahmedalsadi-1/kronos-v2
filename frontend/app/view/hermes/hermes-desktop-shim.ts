@@ -1,4 +1,5 @@
 import { $comfyControlsOpen } from "@hermes/lib/kronterm-sidebar";
+import { requestPenEditor } from "@/app/tab/os-pen-editor-bridge";
 import { createComputerToolWake } from "./computer-tool-wake";
 import { reportClientFailure } from "@/util/client-diagnostics";
 import { OpenMausBotHermesBackend, onBotConversationFocus, parseBotSessionId } from "./openmausbot-hermes-backend";
@@ -385,7 +386,24 @@ const wakeComputerForTool = createComputerToolWake(async (desktopId, sessionId) 
     window.dispatchEvent(new Event("kronterm:computer-wake"));
 });
 
+function googleAccountApi() {
+    const api = getApi();
+    if (!api?.googleWorkspace) throw new Error("Google connections require the KronOS desktop app.");
+    return api;
+}
+
 const shim: Window["hermesDesktop"] = {
+    googleAccount: {
+        status: async () => googleAccountApi().googleWorkspace({ action: "status" }),
+        configure: async () => googleAccountApi().googleWorkspace({ action: "configure" }),
+        connect: async () => googleAccountApi().googleWorkspace({ action: "connect" }),
+        disconnect: async (expectedEmail) => googleAccountApi().googleWorkspace({ action: "disconnect", expectedEmail }),
+        verify: async (expectedEmail) => {
+            const result = await googleAccountApi().googleWorkspace({ action: "calendar.list", expectedEmail });
+            return { calendarCount: result.calendars.length };
+        },
+        onChanged: (listener) => getApi()?.onGoogleWorkspaceChanged?.(listener) ?? (() => {}),
+    },
     getConnection,
     getConnectionFor,
     getGatewayWsUrl,
@@ -507,6 +525,7 @@ const shim: Window["hermesDesktop"] = {
             }
             const views = {
                 terminal: "term",
+                blender: "blenderproject",
                 browser: "web",
                 files: "preview",
                 connections: "waveconfig",
@@ -516,6 +535,7 @@ const shim: Window["hermesDesktop"] = {
                 {
                     meta: {
                         view: views[action],
+                        ...(action === "blender" ? {"blender:canvas":true} : {}),
                         ...(action === "files" ? { file: "~" } : {}),
                         ...(action === "terminal" || action === "scratchpad" ? { controller: "shell" } : {}),
                     },
@@ -523,6 +543,7 @@ const shim: Window["hermesDesktop"] = {
                 false,
                 action === "scratchpad"
             );
+            if(action==="blender")await requestPenEditor(globalStore.get(atoms.staticTabId),"show_canvas");
         },
         launchApp: async (id) => {
             const app = (await RpcApi.ListInstalledAppsCommand(TabRpcClient)).find(
@@ -662,7 +683,7 @@ const shim: Window["hermesDesktop"] = {
             try {
                 getApi().publishAgentSurfaceActivity(event as unknown as Record<string, unknown>);
             } catch (error) {
-                console.warn("[hermes] activity publish failed", error);
+                console.warn("[KronOS Agent] activity publish failed", error);
             }
         },
         onTakeover: subscribeAgentTakeover,
@@ -687,7 +708,7 @@ const shim: Window["hermesDesktop"] = {
     },
     revalidateConnection: async () => ({ ok: true, rebuilt: false }),
     touchBackend: async () => ({ ok: true }),
-    claimAmbientCue: async () => true,
+    claimAmbientCue: async (key: string) => getApi()?.claimNotificationCue?.(key) ?? true,
     openSessionWindow: async () => ({ ok: false, error: "not-supported" }),
     openSessionInTerminal: async () => ({ ok: false, error: "not-supported" }),
     openWindow: async () => ({ ok: false, error: "not-supported" }),
@@ -894,9 +915,9 @@ const shim: Window["hermesDesktop"] = {
             const title = payload.title || "Kronos";
 
             if (typeof payload.body === "string" && payload.body) {
-                new Notification(title, { body: payload.body });
+                new Notification(title, { body: payload.body, silent: payload.silent });
             } else {
-                new Notification(title);
+                new Notification(title, { silent: payload.silent });
             }
 
             return true;
@@ -987,7 +1008,7 @@ const shim: Window["hermesDesktop"] = {
         const failure = new Error("React render failure");
         failure.stack = report.stack;
         reportClientFailure(failure);
-        console.warn(`[hermes-shim] renderer error boundary ${report.boundary}: ${report.message}`);
+        console.warn(`[KronOS Agent-shim] renderer error boundary ${report.boundary}: ${report.message}`);
     },
     readDir: (path: string): Promise<HermesReadDirResult> =>
         apiFetch({
@@ -1022,7 +1043,7 @@ const shim: Window["hermesDesktop"] = {
         onExit: () => () => undefined,
         resize: async () => false,
         start: async (): Promise<HermesTerminalSession> => {
-            throw new Error("Terminal sessions are not supported by the Hermes shim");
+            throw new Error("Terminal sessions are not supported by the KronOS Agent shim");
         },
         write: async () => false,
     },
@@ -1092,7 +1113,7 @@ const shim: Window["hermesDesktop"] = {
 
     themes: {
         fetchMarketplace: async () => {
-            throw new Error("Theme marketplace is not supported by the Hermes shim");
+            throw new Error("Theme marketplace is not supported by the KronOS Agent shim");
         },
         searchMarketplace: async () => [],
     },

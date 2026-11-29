@@ -1,6 +1,6 @@
 import { WorkbenchSections } from "@/app/view/workbench/workbench-sections";
 import { expect, it } from "vitest";
-import { getPenChatDockTitle, matchesPenChatDockApp } from "./os-pen-chat-dock-model";
+import { getPenChatDockTitle, isPenChatDockApp, matchesPenChatDockApp } from "./os-pen-chat-dock-model";
 
 it("uses each actual app name for restored workbench tabs, including stale generic frame titles", () => {
     for (const section of WorkbenchSections) {
@@ -22,4 +22,10 @@ it("reuses a tab only for the same workspace app", () => {
     expect(matchesPenChatDockApp(tab, "workbench", "tasks")).toBe(true);
     expect(matchesPenChatDockApp(tab, "workbench", "documents")).toBe(false);
     expect(matchesPenChatDockApp(tab, "workbench")).toBe(true);
+});
+
+it("excludes removed integrations from restored V2 tabs", () => {
+    for (const app of ["social", "email", "campaigns", "environments", "remote", "freecad", "video", "audio"])
+        expect(isPenChatDockApp(app)).toBe(false);
+    for (const app of ["blend", "workbench"]) expect(isPenChatDockApp(app)).toBe(true);
 });

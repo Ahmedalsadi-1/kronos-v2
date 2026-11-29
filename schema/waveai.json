@@ -29,6 +29,7 @@
             "ollama",
             "opencode",
             "kronos",
+            "nvidia",
             "custom"
           ]
         },

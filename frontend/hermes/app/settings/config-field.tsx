@@ -6,6 +6,7 @@ import { Switch } from '@hermes/components/ui/switch'
 import { Textarea } from '@hermes/components/ui/textarea'
 import { useI18n } from '@hermes/i18n'
 import { prettyName } from '@hermes/lib/text'
+import { productText } from '@hermes/shared/product-branding'
 import { cn } from '@hermes/lib/utils'
 import type { ConfigFieldSchema } from '@hermes/types/hermes'
 
@@ -44,19 +45,20 @@ export function ConfigField({
   const { t } = useI18n()
   const c = t.settings.config
 
-  const label =
+  const label = productText(
     fieldCopyForSchemaKey(t.settings.fieldLabels, schemaKey) ??
     fieldCopyForSchemaKey(FIELD_LABELS, schemaKey) ??
     prettyName(schemaKey.split('.').pop() ?? schemaKey)
+  )
 
   const normalize = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
 
-  const rawDescription = (
+  const rawDescription = productText((
     fieldCopyForSchemaKey(t.settings.fieldDescriptions, schemaKey) ??
     fieldCopyForSchemaKey(FIELD_DESCRIPTIONS, schemaKey) ??
     schema.description ??
     ''
-  ).trim()
+  ).trim())
 
   const normalizedDesc = normalize(rawDescription)
 
@@ -143,7 +145,7 @@ export function ConfigField({
           {selectOptions.map(option => (
             <SelectItem key={option || EMPTY_SELECT_VALUE} value={option || EMPTY_SELECT_VALUE}>
               {option
-                ? (optionLabels?.[option] ?? prettyName(option))
+                ? productText(optionLabels?.[option] ?? prettyName(option))
                 : schemaKey === 'display.personality'
                   ? c.none
                   : schemaKey === 'memory.provider'

@@ -104,6 +104,7 @@ type WorkspaceSurfaceModeState = {
 
 type WorkspaceSurfaceModeProvider = {
     snapshot: () => WorkspaceSurfaceModeState;
+    readObjects?: () => Promise<{ objects: Record<string, unknown>[]; coverage: Record<string, unknown> }>;
     control: (
         input: WorkspaceSurfaceControlInput
     ) => WorkspaceSurfaceControlResult | Promise<WorkspaceSurfaceControlResult>;
@@ -113,20 +114,24 @@ type WorkspaceSurfaceControlResult = { success: boolean; message: string };
 
 async function controlWorkspaceSurface(
     tabId: string,
-    input: WorkspaceSurfaceControlInput
+    input: WorkspaceSurfaceControlInput,
+    throwOnFailure = true
 ): Promise<WorkspaceSurfaceControlResult> {
     const provider = getWorkspaceSurfaceModeProvider(tabId);
     if (!provider) {
         throw new Error("Workspace surface is not mounted; refresh the workspace snapshot before retrying.");
     }
     const result = await provider.control(input);
-    if (!result.success) {
+    if (!result.success && throwOnFailure) {
         throw new Error(result.message);
     }
     return result;
 }
 
-const providers = new Map<string, WorkspaceSurfaceModeProvider>();
+const ProviderRegistryKey = Symbol.for("kronos.workspace-surface-providers");
+const rendererRegistry = globalThis as unknown as Record<symbol, Map<string, WorkspaceSurfaceModeProvider>>;
+// Existing RPC clients survive hot reloads and must share the mounted component's registry.
+const providers = (rendererRegistry[ProviderRegistryKey] ??= new Map<string, WorkspaceSurfaceModeProvider>());
 
 function registerWorkspaceSurfaceModeProvider(tabId: string, provider: WorkspaceSurfaceModeProvider): () => void {
     providers.set(tabId, provider);

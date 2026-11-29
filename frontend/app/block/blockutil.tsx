@@ -76,7 +76,7 @@ export function blockViewToName(view: string): string {
     if (view == "audiostudio") return "Audio Studio";
     if (view == "documentstudio") return "Document Studio";
     if (view == "datastudio") return "Data Studio";
-    if (view == "blenderproject") return "Blender Project";
+    if (view == "blenderproject") return "Blend";
     if (view == "medialibrary") return "Files";
     if (view == "imagestudio") return "Image Studio";
     if (view == "rendercomparison") return "KronRender Variants";

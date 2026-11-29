@@ -1,10 +1,10 @@
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { SystemButton, useSystemAppearance } from "@/app/components/system-ui";
-import { X } from "lucide-react";
+import { cn } from "@/util/util";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { WorkflowPopupSurface } from "./workflow-popup-surface";
 
 const PickerEvents = new EventTarget();
 
@@ -14,6 +14,8 @@ export function WorkflowNodePickerPopup({
     title,
     actions,
     compact = false,
+    className = "",
+    nativeHeading = false,
     onClose,
     onEscape = onClose,
     children,
@@ -23,12 +25,13 @@ export function WorkflowNodePickerPopup({
     title: string;
     actions?: ReactNode;
     compact?: boolean;
+    className?: string;
+    nativeHeading?: boolean;
     onClose(): void;
     onEscape?(): void;
     children: ReactNode;
 }) {
-    const popup = useRef<HTMLElement>(null);
-    const appearance = useSystemAppearance();
+    const popup = useRef<HTMLDivElement>(null);
     const closeButton = useRef<HTMLButtonElement>(null);
     const close = useRef(onClose);
     close.current = onClose;
@@ -53,14 +56,17 @@ export function WorkflowNodePickerPopup({
         };
     }, [open]);
     return createPortal(
-        <section
+        <WorkflowPopupSurface
             ref={popup}
             role="dialog"
             aria-label={label}
             hidden={!open}
-            className={`kt-system-ui os-canvas-focus-frame os-workspace-picker${compact ? " is-compact" : ""}`}
-            data-color-scheme={appearance.colorScheme}
-            data-contrast={appearance.contrast}
+            className={cn("os-canvas-focus-frame os-workspace-picker", compact && "is-compact", className)}
+            title={title}
+            actions={actions}
+            nativeHeading={nativeHeading}
+            closeButtonRef={closeButton}
+            onClose={onClose}
             data-live-block-occluder=""
             data-workflow-panel=""
             onKeyDown={(event) => {
@@ -70,15 +76,8 @@ export function WorkflowNodePickerPopup({
                 onEscape();
             }}
         >
-            <header className="os-canvas-tools-heading">
-                <span className="mr-auto font-medium">{title}</span>
-                {actions}
-                <SystemButton ref={closeButton} size="small" aria-label="Close" onClick={onClose}>
-                    <X />
-                </SystemButton>
-            </header>
-            <div className="os-workspace-picker-content">{children}</div>
-        </section>,
+            {children}
+        </WorkflowPopupSurface>,
         document.body
     );
 }

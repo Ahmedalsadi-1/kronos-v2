@@ -426,7 +426,7 @@ const Profiles: Record<string, Omit<AcpHarnessProfile, "backend">> = {
             {
                 id: "native-surface-tools",
                 label: "Native surface tools",
-                description: "Use the same scoped KronOS MCP surface as the invoking Hermes session.",
+                description: "Use the same scoped KronOS MCP surface as the invoking KronOS Agent session.",
             },
         ],
         source: "builtin",

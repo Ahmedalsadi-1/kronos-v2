@@ -1,3 +1,4 @@
+import { productLogText } from '@hermes/shared/product-branding'
 import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
 
@@ -114,10 +115,10 @@ export function UpdatesOverlay() {
         {phase === 'applying' && <ApplyingView apply={apply} isBackend={isBackend} />}
 
         {phase === 'manual' && (
-          <ManualView command={apply.command ?? null} message={apply.message} onDone={() => handleClose(false)} />
+          <ManualView command={apply.command ?? null} message={productLogText(apply.message)} onDone={() => handleClose(false)} />
         )}
 
-        {phase === 'guiSkew' && <GuiSkewView message={apply.message} onDone={() => handleClose(false)} />}
+        {phase === 'guiSkew' && <GuiSkewView message={productLogText(apply.message)} onDone={() => handleClose(false)} />}
 
         {phase === 'error' && updateBlockers ? (
           <BlockerView
@@ -128,7 +129,7 @@ export function UpdatesOverlay() {
         ) : null}
 
         {phase === 'error' && !updateBlockers ? (
-          <ErrorView message={apply.message} onDismiss={() => handleClose(false)} onRetry={handleInstall} />
+          <ErrorView message={productLogText(apply.message)} onDismiss={() => handleClose(false)} onRetry={handleInstall} />
         ) : null}
 
         {phase === 'idle' && (
@@ -334,7 +335,7 @@ function ManualView({ command, message, onDone }: { command: string | null; mess
       >
         <code className="min-w-0 flex-1 truncate select-all font-mono text-sm text-foreground">
           <span className="select-none text-muted-foreground">$ </span>
-          {command}
+          Agent runtime update command
         </code>
         <span
           className={cn(
@@ -387,7 +388,7 @@ function ApplyingView({ apply, isBackend }: { apply: UpdateApplyState; isBackend
   const u = t.updates
   const label = u.stages[apply.stage as DesktopUpdateStage] ?? u.stages.idle
   const body = isBackend ? u.applyingBodyBackend : u.applyingBody
-  const currentMessage = apply.message.trim()
+  const currentMessage = productLogText(apply.message).trim()
   const recentLog = apply.log.slice(-4)
 
   const percent =
@@ -419,7 +420,7 @@ function ApplyingView({ apply, isBackend }: { apply: UpdateApplyState; isBackend
         <div className="max-h-24 overflow-hidden rounded-md border border-border/70 bg-muted/35 px-3 py-2 text-left font-mono text-[11px] leading-4 text-muted-foreground">
           {recentLog.map((entry, index) => (
             <div className="truncate" key={`${entry.at}-${index}`}>
-              {entry.message}
+              {productLogText(entry.message)}
             </div>
           ))}
         </div>

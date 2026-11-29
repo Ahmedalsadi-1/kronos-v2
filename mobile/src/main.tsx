@@ -4,9 +4,11 @@ import "@fontsource/ibm-plex-mono/400.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app";
+import "./kronos-mobile.css";
+import "./minimal-mobile.css";
+import "./mobile-chat.css";
 import "./styles.css";
 import "./z-kronterm-mobile.css";
-import "./minimal-mobile.css";
 
 createRoot(document.getElementById("root")!).render(
     <StrictMode>

@@ -204,7 +204,7 @@ export function HermesApp({
                                 await getApi().hermesApi({ path: "/api/status" });
                                 setRuntimeError("");
                             } catch (error) {
-                                setRuntimeError(`Could not restart Hermes: ${String(error)}`);
+                                setRuntimeError(`Could not restart KronOS Agent: ${String(error)}`);
                             } finally {
                                 setRetrying(false);
                             }

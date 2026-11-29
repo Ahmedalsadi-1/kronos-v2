@@ -20,6 +20,7 @@
         "stage:pen": "node integrations/pen/stage-editor.mjs",
         "check:pen-runtime": "node integrations/pen/check-runtime.mjs",
         "build:comfy-editor": "node integrations/comfyui/build-native-editor.mjs",
+        "preview:kronflow-nodes": "node integrations/n8n/preview-nodes.mjs",
         "build:prod": "node --max-old-space-size=8192 ./node_modules/electron-vite/bin/electron-vite.js build --mode production",
         "check:build-output": "node scripts/check-build-output.mjs",
         "stage:release-runtime": "node scripts/stage-kronos-runtime.mjs",
@@ -30,10 +31,10 @@
         "test": "vitest",
         "postinstall": "node ./postinstall.cjs",
         "build:agents": "node integrations/openmausbot/build.mjs",
-        "predev": "node scripts/build-vm-process.mjs && node integrations/openmausbot/build.mjs --if-needed",
-        "prestart": "node scripts/build-vm-process.mjs && node integrations/openmausbot/build.mjs --if-needed",
-        "prebuild:dev": "node integrations/pen/check-runtime.mjs && node integrations/openmausbot/build.mjs --if-needed",
-        "prebuild:prod": "node integrations/pen/check-runtime.mjs && node integrations/openmausbot/build.mjs --if-needed",
+        "predev": "node integrations/blender/editor/stage.mjs && node scripts/build-vm-process.mjs && node integrations/openmausbot/build.mjs --if-needed",
+        "prestart": "node integrations/blender/editor/stage.mjs && node scripts/build-vm-process.mjs && node integrations/openmausbot/build.mjs --if-needed",
+        "prebuild:dev": "node integrations/blender/editor/stage.mjs && node integrations/pen/check-runtime.mjs && node integrations/openmausbot/build.mjs --if-needed",
+        "prebuild:prod": "node integrations/blender/editor/stage.mjs && node integrations/pen/check-runtime.mjs && node integrations/openmausbot/build.mjs --if-needed",
         "check:agent-source": "node integrations/openmausbot/verify-source.mjs"
     },
     "devDependencies": {

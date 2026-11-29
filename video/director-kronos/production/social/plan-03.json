@@ -1,0 +1,91 @@
+{
+    "title": "Bring a selection into the conversation",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "shots": [
+        {
+            "id": "D01",
+            "source": "/Users/albsheralsadi/kronterm/output/designer-verification/actual-dark-1920.png",
+            "duration": 5,
+            "title": "Start from the canvas.",
+            "subtitle": "Native selection keeps visual context in view.",
+            "label": "DESIGNER / DEVELOPMENT INTEGRATION",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 430,
+                "y": 175,
+                "width": 650,
+                "height": 800
+            }
+        },
+        {
+            "id": "D02",
+            "source": "/Users/albsheralsadi/kronterm/output/designer-verification/actual-dark-1920.png",
+            "duration": 5,
+            "title": "Inspect the details.",
+            "subtitle": "Position, layout and appearance in the actual inspector.",
+            "label": "DESIGNER / DEVELOPMENT INTEGRATION",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.45,
+            "crop": {
+                "x": 1640,
+                "y": 50,
+                "width": 280,
+                "height": 980
+            }
+        },
+        {
+            "id": "D03",
+            "source": "/Users/albsheralsadi/kronterm/output/designer-verification/actual-dark-1920.png",
+            "duration": 5,
+            "title": "Keep the context attached.",
+            "subtitle": "The selected composition appears in the existing composer.",
+            "label": "DESIGNER / DEVELOPMENT INTEGRATION",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 580,
+                "y": 500,
+                "width": 820,
+                "height": 580
+            }
+        },
+        {
+            "id": "D04",
+            "source": "/Users/albsheralsadi/kronterm/output/designer-verification/actual-dark-1920.png",
+            "duration": 5,
+            "title": "KronOS Designer",
+            "subtitle": "Work visually. Keep the conversation within reach.",
+            "label": "DESIGNER / DEVELOPMENT INTEGRATION",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 430,
+                "y": 175,
+                "width": 1050,
+                "height": 900
+            }
+        }
+    ],
+    "music": "/Users/albsheralsadi/kronterm/video/public/launch-v2/score.wav",
+    "source_notes": "Real recorded product footage and actual interface screenshots. Editorial reframing only; no newly recorded Field Notes actions or fabricated results. Static scenes demonstrate interface state rather than live execution.",
+    "duration": 20
+}

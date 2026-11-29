@@ -1,0 +1,91 @@
+{
+    "title": "Make room for repeat work",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "shots": [
+        {
+            "id": "R01",
+            "source": "/Users/albsheralsadi/kronterm/video/public/promo/hermes-cron.png",
+            "duration": 5,
+            "title": "Make room for repeat work.",
+            "subtitle": "The agent scheduler starts with a prompt.",
+            "label": "SCHEDULER UI / RUNTIME REQUIRED",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 800,
+                "y": 320,
+                "width": 725,
+                "height": 900
+            }
+        },
+        {
+            "id": "R02",
+            "source": "/Users/albsheralsadi/kronterm/video/public/promo/hermes-cron.png",
+            "duration": 5,
+            "title": "Describe the task.",
+            "subtitle": "A name and prompt define the work to schedule.",
+            "label": "SCHEDULER UI / RUNTIME REQUIRED",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 815,
+                "y": 455,
+                "width": 700,
+                "height": 660
+            }
+        },
+        {
+            "id": "R03",
+            "source": "/Users/albsheralsadi/kronterm/video/public/promo/hermes-cron.png",
+            "duration": 5,
+            "title": "Choose when it runs.",
+            "subtitle": "Frequency and delivery are explicit controls.",
+            "label": "SCHEDULER UI / RUNTIME REQUIRED",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 815,
+                "y": 795,
+                "width": 700,
+                "height": 505
+            }
+        },
+        {
+            "id": "R04",
+            "source": "/Users/albsheralsadi/kronterm/video/public/promo/hermes-cron.png",
+            "duration": 5,
+            "title": "KronOS",
+            "subtitle": "Agent routines, kept within your workspace.",
+            "label": "SCHEDULER UI / RUNTIME REQUIRED",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 800,
+                "y": 320,
+                "width": 725,
+                "height": 950
+            }
+        }
+    ],
+    "music": "/Users/albsheralsadi/kronterm/video/public/launch-v2/score.wav",
+    "source_notes": "Real recorded product footage and actual interface screenshots. Editorial reframing only; no newly recorded Field Notes actions or fabricated results. Static scenes demonstrate interface state rather than live execution.",
+    "duration": 20
+}

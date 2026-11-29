@@ -1,4 +1,11 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "../";
+@source "../../index.html";
+@source "../../overlay.html";
+@source "../../pet.html";
+@source "../../signin.html";
+@source "../../selector-toolbar.html";
+@source "../../node_modules/streamdown/dist/index.js";
 @plugin '@tailwindcss/typography';
 @import "tw-shimmer";
 @import "katex/dist/katex.min.css";
@@ -13,6 +20,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+:root {
+    --kronos-motion-feedback: 120ms;
+    --kronos-motion-panel: 180ms;
+    --kronos-motion-workspace: 240ms;
+    --kronos-motion-ease: cubic-bezier(0.2, 0.82, 0.2, 1);
+}
+
+[data-reduced-motion="true"],
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+}
+
 /* Blanket reduced-motion override: kill ALL CSS animations and transitions
    when the user (or the E2E test harness via prefers-reduced-motion) requests
    it. Per-component @media rules below handle specific cases; this catches
@@ -23,8 +49,10 @@
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
         scroll-behavior: auto !important;
     }
 }
@@ -3288,6 +3316,23 @@ html:has([data-hermes-app]) [data-overlay-surface] { z-index: 5010; }
     --border: var(--color-white);
     background: var(--color-black) !important;
     color: #a3a3a3;
+}
+
+[data-hermes-command-palette][data-workflow-popup-frame] {
+    position: fixed;
+    top: min(16vh, 120px);
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    translate: -50% 0;
+    transform: none;
+    --foreground: var(--kt-label);
+    --popover-foreground: var(--kt-label);
+    --popover: var(--ui-chat-surface-background, var(--kt-content));
+    --border: color-mix(in srgb, var(--kt-label) 16%, transparent);
+    --muted-foreground: var(--kt-label-secondary);
+    background: var(--kronos-frame-material, var(--kt-sidebar)) !important;
+    color: var(--kt-label);
 }
 
 /* Hide the scrollbar — a HUD with a visible track stops reading as an overlay. */

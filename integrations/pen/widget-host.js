@@ -6,6 +6,31 @@
         const known = new Map();
         const thumbnails = new Map();
         const thumbnailMethods = new Map();
+        const captions = scene.guidesGraph?.frameNamesManager;
+        const originalSceneRender = scene.render;
+        const sceneRender = function(renderer, ...args) {
+            const outline = renderer.renderNodeOutline;
+            renderer.renderNodeOutline = function(node, ...rest) {
+                if (!node.properties.resolved.metadata?.frameless) return outline.call(this, node, ...rest);
+            };
+            try { return originalSceneRender.call(this, renderer, ...args); }
+            finally { renderer.renderNodeOutline = outline; }
+        };
+        if (originalSceneRender) scene.render = sceneRender;
+        const resizeHandles = scene.resizeHandles;
+        const originalSelectionRender = resizeHandles?.render;
+        const originalTopEdgeRender = resizeHandles?.renderTopEdgeView;
+        const framelessSelection = () => scene.selectionManager.selectedNodes.size === 1 &&
+            [...scene.selectionManager.selectedNodes].every(node => node.properties.resolved.metadata?.frameless);
+        const selectionRender = function(...args) {
+            if (!framelessSelection()) return originalSelectionRender.apply(this, args);
+            this.quickActions?.hide();
+        };
+        const topEdgeRender = function(...args) {
+            if (!framelessSelection()) return originalTopEdgeRender.apply(this, args);
+        };
+        if (originalSelectionRender) resizeHandles.render = selectionRender;
+        if (originalTopEdgeRender) resizeHandles.renderTopEdgeView = topEdgeRender;
         let syncing = false;
         let queued = false;
         let disposed = false;
@@ -22,6 +47,16 @@
                 node.getThumbnail = async () =>
                     thumbnails.get(widgetId(node)) ?? thumbnailMethods.get(node)?.call(node);
             }
+        };
+        const selectedWidgets = () => {
+            const ids = new Set();
+            const visit = (node) => {
+                const id = widgetId(node);
+                if (known.has(id)) ids.add(id);
+                for (const child of node.children ?? []) visit(child);
+            };
+            for (const node of scene.selectionManager.selectedNodes) visit(node);
+            return [...ids];
         };
         const snapshot = () => {
             graph.updateLayout();
@@ -48,9 +83,7 @@
                     visible: !node.destroyed && node.properties.resolved.enabled,
                 });
             }
-            const selectedBlockIds = [...scene.selectionManager.selectedNodes]
-                .map(widgetId)
-                .filter((id) => known.has(id));
+            const selectedBlockIds = selectedWidgets();
             return { widgets, selectedBlockIds };
         };
         const changed = () => {
@@ -90,6 +123,54 @@
             const blockId = widgetId(node);
             return known.has(blockId) ? blockId : undefined;
         };
+        let captionDrag;
+        const captionDown = (event) => {
+            if (event.button !== 0 || captionDrag || !captions?.handlePointerMove) return;
+            if (event.target?.closest?.("input,textarea,select,button,a,[role=button],[contenteditable=true]")) return;
+            const bounds = scene.containerBounds;
+            const point = scene.camera.toWorld(event.clientX - bounds.x, event.clientY - bounds.y);
+            const node = captions.handlePointerMove(point.x, point.y)?.node;
+            const metadata = node?.properties.resolved.metadata;
+            if (!(metadata?.frameless || metadata?.draggableCaption) || !known.has(widgetId(node))) return;
+            const update = graph.beginUpdate();
+            if (!update) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            scene.selectionManager.selectNode(node);
+            const values = node.properties.resolved;
+            captionDrag = { node, update, pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY,
+                x: values.x, y: values.y, zoom: scene.camera.zoom || 1 };
+            event.target?.setPointerCapture?.(event.pointerId);
+        };
+        const captionMove = (event) => {
+            const drag = captionDrag;
+            if (!drag || event.pointerId !== drag.pointerId) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            syncing = true;
+            try {
+                drag.update.update(drag.node, {
+                    x: drag.x + (event.clientX - drag.clientX) / drag.zoom,
+                    y: drag.y + (event.clientY - drag.clientY) / drag.zoom,
+                });
+                scene.requestFrame();
+                emit({ type: "widgets", ...snapshot() });
+            } finally { syncing = false; }
+        };
+        const captionUp = (event) => {
+            const drag = captionDrag;
+            if (!drag || event.pointerId !== drag.pointerId) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            captionDrag = undefined;
+            syncing = true;
+            try {
+                if (event.type === "pointercancel") graph.rollbackBlock(drag.update);
+                else graph.commitBlock(drag.update);
+            } finally { syncing = false; }
+            scene.requestFrame();
+            changed();
+        };
         const doubleClick = (event) => {
             if (
                 scene.stateManager?.state?.currentSlide ||
@@ -123,6 +204,10 @@
         graph.on("nodeRemoved", propertyChanged);
         graph.on("nodePropertyChange", propertyChanged);
         scene.eventEmitter.on("selectionChange", changed);
+        document.addEventListener("pointerdown", captionDown, true);
+        document.addEventListener("pointermove", captionMove, true);
+        document.addEventListener("pointerup", captionUp, true);
+        document.addEventListener("pointercancel", captionUp, true);
         document.addEventListener("dblclick", doubleClick, true);
         document.addEventListener("keydown", keyDown, true);
         return {
@@ -155,6 +240,7 @@
                 return { success: true };
             },
             sync({ widgets, selectedBlockId }) {
+                if (captionDrag) return { success: true, ...snapshot() };
                 if (!Array.isArray(widgets)) throw new Error("Expected live widgets");
                 const ids = new Set();
                 for (const item of widgets) {
@@ -214,7 +300,7 @@
                                     layout: "none",
                                     fill: "#00000000",
                                     enabled: item.visible !== false,
-                                    metadata: { type: "kronos-live-widget", blockId: item.blockId },
+                                    metadata: { type: "kronos-live-widget", blockId: item.blockId, ...(item.frameless ? { frameless: true } : {}), ...(item.draggableCaption ? { draggableCaption: true } : {}) },
                                 },
                                 graph.getViewportNode()
                             );
@@ -230,6 +316,11 @@
                         }
                         const values = node.properties.resolved;
                         const changes = {};
+                        if (!!values.metadata?.frameless !== !!item.frameless ||
+                            !!values.metadata?.draggableCaption !== !!item.draggableCaption) {
+                            changes.metadata = { ...values.metadata, frameless: !!item.frameless,
+                                draggableCaption: !!item.draggableCaption };
+                        }
                         const position = node.parent.toLocal(item.x, item.y);
                         if (Math.abs(values.x - position.x) > 0.001) changes.x = position.x;
                         if (Math.abs(values.y - position.y) > 0.001) changes.y = position.y;
@@ -238,6 +329,7 @@
                         if (values.name !== (item.title || "Live app")) changes.name = item.title || "Live app";
                         if (values.enabled !== (item.visible !== false)) changes.enabled = item.visible !== false;
                         if (Object.keys(changes).length) update.update(node, changes);
+                        captions?.frameVisibilityChanged(node);
                     }
                     if (selectedBlockId != null) {
                         const node = known.get(selectedBlockId)?.node;
@@ -245,7 +337,7 @@
                             node &&
                             !node.destroyed &&
                             node.properties.resolved.enabled &&
-                            selectedWidget() !== selectedBlockId
+                            !selectedWidgets().includes(selectedBlockId)
                         )
                             scene.selectionManager.selectNode(node);
                     }
@@ -263,6 +355,14 @@
             },
             dispose() {
                 disposed = true;
+                if (captionDrag) { graph.rollbackBlock(captionDrag.update); captionDrag = undefined; }
+                document.removeEventListener("pointerdown", captionDown, true);
+                document.removeEventListener("pointermove", captionMove, true);
+                document.removeEventListener("pointerup", captionUp, true);
+                document.removeEventListener("pointercancel", captionUp, true);
+                if (scene.render === sceneRender) scene.render = originalSceneRender;
+                if (resizeHandles?.render === selectionRender) resizeHandles.render = originalSelectionRender;
+                if (resizeHandles?.renderTopEdgeView === topEdgeRender) resizeHandles.renderTopEdgeView = originalTopEdgeRender;
                 for (const [node, method] of thumbnailMethods) node.getThumbnail = method;
                 thumbnails.clear();
                 thumbnailMethods.clear();

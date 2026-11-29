@@ -135,6 +135,8 @@ const ViewIcons: Record<string, () => ReactElement> = {
     kronoscanvas: CanvasIcon,
 };
 
+export const ViewIconNames = Object.keys(ViewIcons);
+
 export function hasViewIcon(view: string): boolean {
     return ViewIcons[view] != null;
 }

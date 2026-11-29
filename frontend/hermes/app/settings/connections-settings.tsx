@@ -15,6 +15,7 @@ import { Cloud, Globe, Loader2, Monitor, Pencil, Plus, RefreshCw, Terminal, Tras
 import { notify, notifyError } from '@hermes/store/notifications'
 
 import { EmptyState, ListRow, Pill, SectionHeading, SettingsContent, SettingsSkeleton } from './primitives'
+import { ConnectionCatalogSettings } from './connection-catalog-settings'
 
 const KIND_ICONS: Record<DesktopConnectionKind, typeof Globe> = {
   cloud: Cloud,
@@ -269,6 +270,7 @@ export function ConnectionsSettings() {
 
   return (
     <SettingsContent>
+      <ConnectionCatalogSettings />
       <SectionHeading icon={Globe} title={s.title} />
       <p className="mb-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">{s.intro}</p>
       {/* Storage-only slice: be explicit that routing consumption is staged so

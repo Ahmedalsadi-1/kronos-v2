@@ -9,7 +9,7 @@ export type PenWidgetGeometry = {
     height: number;
     visible: boolean;
 };
-export type PenLiveWidget = PenWidgetGeometry & { title: string };
+export type PenLiveWidget = PenWidgetGeometry & { title: string; frameless?: boolean; draggableCaption?: boolean };
 export type PenWidgetSnapshot = { widgets: PenWidgetGeometry[]; selectedBlockIds: string[] };
 
 export function readPenWidgetSnapshot(value: unknown): PenWidgetSnapshot | undefined {
@@ -41,7 +41,17 @@ function widgetsKey(widgets: PenLiveWidget[]) {
     return JSON.stringify(
         [...widgets]
             .sort((a, b) => a.blockId.localeCompare(b.blockId))
-            .map(({ blockId, title, x, y, width, height, visible }) => [blockId, title, x, y, width, height, visible])
+            .map(({ blockId, title, x, y, width, height, visible, frameless, draggableCaption }) => [
+                blockId,
+                title,
+                x,
+                y,
+                width,
+                height,
+                visible,
+                frameless,
+                draggableCaption,
+            ])
     );
 }
 

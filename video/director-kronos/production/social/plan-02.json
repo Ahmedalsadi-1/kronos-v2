@@ -1,0 +1,91 @@
+{
+    "title": "From a request to browser evidence",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "shots": [
+        {
+            "id": "B01",
+            "source": "/Users/albsheralsadi/kronterm/video/public/launch-v2/request.png",
+            "duration": 5,
+            "title": "Start with a request.",
+            "subtitle": "Find a restaurant using the embedded browser.",
+            "label": "PRIVATE BETA / DEVELOPMENT BUILD",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 520,
+                "y": 100,
+                "width": 800,
+                "height": 850
+            }
+        },
+        {
+            "id": "B02",
+            "source": "/Users/albsheralsadi/kronterm/video/public/launch-v2/browser-task.mp4",
+            "duration": 5.7,
+            "title": "See the browser work.",
+            "subtitle": "Actual recorded navigation, kept inside the workspace.",
+            "label": "PRIVATE BETA / DEVELOPMENT BUILD",
+            "kind": "video",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.62,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 530,
+                "y": 100,
+                "width": 1130,
+                "height": 880
+            }
+        },
+        {
+            "id": "B03",
+            "source": "/Users/albsheralsadi/kronterm/video/public/launch-v2/result.png",
+            "duration": 5.3,
+            "title": "Inspect what it found.",
+            "subtitle": "Restaurant discovery. A visible source to review.",
+            "label": "PRIVATE BETA / DEVELOPMENT BUILD",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.55,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 720,
+                "y": 100,
+                "width": 900,
+                "height": 880
+            }
+        },
+        {
+            "id": "B04",
+            "source": "/Users/albsheralsadi/kronterm/video/public/launch-v2/result.png",
+            "duration": 6,
+            "title": "KronOS Agent",
+            "subtitle": "Your agent, beside the browser and the evidence.",
+            "label": "PRIVATE BETA / DEVELOPMENT BUILD",
+            "kind": "image",
+            "source_start": 0,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 120,
+                "y": 100,
+                "width": 1400,
+                "height": 880
+            }
+        }
+    ],
+    "music": "/Users/albsheralsadi/kronterm/video/public/launch-v2/score.wav",
+    "source_notes": "Real recorded product footage and actual interface screenshots. Editorial reframing only; no newly recorded Field Notes actions or fabricated results. Static scenes demonstrate interface state rather than live execution.",
+    "duration": 22.0
+}

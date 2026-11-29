@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KronFlow · Actual node previews</title>
+    <link rel="stylesheet" href="/shell.css" />
+    <link rel="stylesheet" href="/frame.css" />
+    <style>
+      html {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background: #171719;
+        color: #d9dbe1;
+        font:
+          13px -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      .preview-sidebar option:checked {
+        background: #3b3c42;
+        color: #f0f0f2;
+      }
+      .preview-layout {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 24px;
+        height: 100dvh;
+        padding: 24px;
+      }
+      .preview-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
+      }
+      .preview-sidebar p {
+        margin: 0;
+        line-height: 1.5;
+        color: #a7a7b0;
+      }
+      .preview-sidebar :is(input, button, select) {
+        background: #252528;
+        color: inherit;
+        border: 1px solid #45454a;
+        border-radius: 8px;
+        padding: 9px 12px;
+        font: inherit;
+      }
+      .preview-sidebar button {
+        cursor: pointer;
+      }
+      .preview-sidebar select {
+        flex: 1;
+        min-height: 120px;
+        padding: 4px;
+      }
+      .preview-sidebar option {
+        padding: 8px;
+      }
+      #frame {
+        position: relative;
+        inset: auto;
+        transform: none;
+        width: 100%;
+        height: min(780px, calc(100dvh - 48px));
+        max-height: none;
+        align-self: center;
+        --kronos-frame-inset: 9px;
+        --kronos-frame-material: rgb(70 70 70 / 0.65);
+        --kronos-frame-blur: 24px;
+        --kt-content: #18191c;
+        --kt-sidebar: #242427;
+        --kt-label: #d9dbe1;
+        --kt-focus-ring: #8ab4ff;
+      }
+      #detail {
+        width: 100%;
+        height: 100%;
+      }
+      #picker {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(540px, calc(100vw - 32px));
+        height: min(620px, calc(100dvh - 80px));
+        z-index: 100000;
+      }
+      #status {
+        min-height: 20px;
+        color: #edb1a7;
+      }
+      @media (max-width: 760px) {
+        .preview-layout {
+          grid-template-columns: 1fr;
+          padding: 12px;
+          gap: 12px;
+          height: auto;
+        }
+        .preview-sidebar select {
+          height: 160px;
+          flex: none;
+        }
+        #frame {
+          height: 680px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview-layout">
+      <aside class="preview-sidebar">
+        <strong>KronFlow node previews</strong>
+        <p>
+          Production node editor and node definitions. Changes stay in this preview. Workflow execution and account
+          access are unavailable here.
+        </p>
+        <input id="search" type="search" aria-label="Search node previews" placeholder="Search nodes…" />
+        <select id="nodes" size="18" aria-label="Node type"></select>
+        <button id="catalog">Open actual node picker</button>
+        <div id="status" role="status">Loading the node editor…</div>
+      </aside>
+      <section
+        id="frame"
+        class="kt-system-ui os-canvas-focus-frame os-kronflow-popup is-editing workflow-popup-frame"
+        data-workflow-popup-frame
+        data-color-scheme="dark"
+        aria-label="Node preview"
+      >
+        <div id="detail" class="os-canvas-focus-slot"></div>
+        <div
+          id="picker"
+          class="kt-system-ui workflow-popup-frame"
+          data-workflow-popup-frame
+          data-native-heading
+          data-color-scheme="dark"
+          role="dialog"
+          aria-label="Workflow node picker"
+          hidden
+        >
+          <div id="picker-surface" class="workflow-popup-body"></div>
+        </div>
+      </section>
+    </main>
+    <script type="module">
+      const detail = document.querySelector("#detail"),
+        picker = document.querySelector("#picker");
+      const detailRoot = detail.attachShadow({ mode: "open" }),
+        pickerRoot = document.querySelector("#picker-surface").attachShadow({ mode: "open" });
+      const makeRoot = (shadow, style) => {
+        shadow.innerHTML = `<link rel="stylesheet" href="/editor.css"><link rel="stylesheet" href="/${style}.css"><style>[data-workflow-slot-root]{height:100%;pointer-events:auto}</style><div data-workflow-slot-root></div>`;
+        return shadow.querySelector("[data-workflow-slot-root]");
+      };
+      const element = makeRoot(detailRoot, "slot"),
+        pickerTarget = makeRoot(pickerRoot, "picker");
+      detail.dataset.theme = "dark";
+      picker.dataset.theme = "dark";
+      document.querySelector("#picker-surface").dataset.theme = "dark";
+      pickerRoot.addEventListener(
+        "click",
+        (event) => {
+          if (event.composedPath().some((element) => element.matches?.('button[aria-label="Close Node Creator"]')))
+            picker.hidden = true;
+        },
+        true
+      );
+      pickerRoot.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") picker.hidden = true;
+      });
+      const status = document.querySelector("#status");
+      window.addEventListener("keydown", (event) => {
+        if (
+          (event.metaKey || event.ctrlKey) &&
+          !event.altKey &&
+          event.code === "Space" &&
+          !event.repeat &&
+          !event.isComposing
+        ) {
+          event.preventDefault();
+          document.querySelector("#catalog").click();
+        }
+      });
+      window.BASE_PATH = location.origin + "/";
+      window.__KRONTERM_WORKFLOW_HOST__ = {
+        backendUrl: location.origin + "/",
+        theme: "dark",
+        dockedPanels: true,
+        detailTarget: element,
+        focusTarget: element,
+        previewPickerTarget: pickerTarget,
+        onPickerDismissed: () => {
+          picker.hidden = true;
+        },
+        sceneElement: element,
+        camera: { x: 0, y: 0, zoom: 1 },
+        request: async () => ({
+          status: 403,
+          statusText: "Preview only",
+          data: {
+            message: "This preview uses local node definitions. Account and execution requests are unavailable.",
+          },
+        }),
+        onPreviewNode: (name) => {
+          status.textContent = name;
+          picker.hidden = true;
+        },
+        onDetailExpanded: (expanded) => {
+          document.querySelector("#frame").style.cssText = expanded
+            ? "position:fixed;inset:24px;width:calc(100vw - 48px);height:calc(100dvh - 48px);z-index:1000"
+            : "";
+        },
+      };
+      try {
+        const [{ mountNodePreview }, descriptions] = await Promise.all([
+          import("/preview.js"),
+          fetch("/catalog.json").then((r) => r.json()),
+        ]);
+        await mountNodePreview(element, descriptions);
+        const host = window.__KRONTERM_WORKFLOW_HOST__;
+        host.pickerTarget.value = pickerTarget;
+        const nodes = document.querySelector("#nodes");
+        const latest = Array.from(new Map(descriptions.map((node) => [node.name, node])).values()).sort((a, b) =>
+          a.displayName.localeCompare(b.displayName)
+        );
+        const render = () => {
+          const query = document.querySelector("#search").value.toLowerCase();
+          nodes.replaceChildren(
+            ...latest
+              .filter((node) => `${node.displayName} ${node.name}`.toLowerCase().includes(query))
+              .map((node) => new Option(node.displayName, node.name))
+          );
+        };
+        render();
+        nodes.value = "n8n-nodes-base.webhook";
+        nodes.onchange = () => host.openPreviewNode(nodes.value);
+        document.querySelector("#search").oninput = render;
+        document.querySelector("#catalog").onclick = () => {
+          picker.hidden = !picker.hidden;
+          host.openPreviewCatalog();
+        };
+      } catch (error) {
+        status.textContent = String(error);
+        console.error(error);
+      }
+    </script>
+  </body>
+</html>

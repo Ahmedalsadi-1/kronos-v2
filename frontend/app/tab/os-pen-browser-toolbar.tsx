@@ -10,6 +10,7 @@ export function OSPenBrowserToolbar({ blockId, target }: { blockId: string; targ
     const [host] = useState(() => {
         const element = document.createElement("div");
         element.className = "pen-browser-toolbar";
+        element.dataset.liveBlockOccluder = "";
         return element;
     });
     useLayoutEffect(() => {

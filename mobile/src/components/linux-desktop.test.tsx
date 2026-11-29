@@ -35,7 +35,7 @@ vi.mock("v86", () => ({
 vi.mock("../lib/phone-widget-surfaces", () => ({
     phoneWidgetSurfaces: { publish: vi.fn(), markUsed: vi.fn(), remove: vi.fn() },
 }));
-it("routes direct keyboard input to the guest and makes double tap a right click", async () => {
+it("opens the guest keyboard only from its explicit keyboard control", async () => {
     (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
     vi.useFakeTimers();
     vi.setSystemTime(1000);
@@ -57,22 +57,18 @@ it("routes direct keyboard input to the guest and makes double tap a right click
                 .querySelector('[aria-label="Live Linux desktop display"]')!
                 .dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: 320, clientY: 240 }))
         );
+        expect(document.activeElement).not.toBe(bridge);
+        expect(bridge.readOnly).toBe(true);
+        await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Show keyboard"]')!.click());
         expect(document.activeElement).toBe(bridge);
+        expect(bridge.readOnly).toBe(false);
         guest.bus.send.mockClear();
         await act(async () => {
             Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(bridge, " hello");
             bridge.dispatchEvent(new Event("input", { bubbles: true }));
         });
         expect(guest.keyboard_send_text).toHaveBeenCalledWith("hello");
-        const trackpad = container.querySelector<HTMLElement>('[aria-label="Desktop touch trackpad"]')!;
-        await act(async () => {
-            trackpad.click();
-            vi.advanceTimersByTime(150);
-            trackpad.click();
-            vi.advanceTimersByTime(400);
-        });
-        expect(guest.bus.send).toHaveBeenCalledWith("mouse-click", [false, false, true]);
-        expect(guest.bus.send).not.toHaveBeenCalledWith("mouse-click", [true, false, false]);
+        expect(container.querySelector('[aria-label="Desktop touch trackpad"]')).not.toBeNull();
         await act(async () => root.render(<LinuxDesktop active controlEnabled={false} />));
         expect(container.querySelector("textarea")).toBeNull();
     } finally {

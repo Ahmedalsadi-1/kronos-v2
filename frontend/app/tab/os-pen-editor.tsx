@@ -1,4 +1,12 @@
+import { OSRegularChatPresentation } from "./os-regular-chat-presentation";
+import OrbitLightAnimation from "@/app/asset/orbit-logo-animation-light.mp4";
+import OrbitDarkAnimation from "@/app/asset/orbit-logo-animation.mp4";
+import OrbitDarkLogo from "@/app/asset/orbit-logo-dark.png";
+import OrbitLightLogo from "@/app/asset/orbit-logo.png";
 import { notifyError } from "@hermes/store/notifications";
+import { $activeProjectId, $projects } from "@hermes/store/projects";
+import { ComponentSessions, rememberComponentSession } from "./component-lab-approval";
+import { mountPenAgentCursors } from "./os-pen-agent-cursors";
 import { useEditorWindowFrame } from "./os-window-frame";
 import { useWindowFrame } from "./os-window-frame-settings";
 // Copyright 2026, Command Line Inc.
@@ -24,6 +32,8 @@ import { parseSlashCommand, sessionTitle, SLASH_COMMAND_RE } from "@hermes/lib/c
 import { desktopFsProfile, readDesktopDir, readDesktopFileText } from "@hermes/lib/desktop-fs";
 import { $krontermInspectorOpen } from "@hermes/lib/kronterm-sidebar";
 import { sessionMatchesSearch } from "@hermes/lib/session-search";
+import { sessionProjectLabel } from "@hermes/lib/session-project-label";
+import { liveSessionProjectId } from "@hermes/app/chat/sidebar/projects/workspace-groups";
 import { normalizeSessionSource } from "@hermes/lib/session-source";
 import { subscribeSubagentSurface, type SubagentSurfaceSnapshot } from "@hermes/lib/subagent-surface";
 import { latestSessionTodos, type TodoItem } from "@hermes/lib/todos";
@@ -46,16 +56,22 @@ import {
 import { $sessionStates, sessionTileDelegate } from "@hermes/store/session-states";
 import { $subagentsBySession } from "@hermes/store/subagents";
 import { $todosBySession } from "@hermes/store/todos";
-import { Download, LoaderCircle, RotateCcw } from "lucide-react";
+import { Download, RotateCcw } from "lucide-react";
 import { atom } from "nanostores";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { captureBrowserTab } from "./browser-tab-preview";
+import { FullComputerEnteredEvent, restoreWindowForComputerMode } from "./os-computer-mode-transition";
 import { KronOSV2AgentFollowPauseEvent } from "./os-kronos-v2-agent-pointer-event";
 import { transitionOSPanels } from "./os-panel-motion";
 import { describePenWorker, OSPenActivityPreview, type PenActivityRun } from "./os-pen-activity-preview";
-import { preparePenAgentPrompt, readPenRunSettings } from "./os-pen-agent-prompt";
+import {
+    preparePenAgentPrompt,
+    preparePenPiPrompt,
+    readPenRenderSettings,
+    readPenRunSettings,
+} from "./os-pen-agent-prompt";
 import { penComposerAttachments } from "./os-pen-attachments";
+import { OSPenBotConversations } from "./os-pen-bot-conversations";
 import { makePenCameraSync, type PenCamera, type PenViewport } from "./os-pen-camera";
 import type { PenChatDockTab, PenMobileSelection } from "./os-pen-chat-dock-model";
 import { makePenFrameClient, registerPenEditor } from "./os-pen-editor-bridge";
@@ -67,8 +83,9 @@ import { penToolOutput } from "./os-pen-tool-output";
 import { penVoiceSynthesizer } from "./os-pen-voice";
 import { capturePenWidgetPreview } from "./os-pen-widget-preview";
 import { makePenWidgetSync, type PenLiveWidget, type PenWidgetSnapshot } from "./os-pen-widgets";
+import { settingsSectionForSurface } from "./os-settings-context";
 import { normalizeStartupView } from "./os-startup-view";
-import { updatePenTask, type PenTaskAction, type PenTaskGroup } from "./pen-task-history";
+import { syncPenSubagentTasks, type PenTaskGroup } from "./pen-task-history";
 import { getWorkspaceSurfaceModeProvider } from "./workspace-surface-runtime";
 
 const EmptyWidgets: PenLiveWidget[] = [];
@@ -169,6 +186,14 @@ export function OSPenEditor({
     const workerSessions = useRef(new Map<string, string>()).current;
     const [taskGroups, setTaskGroups] = useState<PenTaskGroup[]>([]);
     const dockTabsRef = useRef(chatDockTabs);
+    const settingsDockActive = useRef<string>(undefined);
+    const handleSettingsDockActive = useCallback(
+        (id: string | undefined) => {
+            settingsDockActive.current = id;
+            onChatDockActive?.(id);
+        },
+        [onChatDockActive]
+    );
     dockTabsRef.current = chatDockTabs;
     const mobileSelection = useRef<PenMobileSelection>(null);
     const setMobileSelection = useCallback((selection: PenMobileSelection | null) => {
@@ -179,6 +204,7 @@ export function OSPenEditor({
     const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
     const [error, setError] = useState("");
     const [nativeOverlay, setNativeOverlay] = useState(false);
+    const [botConversationsOpen, setBotConversationsOpen] = useState(false);
     const [commands, setCommands] = useState<PenCanvasCommand[]>([]);
     const [attempt, setAttempt] = useState(0);
     const cancelPenVoice = useRef<() => void>(null);
@@ -229,7 +255,7 @@ export function OSPenEditor({
         onRenderControlsSlot,
         onIslandControlsSlot,
     };
-    const [src] = useState(() => {
+    const [baseSrc] = useState(() => {
         const url = new URL("./pen/editor/index.html", document.baseURI);
         url.searchParams.set("workspace", kronosV2 ? `kronos-v2:${tabId}` : tabId);
         url.searchParams.set("theme", appearance.colorScheme);
@@ -245,6 +271,7 @@ export function OSPenEditor({
         }
         return url.href;
     });
+    const src = `${baseSrc}&hostRevision=chat-stream-2`;
 
     useEffect(() => {
         const frame = frameRef.current?.contentWindow;
@@ -358,7 +385,17 @@ export function OSPenEditor({
                 }
             }
             if (historyRequest !== requestId || !current.current.visible) return;
-            const visibleRows = [...rows].slice(0, 50).map(([id, title]) => ({ id, title }));
+            const projects = $projects.get();
+            const sessionsById = new Map(sessions.map((session) => [session.id, session]));
+            const visibleRows = [...rows].slice(0, 50).map(([id, title]) => {
+                const session = sessionsById.get(id);
+                return {
+                    id,
+                    title,
+                    projectId: session ? liveSessionProjectId(session, projects) || session.git_repo_root : null,
+                    projectName: session ? sessionProjectLabel(session, projects) : null,
+                };
+            });
             openableHistoryIds = new Map(visibleRows.map(({ id, title }) => [id, title]));
             void client.request("hermes_history_results", { requestId, rows: visibleRows, error }).catch(() => {});
         };
@@ -371,7 +408,7 @@ export function OSPenEditor({
                 botTitles = new Map(rows.map(({ id, title }) => [id, title]));
                 await client.request("set_bot_roster", { rows });
             } catch {
-                void client.request("set_bot_roster", { error: "Could not load Hermes bots." }).catch(() => {});
+                void client.request("set_bot_roster", { error: "Could not load KronOS Agent bots." }).catch(() => {});
             }
         };
         const openHistory = async (
@@ -390,7 +427,7 @@ export function OSPenEditor({
                 const sessionId = await getId();
                 const runtimeId = await delegate.resumeTile(sessionId);
                 const state = $sessionStates.get()[runtimeId];
-                if (!state) throw new Error("Could not load the Hermes conversation.");
+                if (!state) throw new Error("Could not load the KronOS Agent conversation.");
                 rememberSources(conversationId || `hermes:${sessionId}`, state.messages);
                 const messages = state.messages.flatMap((message): object[] => {
                     if (message.hidden) return [];
@@ -431,6 +468,7 @@ export function OSPenEditor({
                     });
                 });
                 openedHistory.set(sessionId, runtimeId);
+                rememberComponentSession(`hermes:${sessionId}`, runtimeId);
                 await send({ sessionId, title, messages });
             } catch (error) {
                 const message = error instanceof Error ? error.message : "Could not open chat.";
@@ -487,7 +525,7 @@ export function OSPenEditor({
             }));
             const profiles = $profiles.get().map(({ name, is_default }) => ({
                 id: name,
-                title: is_default ? "Hermes" : name,
+                title: is_default ? "KronOS Agent" : name,
             }));
             void client
                 .request("set_history_extras", {
@@ -562,9 +600,10 @@ export function OSPenEditor({
             const open = $krontermInspectorOpen.get();
             const editorDocument =
                 frameRef.current?.contentDocument?.querySelector<HTMLIFrameElement>("#pen-editor")?.contentDocument;
-            void transitionOSPanels(editorDocument, () => client.request("set_workspace_inspector", { open })).catch(
-                () => {}
-            );
+            void (async () => {
+                if (open) await getApi()?.fullComputerWindow?.({ compact: false });
+                await transitionOSPanels(editorDocument, () => client.request("set_workspace_inspector", { open }));
+            })().catch(() => {});
         };
         const offInspector = $krontermInspectorOpen.listen(syncInspector);
         const resetFileScope = () => {
@@ -641,16 +680,96 @@ export function OSPenEditor({
                 })
             );
         };
+        const mobileTargets = new Map<string, { id: string; name: string }>();
         const updateSandbox = async (conversationId: string, action: string, desktopId: string, mode: unknown) => {
             const bridge = window.hermesDesktop?.krontermSurfaces;
             const manager = bridge?.computerManager;
             const send = (payload: object) =>
                 client.request("composer_sandbox_update", { conversationId, ...payload }).catch(() => {});
+            let devices: { id: string; name: string; status: string }[] = [];
+            let deviceError: string;
+            try {
+                const result = await getApi().listComputerTargets();
+                if ("error" in result) throw new Error(result.error.message);
+                devices = result.data
+                    .filter((target) => target.kind === "ios-simulator" || target.kind === "android-emulator")
+                    .map(({ id, name, status }) => ({ id, name, status }));
+            } catch (failure) {
+                deviceError = failure instanceof Error ? failure.message : "Mobile emulators are unavailable.";
+            }
+            if (!current.current.visible) return;
+            if (action === "select-device" || action === "clear-device") {
+                const runtimeId = sessionForComposer(conversationId);
+                if ($sessionStates.get()[runtimeId]?.busy) {
+                    await send({ devices, deviceError, error: "Wait for the active turn to finish." });
+                    return;
+                }
+                if (action === "clear-device") mobileTargets.delete(conversationId);
+                else {
+                    const target = devices.find((target) => target.id === desktopId && target.status !== "unavailable");
+                    if (!target) {
+                        await send({ devices, deviceError, error: "This emulator is unavailable. Refresh the list." });
+                        return;
+                    }
+                    mobileTargets.set(conversationId, { id: target.id, name: target.name });
+                }
+                await send({
+                    devices,
+                    deviceError,
+                    selectedDeviceId: mobileTargets.get(conversationId)?.id ?? null,
+                    dismiss: true,
+                });
+                return;
+            }
+            await send({ devices, deviceError, selectedDeviceId: mobileTargets.get(conversationId)?.id ?? null });
+            const editorRoot =
+                frameRef.current?.contentDocument?.querySelector<HTMLIFrameElement>("#pen-editor")?.contentDocument
+                    ?.documentElement;
+            const fullComputer = {
+                available: editorRoot?.hasAttribute("data-kronos-full-chat") ?? false,
+                enabled: false,
+            };
+            let fullComputerError: string;
+            const fullAction = action === "full-computer" || action === "exit-full-computer";
+            try {
+                if (!getApi().fullComputerWindow) throw new Error("Restart KronOS to load Full computer mode.");
+                if (fullAction) {
+                    if (
+                        !current.current.visible ||
+                        (action === "full-computer" && !editorRoot?.hasAttribute("data-kronos-full-chat"))
+                    )
+                        throw new Error("Full computer is available in full-screen chat only.");
+                    Object.assign(
+                        fullComputer,
+                        await getApi().fullComputerWindow({
+                            enabled: action === "full-computer",
+                            reducedMotion:
+                                window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+                                editorRoot?.getAttribute("data-reduced-motion") === "true",
+                        })
+                    );
+                    if (fullComputer.enabled) {
+                        $krontermInspectorOpen.set(false);
+                        editorRoot?.ownerDocument.defaultView?.dispatchEvent(new Event(FullComputerEnteredEvent));
+                    }
+                    mobileTargets.delete(conversationId);
+                    await send({ fullComputer, selectedDeviceId: null, dismiss: true });
+                    return;
+                }
+                Object.assign(fullComputer, await getApi().fullComputerWindow());
+            } catch (error) {
+                fullComputerError = error instanceof Error ? error.message : "Full computer mode is unavailable.";
+                if (fullAction) {
+                    await send({ fullComputerError });
+                    return;
+                }
+                fullComputer.available = false;
+            }
             try {
                 if (!manager || !bridge.openMachines) throw new Error("Sandbox computers are unavailable.");
                 const runtimeId = sessionForComposer(conversationId);
                 if (conversationId.startsWith("hermes:") && !runtimeId)
-                    throw new Error("Reopen this Hermes chat first.");
+                    throw new Error("Reopen this KronOS Agent chat first.");
                 const storedId = $sessionStates.get()[runtimeId]?.storedSessionId;
                 const sessionIds = [...new Set([runtimeId, storedId].filter(Boolean))];
                 const desktops = await manager.desktops();
@@ -667,6 +786,7 @@ export function OSPenEditor({
                     )
                         throw new Error("Computer mode requires Kron Agent.");
                     if ($sessionStates.get()[runtimeId]?.busy) throw new Error("Wait for the active turn to finish.");
+                    await restoreWindowForComputerMode(action, fullComputer, getApi()?.fullComputerWindow);
                     if (desktop.imagePrepared || desktop.status === "running") {
                         $sandboxComputerAccess.set(
                             await manager.access({
@@ -678,15 +798,20 @@ export function OSPenEditor({
                             })
                         );
                     }
+                    mobileTargets.delete(conversationId);
                     const result = await bridge.openMachines("desktop", false, desktopId);
                     if (!result.ok) throw new Error(result.error);
                 } else if (action === "disable") {
                     if ($sessionStates.get()[runtimeId]?.busy) throw new Error("Wait for the active turn to finish.");
+                    await restoreWindowForComputerMode(action, fullComputer, getApi()?.fullComputerWindow);
                     $sandboxComputerAccess.set(await manager.access({ enabled: false, sessionIds }));
                 }
                 const access = await manager.access({ sessionIds });
                 await send({
+                    fullComputer,
+                    fullComputerError,
                     access,
+                    selectedDeviceId: mobileTargets.get(conversationId)?.id ?? null,
                     desktops: desktops.map(({ id, name, status, imagePrepared }) => ({
                         id,
                         name,
@@ -695,7 +820,11 @@ export function OSPenEditor({
                     })),
                 });
             } catch (error) {
-                await send({ error: error instanceof Error ? error.message : "Could not open the sandbox selector." });
+                await send({
+                    fullComputer,
+                    fullComputerError,
+                    error: error instanceof Error ? error.message : "Could not open the sandbox selector.",
+                });
             }
         };
         const cancelVoice = () => voiceAction("", "cancel");
@@ -820,6 +949,11 @@ export function OSPenEditor({
                     current.current.onPresentation?.(false);
                     current.current.onFullChat?.(true);
                     await client.request("show_full_chat");
+                    if (tool === "bots") {
+                        setBotConversationsOpen(true);
+                        window.dispatchEvent(new Event("kronos:manage-bots"));
+                        return;
+                    }
                     window.dispatchEvent(
                         new CustomEvent(PenHistoryToolEvent, {
                             detail: { tool, frame: current.current.toolFrame },
@@ -843,6 +977,11 @@ export function OSPenEditor({
                 const { sessionId, requestId } = event.data;
                 if (!Number.isSafeInteger(requestId) || !openableHistoryIds.has(sessionId)) return;
                 void openHistory(requestId, openableHistoryIds.get(sessionId), async () => sessionId);
+            }
+            if (type === "bot-group-open" && current.current.visible) {
+                const doc =
+                    frameRef.current?.contentDocument?.querySelector<HTMLIFrameElement>("#pen-editor")?.contentDocument;
+                if (doc?.documentElement.hasAttribute("data-kronos-full-chat")) setBotConversationsOpen(true);
             }
             if (type === "bot-roster-load" && current.current.visible) void loadBots();
             if (type === "bot-roster-open" && current.current.visible) {
@@ -899,7 +1038,13 @@ export function OSPenEditor({
                 const { conversationId, action, desktopId, mode } = event.data;
                 if (
                     typeof conversationId === "string" &&
-                    (action === "list" || action === "select" || action === "disable")
+                    (action === "list" ||
+                        action === "select" ||
+                        action === "disable" ||
+                        action === "full-computer" ||
+                        action === "exit-full-computer" ||
+                        action === "select-device" ||
+                        action === "clear-device")
                 )
                     void updateSandbox(conversationId, action, desktopId, mode);
             }
@@ -1025,9 +1170,15 @@ export function OSPenEditor({
                     frameRef.current?.contentDocument
                         ?.querySelector<HTMLIFrameElement>("#pen-editor")
                         ?.contentDocument?.documentElement.hasAttribute("data-kronos-full-chat") ?? false;
+                const mobileContext = () => {
+                    const mobile = mobileTargets.get(conversationId);
+                    return mobile
+                        ? `\n\nSelected mobile emulator for this chat: ${mobile.name} (targetId: ${mobile.id}). Use device tools with this exact target ID. First verify its current identity, capabilities and control generation. Selection does not grant ownership or override human takeover. Do not substitute host desktop actions for mobile actions.`
+                        : "";
+                };
                 const makeAgentPrompt = () => {
                     if (slash) return prompt.trim();
-                    const text = preparePenAgentPrompt(
+                    let text = preparePenAgentPrompt(
                         prompt.trim() || "Review the attached files.",
                         event.data.options,
                         selection,
@@ -1043,6 +1194,13 @@ export function OSPenEditor({
                                 : project;
                         return `For this comparison, work only in this absolute project directory: ${target}.\n\n${text}`;
                     }
+                    text += mobileContext();
+                    const selectedProject = fullChat
+                        ? $projects.get().find((item) => item.id === $activeProjectId.get())
+                        : null;
+                    const projectPath = selectedProject?.primary_path ?? selectedProject?.folders?.[0]?.path;
+                    if (projectPath)
+                        text = `Current project directory: ${projectPath}. Use this directory for project files and terminal work.\n\n${text}`;
                     if (!imageReview?.comments.length) return text;
                     return (
                         text +
@@ -1065,6 +1223,10 @@ export function OSPenEditor({
                 let mainStatus: "running" | "completed" | "failed" = "running";
                 let mainDetail = "";
                 let mainTool = "";
+                const checkpointEvents = new Map<
+                    string,
+                    { imageUrl?: string; id: string; title: string; status: "running" | "done" | "failed" | "stopped"; at: number }
+                >();
                 let mainToolImage: string;
                 let mainBrowserBlock: string;
                 let browserPreview = Promise.resolve();
@@ -1085,20 +1247,6 @@ export function OSPenEditor({
                     prompt.startsWith("The user is in KronOS full chat.") && prompt.includes("\nUser request:\n")
                         ? prompt.slice(prompt.lastIndexOf("\nUser request:\n") + "\nUser request:\n".length).trim()
                         : prompt.trim();
-                const recordTask = (action?: PenTaskAction) => {
-                    const blockId = action?.blockId || mainBrowserBlock || surfaces.get("main")?.blockId;
-                    if (!blockId && !action) return;
-                    setTaskGroups((groups) =>
-                        updatePenTask(
-                            groups,
-                            { id: requestId, title: taskTitle.slice(0, 160), status: mainStatus },
-                            [...new Set([blockId, ...[...surfaces.values()].map((surface) => surface.blockId)])].filter(
-                                (id) => id && !existingTabs.has(id)
-                            ),
-                            action
-                        )
-                    );
-                };
                 const relayWorkers = () => {
                     const bySession = $subagentsBySession.get();
                     const storedKey = sessionId ? $sessionStates.get()[sessionId]?.storedSessionId : undefined;
@@ -1176,15 +1324,23 @@ export function OSPenEditor({
                         .filter(
                             (row) => row.id !== "main" || Boolean(row.blockId || row.imageUrl || row.todos?.length)
                         );
-                    recordTask();
-                    const snapshot = JSON.stringify([sessionId, storedKey, rows]);
+                    const checkpoints = [...checkpointEvents.values()];
+                    const snapshot = JSON.stringify([sessionId, storedKey, rows, checkpoints, mainStatus, taskTitle]);
                     if (snapshot === workerSnapshot) return;
                     workerSnapshot = snapshot;
+                    setTaskGroups((groups) => syncPenSubagentTasks(groups, requestId, rows, existingTabs));
                     if (typeof conversationId === "string") {
                         setActivityRuns((previous) => {
                             const next = new Map(previous);
                             next.delete(conversationId);
-                            next.set(conversationId, { rows, sessionId, storedId: storedKey, since: runStartedAt });
+                            next.set(conversationId, {
+                                rows,
+                                checkpoints,
+                                agent: { name: "KronOS Agent", goal: taskTitle, status: mainStatus },
+                                sessionId,
+                                storedId: storedKey,
+                                since: runStartedAt,
+                            });
                             if (next.size > 20) next.delete(next.keys().next().value);
                             return next;
                         });
@@ -1222,6 +1378,13 @@ export function OSPenEditor({
                 let submission: Promise<unknown>;
                 const finish = (result: { text?: string; error?: string }) => {
                     mainStatus = result.error ? "failed" : "completed";
+                    for (const [id, checkpoint] of checkpointEvents) {
+                        if (checkpoint.status === "running")
+                            checkpointEvents.set(id, {
+                                ...checkpoint,
+                                status: result.error ? "failed" : "stopped",
+                            });
+                    }
                     if (!slash) relayWorkers();
                     reply({ done: true, ...result });
                     activeAgentRequest?.();
@@ -1255,6 +1418,7 @@ export function OSPenEditor({
                     rememberSources(conversationId, messages);
                     if (typeof conversationId === "string" && workerSessions.get(conversationId) !== runtimeId) {
                         workerSessions.set(conversationId, runtimeId);
+                        rememberComponentSession(conversationId, runtimeId);
                         if (workerSessions.size > 20) workerSessions.delete(workerSessions.keys().next().value);
                     }
                     refreshDeadline();
@@ -1267,6 +1431,17 @@ export function OSPenEditor({
                             if (part.type !== "tool-call") continue;
                             const done = part.completedAt != null || part.result !== undefined;
                             mainTool = part.toolName.replaceAll("_", " ");
+                            const checkpointId = `${runStartedAt}:${part.toolCallId}`;
+                            const checkpoint = checkpointEvents.get(checkpointId);
+                            const checkpointArgs = part.args as { path?: unknown; file_path?: unknown };
+                            const filePath = checkpointArgs?.path ?? checkpointArgs?.file_path;
+                            checkpointEvents.set(checkpointId, {
+                                id: checkpointId,
+                                imageUrl: checkpoint?.imageUrl,
+                                title: `${mainTool}${typeof filePath === "string" ? ` · ${filePath.split(/[\\/]/).pop()}` : ""}`,
+                                status: done ? (part.isError ? "failed" : "done") : "running",
+                                at: checkpoint?.at ?? Math.max(0, Date.now() - runStartedAt),
+                            });
                             const targetsWidget =
                                 /(?:^|_)(?:browser_.*|workspace_focus_widget|workspace_open_file|widget_.*)$/.test(
                                     part.toolName
@@ -1344,41 +1519,10 @@ export function OSPenEditor({
                                 const image = Array.isArray(output)
                                     ? output.findLast((item) => item.type === "image" && item.data.length < 4_000_000)
                                     : undefined;
-                                if (targetsWidget && image?.type === "image")
+                                if (targetsWidget && image?.type === "image") {
                                     mainToolImage = `data:${image.mimeType};base64,${image.data}`;
-                                if (targetsWidget) {
-                                    const action: PenTaskAction = {
-                                        id: part.toolCallId,
-                                        title: mainTool,
-                                        timestamp: part.completedAt ?? Date.now(),
-                                        status: part.isError ? "failed" : "completed",
-                                        blockId: mainBrowserBlock,
-                                        result: (typeof output === "string"
-                                            ? output
-                                            : output
-                                                  .filter((item) => item.type === "text")
-                                                  .map((item) => item.text)
-                                                  .join("\n")
-                                        ).slice(0, 1600),
-                                        image:
-                                            image?.type === "image"
-                                                ? `data:${image.mimeType};base64,${image.data}`
-                                                : undefined,
-                                    };
-                                    recordTask(action);
-                                    void browserPreview.then(async () => {
-                                        const blockId = action.blockId || mainBrowserBlock;
-                                        if (!blockId || action.image) return;
-                                        for (let attempt = 0; attempt < 4; attempt++) {
-                                            const capture = await captureBrowserTab(blockId).catch(() => undefined);
-                                            if (capture?.image) {
-                                                recordTask({ ...action, blockId, image: capture.image });
-                                                break;
-                                            }
-                                            if (controller.signal.aborted) break;
-                                            await new Promise((resolve) => setTimeout(resolve, 600));
-                                        }
-                                    });
+                                    const recorded = checkpointEvents.get(checkpointId);
+                                    if (recorded) checkpointEvents.set(checkpointId, { ...recorded, imageUrl: mainToolImage });
                                 }
                                 replyTool({
                                     id: part.toolCallId,
@@ -1406,21 +1550,10 @@ export function OSPenEditor({
                                         .then(async () => {
                                             const surface = getWorkspaceSurfaceModeProvider(tabId);
                                             if (surface?.snapshot().penchatmode === "tabs") {
-                                                const result = await surface.control({
+                                                await surface.control({
                                                     action: "spatial.openFile",
                                                     file,
                                                 });
-                                                const blockId =
-                                                    result?.success && /\bblock:([\w-]+)/.exec(result.message)?.[1];
-                                                if (blockId)
-                                                    recordTask({
-                                                        id: part.toolCallId,
-                                                        title: "Updated file",
-                                                        timestamp: part.completedAt ?? Date.now(),
-                                                        status: "completed",
-                                                        blockId,
-                                                        result: file,
-                                                    });
                                             }
                                         })
                                         .catch((error) =>
@@ -1490,6 +1623,7 @@ export function OSPenEditor({
                 const offActive = $activeSessionId.listen(() => relayTurn($sessionStates.get()));
                 activeAgentRequest = () => {
                     controller.abort();
+                    setTaskGroups((groups) => syncPenSubagentTasks(groups, requestId, [], existingTabs));
                     offWorkers();
                     offTodos();
                     clearTimeout(relayTimer);
@@ -1551,14 +1685,14 @@ export function OSPenEditor({
                                 const session = $sessions.get().find((entry) => entry.id === id);
                                 await openHistory(
                                     undefined,
-                                    session ? sessionTitle(session) : "Hermes chat",
+                                    session ? sessionTitle(session) : "KronOS Agent chat",
                                     async () => id,
                                     conversationId
                                 );
                             };
                             if (sessionPicker && arg.trim()) {
                                 const id = resolveSlashSessionId($sessions.get(), arg.trim());
-                                if (!id) throw new Error("No matching Hermes chat.");
+                                if (!id) throw new Error("No matching KronOS Agent chat.");
                                 await resume(id);
                                 return;
                             }
@@ -1571,7 +1705,7 @@ export function OSPenEditor({
                         }
                     }
                     if (imageReview && !slash) {
-                        if (storedId && !targetId) throw new Error("Reopen this Hermes session before sending.");
+                        if (storedId && !targetId) throw new Error("Reopen this KronOS Agent session before sending.");
                         attachments.push({
                             id: crypto.randomUUID(),
                             kind: "image",
@@ -1581,7 +1715,7 @@ export function OSPenEditor({
                         });
                     }
                     if (!storedId || attachments.length || designCount > 1) {
-                        if (storedId && !targetId) throw new Error("Reopen this Hermes session before sending.");
+                        if (storedId && !targetId) throw new Error("Reopen this KronOS Agent session before sending.");
                         return submitCanvasChat(
                             agentPrompt,
                             prompt,
@@ -1591,9 +1725,9 @@ export function OSPenEditor({
                             storedId
                         );
                     }
-                    if (!delegate || !targetId) throw new Error("Reopen this Hermes session before sending.");
+                    if (!delegate || !targetId) throw new Error("Reopen this KronOS Agent session before sending.");
                     if ($sessionStates.get()[targetId]?.busy)
-                        throw new Error("This Hermes session is already running.");
+                        throw new Error("This KronOS Agent session is already running.");
                     if (slash) await delegate.executeSlash(agentPrompt, targetId);
                     else await delegate.submitToSession(targetId, agentPrompt);
                 };
@@ -1614,7 +1748,11 @@ export function OSPenEditor({
                               : mode === "pi"
                                 ? "Pi"
                                 : "Local voice";
-                    if (mode && mode !== "voice" && (slash || attachments.length || imageReview)) {
+                    const piComposition = mode === "pi" && readPenRenderSettings(event.data.options)?.nodeIds.length;
+                    const unsupportedAttachments = piComposition
+                        ? attachments.filter((file) => file.label !== "canvas-composition.png")
+                        : attachments;
+                    if (mode && mode !== "voice" && (slash || unsupportedAttachments.length || imageReview)) {
                         agentLabel = namedAgent;
                         throw new Error(`${namedAgent} currently accepts plain-text prompts.`);
                     }
@@ -1622,7 +1760,7 @@ export function OSPenEditor({
                         !import.meta.env.DEV ||
                         !mode ||
                         slash ||
-                        attachments.length ||
+                        unsupportedAttachments.length ||
                         imageReview ||
                         typeof conversationId !== "string"
                     )
@@ -1636,7 +1774,13 @@ export function OSPenEditor({
                     const historyKey = mode + ":" + conversationId;
                     const messages: PenMessage[] = [
                         ...(experimentTurns.get(historyKey) ?? []),
-                        { role: "user", content: prompt.trim().slice(0, 4000) },
+                        {
+                            role: "user",
+                            content:
+                                mode === "pi"
+                                    ? preparePenPiPrompt(prompt, event.data.options) + mobileContext()
+                                    : prompt.trim().slice(0, 4000),
+                        },
                     ];
                     let output = "";
                     const unsubscribe = api.onPenAgentDelta((id, delta) => {
@@ -1733,10 +1877,23 @@ export function OSPenEditor({
                         if (activeAgentRequest === cleanup) finish({ error: error.message });
                     });
             }
-            if (type === "open-settings")
+            if (type === "open-settings") {
+                const settingsDocument =
+                    frameRef.current?.contentDocument?.querySelector<HTMLIFrameElement>("#pen-editor")?.contentDocument;
                 window.dispatchEvent(
-                    new CustomEvent(SystemCenterOpenEvent, { detail: { center: "control", section: "canvas" } })
+                    new CustomEvent(SystemCenterOpenEvent, {
+                        detail: {
+                            center: "control",
+                            section: settingsSectionForSurface({
+                                canvas: !settingsDocument?.documentElement.hasAttribute("data-kronos-full-chat"),
+                                app: dockTabsRef.current?.find((tab) => tab.id === settingsDockActive.current)?.app,
+                                section: dockTabsRef.current?.find((tab) => tab.id === settingsDockActive.current)
+                                    ?.section,
+                            }),
+                        },
+                    })
                 );
+            }
             if (type === "open-workspace" && typeof event.data.workspaceId === "string")
                 current.current.onWorkspaceAction?.(event.data.workspaceId);
             if (type === "new-workspace") current.current.onWorkspaceAction?.();
@@ -1861,6 +2018,27 @@ export function OSPenEditor({
     }, [visible, status]);
 
     useEffect(() => {
+        if (status !== "ready" || !visible) return;
+        let frame: number;
+        let dispose: (() => void) | undefined;
+        const connect = () => {
+            const engine = frameRef.current?.contentDocument?.querySelector<HTMLIFrameElement>("#pen-editor");
+            const document = engine?.contentDocument;
+            const scene = (engine?.contentWindow as any)?.__kronosPenScene;
+            if (!scene?.agentCursors || !document) {
+                frame = requestAnimationFrame(connect);
+                return;
+            }
+            dispose = mountPenAgentCursors(scene, document, (id) => ComponentSessions.get()[id] ?? id);
+        };
+        connect();
+        return () => {
+            cancelAnimationFrame(frame);
+            dispose?.();
+        };
+    }, [status, visible]);
+
+    useEffect(() => {
         if (status !== "ready") return;
         const styles = getComputedStyle(frameRef.current);
         const editorDocument =
@@ -1950,7 +2128,17 @@ export function OSPenEditor({
         const geometryResize = new ResizeObserver(invalidateGeometry);
         const geometryElements = new Set<Element>([engine]);
         geometryResize.observe(engine);
-        const geometryEvents = ["pointerdown", "pointermove", "pointerup", "scroll", "transitionrun", "animationstart"];
+        const geometryEvents = [
+            "pointerdown",
+            "pointermove",
+            "pointerup",
+            "dragstart",
+            "dragover",
+            "dragend",
+            "scroll",
+            "transitionrun",
+            "animationstart",
+        ];
         for (const name of geometryEvents) {
             editorDocument.addEventListener(name, invalidateGeometry, true);
             document.addEventListener(name, invalidateGeometry, true);
@@ -2034,10 +2222,10 @@ export function OSPenEditor({
             if (clippedDock && clippedDock !== dock) clippedDock.style.clipPath = "";
             if (dock) {
                 const bounds = dock.getBoundingClientRect();
-                const occluders = Array.from(
-                    host.parentElement.querySelectorAll("[data-live-block-occluder]"),
-                    (marker) => marker.getBoundingClientRect()
-                );
+                // Dock overlays occlude live widgets, but must remain visible inside their own dock.
+                const occluders = Array.from(host.parentElement.querySelectorAll("[data-live-block-occluder]"))
+                    .filter((marker) => !dock.contains(marker))
+                    .map((marker) => marker.getBoundingClientRect());
                 const clip =
                     bounds.width && bounds.height && occluders.length
                         ? makeSurfaceClipPath(bounds, bounds, occluders, dock.offsetWidth, dock.offsetHeight)
@@ -2172,11 +2360,19 @@ export function OSPenEditor({
                 key={attempt}
                 ref={frameRef}
                 src={src}
-                title="KronOS canvas powered by Pen"
+                title="KronOS Canvas"
                 name="kronos-pen-editor"
                 sandbox="allow-scripts allow-same-origin allow-downloads"
             />
             {kronosV2 && <div ref={presentationChromeRef} aria-hidden="true" className="os-pen-presentation-chrome" />}
+            {visible && editorDocument && (
+                <><OSRegularChatPresentation editorDocument={editorDocument} /><OSPenBotConversations
+                    editorDocument={editorDocument}
+                    open={botConversationsOpen}
+                    onOpen={() => setBotConversationsOpen(true)}
+                    onClose={() => setBotConversationsOpen(false)}
+                /></>
+            )}
             {visible && editorDocument && (
                 <OSPenActivityPreview
                     editorDocument={editorDocument}
@@ -2201,6 +2397,7 @@ export function OSPenEditor({
                         startupView={normalizeStartupView(new URL(src).searchParams.get("startupView"))}
                         workspaceId={tabId}
                         sources={sourcesByConversation}
+                        activityRuns={activityRuns}
                         editorDocument={editorDocument}
                         visible={visible}
                         tabs={chatDockTabs ?? []}
@@ -2218,7 +2415,7 @@ export function OSPenEditor({
                         workingTabIds={[...activityRuns.values()].flatMap(({ rows }) =>
                             rows.flatMap(({ status, blockId }) => (status === "running" && blockId ? [blockId] : []))
                         )}
-                        onActiveTab={onChatDockActive}
+                        onActiveTab={handleSettingsDockActive}
                         onFullChat={onFullChat}
                         onMobileSelection={setMobileSelection}
                     />
@@ -2254,12 +2451,29 @@ export function OSPenEditor({
             {status !== "ready" && (
                 <div className="os-pen-editor-startup" role="status">
                     {status === "loading" ? (
-                        <LoaderCircle className="os-pen-editor-spinner" size={24} />
+                        <div className="os-pen-editor-loading-logo" data-color-scheme={appearance.colorScheme}>
+                            {appearance.reducedMotion ? (
+                                <img src={appearance.colorScheme === "light" ? OrbitDarkLogo : OrbitLightLogo} alt="" />
+                            ) : (
+                                <video
+                                    src={appearance.colorScheme === "light" ? OrbitLightAnimation : OrbitDarkAnimation}
+                                    poster={appearance.colorScheme === "light" ? OrbitDarkLogo : OrbitLightLogo}
+                                    autoPlay
+                                    loop
+                                    muted
+                                    playsInline
+                                    aria-hidden="true"
+                                />
+                            )}
+                            <span className="sr-only">Opening your canvas</span>
+                        </div>
                     ) : (
-                        <RotateCcw size={24} />
+                        <>
+                            <RotateCcw size={24} />
+                            <h2>Canvas needs attention</h2>
+                            <p>{error}</p>
+                        </>
                     )}
-                    <h2>{status === "loading" ? "Opening your canvas" : "Canvas needs attention"}</h2>
-                    <p>{status === "loading" ? "Loading your layers and design tools." : error}</p>
                     {status === "error" && (
                         <button type="button" onClick={() => setAttempt((value) => value + 1)}>
                             Retry canvas

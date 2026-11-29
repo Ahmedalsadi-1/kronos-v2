@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { executeTool, normalizeToolResult, ToolOperationContext, toolTimeoutMs } from "../src/tool-execution.js";
+import {
+    executeTool,
+    normalizeToolResult,
+    toolExecutionDiagnostics,
+    ToolFailure,
+    ToolOperationContext,
+    toolTimeoutMs,
+} from "../src/tool-execution.js";
 
 test("budgets distinguish observations, mutations, waits and explicit long operations", () => {
     assert.equal(toolTimeoutMs("workspace_snapshot", {}, true), 10000);
+    assert.equal(toolTimeoutMs("lsp_symbols", {}, true), 90000);
     assert.equal(toolTimeoutMs("widget_type", {}, false), 30000);
     assert.equal(toolTimeoutMs("widget_wait_for", { timeoutMs: 60000 }, true), 62000);
     assert.equal(toolTimeoutMs("acp_run_agent", { timeoutSeconds: 600 }, false), 605000);
@@ -50,7 +58,50 @@ test("exceptions are structured and are never automatically replayed", async () 
     const failure = JSON.parse(result.content[0].text);
     assert.equal(failure.target.blockId, "exact");
     assert.equal(failure.retryable, false);
+    assert.equal(failure.outcome, "uncertain");
     assert.equal(result.isError, true);
+});
+
+test("retries an explicitly transient observation once within its original deadline", async () => {
+    let calls = 0;
+    const deadlines: number[] = [];
+    const result = await executeTool("workspace_snapshot", {}, true, async () => {
+        deadlines.push(ToolOperationContext.getStore()!.deadline);
+        if (++calls === 1) throw new ToolFailure("UNAVAILABLE", "temporary disconnect", true);
+        return { content: [{ type: "text", text: "ready" }] };
+    });
+    assert.equal(result.isError, undefined);
+    assert.equal(calls, 2);
+    assert.equal(deadlines[0], deadlines[1]);
+});
+
+test("diagnostics summarize retry cost without retaining tool inputs or outputs", async () => {
+    let calls = 0;
+    await executeTool("diagnostic_fixture", { text: "private-input" }, true, async () => {
+        if (++calls === 1) throw new ToolFailure("UNAVAILABLE", "temporary disconnect", true);
+        return { content: [{ type: "text", text: "private-output" }] };
+    });
+    const diagnostics = toolExecutionDiagnostics();
+    const group = diagnostics.summary.find((entry) => entry.tool === "diagnostic_fixture");
+    assert.equal(group!.retries, 1);
+    assert.equal(group!.successRate, 1);
+    assert.doesNotMatch(JSON.stringify(diagnostics), /private-input|private-output/);
+});
+
+test("does not replay mutations, uncertain observations or persistent transient failures", async () => {
+    for (const [readOnly, uncertain, expected] of [
+        [false, false, 1],
+        [true, true, 1],
+        [true, false, 2],
+    ] as const) {
+        let calls = 0;
+        const result = await executeTool("fixture", {}, readOnly, async () => {
+            calls++;
+            throw new ToolFailure("UNAVAILABLE", "temporary disconnect", true, uncertain);
+        });
+        assert.equal(result.isError, true);
+        assert.equal(calls, expected);
+    }
 });
 
 test("deadline aborts execution and marks a mutation outcome uncertain", async (t) => {
@@ -91,7 +142,9 @@ test("caller cancellation stops future RPC work without replay", async () => {
 test("tracks the actual operation when the cancelled caller returns before it settles", async () => {
     const controller = new AbortController();
     let settle: () => void;
-    const operation = new Promise<void>((resolve) => { settle = resolve; });
+    const operation = new Promise<void>((resolve) => {
+        settle = resolve;
+    });
     const tracked: Promise<unknown>[] = [];
     const response = executeTool(
         "widget_wait_for",
@@ -144,4 +197,31 @@ test("transport budgets cover the advertised native and VM operation deadlines",
     assert.ok(toolTimeoutMs("kron_computer_click", {}, false) >= 120000);
     assert.ok(toolTimeoutMs("linux_desktop_exec", {}, false) >= 95000);
     assert.ok(toolTimeoutMs("linux_desktop_screenshot", {}, true) >= 45000);
+});
+
+test("workflow deadlines include cold startup before reads, writes and agent execution", () => {
+    assert.equal(toolTimeoutMs("n8n_search_nodes", {}, true), 120000);
+    assert.equal(toolTimeoutMs("n8n_create_workflow", {}, false), 120000);
+    assert.equal(toolTimeoutMs("n8n_run_agent", { timeoutSeconds: 180 }, false), 300000);
+    assert.equal(toolTimeoutMs("comfyui_status", {}, true), 120000);
+    assert.equal(toolTimeoutMs("comfyui_submit", {}, false), 120000);
+    assert.equal(toolTimeoutMs("comfyui_prepare_canvas", {}, false), 120000);
+    assert.equal(toolTimeoutMs("comfyui_job", {}, true), 35000);
+});
+
+test("a workflow read survives cold startup beyond the ordinary read deadline", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    let calls = 0;
+    let signal: AbortSignal;
+    const pending = executeTool("n8n_search_nodes", {}, true, async () => {
+        calls++;
+        signal = ToolOperationContext.getStore()!.signal;
+        await new Promise((resolve) => setTimeout(resolve, 45000));
+        return { content: [{ type: "text", text: "catalog ready" }] };
+    });
+    t.mock.timers.tick(45000);
+    const result = await pending;
+    assert.equal(result.isError, undefined);
+    assert.equal(signal!.aborted, false);
+    assert.equal(calls, 1);
 });

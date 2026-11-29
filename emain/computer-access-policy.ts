@@ -230,6 +230,10 @@ export function computerTabForChats(sessionIds: string[] = [], fallbackTabId: st
     if (new Set(owners).size > 1) throw new Error("This chat's identities belong to different computer workspaces.");
     return owners[0] || fallbackTabId;
 }
+export function registeredComputerChatTabs(sessionIds: string[]): string[] {
+    computerTabForChats(sessionIds, "");
+    return [...new Set(sessionIds.map((id) => ChatOwners.get(id)?.tabId).filter(Boolean))];
+}
 export function hasWorkspaceComputerAssignment(desktopId: string, agentId?: string): boolean {
     if (!agentId?.startsWith("sandbox:")) return false;
     const tabId = agentId.slice("sandbox:".length);

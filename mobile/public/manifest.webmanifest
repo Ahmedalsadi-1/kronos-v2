@@ -1,11 +1,11 @@
 {
-  "name": "KronTerm",
-  "short_name": "KronTerm",
+  "name": "KronOS",
+  "short_name": "KronOS",
   "description": "A browser-first AI workspace with local and sandbox execution.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#1c1c1e",
+  "theme_color": "#1c1c1e",
   "orientation": "any",
   "icons": [
     {

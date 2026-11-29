@@ -1,0 +1,314 @@
+.kronos-bot-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: #0008;
+    backdrop-filter: blur(5px);
+    pointer-events: auto;
+}
+.kronos-bot-popup {
+    width: min(650px, 94vw);
+    max-height: 88vh;
+    overflow: auto;
+    padding: 24px 30px 28px;
+    border: 1px solid #ffffff16;
+    border-radius: 26px;
+    background: var(--kt-popover, #29292c);
+    color: var(--kt-label, #ededf0);
+    box-shadow: 0 30px 100px #0007;
+    font:
+        14px -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+}
+.kronos-bot-popup * {
+    box-sizing: border-box;
+}
+.kronos-bot-popup button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+}
+.kronos-bot-popup button:hover {
+    background: #ffffff09;
+}
+.kronos-bot-popup button:disabled {
+    opacity: 0.4;
+}
+.kronos-bot-popup :is(button, input, textarea):focus-visible {
+    outline: 2px solid var(--kt-focus-ring, #c5b6eb);
+    outline-offset: 3px;
+}
+.kronos-bot-popup header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--kt-label-secondary, #aaaab0);
+    font-size: 12px;
+}
+.kronos-bot-popup header button {
+    font-size: 22px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+}
+.kronos-bot-popup .bot-back {
+    margin: 8px 0 14px;
+    color: #a5a5ae;
+    font-size: 12px;
+    padding: 6px 0;
+}
+.bot-content {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+.kronos-bot-popup h2 {
+    font-size: 23px;
+    letter-spacing: -0.5px;
+    font-weight: 550;
+    margin: 20px 0 10px;
+}
+.kronos-bot-popup p {
+    color: var(--kt-label-secondary, #9999a3);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.bot-subtitle {
+    text-align: center;
+    margin-bottom: 24px;
+}
+.bot-team + h2 {
+    text-align: center;
+}
+.bot-team {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100px;
+    margin-top: 6px;
+}
+.bot-team {
+    gap: 12px;
+}
+.bot-list {
+    background: #ffffff05;
+    border-radius: 15px;
+    overflow: hidden;
+    margin: 16px 0;
+}
+.bot-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    padding: 0 18px;
+    border-bottom: 1px solid #ffffff0b;
+}
+.bot-row > span {
+    flex: 1;
+}
+.bot-row > button:last-child {
+    font-size: 24px;
+    color: #a5a5ae;
+    padding: 5px 8px;
+}
+.bot-row .bot-edit {
+    font-size: 11px;
+    color: #a5a5ae;
+    padding: 6px 9px;
+    border-radius: 999px;
+}
+.bot-actions {
+    display: flex;
+}
+.bot-actions button {
+    width: 50%;
+    padding: 16px;
+    font-size: 12px;
+    color: #c5b6eb;
+}
+.bot-actions button + button {
+    border-left: 1px solid #ffffff0b;
+}
+.bot-nav-row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 18px !important;
+    background: #ffffff05 !important;
+    border-radius: 14px;
+    margin-top: 12px;
+    text-align: left;
+}
+.bot-nav-row span {
+    color: #999;
+}
+.kronos-bot-popup footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+.kronos-bot-popup footer > span {
+    color: #9999a3;
+    font-size: 11px;
+}
+.kronos-bot-popup .bot-primary {
+    padding: 10px 16px;
+    background: var(--kt-focus-ring, #c5b6eb);
+    color: #282331;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 550;
+}
+.kronos-bot-popup label:not(.bot-row):not(.bot-role):not(.bot-tool-options label) {
+    display: block;
+    color: #aaaab4;
+    font-size: 12px;
+    margin-top: 18px;
+}
+.kronos-bot-popup :is(input:not([type="checkbox"]):not([type="radio"]), textarea) {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 9px;
+    border: 1px solid #ffffff18;
+    border-radius: 12px;
+    background: #202023;
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+}
+.kronos-bot-popup :is(input[type="checkbox"], input[type="radio"]) {
+    accent-color: #c5b6eb;
+    cursor: pointer;
+}
+.bot-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 20px 0 18px;
+}
+.bot-pills button {
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: #ffffff06;
+    border: 1px solid #ffffff0d;
+    font-size: 12px;
+    color: #a5a5ad;
+}
+.bot-pills button[aria-selected="true"] {
+    background: #c5b6eb;
+    color: #292331;
+    border-color: transparent;
+}
+.bot-tool-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 72px;
+    align-content: flex-start;
+}
+.bot-tool-options label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border-radius: 999px;
+    border: 1px solid #ffffff12;
+    cursor: pointer;
+    font-size: 12px;
+}
+.bot-tool-options label:has(input:checked) {
+    border-color: #c5b6eb66;
+    background: #c5b6eb0d;
+}
+.bot-tool-options input {
+    width: 12px;
+    height: 12px;
+    margin: 0;
+}
+.bot-check {
+    cursor: pointer;
+}
+.bot-role {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #ffffff12;
+    cursor: pointer;
+}
+.bot-role strong {
+    display: block;
+    font-weight: 500;
+    font-size: 13px;
+}
+.bot-role small {
+    display: block;
+    font-size: 12px;
+    color: #9999a3;
+    margin-top: 5px;
+}
+.bot-generate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    gap: 10px;
+}
+.bot-generate span {
+    font-size: 11px;
+    color: #9999a3;
+}
+.bot-generate button {
+    border: 1px solid #c5b6eb44;
+    border-radius: 999px;
+    color: #c5b6eb;
+    font-size: 12px;
+    padding: 9px 13px;
+}
+.kronos-bot-popup .bot-error {
+    color: #efb0b7;
+    background: #efb0b709;
+    padding: 10px;
+    border-radius: 8px;
+}
+.bot-status {
+    font-size: 11px;
+    color: #9999a3;
+}
+@media (max-width: 600px) {
+    .kronos-bot-popup {
+        padding: 20px;
+    }
+    .kronos-bot-scrim {
+        padding: 12px;
+    }
+    .kronos-bot-popup footer {
+        flex-wrap: wrap;
+    }
+}
+
+.kronos-bot-popup .bot-name-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.kronos-bot-popup .bot-name-heading h2 {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.kronos-bot-popup .bot-name-heading button {
+    flex-shrink: 0;
+}

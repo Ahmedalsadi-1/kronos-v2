@@ -1,23 +1,16 @@
 import { SystemButton } from "@/app/components/system-ui";
+import { X } from "@/app/components/system-ui/os-icons";
 import { WorkflowNodePickerPopup } from "@/app/tab/workflow-node-picker-popup";
 import {
     $workflowPickerComfyTarget,
     $workflowPickerCommandTarget,
-    $workflowPickerSource,
     closeWorkflowPicker,
-    type WorkflowPickerSource,
 } from "@hermes/store/command-palette";
-import { useStore } from "@nanostores/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useWorkflowContext } from "./workflow-context";
+import { WorkflowPickerNavigation } from "./workflow-picker-navigation";
 import { WorkspaceWidgetPicker } from "./workspace-widget-picker";
-
-const PickerSources = [
-    { id: "n8n", label: "All nodes" },
-    { id: "comfy-nodes", label: "KronRender nodes" },
-    { id: "comfy-models", label: "KronRender models" },
-] as const;
 
 export function OriginalNodePicker({
     tabId,
@@ -35,26 +28,29 @@ export function OriginalNodePicker({
     onNativeInteraction?: () => void;
 }) {
     const target = useRef<HTMLDivElement>(null);
-    const source = useStore($workflowPickerSource);
+    const close = useRef(onClose);
+    close.current = onClose;
     const [canSearch, setCanSearch] = useState(false);
     const { workflowId } = useWorkflowContext();
-    const [widgetSlot, setWidgetSlot] = useState<{ target: HTMLElement; query: string }>(null);
-    const [fallbackSlot, setFallbackSlot] = useState<HTMLDivElement>(null);
-    const [fallbackQuery, setFallbackQuery] = useState("");
-    const fallbackSearch = useRef<HTMLInputElement>(null);
-    const useComfySearch = source === "comfy-nodes" || source === "comfy-models";
-    const selectedSource = useComfySearch ? source : "n8n";
+    const [catalog, setCatalog] = useState<{ target: HTMLElement; query: string }>(null);
+    const openPicker = () =>
+        window.dispatchEvent(
+            new CustomEvent("kronterm:original-node-picker", { detail: { target: target.current, tabId } })
+        );
     useEffect(() => {
         const receive = (event: Event) => {
             const detail = (event as CustomEvent).detail;
             if (!tabId || detail?.tabId !== tabId) return;
             if (!detail.target && detail.previousTarget) {
-                setWidgetSlot((current) => (current?.target === detail.previousTarget ? null : current));
+                setCatalog((current) => (current?.target === detail.previousTarget ? null : current));
                 return;
             }
-            setWidgetSlot(
+            setCatalog(
                 detail.target instanceof HTMLElement
-                    ? { target: detail.target, query: typeof detail.query === "string" ? detail.query : "" }
+                    ? {
+                          target: detail.target,
+                          query: typeof detail.query === "string" ? detail.query : "",
+                      }
                     : null
             );
         };
@@ -62,61 +58,53 @@ export function OriginalNodePicker({
         return () => window.removeEventListener("kronterm:workflow-widget-picker-target", receive);
     }, [tabId]);
     useEffect(() => {
-        if (useComfySearch) {
-            fallbackSearch.current?.focus();
-            return;
-        }
-        target.current?.shadowRoot
-            ?.querySelector<HTMLInputElement>('[data-test-id="node-creator-search-bar"]')
-            ?.focus();
-    }, [source, canSearch, useComfySearch]);
-    const openPicker = () => {
-        window.dispatchEvent(
-            new CustomEvent("kronterm:original-node-picker", { detail: { target: target.current, tabId } })
-        );
-    };
-    const selectSource = (next: WorkflowPickerSource) => {
-        $workflowPickerSource.set(next);
-        if (next === "n8n" && !canSearch) openPicker();
-    };
-    useEffect(() => {
         const root = target.current.shadowRoot ?? target.current.attachShadow({ mode: "open" });
         const update = () => setCanSearch(Boolean(root.querySelector('[data-test-id="node-creator-search-bar"]')));
         const observer = new MutationObserver(update);
         observer.observe(root, { childList: true, subtree: true });
+        const resetQuery = (event: Event) => {
+            const input = root.querySelector<HTMLInputElement>('[data-test-id="node-creator-search-bar"]');
+            if (!input) return;
+            input.value = (event as CustomEvent<string>).detail;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            input.focus();
+        };
+        const closeFromNative = (event: Event) => {
+            if (
+                event
+                    .composedPath()
+                    .some((node) => (node as Element).matches?.('button[aria-label="Close Node Creator"]'))
+            )
+                close.current();
+        };
+        root.addEventListener("click", closeFromNative, true);
+        window.addEventListener("kronterm:workflow-picker-query", resetQuery);
         openPicker();
         update();
         return () => {
             observer.disconnect();
+            root.removeEventListener("click", closeFromNative, true);
+            window.removeEventListener("kronterm:workflow-picker-query", resetQuery);
             window.dispatchEvent(new CustomEvent("kronterm:original-node-picker", { detail: { target: null, tabId } }));
         };
     }, [tabId]);
+    useEffect(() => {
+        target.current.shadowRoot?.querySelector<HTMLInputElement>('[data-test-id="node-creator-search-bar"]')?.focus();
+    }, [canSearch]);
     return (
-        <WorkflowNodePickerPopup open label="Workflow node picker" title="Workflow picker" onClose={onClose}>
-            <div
-                role="group"
-                aria-label="Workflow catalog"
-                className="flex shrink-0 flex-wrap gap-1 border-b border-(--kt-separator) bg-(--kt-popover) px-2 py-1.5"
-            >
-                {PickerSources.map(({ id, label }) => (
-                    <SystemButton
-                        key={id}
-                        size="small"
-                        selected={id === selectedSource}
-                        aria-pressed={id === selectedSource}
-                        onClick={() => selectSource(id)}
-                    >
-                        {label}
-                    </SystemButton>
-                ))}
-            </div>
-            {!canSearch && !useComfySearch && (
-                <div className="space-y-2 px-3 py-3 text-sm text-(--kt-label)">
-                    {error ? (
-                        <p role="alert">{error}</p>
-                    ) : (
-                        <p role="status">{loading ? "Loading workflow nodes…" : "Workflow nodes are unavailable."}</p>
-                    )}
+        <WorkflowNodePickerPopup
+            open
+            className="os-kronflow-popup workflow-unified-picker"
+            nativeHeading={canSearch}
+            label="Node picker"
+            title="Node picker"
+            onClose={onClose}
+        >
+            {!canSearch && (
+                <div className="px-4 py-3 text-sm text-(--kt-label)">
+                    <p role={error ? "alert" : "status"}>
+                        {error || (loading ? "Loading node picker…" : "Connecting to the node picker…")}
+                    </p>
                     {!loading && (
                         <SystemButton size="small" onClick={error && onRetry ? onRetry : openPicker}>
                             Retry workflow connection
@@ -127,52 +115,29 @@ export function OriginalNodePicker({
             <div
                 ref={target}
                 aria-label="Workflow nodes"
-                hidden={useComfySearch}
                 onPointerDownCapture={onNativeInteraction}
                 onKeyDownCapture={onNativeInteraction}
-                className="relative min-h-0 w-full flex-1 overflow-hidden"
+                className="workflow-native-picker-surface relative min-h-0 w-full flex-1 overflow-hidden"
             />
-            {useComfySearch && (
-                <div
-                    className="min-h-0 flex-1 overflow-auto bg-(--kt-popover) p-2 text-(--kt-label)
-                        [&_.kronterm-catalog-row]:flex [&_.kronterm-catalog-row]:min-h-10 [&_.kronterm-catalog-row]:w-full
-                        [&_.kronterm-catalog-row]:cursor-pointer [&_.kronterm-catalog-row]:items-center
-                        [&_.kronterm-catalog-row]:gap-2 [&_.kronterm-catalog-row]:rounded [&_.kronterm-catalog-row]:px-2
-                        [&_.kronterm-catalog-row]:text-left [&_.kronterm-catalog-row:hover]:bg-(--kt-fill-hover)
-                        [&_.kronterm-catalog-label]:grid"
+            {canSearch && (
+                <button
+                    type="button"
+                    aria-label="Close node picker"
+                    className="workflow-picker-dismiss"
+                    onClick={onClose}
                 >
-                    <input
-                        ref={fallbackSearch}
-                        type="search"
-                        aria-label={source === "comfy-models" ? "Search KronRender models" : "Search KronRender nodes"}
-                        placeholder={source === "comfy-models" ? "Search models" : "Search nodes"}
-                        className="mb-2 w-full rounded bg-(--kt-fill) px-2 py-1 placeholder:text-(--kt-label-secondary)"
-                        value={fallbackQuery}
-                        onChange={(event) => setFallbackQuery(event.currentTarget.value)}
-                    />
-                    <div ref={setFallbackSlot} />
-                    {fallbackSlot && (
-                        <EmbeddedPickerCatalogs
-                            tabId={tabId}
-                            workflowId={workflowId}
-                            query={fallbackQuery}
-                            slot={fallbackSlot}
-                            comfyOnly
-                        />
-                    )}
-                </div>
+                    <X aria-hidden="true" />
+                </button>
             )}
-            {!useComfySearch &&
-                widgetSlot &&
+            {catalog &&
                 createPortal(
                     <EmbeddedPickerCatalogs
                         tabId={tabId}
                         workflowId={workflowId}
-                        query={widgetSlot.query}
-                        slot={widgetSlot.target}
-                        commandsFirst={source === "commands"}
+                        query={catalog.query}
+                        slot={catalog.target}
                     />,
-                    widgetSlot.target
+                    catalog.target
                 )}
         </WorkflowNodePickerPopup>
     );
@@ -183,21 +148,16 @@ function EmbeddedPickerCatalogs({
     workflowId,
     query,
     slot,
-    commandsFirst,
-    comfyOnly = false,
 }: {
     tabId: string;
     workflowId: string;
     query: string;
     slot: HTMLElement;
-    commandsFirst?: boolean;
-    comfyOnly?: boolean;
 }) {
     const commands = useRef<HTMLDivElement>(null);
     const comfy = useRef<HTMLDivElement>(null);
     const [overflow] = useState(() => document.createElement("div"));
     useLayoutEffect(() => {
-        // Keep the full catalogs in the native scroll list without pushing n8n's own rows out of the initial view.
         overflow.className = "kronterm-catalog-overflow";
         slot.parentElement.append(overflow);
         return () => overflow.remove();
@@ -217,41 +177,42 @@ function EmbeddedPickerCatalogs({
     }, []);
     useEffect(() => {
         const nativeRoot = comfy.current.getRootNode();
-        if (!comfyOnly && !(nativeRoot instanceof ShadowRoot)) return;
-        const root = comfyOnly ? slot.parentElement : (nativeRoot as ShadowRoot);
-        const selector = comfyOnly ? 'input[type="search"]' : '[data-test-id="node-creator-search-bar"]';
+        const native = nativeRoot instanceof ShadowRoot;
+        const root = native ? nativeRoot : slot.closest(".workflow-picker-fallback");
+        if (!root) return;
+        const selector = native ? '[data-test-id="node-creator-search-bar"]' : 'input[type="search"]';
         const search = () => root.querySelector<HTMLInputElement>(selector);
         const handle = (event: Event) => {
             if (!(event instanceof KeyboardEvent) || event.isComposing) return;
             if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopImmediatePropagation();
-                closeWorkflowPicker();
+                const back = new CustomEvent("kronterm:workflow-picker-back", { cancelable: true });
+                window.dispatchEvent(back);
+                if (!back.defaultPrevented) closeWorkflowPicker();
                 return;
             }
             if (!["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
             const field = search();
             const fromSearch = event.target === field;
             const rows = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-kronterm-picker-result]")).filter(
-                (row) => row.getClientRects().length > 0
+                (row) => !row.disabled && row.getClientRects().length > 0
             );
             const current = rows.indexOf(event.target as HTMLButtonElement);
             if (!rows.length || (!fromSearch && current < 0)) return;
-            const noNativeResults = comfyOnly || root.querySelector('[data-test-id="node-creator-no-results"]') != null;
+            const noNativeResults = !native || root.querySelector('[data-test-id="node-creator-no-results"]') != null;
             const exact = rows.find(
                 (row) => row.dataset.krontermPickerLabel?.toLowerCase() === field?.value.trim().toLowerCase()
             );
             if (event.key === "Enter") {
-                if (comfyOnly && fromSearch && !field?.value.trim()) return;
+                if (!native && fromSearch && !field?.value.trim()) return;
                 const selected = rows[current] ?? (noNativeResults ? (exact ?? rows[0]) : exact);
                 if (!selected) return;
                 selected.dispatchEvent(
                     new MouseEvent("click", { bubbles: true, composed: true, ...eventModifiers(event) })
                 );
             } else if (fromSearch) {
-                if (event.key === "ArrowUp" || (!comfyOnly && !field?.value.trim()) || (!noNativeResults && !exact))
-                    return;
-                (exact ?? rows[0]).focus();
+                (event.key === "ArrowUp" ? rows[rows.length - 1] : (exact ?? rows[0])).focus();
             } else {
                 const next = rows[current + (event.key === "ArrowDown" ? 1 : -1)];
                 (next ?? field)?.focus();
@@ -261,13 +222,13 @@ function EmbeddedPickerCatalogs({
         };
         root.addEventListener("keydown", handle, true);
         return () => root.removeEventListener("keydown", handle, true);
-    }, [comfyOnly, slot]);
+    }, [slot]);
     return (
         <>
-            {!comfyOnly && <WorkspaceWidgetPicker active tabId={tabId} workflowId={workflowId} query={query} embedded />}
-            {(comfyOnly ? ["comfy"] : commandsFirst ? ["commands", "comfy"] : ["comfy", "commands"]).map((key) => (
-                <div key={key} ref={key === "commands" ? commands : comfy} />
-            ))}
+            <WorkflowPickerNavigation container={slot.parentElement} query={query} />
+            <WorkspaceWidgetPicker active tabId={tabId} workflowId={workflowId} query={query} embedded />
+            <div ref={comfy} data-workflow-render-catalog="" />
+            <div ref={commands} data-workflow-command-catalog="" />
         </>
     );
 }

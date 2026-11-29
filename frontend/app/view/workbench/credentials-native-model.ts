@@ -178,6 +178,8 @@ export function credentialPayload(
     for (const field of schema.fields) {
         if (field.kind !== "hidden" && !credentialFieldVisible(field, schema, values, preserved)) continue;
         const value = values[field.name] ?? "";
+        if (field.kind === "number" && field.required && field.name in values && value === "" && !preserved)
+            throw new Error(`Enter ${field.label}.`);
         if (value === CredentialKeepValue || value.startsWith("={{"))
             throw new Error("Enter a literal credential value; expressions are not supported here.");
         if (value !== "" || !preserved || !(field.name in preserved))

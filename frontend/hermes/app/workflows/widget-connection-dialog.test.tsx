@@ -3,6 +3,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { WidgetConnectionDialog } from "./widget-connection-dialog";
+vi.mock("@/app/tab/os-window-frame-settings", () => ({
+    useWindowFrame: () => ({ enabled: true, style: { "--kronos-frame-inset": "9px" } }),
+}));
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 it("opens a centered browser connection form and rejects unsafe links without inserting a node", async () => {
     const host = document.createElement("div");

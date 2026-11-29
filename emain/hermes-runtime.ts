@@ -91,7 +91,7 @@ export type HermesApiRequest = {
 
 export function makeHermesApiUrl(baseUrl: string, requestPath: string, profile?: string | null): URL {
     if (!requestPath.startsWith("/") || requestPath.startsWith("//")) {
-        throw new Error("Hermes API paths must be absolute backend paths.");
+        throw new Error("KronOS Agent API paths must be absolute backend paths.");
     }
     const url = new URL(requestPath, `${baseUrl}/`);
     if (profile?.trim()) {
@@ -113,6 +113,18 @@ function existingExecutable(candidate: string | undefined): string | undefined {
     }
     try {
         fs.accessSync(candidate, fs.constants.X_OK);
+        if (process.platform !== "win32") {
+            const descriptor = fs.openSync(candidate, "r");
+            try {
+                const header = Buffer.alloc(512);
+                const length = fs.readSync(descriptor, header, 0, header.length, 0);
+                const interpreter = /^#!\s*(\S+)/.exec(header.toString("utf8", 0, length))?.[1];
+                // A launcher can survive removal of its Python installation and still pass X_OK.
+                if (interpreter) fs.accessSync(interpreter, fs.constants.X_OK);
+            } finally {
+                fs.closeSync(descriptor);
+            }
+        }
         return candidate;
     } catch {
         return undefined;
@@ -193,7 +205,7 @@ export async function resolveHermesBinary(): Promise<string> {
     }
 
     throw new Error(
-        "Kron Agent runtime is not installed. Reinstall KronOS or set KRONTERM_HERMES_BIN to the compatible runtime executable."
+        "The agent runtime is not installed. Reinstall KronOS to restore it."
     );
 }
 
@@ -440,7 +452,7 @@ export function makeHermesRuntimeEnvironment(
                   KRONTERM_NATIVE_TOOL_TOKEN: options.toolServer.token,
               }
             : {}),
-        ...(options.enableKronTermTools ? { HERMES_TUI_TOOLSETS: "kronterm,delegation,terminal,file" } : {}),
+        ...(options.enableKronTermTools ? { HERMES_TUI_TOOLSETS: "kronterm,delegation,terminal,file,todo" } : {}),
         ...options.toolEnvironment,
         PATH: makeHermesPath(binary, options.toolEnvironment),
     };
@@ -465,6 +477,10 @@ class ManagedHermesRuntime extends EventEmitter {
 
     ensure(): Promise<HermesConnectionDescriptor> {
         return this.ensureRuntime(false);
+    }
+
+    prewarmWorkflows(context: HermesSurfaceContext, widgets: Record<string, unknown>) {
+        return this.n8n.start(context, widgets);
     }
 
     private ensureRuntime(automaticRestart: boolean): Promise<HermesConnectionDescriptor> {
@@ -559,7 +575,7 @@ class ManagedHermesRuntime extends EventEmitter {
                     !/EC-TIME|timeout|disconnected|no route/i.test(String(error))
                 )
                     throw error;
-                console.log("[hermes] surface capability transport interrupted; retrying");
+                console.log("[KronOS Agent] surface capability transport interrupted; retrying");
             }
         }
         if (generation !== this.surfaceGeneration) {
@@ -588,7 +604,7 @@ class ManagedHermesRuntime extends EventEmitter {
         this.surfaceRefreshTimer = setTimeout(() => {
             this.surfaceRefreshTimer = null;
             void this.refreshSurfaceCapability(generation).catch((error) =>
-                console.log("Hermes surface capability refresh failed", error)
+                console.log("KronOS Agent surface capability refresh failed", error)
             );
         }, delay);
         this.surfaceRefreshTimer.unref();
@@ -600,14 +616,14 @@ class ManagedHermesRuntime extends EventEmitter {
         }
         if (this.restartAttempt >= RestartDelaysMs.length) {
             this.emit("runtime-failure", {
-                message: "Hermes stopped after three recovery attempts. Retry to restart.",
+                message: "KronOS Agent stopped after three recovery attempts. Retry to restart.",
             });
             return;
         }
         const delay = RestartDelaysMs[this.restartAttempt++];
         this.restartTimer = setTimeout(() => {
             this.restartTimer = null;
-            void this.ensureRuntime(true).catch((error) => console.log("Hermes automatic restart failed", error));
+            void this.ensureRuntime(true).catch((error) => console.log("KronOS Agent automatic restart failed", error));
         }, delay);
         this.restartTimer.unref();
     }
@@ -642,7 +658,7 @@ class ManagedHermesRuntime extends EventEmitter {
 
     async api<T = unknown>(request: HermesApiRequest, callerContext?: HermesSurfaceContext): Promise<T> {
         if (request.body != null && request.upload != null) {
-            throw new Error("Hermes API requests cannot contain both JSON and an upload.");
+            throw new Error("KronOS Agent API requests cannot contain both JSON and an upload.");
         }
         if (request.path === "/api/kronterm/n8n/command") {
             if (
@@ -659,7 +675,7 @@ class ManagedHermesRuntime extends EventEmitter {
         }
         if (request.path === "/api/kronterm/n8n") {
             if (request.upload != null || request.body != null)
-                throw new Error("n8n runtime requests do not accept a body.");
+                throw new Error("Workflows runtime requests do not accept a body.");
             if (request.method === "POST") {
                 const context = callerContext
                     ? {
@@ -675,7 +691,7 @@ class ManagedHermesRuntime extends EventEmitter {
                 return this.n8n.stop() as T;
             }
             if (request.method == null || request.method === "GET") return this.n8n.status() as T;
-            throw new Error("Unsupported n8n runtime request.");
+            throw new Error("Unsupported Workflows runtime request.");
         }
         if (request.path === "/api/kronterm/workflow-packs/install") {
             if (request.method !== "POST" || request.upload != null) {
@@ -754,7 +770,7 @@ class ManagedHermesRuntime extends EventEmitter {
 
     private async start(generation: number): Promise<HermesConnectionDescriptor> {
         const assertCurrent = () => {
-            if (generation !== this.startupGeneration) throw new Error("Hermes startup was cancelled.");
+            if (generation !== this.startupGeneration) throw new Error("KronOS Agent startup was cancelled.");
         };
         const binary = await resolveHermesBinary();
         assertCurrent();
@@ -766,7 +782,7 @@ class ManagedHermesRuntime extends EventEmitter {
             "hermes"
         );
         if (generation !== this.startupGeneration) {
-            throw new Error("Hermes startup was cancelled.");
+            throw new Error("KronOS Agent startup was cancelled.");
         }
         const wshPath = resolveAgentWsh();
         fs.mkdirSync(managedDir, { recursive: true, mode: 0o700 });
@@ -820,7 +836,7 @@ class ManagedHermesRuntime extends EventEmitter {
         child.stderr.setEncoding("utf8");
         child.stderr.on("data", (chunk: string) => {
             stderr = `${stderr}${chunk}`.slice(-8_000);
-            console.log(`[hermes] ${chunk.trimEnd()}`);
+            console.log(`[KronOS Agent] ${chunk.trimEnd()}`);
         });
 
         const port = await new Promise<number>((resolve, reject) => {
@@ -843,13 +859,13 @@ class ManagedHermesRuntime extends EventEmitter {
             const onEarlyExit = (code: number | null, signal: NodeJS.Signals | null) =>
                 finish(
                     new Error(
-                        `Hermes exited before becoming ready (code ${String(code)}, signal ${String(signal)}). ${stderr.trim()}`
+                        `KronOS Agent exited before becoming ready (code ${String(code)}, signal ${String(signal)}). ${stderr.trim()}`
                     )
                 );
             const timer = setTimeout(() => {
                 this.stopChild(child);
                 finish(
-                    new Error(`Hermes did not become ready within ${StartupTimeoutMs / 1000} seconds. ${stderr.trim()}`)
+                    new Error(`KronOS Agent did not become ready within ${StartupTimeoutMs / 1000} seconds. ${stderr.trim()}`)
                 );
             }, StartupTimeoutMs);
 
@@ -857,7 +873,7 @@ class ManagedHermesRuntime extends EventEmitter {
             child.on("exit", onEarlyExit);
             child.stdout.on("data", (chunk: string) => {
                 stdout = `${stdout}${chunk}`.slice(-8_000);
-                console.log(`[hermes] ${chunk.trimEnd()}`);
+                console.log(`[KronOS Agent] ${chunk.trimEnd()}`);
                 const readyPort = parseHermesReadyPort(stdout);
                 if (readyPort) {
                     finish(undefined, readyPort);
@@ -878,11 +894,11 @@ class ManagedHermesRuntime extends EventEmitter {
                 signal: AbortSignal.timeout(HealthTimeoutMs),
             });
             if (!response.ok) {
-                throw new Error(`Hermes health check failed with HTTP ${response.status}.`);
+                throw new Error(`KronOS Agent health check failed with HTTP ${response.status}.`);
             }
             await response.body?.cancel();
             if (child.exitCode != null || child.signalCode != null) {
-                throw new Error("Hermes exited during its health check.");
+                throw new Error("KronOS Agent exited during its health check.");
             }
         } catch (error) {
             this.stopChild(child);
@@ -900,7 +916,7 @@ class ManagedHermesRuntime extends EventEmitter {
         };
         if (generation !== this.startupGeneration) {
             this.stopChild(child);
-            throw new Error("Hermes startup was cancelled.");
+            throw new Error("KronOS Agent startup was cancelled.");
         }
         this.connection = descriptor;
         this.readyAt = Date.now();
@@ -917,17 +933,17 @@ class ManagedHermesRuntime extends EventEmitter {
                 if (Date.now() - this.readyAt >= StableRuntimeMs) {
                     this.restartAttempt = 0;
                 }
-                console.log(`[hermes] backend exited (code ${String(code)}, signal ${String(signal)})`);
+                console.log(`[KronOS Agent] backend exited (code ${String(code)}, signal ${String(signal)})`);
                 this.scheduleRestart();
             }
         });
         if (this.surfaceContext?.tabId) {
             const generation = ++this.surfaceGeneration;
             await this.refreshSurfaceCapability(generation).catch((error) =>
-                console.log("Hermes surface capability restore failed", error)
+                console.log("KronOS Agent surface capability restore failed", error)
             );
         }
-        console.log(`[hermes] managed backend ready at ${baseUrl} (pid ${descriptor.pid})`);
+        console.log(`[KronOS Agent] managed backend ready at ${baseUrl} (pid ${descriptor.pid})`);
         return descriptor;
     }
 
@@ -980,7 +996,7 @@ class ManagedHermesRuntime extends EventEmitter {
                 fs.unlinkSync(capabilityFile);
             }
         } catch (error) {
-            console.log("Hermes surface capability cleanup failed", error);
+            console.log("KronOS Agent surface capability cleanup failed", error);
         }
         try {
             const managedConfig = path.join(this.managedConfigDir(), "config.yaml");
@@ -992,7 +1008,7 @@ class ManagedHermesRuntime extends EventEmitter {
             // idempotent without masking failures for other cleanup steps.
             fs.rmSync(this.managedConfigDir(), { recursive: true, force: true });
         } catch (error) {
-            console.log("Hermes managed overlay cleanup failed", error);
+            console.log("KronOS Agent managed overlay cleanup failed", error);
         }
         const child = this.child;
         this.child = null;

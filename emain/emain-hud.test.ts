@@ -194,6 +194,7 @@ import {
     forwardHermesContext,
     forwardHermesSelection,
     getNativeHudIslandPresentation,
+    handleNativeHudRendererReady,
     listNativeHudIslands,
     nativeDesktopHudActive,
     nativeHudTaskContext,
@@ -220,6 +221,26 @@ describe("native KronOS HUD windows", () => {
         mocks.getNowPlaying.mockResolvedValue(undefined);
         mocks.controlNowPlaying.mockResolvedValue(undefined);
     });
+    test("keeps the transparent startup HUD hidden until its renderer is ready", async () => {
+        vi.useFakeTimers();
+        try {
+            setNativeHudMode(42, true, "startup-chat", { keepWorkspaceVisible: true });
+            const hud = mocks.windows[0];
+            expect(hud.isVisible()).toBe(false);
+            hud.emit("ready-to-show");
+            hud.webContents.emit("did-finish-load");
+            await vi.advanceTimersByTimeAsync(3_000);
+            expect(hud.isVisible()).toBe(false);
+            handleNativeHudRendererReady(hud.webContents.id, "ready");
+            expect(hud.isVisible()).toBe(false);
+            handleNativeHudRendererReady(hud.webContents.id, "wave-ready");
+            expect(hud.isVisible()).toBe(true);
+        } finally {
+            setNativeHudMode(42, false);
+            vi.useRealTimers();
+        }
+    });
+
     test("keeps direct renderer commands on their owning tab while HUD commands follow the active tab", () => {
         const owner = mocks.ownerWindow as typeof mocks.ownerWindow & { activeTabView?: { waveTabId: string } };
         const previous = owner.activeTabView;
@@ -363,6 +384,7 @@ describe("native KronOS HUD windows", () => {
         mocks.startCoucouHud.mockReturnValue({ kill: vi.fn() });
         setNativeHudMode(42, true, "existing-chat");
         const [hud] = mocks.windows;
+        handleNativeHudRendererReady(hud.webContents.id, "wave-ready");
         const onExit = mocks.startCoucouHud.mock.calls[0][2];
         mocks.ownerWindow.show.mockClear();
         mocks.ownerTab.webContents.send.mockClear();
@@ -395,6 +417,7 @@ describe("native KronOS HUD windows", () => {
         mocks.startCoucouHud.mockReturnValueOnce({ kill: vi.fn() });
         setNativeHudMode(42, true, "existing-chat");
         const hud = mocks.windows[0];
+        handleNativeHudRendererReady(hud.webContents.id, "wave-ready");
         const [, onEvent, onExit] = mocks.startCoucouHud.mock.calls[0];
         const geometry = { x: 0, y: 0, width: 1512, height: 982, inset: 32 };
         onEvent({ ...geometry, event: "chat-close" });
@@ -415,6 +438,7 @@ describe("native KronOS HUD windows", () => {
             mocks.startCoucouHud.mockReturnValue(companion);
             setNativeHudMode(42, true, "existing-chat");
             const [hud] = mocks.windows;
+            handleNativeHudRendererReady(hud.webContents.id, "wave-ready");
             mocks.ownerWindow.show.mockClear();
             vi.advanceTimersByTime(15001);
             expect(companion.kill).toHaveBeenCalledOnce();
@@ -481,6 +505,7 @@ describe("native KronOS HUD windows", () => {
         expect(openNativeHudIsland(42, { blockId: "terminal-1", title: "Terminal", view: "term" })).toBe(true);
 
         const [hud, island] = mocks.windows;
+        handleNativeHudRendererReady(hud.webContents.id, "wave-ready");
         expect(hud.options.resizable).toBe(false);
         expect(hud.loadURL).toHaveBeenCalledWith(expect.stringContaining("tabId=tab-1"));
         expect(island.options.resizable).toBe(true);

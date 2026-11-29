@@ -12,6 +12,7 @@ import { globalStore } from "@/app/store/jotaiStore";
 import { ObjectService } from "@/app/store/services";
 import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
+import { BlenderMediaPanel } from "@/app/view/blenderproject/blender-media";
 import { DeviceWorkspaceSelectionContext } from "@/app/view/computers/device-workspace-layout";
 import { useBrowserSearchSuggestions } from "@/app/view/webview/browser-address-bar";
 import {
@@ -40,6 +41,10 @@ import { $currentCwd } from "@hermes/store/session";
 import { useStore } from "@nanostores/react";
 import { useAtomValue } from "jotai";
 import {
+    Box,
+    Workflow,
+    ChevronDown,
+    ChevronRight,
     Files,
     GitPullRequest,
     Globe,
@@ -68,8 +73,8 @@ import {
 import { createPortal } from "react-dom";
 import { BrowserTabPreview } from "./browser-tab-preview";
 import { ChatBrowserTab } from "./chat-browser-tab";
-import { nativeStartCanvasChat, nativeStartComposer, nativeStartTool } from "./os-chat-start-native";
-import { OSChatStartPage } from "./os-chat-start-page";
+import { nativeStartCanvasChat, nativeStartChat, nativeStartTool } from "./os-chat-start-native";
+import { OSChatStartLayout } from "./os-chat-start-layout";
 import { transitionOSPanels } from "./os-panel-motion";
 import { OSPenBrowserToolbar } from "./os-pen-browser-toolbar";
 import {
@@ -81,7 +86,9 @@ import {
 } from "./os-pen-chat-dock-model";
 import "./os-pen-chat-dock.css";
 import { OSPenFiles } from "./os-pen-files";
-import { OSPenSourceLinks } from "./os-pen-source-links";
+import { OSPenRunView } from "./os-pen-run-view";
+import { OSPenCheckpoints } from "./os-pen-checkpoints";
+import type { PenActivityRun } from "./os-pen-activity-preview";
 import type { PenSource } from "./os-pen-sources";
 import { OSPenWorkspaceChrome } from "./os-pen-workspace-chrome";
 import { PenTaskGroupMenu } from "./pen-task-group-menu";
@@ -90,6 +97,7 @@ import type { PenTaskGroup } from "./pen-task-history";
 const ChatPanel = "[data-chat-fullscreen]";
 
 const Apps = {
+    blend: { label: "Blend", icon: Box, meta: { view: "blenderproject" } },
     widget: { label: "Widget", icon: Monitor, meta: { view: "preview" } },
     browser: { label: "Browser", icon: Globe, meta: { view: "web" } },
     terminal: { label: "Terminal", icon: Terminal, meta: { view: "term", controller: "shell" } },
@@ -213,7 +221,9 @@ function DockBlock({
             {tab.app === "browser" && !tab.mobilePreview && (
                 <OSPenBrowserToolbar blockId={tab.id} target={navigationTarget} />
             )}
-            {tab.app === "files" ? (
+            {tab.app === "blend" ? (
+                <BlenderMediaPanel active={active}>{content}</BlenderMediaPanel>
+            ) : tab.app === "files" ? (
                 <OSPenFiles id={tab.id} root={cwd || "~"} path={tab.path}>
                     {content}
                 </OSPenFiles>
@@ -256,6 +266,7 @@ export function OSPenChatDock({
     focusRequest,
     workingTabIds = [],
     sources = new Map<string, PenSource[]>(),
+    activityRuns = new Map<string, PenActivityRun>(),
     taskGroups = [],
     onActiveTab,
     onFullChat,
@@ -271,6 +282,7 @@ export function OSPenChatDock({
     focusRequest?: { id: string; background?: boolean };
     workingTabIds?: string[];
     sources?: ReadonlyMap<string, PenSource[]>;
+    activityRuns?: ReadonlyMap<string, PenActivityRun>;
     taskGroups?: PenTaskGroup[];
     onActiveTab?: (id: string | undefined) => void;
     onFullChat: (active: boolean) => void;
@@ -288,6 +300,7 @@ export function OSPenChatDock({
     const [split, setSplit] = useState<{ primary: string; secondary: string; axis: "horizontal" | "vertical" }>(null);
     const [draggingTab, setDraggingTab] = useState<string>(null);
     const [splitSize, setSplitSize] = useState(50);
+    const [splitDropSide, setSplitDropSide] = useState<string>(null);
     const draggedTab = useRef<string>(null);
     const [previewSlot, setPreviewSlot] = useState<HTMLElement>(null);
     const [tabSlot, setTabSlot] = useState<HTMLElement>(null);
@@ -318,8 +331,37 @@ export function OSPenChatDock({
         if (windowFrame.chat) setChatWidth(windowFrame.chat.chatwidth);
     }, [windowFrame.chat?.chatwidth]);
     const [open, setOpen] = useState(false);
-    const [reviewsOpen, setReviewsOpen] = useState(false);
+    const [reviewsOpen, setReviewsOpen] = useState(true);
+    const [reviewsCollapsed, setReviewsCollapsed] = useState(false);
+    const reviewBodyId = useId();
+    const lastCheckpointRun = useRef(0);
+    useEffect(() => {
+        const newest = Math.max(0, ...[...activityRuns.values()].map(run => run.since));
+        if (newest > lastCheckpointRun.current) {
+            lastCheckpointRun.current = newest;
+            setReviewsOpen(true);
+        }
+    }, [activityRuns]);
     const [active, setActive] = useState("new");
+    const [runConversations, setRunConversations] = useState<string[]>([]);
+    const [runFocus, setRunFocus] = useState<{ conversationId: string; workerId: string; revision: number }>();
+    const openRun = useCallback((conversationId: string, workerId?: string) => {
+        if (!activityRuns.has(conversationId)) return;
+        setRunConversations(previous => previous.includes(conversationId) ? previous : [...previous, conversationId]);
+        if (workerId) setRunFocus(previous => ({ conversationId, workerId, revision: (previous?.revision ?? 0) + 1 }));
+        setActive(`run:${conversationId}`);
+        setOpen(true);
+        setReviewsOpen(false);
+    }, [activityRuns]);
+    useEffect(() => {
+        const view = editorDocument.defaultView;
+        const openActivityRun = (event: Event) => {
+            const detail = (event as CustomEvent<{ conversationId: string; workerId?: string }>).detail;
+            if (visible && typeof detail?.conversationId === "string") openRun(detail.conversationId, detail.workerId);
+        };
+        view?.addEventListener("kronos:open-agent-run", openActivityRun);
+        return () => view?.removeEventListener("kronos:open-agent-run", openActivityRun);
+    }, [editorDocument, openRun, visible]);
     const [query, setQuery] = useState("");
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
@@ -327,20 +369,24 @@ export function OSPenChatDock({
     const cwd = useStore($currentCwd);
     const opening = useRef(false);
     const root = editorDocument.documentElement;
-    const showDock = Boolean(toolbar && visible && open);
+    const showDock = Boolean(toolbar && visible && open && active !== "new");
     const floating = expanded && showDock;
     useEffect(() => {
         if (!tabs.length) return;
         const previous = globalStore.get(library.state).sessions[workspaceId];
         const privateTab = (id: string) => isPrivateBrowserPartition(tabs.find((tab) => tab.id === id)?.partition);
         library.saveSession(workspaceId, {
-            active: privateTab(active) ? (previous?.active ?? "new") : active,
-            order: tabOrder.filter((id) => !privateTab(id)),
+            active: active.startsWith("run:") ? "new" : privateTab(active) ? (previous?.active ?? "new") : active,
+            order: tabOrder.filter((id) => !id.startsWith("run:") && !privateTab(id)),
         });
     }, [active, library, tabOrder, tabs.length, workspaceId]);
 
     const showReviews = Boolean(toolbar && visible && reviewsOpen);
-    const activeTab = tabs.some((tab) => tab.id === active) || (imageTab && active === "image") ? active : "new";
+    const activeTab = tabs.some((tab) => tab.id === active) || (imageTab && active === "image") || runConversations.some(id => active === `run:${id}`) ? active : "new";
+    useEffect(() => {
+        root.toggleAttribute("data-kronos-run-open", showDock && activeTab.startsWith("run:"));
+        return () => root.removeAttribute("data-kronos-run-open");
+    }, [root, showDock, activeTab]);
     const activeSplit =
         split &&
         (split.primary === activeTab || split.secondary === activeTab) &&
@@ -367,13 +413,10 @@ export function OSPenChatDock({
             root.removeAttribute("data-kronos-start-transition");
         };
     }, [startAction, editorDocument, root]);
-    useLayoutEffect(() => {
-        root.toggleAttribute("data-kronos-chat-start", showDock && activeTab === "new");
-        return () => root.removeAttribute("data-kronos-chat-start");
-    }, [root, showDock, activeTab]);
+
 
     useEffect(() => {
-        onActiveTab?.(showDock && activeTab !== "new" && activeTab !== "image" ? activeTab : undefined);
+        onActiveTab?.(showDock && activeTab !== "new" && activeTab !== "image" && !activeTab.startsWith("run:") ? activeTab : undefined);
     }, [activeTab, onActiveTab, showDock]);
 
     useEffect(() => {
@@ -569,8 +612,8 @@ export function OSPenChatDock({
             }
             if (!initialPresentation.current) {
                 initialPresentation.current = true;
-                setOpen(startupView === "new-tab");
-                setExpanded(startupView === "new-tab");
+                setOpen(false);
+                setExpanded(false);
             }
             if (slot.parentElement !== titlebar) titlebar.append(slot);
             if (strip.parentElement !== titlebar) titlebar.prepend(strip);
@@ -695,6 +738,25 @@ export function OSPenChatDock({
         };
     }, [cwd, showReviews]);
 
+    const openStartPage = () => {
+        if (
+            root.hasAttribute("data-kronos-bots-chat-active") ||
+            editorDocument.querySelector("[data-kronos-native-conversation]")
+        ) return;
+        const newConversation =
+            editorDocument.querySelector<HTMLButtonElement>(
+                '.kronos-sessions-sidebar button[title="New conversation"]'
+            ) ?? [...editorDocument.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
+                /^(New|New chat|New conversation)$/i.test(
+                    button.getAttribute("aria-label") || button.textContent?.trim() || ""
+                )
+            );
+        newConversation?.click();
+        setActive("new");
+        setOpen(false);
+        setExpanded(false);
+        setReviewsOpen(false);
+    };
     const togglePanel = () => {
         void transitionOSPanels(editorDocument, () => {
             setReviewsOpen(false);
@@ -877,6 +939,11 @@ export function OSPenChatDock({
     }, [editorDocument, visible, toolbar]);
 
     const close = async (id: string) => {
+        if (id.startsWith("run:")) {
+            setRunConversations(previous => previous.filter(conversationId => id !== `run:${conversationId}`));
+            setActive(previous => previous === id ? "new" : previous);
+            return;
+        }
         setError("");
         try {
             const tab = tabs.find((tab) => tab.id === id && tab.app === "browser" && !tab.mobilePreview);
@@ -891,7 +958,12 @@ export function OSPenChatDock({
                 });
             await ObjectService.DeleteBlock(id);
             if (page) library.rememberClosed(page);
-            setActive((current) => (current === id ? "new" : current));
+            const partner =
+                split && (split.primary === id ? split.secondary : split.secondary === id ? split.primary : null);
+            if (partner) setSplit(null);
+            setActive((current) =>
+                current === id ? (tabs.some((tab) => tab.id === partner) ? partner : "new") : current
+            );
         } catch {
             setError("Could not close this widget.");
         }
@@ -900,8 +972,9 @@ export function OSPenChatDock({
     const added = review?.files.reduce((sum, file) => sum + file.added, 0) ?? 0;
     const removed = review?.files.reduce((sum, file) => sum + file.removed, 0) ?? 0;
     const displayTabs = [
-        { id: "new", label: "New tab", icon: Globe },
+        { id: "new", label: "Start", icon: Globe },
         ...(imageTab ? [{ id: "image", label: imageTab.title, icon: Image }] : []),
+        ...runConversations.map((id, index) => ({ id: `run:${id}`, label: runConversations.length > 1 ? `Run ${index + 1}` : "Run", icon: Workflow })),
         ...tabs.map(({ id, app, title }) => ({ id, icon: Apps[app].icon, label: title || Apps[app].label })),
     ];
     const tabsById = new Map(displayTabs.map((tab) => [tab.id, tab]));
@@ -937,6 +1010,14 @@ export function OSPenChatDock({
         orderedTabs.splice(Math.max(primary, secondary), 1);
         orderedTabs.splice(pairStart, 1, ...pair);
     }
+    const activeWidget = tabs.find(({ id }) => id === activeTab);
+    const splitPartner =
+        activeSplit && (activeSplit.primary === draggingTab ? activeSplit.secondary : activeSplit.primary);
+    const splitTarget = !activeWidget
+        ? null
+        : activeTab !== draggingTab
+          ? activeTab
+          : splitPartner || orderedTabs.find(({ id }) => id !== draggingTab && tabs.some((tab) => tab.id === id))?.id;
     const startTabDrag = (event: React.DragEvent, id: string) => {
         draggedTab.current = id;
         setDraggingTab(id);
@@ -946,6 +1027,7 @@ export function OSPenChatDock({
     const endTabDrag = () => {
         draggedTab.current = null;
         setDraggingTab(null);
+        setSplitDropSide(null);
     };
     const acceptTabDrop = (event: React.DragEvent) => {
         if (!draggedTab.current) return;
@@ -1056,10 +1138,7 @@ export function OSPenChatDock({
                     setOpen(true);
                 }}
                 onCloseTab={(id) => void close(id)}
-                onNewTab={() => {
-                    setActive("new");
-                    setOpen(true);
-                }}
+                onNewTab={openStartPage}
                 onOpenBrowser={(url) => void launch("browser", url)}
                 onOpenWorkbench={(section, presentation) => {
                     if (presentation === "widget")
@@ -1070,6 +1149,7 @@ export function OSPenChatDock({
                     void transitionOSPanels(editorDocument, () => {
                         setExpanded(false);
                         setOpen(false);
+                        setReviewsOpen(false);
                     }).catch(() => {});
                 }}
                 onMedia={() => {
@@ -1117,6 +1197,11 @@ export function OSPenChatDock({
                         >
                             <GitPullRequest size={16} />
                         </button>
+                        {activityRuns.size > 0 && <button type="button" title="Open agent run" aria-label="Open agent run" onClick={() => {
+                            const controls = [...editorDocument.querySelectorAll<HTMLElement>("[data-kronos-pen-composer-controls]")].find(element => element.getClientRects().length && !element.closest("[hidden], [aria-hidden='true']"));
+                            const id = controls?.dataset.kronosPenComposerControls;
+                            if (id) openRun(id);
+                        }}><Workflow size={16} /></button>}
                         {showDock && (
                             <button
                                 type="button"
@@ -1142,14 +1227,27 @@ export function OSPenChatDock({
                     </>,
                     toolbar
                 )}
-            {showReviews && (
+            {toolbar && visible && (
                 <aside
+                    hidden={!showReviews}
                     className="pen-chat-review"
                     style={{ top: contentTop }}
                     aria-label="Mini Reviews"
                     data-live-block-occluder=""
                 >
-                    <div>Reviews</div>
+                    <header className="pen-chat-review-header">
+                        <button
+                            type="button"
+                            aria-label={reviewsCollapsed ? "Expand Mini Reviews" : "Collapse Mini Reviews"}
+                            aria-expanded={!reviewsCollapsed}
+                            aria-controls={reviewBodyId}
+                            onClick={() => setReviewsCollapsed(value => !value)}
+                        >
+                            {reviewsCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
+                            <span>Reviews</span>
+                        </button>
+                    </header>
+                    <div id={reviewBodyId} className="pen-chat-review-body" hidden={reviewsCollapsed}>
                     <button type="button" onClick={showChanges}>
                         <GitPullRequest size={16} /> Changes
                         <span className="pen-chat-review-total">
@@ -1163,18 +1261,12 @@ export function OSPenChatDock({
                     <div role="status">
                         {review?.error ?? (review ? `${review.files.length} changed files` : "Loading changes…")}
                     </div>
-                    <OSPenSourceLinks
-                        editorDocument={editorDocument}
-                        sources={sources}
-                        onOpen={(url) => {
-                            setReviewsOpen(false);
-                            void launch("browser", url);
-                        }}
-                    />
+                    <OSPenCheckpoints editorDocument={editorDocument} runs={activityRuns} onOpenRun={openRun} />
+                    </div>
                 </aside>
             )}
             {(windowFrame.enabled || sidebarWidth === 0) &&
-                (showDock || (visible && (tabs.length > 0 || taskGroups.length > 0))) &&
+                (showDock || (visible && (tabs.length > 0 || taskGroups.length > 0 || runConversations.length > 0))) &&
                 tabSlot &&
                 createPortal(
                     <>
@@ -1256,6 +1348,7 @@ export function OSPenChatDock({
                                             data-agent-working={workingTabIds.includes(id) || undefined}
                                             aria-pressed={id === activeTab}
                                             onClick={() => {
+                                                if (id === "new") { openStartPage(); return; }
                                                 setActive(id);
                                                 setOpen(true);
                                             }}
@@ -1309,7 +1402,7 @@ export function OSPenChatDock({
                         <button
                             type="button"
                             aria-label="New widget tab"
-                            onClick={() => setActive("new")}
+                            onClick={openStartPage}
                             onDragOver={acceptTabDrop}
                             onDrop={(event) => dropOnTabBar(event, null)}
                         >
@@ -1318,6 +1411,48 @@ export function OSPenChatDock({
                     </>,
                     tabSlot
                 )}
+            <OSChatStartLayout
+                editorDocument={editorDocument}
+                active={visible && !showDock}
+                query={query}
+                onQuery={(value) => {
+                    setQuery(value);
+                    setSearchOpen(true);
+                }}
+                pending={pending}
+                onSearchIntent={setStartSearchIntent}
+                destinations={options}
+                onBrowser={async (value) => {
+                    setStartAction("browser");
+                    const id = await launch("browser", value);
+                    if (!id) throw new Error("Could not open the browser. Please try again.");
+                }}
+                onLaunch={(app) => {
+                    if (app === "workbench") {
+                        requestWorkbench({ section: "tasks", presentation: "popup" });
+                        return Promise.resolve();
+                    }
+                    return launch(app);
+                }}
+                onChanges={showChanges}
+                onChat={async (text, canvas) => {
+                    if (canvas) setStartAction("canvas");
+                    if (canvas) {
+                        await nativeStartCanvasChat(editorDocument, text);
+                    } else {
+                        await nativeStartChat(editorDocument, text);
+                    }
+                    setExpanded(false);
+                    setOpen(false);
+                }}
+                onTool={async (label, text) => {
+                    const invoke = nativeStartTool(editorDocument, label, text);
+                    setExpanded(false);
+                    setOpen(false);
+                    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+                    invoke();
+                }}
+            />
             <aside
                 ref={dockRef}
                 hidden={!visible || (!showDock && !tabs.some(({ app }) => app === "browser"))}
@@ -1381,47 +1516,11 @@ export function OSPenChatDock({
                         {error}
                     </p>
                 )}
-                <OSChatStartPage
-                    active={showDock && activeTab === "new"}
-                    query={query}
-                    onQuery={(value) => {
-                        setQuery(value);
-                        setSearchOpen(true);
-                    }}
-                    pending={pending}
-                    onSearchIntent={setStartSearchIntent}
-                    destinations={options}
-                    onBrowser={async (value) => {
-                        setStartAction("browser");
-                        const id = await launch("browser", value);
-                        if (!id) throw new Error("Could not open the browser. Please try again.");
-                    }}
-                    onLaunch={(app) => {
-                        if (app === "workbench") {
-                            requestWorkbench({ section: "tasks", presentation: "popup" });
-                            return Promise.resolve();
-                        }
-                        return launch(app);
-                    }}
-                    onChanges={showChanges}
-                    onChat={async (text, canvas) => {
-                        setStartAction(canvas ? "canvas" : "task");
-                        if (canvas) {
-                            await nativeStartCanvasChat(editorDocument, text);
-                        } else {
-                            await nativeStartComposer(editorDocument).send(text);
-                        }
-                        setExpanded(false);
-                        setOpen(false);
-                    }}
-                    onTool={async (label, text) => {
-                        const invoke = nativeStartTool(editorDocument, label, text);
-                        setExpanded(false);
-                        setOpen(false);
-                        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-                        invoke();
-                    }}
-                />
+                {runConversations.map(conversationId => (
+                    <section key={conversationId} hidden={!showDock || activeTab !== `run:${conversationId}`} className="pen-chat-dock-page pen-chat-run-page" aria-label="Run tab">
+                        <OSPenRunView conversationId={conversationId} runs={activityRuns} onClose={() => void close(`run:${conversationId}`)} active={showDock && activeTab === `run:${conversationId}`} focusRequest={runFocus?.conversationId === conversationId ? runFocus : undefined} />
+                    </section>
+                ))}
                 {imageTab && (
                     <section
                         ref={mountImage}
@@ -1438,23 +1537,33 @@ export function OSPenChatDock({
                     data-split-axis={activeSplit?.axis}
                     style={{ "--pen-split-size": splitSize } as CSSProperties}
                 >
-                    {draggingTab && draggingTab !== activeTab && tabs.some(({ id }) => id === draggingTab) && (
-                        <div className="pen-chat-split-drop">
+                    {draggingTab && splitTarget && tabs.some(({ id }) => id === draggingTab) && (
+                        <div className="pen-chat-split-drop" data-live-block-occluder="">
                             {(["left", "right", "top", "bottom"] as const).map((side) => (
                                 <div
                                     key={side}
                                     data-side={side}
-                                    onDragOver={acceptTabDrop}
+                                    data-targeted={splitDropSide === side || undefined}
+                                    onDragOver={(event) => {
+                                        acceptTabDrop(event);
+                                        setSplitDropSide(side);
+                                    }}
+                                    onDragLeave={(event) => {
+                                        if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                                            setSplitDropSide(null);
+                                        }
+                                    }}
                                     onDrop={(event) => {
                                         const source = draggedTab.current;
-                                        if (!source || source === activeTab) return;
+                                        if (!source || !splitTarget || source === splitTarget) return;
                                         event.preventDefault();
+                                        event.stopPropagation();
                                         endTabDrag();
                                         setSplitSize(50);
                                         const before = side === "left" || side === "top";
                                         setSplit({
-                                            primary: before ? source : activeTab,
-                                            secondary: before ? activeTab : source,
+                                            primary: before ? source : splitTarget,
+                                            secondary: before ? splitTarget : source,
                                             axis: side === "left" || side === "right" ? "horizontal" : "vertical",
                                         });
                                     }}

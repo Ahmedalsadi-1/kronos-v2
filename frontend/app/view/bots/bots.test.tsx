@@ -130,7 +130,7 @@ it("opens bot conversations directly in the existing Hermes chat without startin
     await act(async () => root.render(<BotsWidget withinHermes />));
     expect(api.openAgentWorkspace).not.toHaveBeenCalled();
     expect(container.querySelector("iframe")).toBeNull();
-    const open = [...container.querySelectorAll("button")].find((button) => button.textContent === "Chat in Hermes");
+    const open = [...container.querySelectorAll("button")].find((button) => button.textContent === "Chat in KronOS Agent");
     await act(async () => open.click());
     expect(focusBotConversation).toHaveBeenCalledWith("openmausbot:builder:thread-one");
     expect(hermesSurfaceController.setSession).toHaveBeenCalledWith("openmausbot:builder:thread-one");

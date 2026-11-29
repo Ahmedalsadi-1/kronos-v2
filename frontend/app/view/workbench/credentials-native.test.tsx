@@ -111,17 +111,15 @@ it("resolves inherited scalar schemas and conditional fields while excluding OAu
 });
 
 it("discards every stored value and preserves unknown fields through n8n's sentinel merge", async () => {
-    const command = vi
-        .fn()
-        .mockResolvedValue({
-            status: 200,
+    const command = vi.fn().mockResolvedValue({
+        status: 200,
+        data: {
             data: {
-                data: {
-                    id: "cred1",
-                    data: { user: "old-user", password: "READBACK_SECRET", other: { secret: "OTHER_SECRET" } },
-                },
+                id: "cred1",
+                data: { user: "old-user", password: "READBACK_SECRET", other: { secret: "OTHER_SECRET" } },
             },
-        });
+        },
+    });
     const kept = await credentialPreservedFields(bridge(command), "cred1");
     expect(kept).toEqual({ user: CredentialKeepValue, password: CredentialKeepValue, other: CredentialKeepValue });
     const payload = credentialPayload(credentialSchemas(types)[0], "Service", { user: "new-user" }, kept);
@@ -251,4 +249,44 @@ it("explicit workflow intent connects headlessly and selects the requested auth 
     expect(backend.mock.calls[0][0].body).toEqual({ operation: "connect" });
     expect(backend.mock.calls.some(([request]) => request.body.operation === "open")).toBe(false);
     expect(host.querySelector('input[aria-label="Password"]')).not.toBeNull();
+});
+
+it("preserves required false and zero and rejects explicitly cleared required numeric inputs", () => {
+    const schema = credentialSchemas([
+        {
+            name: "scalarApi",
+            properties: [
+                { name: "enabled", type: "boolean", default: false, required: true },
+                { name: "port", type: "number", default: 0, required: true },
+            ],
+        },
+    ])[0];
+    expect(credentialPayload(schema, "Scalar", { enabled: "false", port: "0" }).data).toEqual({
+        enabled: false,
+        port: 0,
+    });
+    expect(() => credentialPayload(schema, "Scalar", { port: "" })).toThrow("Enter port");
+});
+
+it("retains native rename/delete for unsupported OAuth providers without reading credential values", async () => {
+    const command = vi.fn().mockResolvedValue({ status: 200, data: { data: true } });
+    await act(async () =>
+        root.render(
+            <CredentialEditor
+                bridge={bridge(command)}
+                item={{ ...item, type: "googleOAuth2Api" }}
+                schemas={credentialSchemas(types)}
+                onDirty={vi.fn()}
+                onClose={vi.fn()}
+                onSaved={vi.fn()}
+            />
+        )
+    );
+    expect(command).not.toHaveBeenCalled();
+    await enter("Credential name", "Renamed Google");
+    await act(async () => button("Rename credential").click());
+    expect(command).toHaveBeenCalledExactlyOnceWith("editor-request", {
+        input: { route: "/rest/credentials/cred1", method: "PATCH", body: { name: "Renamed Google" } },
+    });
+    expect(host.querySelector('input[type="password"]')).toBeNull();
 });

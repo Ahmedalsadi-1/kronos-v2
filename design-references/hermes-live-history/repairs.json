@@ -1,0 +1,30 @@
+[
+  {
+    "version": "58d7cd766",
+    "files": [
+      "frontend/hermes/app/chat/right-rail/preview-navigation.ts",
+      "frontend/hermes/app/contrib/agent-provider-catalog.ts",
+      "frontend/hermes/app/contrib/hooks/quick-entry-image-delivery.ts",
+      "frontend/hermes/app/contrib/hooks/use-native-notch.ts",
+      "frontend/hermes/app/contrib/web-pane-launcher.ts",
+      "frontend/hermes/app/hud/navigation.tsx",
+      "frontend/hermes/app/hud/sections.ts",
+      "frontend/hermes/app/settings/views.ts",
+      "frontend/hermes/app/skills/workflow-packs.tsx",
+      "frontend/hermes/app/workflows/index.tsx",
+      "frontend/hermes/app/workflows/saved-workflow-editor.tsx",
+      "frontend/hermes/components/chat-layout-button.tsx",
+      "frontend/hermes/lib/backend-contract.ts",
+      "frontend/hermes/lib/keybinds/input-ownership.ts",
+      "frontend/hermes/lib/pet-reactions.ts",
+      "frontend/hermes/lib/speech-motion.ts",
+      "frontend/hermes/store/voice-hud.ts",
+      "frontend/hermes/themes/coucou-palettes.json",
+      "frontend/hermes/themes/coucou-palettes.ts",
+      "frontend/types/productivity.ts",
+      "frontend/types/workflow.ts"
+    ],
+    "restoredFrom": "a2bf615d5",
+    "reason": "Incomplete checkpoint imports files first committed in next same-day checkpoint; these dependencies are restored verbatim."
+  }
+]

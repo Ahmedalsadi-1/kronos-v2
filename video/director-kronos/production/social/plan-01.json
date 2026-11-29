@@ -1,0 +1,91 @@
+{
+    "title": "Your workspace, in motion",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "shots": [
+        {
+            "id": "W01",
+            "source": "/Users/albsheralsadi/kronterm/video/public/os-demo/os-overview.mov",
+            "duration": 5,
+            "title": "Give your work room.",
+            "subtitle": "Terminal, browser and files in one workspace.",
+            "label": "PRIVATE BETA / DEVELOPMENT BUILD",
+            "kind": "video",
+            "source_start": 3,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 700,
+                "y": 100,
+                "width": 2200,
+                "height": 1900
+            }
+        },
+        {
+            "id": "W02",
+            "source": "/Users/albsheralsadi/kronterm/video/public/promo/surfaces.mp4",
+            "duration": 5,
+            "title": "Keep the tools close.",
+            "subtitle": "Real workspace footage. One place to stay oriented.",
+            "label": "PRIVATE BETA / DEVELOPMENT BUILD",
+            "kind": "video",
+            "source_start": 2,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.48,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 350,
+                "y": 200,
+                "width": 1250,
+                "height": 950
+            }
+        },
+        {
+            "id": "W03",
+            "source": "/Users/albsheralsadi/kronterm/video/public/promo/canvas-widgets.mp4",
+            "duration": 5,
+            "title": "Spread the context out.",
+            "subtitle": "Live surfaces on the spatial canvas.",
+            "label": "PRIVATE BETA / DEVELOPMENT BUILD",
+            "kind": "video",
+            "source_start": 3,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.55,
+            "focus_y": 0.45,
+            "crop": {
+                "x": 800,
+                "y": 150,
+                "width": 2200,
+                "height": 1900
+            }
+        },
+        {
+            "id": "W04",
+            "source": "/Users/albsheralsadi/kronterm/video/public/os-demo/os-overview.mov",
+            "duration": 5,
+            "title": "KronOS",
+            "subtitle": "A persistent workspace for human and agent work.",
+            "label": "PRIVATE BETA / DEVELOPMENT BUILD",
+            "kind": "video",
+            "source_start": 18,
+            "zoom_start": 1.02,
+            "zoom_end": 1.08,
+            "focus_x": 0.5,
+            "focus_y": 0.5,
+            "crop": {
+                "x": 700,
+                "y": 100,
+                "width": 2200,
+                "height": 1900
+            }
+        }
+    ],
+    "music": "/Users/albsheralsadi/kronterm/video/public/launch-v2/score.wav",
+    "source_notes": "Real recorded product footage and actual interface screenshots. Editorial reframing only; no newly recorded Field Notes actions or fabricated results. Static scenes demonstrate interface state rather than live execution.",
+    "duration": 20
+}

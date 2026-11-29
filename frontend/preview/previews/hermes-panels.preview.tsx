@@ -45,7 +45,7 @@ export function HermesPanelsPreview() {
                                 data-hermes-app=""
                                 className="fixed inset-x-0 bottom-0 top-10 flex flex-col bg-background p-6 text-foreground"
                             >
-                                <h1 className="text-lg font-semibold">Hermes panel reference</h1>
+                                <h1 className="text-lg font-semibold">KronOS Agent panel reference</h1>
                                 <p className="mb-4 text-sm text-muted-foreground">
                                     Actual components with a local repository snapshot. Review controls are read-only.
                                 </p>
@@ -84,7 +84,7 @@ export function HermesPanelsPreview() {
                                     ) : panel === "Files" ? (
                                         <div className="flex h-full flex-col">
                                             <div className="border-b border-border px-3 py-2 text-sm">
-                                                frontend/hermes/app
+                                                frontend/KronOS Agent/app
                                             </div>
                                             <div className="flex min-h-0 flex-1 flex-col">
                                                 <ProjectTree

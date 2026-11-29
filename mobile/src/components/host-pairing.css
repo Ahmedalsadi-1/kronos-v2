@@ -104,6 +104,26 @@
 .host-pairing-sheet button:disabled {
     opacity: 0.55;
 }
+.host-qr-setup {
+    margin: 16px 0;
+    padding: 12px;
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+}
+.host-qr-setup summary {
+    cursor: pointer;
+    font-size: 14px;
+}
+.host-qr-setup code {
+    display: block;
+    padding: 12px;
+    background: #141416;
+    color: #e5e5e9;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    user-select: all;
+    font-size: 12px;
+}
 .host-pairing-sheet button:focus-visible,
 .host-pairing-sheet input:focus-visible {
     outline: 2px solid #7143e8;

@@ -24,7 +24,23 @@ it("updates frame material without replacing canvas controls and removes its add
     document.body.append(host, iframe);
     const doc = iframe.contentDocument;
     doc.body.innerHTML =
-        '<main><header><div data-titlebar-left>File</div><div data-titlebar-right>Account</div></header><aside data-pencil-allow-canvas-clipboard style="width:var(--left-panel-width)"><div data-left-sidebar>Layers</div><div class="tools-panel"><button aria-label="Sidebar">Chat</button><button aria-label="Rectangle">Rectangle</button></div></aside><canvas></canvas><div class="zoom-controls"><button>Zoom</button></div></main>';
+        '<main><header><div data-titlebar-left><span data-kronos-sidebar-toggle><button>Logo</button></span></div><div data-titlebar-right>Account</div></header><aside data-pencil-allow-canvas-clipboard style="width:var(--left-panel-width)"><div data-left-sidebar>Layers</div><div class="tools-panel"><button aria-label="Sidebar">Chat</button><button aria-label="Rectangle">Rectangle</button></div></aside><canvas></canvas><div class="zoom-controls"><button>Zoom</button></div></main>';
+    Object.defineProperty(doc.documentElement, "clientWidth", { configurable: true, value: 1200 });
+    Object.defineProperty(doc.documentElement, "clientHeight", { configurable: true, value: 800 });
+    vi.spyOn(doc.querySelector("[data-titlebar-left]"), "getBoundingClientRect").mockReturnValue({
+        right: 36,
+    } as DOMRect);
+    vi.spyOn(doc.querySelector("[data-titlebar-right]"), "getBoundingClientRect").mockReturnValue({
+        left: 950,
+    } as DOMRect);
+    const logoBounds = vi.spyOn(doc.querySelector("[data-kronos-sidebar-toggle] button"), "getBoundingClientRect")
+        .mockReturnValue({ right: 164 } as DOMRect);
+    const tabs = doc.createElement("div");
+    tabs.className = "sidebar-tab-switcher";
+    doc.querySelector("[data-left-sidebar]").prepend(tabs);
+    vi.spyOn(tabs.parentElement, "getBoundingClientRect").mockReturnValue({ top: 58, left: 10 } as DOMRect);
+    const tabsBounds = vi.spyOn(tabs, "getBoundingClientRect").mockReturnValue({ right: 391 } as DOMRect);
+    vi.spyOn(tabs, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
     const canvas = doc.querySelector("canvas");
     const zoom = doc.querySelector(".zoom-controls button");
     const sessions = doc.createElement("aside");
@@ -49,7 +65,11 @@ it("updates frame material without replacing canvas controls and removes its add
     try {
         await act(async () => root.render(<Harness />));
         expect(doc.querySelectorAll("[data-kronos-frame-shell]")).toHaveLength(1);
-        expect(doc.head.querySelector("style").textContent).toContain("[data-kronos-chat-frame]");
+        expect(
+            [...doc.head.querySelectorAll("style")].some((style) =>
+                style.textContent.includes("[data-kronos-chat-frame]")
+            )
+        ).toBe(true);
         expect(doc.documentElement.hasAttribute("data-kronos-frame")).toBe(true);
         const computed = (selector: string) => doc.defaultView.getComputedStyle(doc.querySelector(selector));
         expect(computed("[data-pencil-allow-canvas-clipboard]").display).not.toBe("none");
@@ -57,11 +77,20 @@ it("updates frame material without replacing canvas controls and removes its add
         expect(computed('[aria-label="Sidebar"]').display).not.toBe("none");
         expect(computed('[aria-label="Rectangle"]').display).not.toBe("none");
         expect(doc.documentElement.hasAttribute("data-kronos-chat-frame")).toBe(false);
+        expect(doc.documentElement.style.getPropertyValue("--kronos-canvas-tabs-offset")).toBe("58px");
+        expect(doc.documentElement.style.getPropertyValue("--kronos-canvas-tools-start")).toBe("166px");
+        const expandedPath = doc.querySelector("[data-kronos-frame-shell] path").getAttribute("d");
         const refreshFrame = async () => {
             await act(async () => {
                 await new Promise((resolve) => doc.defaultView.requestAnimationFrame(resolve));
             });
         };
+        logoBounds.mockReturnValue({ right: 204 } as DOMRect);
+        tabsBounds.mockReturnValue({ right: 0 } as DOMRect);
+        tabs.parentElement.classList.add("collapsed");
+        await refreshFrame();
+        expect(doc.querySelector("[data-kronos-frame-shell] path").getAttribute("d")).not.toBe(expandedPath);
+        expect(doc.documentElement.style.getPropertyValue("--kronos-canvas-tools-start")).toBe("206px");
         doc.documentElement.setAttribute("data-kronos-full-chat", "");
         doc.documentElement.setAttribute("data-kronos-sidebar-open", "");
         doc.documentElement.style.setProperty("--kronos-sidebar-width", "200px");
@@ -108,6 +137,8 @@ it("updates frame material without replacing canvas controls and removes its add
         expect(doc.querySelector("canvas")).toBe(canvas);
         expect(doc.querySelector(".zoom-controls button")).toBe(zoom);
         expect(doc.documentElement.style.getPropertyValue("--kronos-frame-inset")).toBe("");
+        expect(doc.documentElement.style.getPropertyValue("--kronos-canvas-tabs-offset")).toBe("");
+        expect(doc.documentElement.style.getPropertyValue("--kronos-canvas-tools-start")).toBe("");
     } finally {
         await act(async () => root.unmount());
         host.remove();

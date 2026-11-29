@@ -12,6 +12,7 @@ const files = [
   "app/App.vue",
   "app/stores/ui.utils.ts",
   "app/stores/ui.store.ts",
+  "features/credentials/components/NodeCredentials.vue",
   "app/composables/useExposeCssVar.ts",
   "app/init/toastNotifier.ts",
   "app/composables/useKeybindings.ts",

@@ -147,7 +147,7 @@ export class BrowserGrabController {
             ...(screenshot ? { images: [{ filename: "browser-selection.png", dataUrl: screenshot.dataUrl }] } : {}),
         });
         await this.setIntent(null);
-        globalStore.set(this.message, "Selection queued for Hermes");
+        globalStore.set(this.message, "Selection queued for KronOS Agent");
     }
 
     async copyScreenshot(): Promise<void> {

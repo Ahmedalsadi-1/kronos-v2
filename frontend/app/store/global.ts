@@ -1,4 +1,4 @@
-// Copyright 2025, Command Line Inc.
+// Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
 import { reportAgentSurfaceActivity, type AgentSurfaceActivity } from "@/app/aipanel/desktop-pet-activity";
@@ -31,6 +31,7 @@ import {
 import { atom, Atom, PrimitiveAtom, useAtomValue } from "jotai";
 import { getAdaptiveSplitDirection } from "./adaptive-split";
 import { setupBadgesSubscription } from "./badge";
+import { registerBlockComponentModel, unregisterBlockComponentModel } from "./block-model-registry";
 import { atoms, blockComponentModelMap, ConnStatusMapAtom, initGlobalAtoms, orefAtomCache } from "./global-atoms";
 import { globalStore } from "./jotaiStore";
 import { modalsModel } from "./modalmodel";
@@ -570,14 +571,6 @@ async function openLink(uri: string, forceOpenInternally = false) {
     } else {
         getApi().openExternal(uri);
     }
-}
-
-function registerBlockComponentModel(blockId: string, bcm: BlockComponentModel) {
-    blockComponentModelMap.set(blockId, bcm);
-}
-
-function unregisterBlockComponentModel(blockId: string) {
-    blockComponentModelMap.delete(blockId);
 }
 
 function getBlockComponentModel(blockId: string): BlockComponentModel {

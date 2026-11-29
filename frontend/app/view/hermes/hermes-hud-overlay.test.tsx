@@ -176,7 +176,7 @@ it("detaches and reattaches the same mounted composer as a draggable island", as
         const editor = container.querySelector("textarea");
         const frame = container.querySelector<HTMLElement>("[data-hermes-frame-fit]");
         act(() =>
-            container.querySelector<HTMLButtonElement>('[aria-label="Detach Hermes as floating island"]').click()
+            container.querySelector<HTMLButtonElement>('[aria-label="Detach KronOS Agent as floating island"]').click()
         );
         expect(frame.dataset.chatPlacement).toBe("island");
         expect(frame.classList.contains("fixed")).toBe(true);
@@ -188,7 +188,7 @@ it("detaches and reattaches the same mounted composer as a draggable island", as
         expect(
             frame.querySelector('[data-slot="composer-surface"] [aria-label="Dock KronOS Agent in the workspace"]')
         ).not.toBeNull();
-        act(() => container.querySelector<HTMLButtonElement>('[aria-label="Attach Hermes to OS frame"]').click());
+        act(() => container.querySelector<HTMLButtonElement>('[aria-label="Attach KronOS Agent to OS frame"]').click());
         expect(frame.dataset.chatPlacement).toBe("shell");
         expect(frame.classList.contains("absolute")).toBe(true);
         expect(container.querySelector("textarea")).toBe(editor);
@@ -223,9 +223,9 @@ it("places detach beside dock when the conversation mounts through a sibling por
         });
         const editor = container.querySelector("textarea");
         const controls = container.querySelector("[data-hud-surface-controls]");
-        expect(controls.querySelector('[aria-label="Detach Hermes as floating island"]')).not.toBeNull();
+        expect(controls.querySelector('[aria-label="Detach KronOS Agent as floating island"]')).not.toBeNull();
         await act(async () =>
-            controls.querySelector<HTMLButtonElement>('[aria-label="Detach Hermes as floating island"]').click()
+            controls.querySelector<HTMLButtonElement>('[aria-label="Detach KronOS Agent as floating island"]').click()
         );
         expect(container.querySelector<HTMLElement>("[data-chat-placement]").dataset.chatPlacement).toBe("island");
         expect(container.querySelector("textarea")).toBe(editor);
@@ -324,7 +324,7 @@ it("moves the visible detached island when the real composer drag hook runs thro
             )
         );
         act(() =>
-            container.querySelector<HTMLButtonElement>('[aria-label="Detach Hermes as floating island"]').click()
+            container.querySelector<HTMLButtonElement>('[aria-label="Detach KronOS Agent as floating island"]').click()
         );
         const frame = container.querySelector<HTMLElement>('[data-chat-placement="island"]');
         const initialX = parseFloat(frame.style.left);

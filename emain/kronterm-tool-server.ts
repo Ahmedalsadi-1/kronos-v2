@@ -1,3 +1,7 @@
+import { assertComponentNativeAppTool } from "./component-native-app-grants";
+import { requestBlenderWorkspace } from "./blender-workspace";
+import { requestScene3d } from "./scene3d-service";
+import { getWaveTabView } from "./emain-tabview";
 import { DelegationPolicy } from "./delegation-policy";
 import { DeviceFarmRuntime } from "./device-farm-runtime";
 // Copyright 2026, Command Line Inc.
@@ -10,7 +14,7 @@ import type { JSONRPCMessage, MessageExtraInfo, RequestId } from "@modelcontextp
 import { dialog } from "electron";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { delimiter, isAbsolute } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { realpath, stat } from "node:fs/promises";
 import { z } from "zod/v3";
 import { setTimeout as delay } from "node:timers/promises";
@@ -20,11 +24,15 @@ import {
     server as mcpServer,
     nativeToolManifest,
     setComfyUiToolBridge,
+    setBlenderToolBridge,
+    setScene3dToolBridge,
+    setKronRenderAgentBridge,
     setComputerTargetToolBridge,
     setKronTermToolBridge,
     setLinuxDesktopToolBridge,
     setN8nWorkflowBridge,
     setProductivityToolBridge,
+    setWorkbenchToolBridge,
     setSandboxComputerBridge,
     setSharedSkillCatalog,
     setSwarmToolBridge,
@@ -257,6 +265,8 @@ class ScopedMcpTransport implements Transport {
                 return;
             }
             try {
+                const appResult = assertComponentNativeAppTool(caller,name,params?.arguments ?? {});
+                if (appResult) {void this.inner.send({jsonrpc:"2.0",id:record.id as RequestId,result:appResult});return;}
                 assertSwarmToolCall(caller, name, params?.arguments ?? {});
             } catch (error) {
                 void this.inner.send({
@@ -389,7 +399,12 @@ export class KronTermToolServer {
 
     start(): Promise<KronTermToolServerDescriptor> {
         if (!this.startPromise) {
-            this.startPromise = this.startInternal();
+            this.startPromise = this.startInternal().catch((error) => {
+                this.server?.close(() => {});
+                this.server = null;
+                this.startPromise = null;
+                throw error;
+            });
         }
         return this.startPromise;
     }
@@ -401,6 +416,19 @@ export class KronTermToolServer {
         return bridge.withToolTarget({}, () =>
             HermesRuntime.n8nCommand(
                 { ...input, operation } as import("./n8n-workspace").N8nWorkspaceCommand,
+                resolveToolRequestContext(() => context),
+                signal
+            )
+        );
+    }
+
+    private async invokeSwarmTool(name: string, args: Record<string, unknown>, signal?: AbortSignal) {
+        const context = resolveToolRequestContext(this.contextProvider);
+        const bridge = new KronTermNativeToolBridge(() => context);
+        return bridge.withToolTarget({}, () =>
+            this.getSwarmService().command(
+                name,
+                args,
                 resolveToolRequestContext(() => context),
                 signal
             )
@@ -505,15 +533,78 @@ export class KronTermToolServer {
         setN8nWorkflowBridge({
             invoke: (operation, input, signal) => this.invokeWorkflowTool(operation, input, signal),
         });
-        setComfyUiToolBridge(async (operation, input, signal) => {
+        setKronRenderAgentBridge(async (operation, input, signal) => {
             const context = resolveToolRequestContext(this.contextProvider);
-            if (!context?.tabId) throw new Error("Open a workspace tab to use ComfyUI.");
+            if (!context?.tabId) throw new Error("Open a workspace tab to use KronRender.");
             const bridge = new KronTermNativeToolBridge(() => context);
             return bridge.withToolTarget({}, async () => {
                 const { workspaceId } = resolveToolRequestContext(() => context);
-                if (!workspaceId) throw new Error("This chat has no owning workspace for ComfyUI.");
+                const { kronRenderAgentRuntime } = await import("./kronrender-agent-runtime");
+                return kronRenderAgentRuntime.execute(operation, input, workspaceId, bridge, signal);
+            });
+        });
+        setBlenderToolBridge(async (operation, payload, signal) => {
+            const context = resolveToolRequestContext(this.contextProvider);
+            if (!context?.tabId || !surfaceAllowsTool(context, `blender_${operation}`) ||
+                !isToolAllowedBySurfaceCapability(`blender_${operation}`, surfaceCapability(context))) {
+                throw new Error("Canvas Blender requires an authorized local workspace session.");
+            }
+            const bridge = new KronTermNativeToolBridge(() => context);
+            return bridge.withToolTarget({}, async () => {
+                signal?.throwIfAborted();
+                const { tabId } = resolveToolRequestContext(() => context);
+                const sender = getWaveTabView(tabId)?.webContents;
+                if (!sender || sender.isDestroyed()) throw new Error("The owning Blender canvas is closed.");
+                return requestBlenderWorkspace(sender, { operation, payload });
+            });
+        });
+        setScene3dToolBridge(async (operation, payload, signal) => {
+            const context = resolveToolRequestContext(this.contextProvider);
+            const name = `scene3d_${operation}`;
+            if (!context?.tabId || !surfaceAllowsTool(context, name) ||
+                !isToolAllowedBySurfaceCapability(name, surfaceCapability(context))) {
+                throw new Error("3D scenes require an authorized local workspace session.");
+            }
+            const bridge = new KronTermNativeToolBridge(() => context);
+            return bridge.withToolTarget({}, async () => {
+                signal?.throwIfAborted();
+                const { tabId } = resolveToolRequestContext(() => context);
+                const sender = getWaveTabView(tabId)?.webContents;
+                if (!sender || sender.isDestroyed()) throw new Error("The owning 3D workspace is closed.");
+                if (operation !== "tripo_status") {
+                    if (!context.agentWorkspace || !isAbsolute(context.agentWorkspace) ||
+                        typeof payload.path !== "string" || !isAbsolute(payload.path)) {
+                        throw new Error("3D scene tools require an absolute project path in the agent workspace.");
+                    }
+                    const workspace = await realpath(context.agentWorkspace);
+                    const directory = await realpath(dirname(payload.path));
+                    const distance = relative(workspace, resolve(directory, basename(payload.path)));
+                    if (distance === ".." || distance.startsWith(`..${sep}`) || isAbsolute(distance)) {
+                        throw new Error("The 3D project is outside this agent workspace.");
+                    }
+                }
+                return requestScene3d(sender, { operation, payload }, signal);
+            });
+        });
+        setComfyUiToolBridge(async (operation, input, signal) => {
+            const context = resolveToolRequestContext(this.contextProvider);
+            if (!context?.tabId) throw new Error("Open a workspace tab to use KronRender.");
+            const bridge = new KronTermNativeToolBridge(() => context);
+            return bridge.withToolTarget({}, async () => {
+                const { workspaceId } = resolveToolRequestContext(() => context);
+                if (!workspaceId) throw new Error("This chat has no owning workspace for KronRender.");
                 const origin = (input.origin as string) ?? DefaultComfyOrigin;
                 const id = input.id as string;
+                const { ensureKronRender, getComfyUiClient } = await import("./comfyui-runtime");
+                if (origin === DefaultComfyOrigin && ["status", "submit", "prepare_canvas"].includes(operation)) {
+                    signal?.throwIfAborted();
+                    await ensureKronRender();
+                    signal?.throwIfAborted();
+                }
+                if (operation === "prepare_canvas" || operation === "place_on_canvas") {
+                    const { runComfyCanvasTool } = await import("./comfyui-canvas-tools");
+                    return runComfyCanvasTool(operation, input, { bridge, client: getComfyUiClient(), workspaceId, origin, signal });
+                }
                 const requests: Record<typeof operation, ComfyRequest> = {
                     status: { action: "health", origin },
                     submit: { action: "submit", origin, workflow: input.workflow as ComfyWorkflow },
@@ -521,7 +612,6 @@ export class KronTermToolServer {
                     image: { action: "image", origin, id, image: input.image as ComfyImage },
                     cancel: { action: "cancel", origin, id },
                 };
-                const { getComfyUiClient } = await import("./comfyui-runtime");
                 const { jobs, nodeTypes, version, imageData } = await getComfyUiClient().execute(
                     requests[operation],
                     workspaceId,
@@ -531,7 +621,7 @@ export class KronTermToolServer {
                     const [, mimeType, data] = /^data:(image\/[a-z]+);base64,(.+)$/.exec(imageData);
                     return {
                         content: [
-                            { type: "text", text: `ComfyUI image: ${(input.image as ComfyImage).filename}` },
+                            { type: "text", text: `KronRender image: ${(input.image as ComfyImage).filename}` },
                             { type: "image", mimeType, data },
                         ],
                     };
@@ -818,6 +908,15 @@ export class KronTermToolServer {
         });
         const computers = getComputerTargetsRuntime();
         setProductivityToolBridge({ query: queryProductivity, command: commandProductivity });
+        setWorkbenchToolBridge(async (input) => {
+            const context = resolveToolRequestContext(() => this.contextProvider());
+            if (!context?.tabId) throw new Error("Attach the agent to a KronOS workspace first.");
+            if (input.action === "google.read" || input.action === "google.write") {
+                const { commandAgentGoogleWorkspace } = await import("./google-workspace-ipc");
+                return commandAgentGoogleWorkspace(input);
+            }
+            return new KronTermNativeToolBridge(() => context).workbenchCommand(input);
+        });
         const deviceFarm = new DeviceFarmRuntime(computers, (target) => {
             if (target.kind === "ios-simulator" && /^iPhone\b/i.test(target.name)) {
                 void ensureIPhonePreview(target.id).catch((error) =>
@@ -911,7 +1010,7 @@ export class KronTermToolServer {
             });
         this.getSwarmService = () => (swarms ??= makeSwarmRuntime(inventory));
         setSwarmToolBridge((name, args, signal) =>
-            this.getSwarmService().command(name, args, resolveToolRequestContext(this.contextProvider), signal)
+            this.invokeSwarmTool(name, args, signal)
         );
         void warmKronComputerUse().catch((error) =>
             console.log("[kronterm-tools] Native computer-use warmup unavailable", error)
@@ -1066,7 +1165,7 @@ export class KronTermToolServer {
                     caller.nativeCallerId !== this.callerIdentities.get("hermes") ||
                     payload.guardVersion !== 1
                 )
-                    throw new Error("Swarm tool guard must be registered by the managed Hermes runtime.");
+                    throw new Error("Swarm tool guard must be registered by the managed agent runtime.");
                 this.swarmGuardCallers.add(caller.nativeCallerId);
                 this.writeNativeResponse(response, { ok: true });
                 return;
@@ -1191,6 +1290,8 @@ export class KronTermToolServer {
                     ? await tool.inputSchema.parseAsync(payload.arguments ?? {})
                     : (payload.arguments ?? {});
                 assertSwarmToolCall(scopedCaller, name, args as Record<string, unknown>);
+                const appResult = assertComponentNativeAppTool(scopedCaller,name,args as Record<string,unknown>);
+                if (appResult) {this.writeNativeResponse(response,appResult);return;}
                 const controller = new AbortController();
                 const signal = AbortSignal.any([controller.signal, delegation?.signal, swarm?.signal].filter(Boolean));
                 const mutating = swarm
@@ -1305,7 +1406,7 @@ export async function waitForSwarmGuard(signal: AbortSignal): Promise<void> {
         if (toolServer?.hasSwarmGuard("hermes")) return;
         await delay(50, undefined, { signal });
     }
-    throw new Error("The managed Hermes swarm tool guard did not become ready.");
+    throw new Error("The managed KronOS Agent swarm tool guard did not become ready.");
 }
 
 export function kronTermToolManifest() {

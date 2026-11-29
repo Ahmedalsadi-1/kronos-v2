@@ -21,7 +21,7 @@ try {
   }
   await Promise.all(files.map((file) => access(new URL(file, root))));
   const host = await readFile(new URL("editor/kronos-host.js", root), "utf8");
-  for (const module of ["Widgets", "Commands", "Settings", "Shell"])
+  for (const module of ["Widgets", "Commands", "Settings", "Shell", "Designer"])
     if (!host.includes(`createKronosPen${module} =`)) throw new Error(`The Pen ${module} bridge needs staging.`);
   const provenance = JSON.parse(await readFile(new URL("provenance.json", root), "utf8"));
   if (provenance.goodiesBridgeVersion !== 1) throw new Error("The Pen Goodies integration needs staging.");

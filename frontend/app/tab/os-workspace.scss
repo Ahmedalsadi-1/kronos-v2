@@ -5365,10 +5365,111 @@ kt-system-ui .os-shell {
 .os-canvas-focus-frame.is-editing[hidden] {
     display: none;
 }
+.os-canvas-focus-frame.is-editing:has(> .os-canvas-focus-slot[data-workflow-expanded]) {
+    width: min(1180px, calc(100vw - 48px));
+    height: min(800px, calc(100dvh - 96px));
+}
 .os-canvas-focus-frame.is-editing .os-canvas-focus-slot {
     flex: 1;
     min-height: 0;
     height: auto;
+}
+
+.os-canvas-focus-frame.os-kronflow-popup,
+.os-workflow-widget-connection {
+    --kf-frame-content: var(--ui-chat-surface-background, var(--kt-content));
+    padding: 0;
+    overflow: hidden;
+    border: var(--kronos-frame-inset, 9px) solid transparent;
+    border-radius: 19px;
+    background: var(--kronos-frame-material, var(--kt-sidebar));
+    background-clip: border-box;
+    color: var(--kt-label);
+    backdrop-filter: blur(var(--kronos-frame-blur, 0px));
+    box-shadow: 0 18px 60px rgb(0 0 0 / 24%);
+
+    > .os-canvas-tools-heading {
+        position: relative;
+        isolation: isolate;
+        flex-shrink: 0;
+        min-height: 40px;
+        padding: 0 5px 0 16px;
+        font-size: 12px;
+        gap: 5px;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            pointer-events: none;
+            left: 0;
+            right: 88px;
+            top: 8px;
+            bottom: -1px;
+            border-radius: 20px 20px 0 0;
+            background: var(--kf-frame-content);
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            pointer-events: none;
+            right: 68px;
+            bottom: 0;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle at 100% 0, transparent 20px, var(--kf-frame-content) 20.5px);
+        }
+
+        > span:first-child {
+            padding-top: 8px;
+            margin-right: auto;
+            max-width: calc(100% - 88px);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        button { border-radius: 50%; color: var(--kt-label); cursor: pointer; }
+    }
+
+    > :is(.os-canvas-focus-slot, .os-workspace-picker-content, .os-kronflow-popup-body) {
+        margin: 0;
+        background: var(--kf-frame-content);
+        border-radius: 0 13px 13px 13px;
+    }
+
+    button:focus-visible {
+        outline: 2px solid var(--kt-focus-ring);
+        outline-offset: 2px;
+    }
+}
+
+.os-workflow-widget-connection {
+    display: flex;
+    flex-direction: column;
+
+    > .os-kronflow-popup-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 20px;
+    }
+
+    :is(input, textarea, select) {
+        border-color: var(--kt-separator);
+        color: var(--kt-label);
+    }
+
+    :is(input, textarea, select):focus-visible {
+        outline: 2px solid var(--kt-focus-ring);
+        outline-offset: 2px;
+    }
+}
+
+.os-canvas-focus-frame.os-kronflow-popup.is-editing > .os-canvas-focus-slot {
+    background: transparent;
+    border-radius: 13px;
 }
 
 .os-canvas-focus-frame.os-workspace-picker {

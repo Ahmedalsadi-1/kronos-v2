@@ -11,11 +11,16 @@ const fixture = vi.hoisted(() => ({
 vi.mock("./emain-wsh", () => ({ ElectronWshClient: {} }));
 vi.mock("@/app/store/services", () => ({
     WorkspaceService: {
-        ListWorkspaces: async () => fixture.workspaces.map((workspace) => ({ workspaceid: workspace.oid })),
+        ListWorkspaces: async () => {
+            const entries = fixture.workspaces
+                .filter((workspace) => workspace.name && workspace.icon && workspace.color)
+                .map((workspace) => ({ workspaceid: workspace.oid }));
+            return entries.length ? entries : undefined;
+        },
         GetWorkspace: async (id: string) => fixture.workspaces.find((workspace) => workspace.oid === id),
-        CreateWorkspace: async (name: string) => {
+        CreateWorkspace: async (name: string, icon: string, color: string) => {
             const id = `ws-${fixture.workspaces.length}`;
-            fixture.workspaces.push({ oid: id, name, tabids: [], meta: {} });
+            fixture.workspaces.push({ oid: id, name, icon, color, tabids: [], meta: {} });
             return id;
         },
         CreateTab: async (id: string) => {

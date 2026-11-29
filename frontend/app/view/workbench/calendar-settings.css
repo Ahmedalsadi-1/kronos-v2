@@ -1,0 +1,149 @@
+.calendar-settings.kronos-workbench {
+    padding: 0;
+    height: auto;
+    display: block;
+    overflow: visible;
+    font-size: 13px;
+}
+.calendar-settings > header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.calendar-settings h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 550;
+}
+.calendar-settings h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 550;
+}
+.calendar-settings p {
+    color: var(--wb-muted);
+    margin: 5px 0 12px;
+    font-size: 12px;
+}
+.calendar-settings-section {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--wb-edge);
+    padding-bottom: 20px;
+}
+.calendar-settings-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.calendar-settings button {
+    cursor: pointer;
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    padding: 5px 8px;
+    border: 1px solid var(--wb-edge);
+    border-radius: 5px;
+}
+.calendar-settings button:hover {
+    background: var(--wb-hover);
+}
+.calendar-settings .kw-google-connection {
+    padding: 12px 0 0;
+    border: 0;
+}
+.calendar-settings-calendar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--wb-edge);
+}
+.calendar-settings-calendar > div:first-child {
+    flex: 1;
+    flex-basis: 100%;
+    min-width: 120px;
+}
+.calendar-settings strong {
+    font-size: 12px;
+    font-weight: 500;
+}
+.calendar-settings small {
+    display: block;
+    font-size: 11px;
+    color: var(--wb-muted);
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+.calendar-settings-calendar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    font-size: 11px;
+    cursor: pointer;
+}
+.calendar-settings input[type="checkbox"] {
+    appearance: none;
+    width: 36px;
+    height: 22px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--wb-fill-strong);
+    cursor: pointer;
+}
+.calendar-settings input[type="checkbox"]::after {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--wb-accent-contrast);
+}
+.calendar-settings input[type="checkbox"]:checked {
+    background: var(--wb-success);
+}
+.calendar-settings input[type="checkbox"]:checked::after {
+    transform: translateX(14px);
+}
+.calendar-settings :is(input, select, button):focus-visible {
+    outline: 2px solid var(--wb-focus);
+    outline-offset: 3px;
+}
+.calendar-settings-color-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.calendar-settings .calendar-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--wb-edge);
+}
+.calendar-settings-row > span:first-child {
+    max-width: 75%;
+}
+.calendar-settings-muted {
+    color: var(--wb-muted);
+    font-size: 11px;
+}
+.calendar-settings .calendar-settings-error {
+    color: var(--wb-danger);
+}
+@media (max-width: 760px) {
+    .calendar-settings {
+        padding: 16px;
+    }
+    .calendar-settings-calendar {
+        flex-wrap: wrap;
+        gap: 10px 16px;
+    }
+    .calendar-settings-calendar > div:first-child {
+        flex-basis: 100%;
+    }
+}

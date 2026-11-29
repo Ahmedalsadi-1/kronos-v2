@@ -1,0 +1,57 @@
+
+[data-kronos-chat-scroll] {
+    box-sizing: border-box;
+    width: calc(100% - 24px);
+    height: calc(100% - 24px) !important;
+    margin: 12px;
+    padding-inline: 12px !important;
+    background: var(--ui-crs-canvas, #242427);
+    border: 1px solid var(--ui-crs-line, #34343a);
+    border-radius: 16px;
+}
+[data-kronos-chat-scroll] [data-kronos-chat-message] {
+    width: 100%; max-width: none; padding: 0; border: 0; background: transparent;
+}
+[data-kronos-chat-scroll] [data-kronos-chat-message="user"] [class~="group/user-message"] {
+    max-width: none; align-self: stretch;
+}
+[data-kronos-chat-scroll] [data-kronos-chat-message="user"] [class~="group/user-message"] > div:first-child {
+    padding: 0; border: 0; border-radius: 0; background: transparent; font-size: inherit; line-height: inherit;
+}
+[data-kronos-chat-scroll] [data-kronos-chat-message="assistant"] > div { font-size: inherit; line-height: inherit; }
+[data-kronos-chat-scroll] .os-bot-reply { display: block; margin-top: 8px; cursor: pointer; }
+[data-kronos-chat-scroll] .ui-crs__body { max-width: 100%; }
+[aria-label="Chat panel controls"] span[title] { display: none !important; }
+
+[data-kronos-chat-scroll] > [data-pencil-allow-chat-clipboard] {
+    max-width: none !important;
+    width: 100% !important;
+    margin-inline: 0 !important;
+}
+[data-kronos-chat-scroll] .ui-crs__top { display: none; }
+
+[data-kronos-chat-scroll] [data-kronos-native-run-heading] { display: none; }
+
+html:not([data-kronos-full-chat]) .agent-chat-text.ui-crs {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+html:not([data-kronos-full-chat]) [data-kronos-chat-scroll] {
+    width: 100%;
+    height: 100% !important;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+html:not([data-kronos-full-chat]) [data-kronos-chat-scroll] .ui-crs__body {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 4px 0;
+}
+html:not([data-kronos-full-chat]) [data-kronos-agent-preview] {
+    display: none !important;
+    pointer-events: none !important;
+}

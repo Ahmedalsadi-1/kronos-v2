@@ -5,6 +5,7 @@ import { BorderBeam } from "border-beam";
 import {
     ArrowUp,
     AudioLines,
+    Box,
     ChevronDown,
     Files,
     GitPullRequest,
@@ -34,6 +35,7 @@ import type { PenChatDockApp } from "./os-pen-chat-dock-model";
 type StartAction = "browser" | "task" | "canvas";
 export type ChatStartDestination = { value: string; label: string; detail?: string };
 const StartApps = [
+    { app: "blend", label: "Blend", icon: Box },
     { app: "terminal", label: "Terminal", icon: PanelsTopLeft },
     { app: "changes", label: "Changes", icon: GitPullRequest },
     { app: "files", label: "Files", icon: Files },
@@ -45,6 +47,7 @@ const StartApps = [
 
 export function OSChatStartPage({
     active,
+    supportOnly = false,
     query,
     onQuery,
     onBrowser,
@@ -57,6 +60,7 @@ export function OSChatStartPage({
     pending,
 }: {
     active: boolean;
+    supportOnly?: boolean;
     query: string;
     onQuery: (value: string) => void;
     onBrowser: (value: string) => Promise<unknown>;
@@ -147,133 +151,139 @@ export function OSChatStartPage({
             ref={pageRef}
             hidden={!active}
             className="os-chat-start-page"
-            aria-label="New widget"
+            data-support-only={supportOnly || undefined}
+            aria-label={supportOnly ? "Start page shortcuts" : "New widget"}
             data-widget-preview-id="new"
             data-start-action={transition}
         >
-            {active && <ChromeBackground variation={chrome} reveal={chromeReveal} />}
+            {active && !supportOnly && <ChromeBackground variation={chrome} reveal={chromeReveal} />}
             <div className="os-chat-start-content">
-                <header>
-                    <h1>
-                        <img
-                            src={chrome.purple ? KronosPurpleLogo : KronosGraphiteLogo}
-                            alt="KronOS"
-                            width={43}
-                            height={43}
-                        />
-                        OS is awake
-                    </h1>
-                    <p>With an active memory that evolves with every action to understand you better.</p>
-                </header>
+                {!supportOnly && (
+                    <header>
+                        <h1>
+                            <img
+                                src={chrome.purple ? KronosPurpleLogo : KronosGraphiteLogo}
+                                alt="KronOS"
+                                width={43}
+                                height={43}
+                            />
+                            OS is awake
+                        </h1>
+                        <p>With an active memory that evolves with every action to understand you better.</p>
+                    </header>
+                )}
                 <form
                     onSubmit={(event) => {
                         event.preventDefault();
                         void open(selectedAction, intent === "auto" && isUrl ? text : undefined);
                     }}
                 >
-                    <div className="os-chat-start-composer" data-expanded={Boolean(text)}>
-                        {active && typeof window.matchMedia === "function" && (
-                            <BorderBeam
-                                className="concept-border-beam"
-                                size="md"
-                                theme="dark"
-                                colorVariant="ocean"
-                                staticColors
-                                duration={6}
-                                strength={text ? 0.8 : 0.4}
-                                borderRadius={14}
-                                aria-hidden="true"
-                            >
-                                <span />
-                            </BorderBeam>
-                        )}
-                        <textarea
-                            aria-label="Chat and search"
-                            aria-describedby={keyboardHelp}
-                            placeholder="Ask anything, search, or enter a URL"
-                            value={query}
-                            rows={text ? 3 : 1}
-                            style={{ fontSize: largeText ? 18 : 15 }}
-                            onChange={(event) => {
-                                onQuery(event.target.value);
-                                if (!event.target.value) setIntent("auto");
-                            }}
-                            onKeyDown={(event) => {
-                                if (
-                                    (event.key === "ArrowDown" || event.key === "ArrowUp") &&
-                                    text &&
-                                    !event.nativeEvent.isComposing
-                                ) {
+                    {!supportOnly && (
+                        <div className="os-chat-start-composer" data-expanded={Boolean(text)}>
+                            {active && typeof window.matchMedia === "function" && (
+                                <BorderBeam
+                                    className="concept-border-beam"
+                                    size="md"
+                                    theme="dark"
+                                    colorVariant="ocean"
+                                    staticColors
+                                    duration={6}
+                                    strength={text ? 0.8 : 0.4}
+                                    borderRadius={14}
+                                    aria-hidden="true"
+                                >
+                                    <span />
+                                </BorderBeam>
+                            )}
+                            <textarea
+                                aria-label="Chat and search"
+                                aria-describedby={keyboardHelp}
+                                placeholder="Ask anything, search, or enter a URL"
+                                value={query}
+                                rows={text ? 3 : 1}
+                                style={{ fontSize: largeText ? 18 : 15 }}
+                                onChange={(event) => {
+                                    onQuery(event.target.value);
+                                    if (!event.target.value) setIntent("auto");
+                                }}
+                                onKeyDown={(event) => {
+                                    if (
+                                        (event.key === "ArrowDown" || event.key === "ArrowUp") &&
+                                        text &&
+                                        !event.nativeEvent.isComposing
+                                    ) {
+                                        event.preventDefault();
+                                        const actions: StartAction[] = ["browser", "task", "canvas"];
+                                        const index = actions.indexOf(selectedAction);
+                                        const next = actions[(index + (event.key === "ArrowDown" ? 1 : 2)) % 3];
+                                        setIntent(next === "browser" && isUrl ? "auto" : next);
+                                        onSearchIntent?.(next === "browser" && !isUrl);
+                                        return;
+                                    }
+                                    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing)
+                                        return;
                                     event.preventDefault();
-                                    const actions: StartAction[] = ["browser", "task", "canvas"];
-                                    const index = actions.indexOf(selectedAction);
-                                    const next = actions[(index + (event.key === "ArrowDown" ? 1 : 2)) % 3];
-                                    setIntent(next === "browser" && isUrl ? "auto" : next);
-                                    onSearchIntent?.(next === "browser" && !isUrl);
-                                    return;
-                                }
-                                if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-                                event.preventDefault();
-                                const action = event.metaKey || event.ctrlKey ? "task" : selectedAction;
-                                void open(
-                                    action,
-                                    intent === "auto" && isUrl && action === "browser" ? text : undefined
-                                );
-                            }}
-                        />
-                        {text && (
-                            <div className="os-chat-start-tools">
-                                <button
-                                    type="button"
-                                    aria-label="Add to context"
-                                    title="Add to context"
-                                    onClick={() => void tool("Add to context")}
-                                >
-                                    <Plus size={16} />
-                                </button>
-                                <button type="button" onClick={() => void tool("Attach files")}>
-                                    <Paperclip size={15} />
-                                    Attach files
-                                </button>
-                                <span />
-                                <button
-                                    type="button"
-                                    aria-label="Text size"
-                                    title="Text size"
-                                    aria-pressed={largeText}
-                                    onClick={() => setLargeText(!largeText)}
-                                >
-                                    <Type size={16} />
-                                </button>
-                                {[
-                                    { label: "Hermes chat tools", icon: Settings2 },
-                                    { label: "KronOS Side Agent (Pi)", icon: Sparkles },
-                                    { label: "Choose sandbox computer", icon: Monitor },
-                                    { label: "Voice dictation", icon: Mic },
-                                    { label: "Start voice conversation", icon: AudioLines },
-                                    { label: "Run settings", icon: Rocket },
-                                    { label: "Chat options", icon: ChevronDown },
-                                ].map(({ label, icon: Icon }) => (
+                                    const action = event.metaKey || event.ctrlKey ? "task" : selectedAction;
+                                    void open(
+                                        action,
+                                        intent === "auto" && isUrl && action === "browser" ? text : undefined
+                                    );
+                                }}
+                            />
+                            {text && (
+                                <div className="os-chat-start-tools">
                                     <button
                                         type="button"
-                                        key={label}
-                                        aria-label={label}
-                                        title={label}
-                                        onClick={() => void tool(label)}
+                                        aria-label="Add to context"
+                                        title="Add to context"
+                                        onClick={() => void tool("Add to context")}
                                     >
-                                        <Icon size={16} />
+                                        <Plus size={16} />
                                     </button>
-                                ))}
-                                <button
-                                    type="submit"
-                                    aria-label="Send message"
-                                    disabled={pending || Boolean(transition)}
-                                >
-                                    <ArrowUp size={17} />
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                                    <button type="button" onClick={() => void tool("Attach files")}>
+                                        <Paperclip size={15} />
+                                        Attach files
+                                    </button>
+                                    <span />
+                                    <button
+                                        type="button"
+                                        aria-label="Text size"
+                                        title="Text size"
+                                        aria-pressed={largeText}
+                                        onClick={() => setLargeText(!largeText)}
+                                    >
+                                        <Type size={16} />
+                                    </button>
+                                    {[
+                                        { label: "KronOS Agent chat tools", icon: Settings2 },
+                                        { label: "KronOS Side Agent (Pi)", icon: Sparkles },
+                                        { label: "Choose sandbox computer", icon: Monitor },
+                                        { label: "Voice dictation", icon: Mic },
+                                        { label: "Start voice conversation", icon: AudioLines },
+                                        { label: "Run settings", icon: Rocket },
+                                        { label: "Chat options", icon: ChevronDown },
+                                    ].map(({ label, icon: Icon }) => (
+                                        <button
+                                            type="button"
+                                            key={label}
+                                            aria-label={label}
+                                            title={label}
+                                            onClick={() => void tool(label)}
+                                        >
+                                            <Icon size={16} />
+                                        </button>
+                                    ))}
+                                    <button
+                                        type="submit"
+                                        aria-label="Send message"
+                                        disabled={pending || Boolean(transition)}
+                                    >
+                                        <ArrowUp size={17} />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                     <span id={keyboardHelp} className="os-chat-start-sr-only">
                         Enter opens the selected action. Arrow keys change actions. Shift and Enter add a new line.
                     </span>

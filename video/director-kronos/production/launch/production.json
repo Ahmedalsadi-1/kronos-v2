@@ -1,0 +1,137 @@
+{
+    "title": "KronOS launch",
+    "duration_s": 60,
+    "fps": 30,
+    "dimensions": [
+        1920,
+        1080
+    ],
+    "engine": "Remotion 4.0.475 with installed Chrome headless shell",
+    "music": {
+        "source": "video/public/launch-v2/score.wav",
+        "treatment": "original locally synthesized music; segments 0\u201336 and 8\u201334 seconds with 2s equal-gain crossfade, 1s start/2s end fades, loudnorm -16 LUFS / -1.5 dBTP target; no new synthesized SFX"
+    },
+    "motion": {
+        "source": "director/library/playbooks/showcase/motion-showvideo/code/motion/msv-motion.ts",
+        "methods": [
+            "pushResidual: authored Hermite end-slope 0.6, tau 10f, time/amount adapted to shot",
+            "swipeOutX, swipeInX, swipeOutScale: exact authored 13f accelerating exit and exponential incoming",
+            "shutterTs: 6 camera-transform samples, shutter 0.4f during seams",
+            "spring: critically damped caption entrance"
+        ],
+        "note": "Original code reused; picture timing and crop amounts are campaign-specific, not a claim of 1:1 reference matching."
+    },
+    "cuts_s": [
+        6,
+        14,
+        21,
+        26,
+        31.7,
+        38,
+        45,
+        52
+    ],
+    "sources": [
+        {
+            "file": "workspace.png",
+            "source": "output/opening-screen-preview/current-app.png",
+            "kind": "existing development still",
+            "crop": [
+                60,
+                90,
+                1750,
+                984.375
+            ]
+        },
+        {
+            "file": "canvas.mp4",
+            "source": "video/public/promo/canvas-widgets.mp4",
+            "kind": "existing development recording",
+            "segments_s": [
+                [
+                    2,
+                    10
+                ],
+                [
+                    7,
+                    15
+                ]
+            ]
+        },
+        {
+            "file": "terminal.mp4",
+            "source": "video/public/promo/surfaces.mp4",
+            "kind": "existing development recording",
+            "segment_s": [
+                0.7,
+                7.7
+            ],
+            "crop": [
+                330,
+                290,
+                890,
+                500.625
+            ]
+        },
+        {
+            "file": "request.png",
+            "source": "video/public/launch-v2/request.png",
+            "kind": "actual sent request still",
+            "crop": [
+                470,
+                100,
+                900,
+                506.25
+            ]
+        },
+        {
+            "file": "browser-task.mp4",
+            "source": "video/public/launch-v2/browser-task.mp4",
+            "kind": "actual edited browser task recording",
+            "segment_s": [
+                0,
+                5.7
+            ],
+            "crop": [
+                28,
+                54,
+                1670,
+                939.375
+            ]
+        },
+        {
+            "file": "result.png",
+            "source": "video/public/launch-v2/result.png",
+            "kind": "actual observed restaurant result; no booking claim",
+            "crop": [
+                530,
+                156,
+                1120,
+                630
+            ]
+        },
+        {
+            "file": "blend.jpg",
+            "source": "output/blender-sections/canvas-controls-final.jpg",
+            "kind": "existing integration still; setup required",
+            "crop": [
+                16,
+                60,
+                1870,
+                1051.875
+            ]
+        },
+        {
+            "file": "designer-reference.png",
+            "source": "output/designer-verification/actual-desktop-canvas-tools.png",
+            "kind": "actual native canvas showing reference artwork; no generation-success claim",
+            "crop": [
+                16,
+                60,
+                1700,
+                956.25
+            ]
+        }
+    ],
+    "honesty": "Edited sequence of separate real captured tasks; no fictional Field Notes run, new tool success, live booking, narration, phone or provider availability claim."
+}

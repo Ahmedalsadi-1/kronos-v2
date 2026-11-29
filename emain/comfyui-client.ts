@@ -120,7 +120,7 @@ export class ComfyUiClient {
         if (
             !input ||
             typeof input !== "object" ||
-            !["health", "submit", "refresh", "cancel", "image", "recipe"].includes(input.action)
+            !["health", "submit", "refresh", "cancel", "image", "recipe", "upload"].includes(input.action)
         ) {
             throw new Error("Unknown KronRender request");
         }
@@ -131,6 +131,30 @@ export class ComfyUiClient {
         if (input.action === "image" && (!input.image || typeof input.image !== "object"))
             throw new Error("Image identity is required");
         const origin = comfyOrigin(input.origin);
+        if (input.action === "upload") {
+            if (!workspaceId) throw new Error("An owning workspace is required to upload a render reference.");
+            if (typeof input.dataUrl !== "string" || input.dataUrl.length > 28_000_000 ||
+                !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(input.dataUrl))
+                throw new Error("A PNG composition under 20 MB is required.");
+            const bytes = Buffer.from(input.dataUrl.slice(input.dataUrl.indexOf(",") + 1), "base64");
+            if (bytes.length > 20_000_000 || !bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])))
+                throw new Error("Invalid PNG composition.");
+            const form = new FormData();
+            form.append("image", new Blob([bytes], { type: "image/png" }), `kronos-composition-${randomUUID()}.png`);
+            form.append("type", "input");
+            form.append("overwrite", "false");
+            const response = await this.fetcher(`${origin}/upload/image`, {
+                method: "POST", body: form, redirect: "error",
+                signal: AbortSignal.any([AbortSignal.timeout(15000), ...(signal ? [signal] : [])]),
+            });
+            if (!response.ok) throw new Error(`KronRender reference upload failed (HTTP ${response.status}).`);
+            const image = await response.json();
+            if (typeof image.name !== "string" || !image.name || image.name.length > 1024 ||
+                /[\\/]/.test(image.name) || typeof image.subfolder !== "string" ||
+                image.subfolder.length > 1024 || image.subfolder.split(/[\\/]/).includes("..") || image.type !== "input")
+                throw new Error("KronRender returned an invalid reference image.");
+            return { inputImage: { filename: image.name, subfolder: image.subfolder, type: "input" } };
+        }
         const jobs = () =>
             this.jobs.filter((job) => job.origin === origin && (workspaceId == null || job.workspaceId === workspaceId));
         if (input.action === "recipe") return { job: structuredClone(this.owned(origin, input.id, workspaceId)) };
@@ -226,6 +250,9 @@ export class ComfyUiClient {
                 const entry = history[job.id];
                 if (!entry) {
                     job.status = "unknown";
+                    // Saved outputs can outlive pruned history; engine temp files cannot be relied on after a restart.
+                    job.images = job.images.filter((image) => image.type !== "temp");
+                    job.error = "The engine no longer has this job's history; previous output references are unverified.";
                     continue;
                 }
                 job.status =
@@ -243,6 +270,7 @@ export class ComfyUiClient {
                             ["output", "input", "temp"].includes(image.type)
                     );
                 if (job.status === "failed") job.error = JSON.stringify(entry.status?.messages ?? []).slice(0, 1500);
+                else delete job.error;
             }
             this.save();
             if (input.id) return { jobs: structuredClone(selected) };

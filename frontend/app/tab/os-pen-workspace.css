@@ -181,7 +181,8 @@
     color: var(--kt-label, #ededed);
 }
 
-.view-kronos-v2 .os-kronos-live-plane[data-kronos-v2-presenting]
+.view-kronos-v2
+    .os-kronos-live-plane[data-kronos-v2-presenting]
     :is(.os-window-lights, .os-canvas-widget-selection, .os-canvas-widget-drag-strip) {
     visibility: hidden;
 }
@@ -199,4 +200,68 @@
     height: 70px;
     min-height: 70px;
     padding-block: 8px;
+}
+
+.os-mode-root .os-window[data-blender-frameless] {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.os-mode-root
+    .os-window[data-blender-frameless]
+    :is(
+        .kt-system-window-frame,
+        .kt-system-window-content,
+        .os-window-content,
+        .os-window-surface,
+        .block,
+        .block-frame-default-inner
+    ) {
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.os-mode-root.view-kronos-v2 .os-window[data-blender-canvas].kt-system-material,
+.os-mode-root.view-kronos-v2
+    .os-window[data-blender-canvas].kt-system-material
+    :is(
+        .kt-system-window-frame,
+        .kt-system-window-content,
+        .os-window-content,
+        .os-window-surface,
+        .block,
+        .block-frame-default-inner
+    ) {
+    background: transparent !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    backdrop-filter: none !important;
+}
+.os-mode-root.view-kronos-v2 .os-window[data-blender-canvas]::before,
+.os-mode-root.view-kronos-v2 .os-window[data-blender-canvas]::after {
+    content: none !important;
+}
+
+.os-mode-root.view-kronos-v2 .os-window[data-blender-canvas],
+.os-mode-root.view-kronos-v2
+    .os-window[data-blender-canvas]
+    :is(
+        .kt-system-window-frame,
+        .kt-system-window-content,
+        .os-window-content,
+        .os-window-surface,
+        .block,
+        .block-frame-default-inner
+    ) {
+    overflow: visible !important;
+    contain: none !important;
+    clip-path: none !important;
 }

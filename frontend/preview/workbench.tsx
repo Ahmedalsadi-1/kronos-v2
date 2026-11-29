@@ -1,6 +1,8 @@
 // Copyright 2026, KronOS.
 // SPDX-License-Identifier: Apache-2.0
 
+import { DefaultSystemAppearance, SystemAppearanceContext } from "@/app/components/system-ui";
+import { atoms, initGlobalAtoms } from "@/app/store/global-atoms";
 import "@/app/theme.scss";
 import { WorkbenchSurface } from "@/app/view/workbench/workbench";
 import { WorkbenchOverlay } from "@/app/view/workbench/workbench-overlay";
@@ -13,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 function ConnectedWorkspacePreview() {
+    const [colorScheme, setColorScheme] = useState<"light" | "dark">("dark");
     const [section, setSection] = useState<WorkbenchSection>(() =>
         resolveWorkbenchSection(new URLSearchParams(location.search).get("section"))
     );
@@ -45,6 +48,7 @@ function ConnectedWorkspacePreview() {
                 }
                 if (["light", "dark"].includes(request.colorScheme)) {
                     document.documentElement.style.colorScheme = request.colorScheme;
+                    setColorScheme(request.colorScheme);
                 }
                 return;
             }
@@ -97,18 +101,27 @@ function ConnectedWorkspacePreview() {
                     }
                 />
             </div>
-            <WorkbenchOverlay
-                editorDocument={document}
-                scope={scope}
-                onExpand={async (request) => {
-                    setSection(request.section);
-                    setRecordId(request.recordId);
-                }}
-            />
+            <SystemAppearanceContext.Provider value={{ ...DefaultSystemAppearance, colorScheme }}>
+                <WorkbenchOverlay
+                    editorDocument={document}
+                    scope={scope}
+                    onExpand={async (request) => {
+                        setSection(request.section);
+                        setRecordId(request.recordId);
+                    }}
+                />
+            </SystemAppearanceContext.Provider>
         </div>
     );
 }
 
+if (!atoms) {
+    initGlobalAtoms({
+        tabId: "workbench-preview",
+        windowId: "workbench-preview",
+        isPreview: true,
+    } as GlobalInitOptions);
+}
 const root = createRoot(document.getElementById("root"));
 root.render(<ConnectedWorkspacePreview />);
 if (import.meta.hot) import.meta.hot.dispose(() => root.unmount());

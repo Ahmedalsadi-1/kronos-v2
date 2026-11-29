@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Blender native editor sections</title>
+    <link rel="stylesheet" href="/viewer.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Blender native editor sections</h1>
+      <p>Prototype: actual Blender editor snapshots sharing one project. Native popups and dialogs are not captured.</p>
+      <form id="connect">
+        <label>Local session capability <input id="token" type="password" autocomplete="off" required /></label
+        ><button>Connect</button>
+      </form>
+      <p id="status" role="status">Waiting for the local Blender connection.</p>
+      <button id="refresh" hidden>Refresh editor sections</button>
+    </header>
+    <main id="sections"></main>
+    <script type="module" src="/viewer.js"></script>
+  </body>
+</html>

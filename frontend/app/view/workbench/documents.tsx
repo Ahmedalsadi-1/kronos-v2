@@ -1,6 +1,8 @@
 // React adaptation of Macro WorkspaceDocuments.tsx, DocumentFrame.tsx and DemoMarkdown.tsx at 5cff5f5.
 // Source scope and original notices: documents-provenance.md.
 
+import { AgentRangeText, AgentTextarea, useDocumentAgentRange } from "@/app/view/codeeditor/agent-textarea";
+import type { DocumentAgentRange } from "@/types/agent-text-range";
 import {
     ArrowLeft,
     ArrowUp,
@@ -32,53 +34,71 @@ import { useWorkbenchRecordState } from "./workbench-record-state";
 import { useWorkRecords } from "./workbench-store";
 import type { WorkbenchSectionProps, WorkRecord } from "./workbench-types";
 
-function Inline({ text }: { text: string }) {
+function Inline({ text, offset = 0, activity }: { text: string; offset?: number; activity?: DocumentAgentRange }) {
+    let position = offset;
     return (
         <>
-            {text
-                .split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
-                .map((part, index) =>
-                    part.startsWith("**") && part.endsWith("**") ? (
-                        <strong key={index}>{part.slice(2, -2)}</strong>
-                    ) : part.startsWith("`") && part.endsWith("`") ? (
-                        <code key={index}>{part.slice(1, -1)}</code>
-                    ) : (
-                        part
-                    )
-                )}
+            {text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, index) => {
+                const from = position;
+                position += part.length;
+                if (part.startsWith("**") && part.endsWith("**"))
+                    return (
+                        <strong key={index}>
+                            <AgentRangeText text={part.slice(2, -2)} offset={from + 2} activity={activity} />
+                        </strong>
+                    );
+                if (part.startsWith("`") && part.endsWith("`"))
+                    return (
+                        <code key={index}>
+                            <AgentRangeText text={part.slice(1, -1)} offset={from + 1} activity={activity} />
+                        </code>
+                    );
+                return <AgentRangeText key={index} text={part} offset={from} activity={activity} />;
+            })}
         </>
     );
 }
 
-function DocumentMarkdown({ body }: { body: string }) {
+function DocumentMarkdown({ body, agentRangeKey }: { body: string; agentRangeKey: string }) {
+    const activity = useDocumentAgentRange(agentRangeKey, body);
+    let position = 0;
     return (
         <div className="kw-document-markdown">
             {body.split(/\n\s*\n/).map((block, index) => {
+                const from = body.indexOf(block, position);
+                position = from + block.length;
                 if (block.startsWith("## "))
                     return (
                         <h2 key={index}>
-                            <Inline text={block.slice(3)} />
+                            <Inline text={block.slice(3)} offset={from + 3} activity={activity} />
                         </h2>
                     );
                 if (block.startsWith("# "))
                     return (
                         <h1 key={index}>
-                            <Inline text={block.slice(2)} />
+                            <Inline text={block.slice(2)} offset={from + 2} activity={activity} />
                         </h1>
                     );
-                if (block.startsWith("- "))
+                if (block.startsWith("- ")) {
+                    let lineOffset = from;
                     return (
                         <ul key={index}>
-                            {block.split("\n").map((line, row) => (
-                                <li key={row} className={line.startsWith("- [x] ") ? "checked" : undefined}>
-                                    <Inline text={line.replace(/^- (?:\[[x ]\] )?/, "")} />
-                                </li>
-                            ))}
+                            {block.split("\n").map((line, row) => {
+                                const content = line.replace(/^- (?:\[[x ]\] )?/, "");
+                                const offset = lineOffset + line.length - content.length;
+                                lineOffset += line.length + 1;
+                                return (
+                                    <li key={row} className={line.startsWith("- [x] ") ? "checked" : undefined}>
+                                        <Inline text={content} offset={offset} activity={activity} />
+                                    </li>
+                                );
+                            })}
                         </ul>
                     );
+                }
                 return (
                     <p key={index}>
-                        <Inline text={block} />
+                        <Inline text={block} offset={from} activity={activity} />
                     </p>
                 );
             })}
@@ -331,9 +351,13 @@ export function DocumentsSection({ scope, compact, recordId, onOpen }: Workbench
                                 {dirty && <span>Unsaved changes</span>}
                             </div>
                             {preview ? (
-                                <DocumentMarkdown body={current.body} />
+                                <DocumentMarkdown
+                                    body={current.body}
+                                    agentRangeKey={`documents:${scope}:${selected.id}:body`}
+                                />
                             ) : (
-                                <textarea
+                                <AgentTextarea
+                                    agentRangeKey={`documents:${scope}:${selected.id}:body`}
                                     aria-label="Document body"
                                     className="kw-document-body"
                                     value={current.body}

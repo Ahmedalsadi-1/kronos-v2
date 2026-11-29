@@ -51,6 +51,7 @@ export type AgentActivityEvent = {
     phase: AgentActivityPhase | LegacyAgentActivityPhase;
     blockid?: string;
     filepath?: string;
+    textRange?: import("./agent-text-range").AgentTextTarget;
     surface: AgentActivitySurface;
     action: AgentActivityAction;
     capabilityid?: string;
@@ -123,6 +124,7 @@ export function normalizeAgentActivity(activity: AgentActivityEvent): Normalized
 
 export function createAgentActivityTimeline(maxEntries = 120, maxRuns = 64, maxImageBytes = 32 * 1024 * 1024) {
     const entriesByRun = new Map<string, TimedAgentActivityEvent[]>();
+    const textEntries: TimedAgentActivityEvent[] = [];
     const images = new Map<TimedAgentActivityEvent, { owner: string; url: string }>();
     const imageByOwner = new Map<string, TimedAgentActivityEvent>();
     let imageBytes = 0;
@@ -149,6 +151,10 @@ export function createAgentActivityTimeline(maxEntries = 120, maxRuns = 64, maxI
         record(activity: AgentActivityEvent, timestamp = Date.now()): TimedAgentActivityEvent {
             const { previewimageurl, ...normalized } = normalizeAgentActivity(activity);
             const entry = { ...normalized, timestamp };
+            if (entry.textRange) {
+                textEntries.push(entry);
+                while (textEntries.length > 16) delete textEntries.shift().textRange;
+            }
             order.set(entry, sequence++);
             const runid = entry.runid ?? "default";
             const entries = entriesByRun.get(runid) ?? [];
@@ -196,6 +202,7 @@ export function createAgentActivityTimeline(maxEntries = 120, maxRuns = 64, maxI
                 return;
             }
             entriesByRun.clear();
+            textEntries.length = 0;
             images.clear();
             imageByOwner.clear();
             imageBytes = 0;

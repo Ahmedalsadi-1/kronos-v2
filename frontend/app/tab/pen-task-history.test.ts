@@ -1,13 +1,48 @@
-import { expect, it } from "vitest";
-import { updatePenTask } from "./pen-task-history";
+// Copyright 2026, Command Line Inc.
+// SPDX-License-Identifier: Apache-2.0
 
-it("keeps action order, updates captures without duplicates, and preserves owned tabs", () => {
-    const task = { id: "task", title: "Research", status: "running" as const };
-    let groups = updatePenTask([], task, ["new-browser"], { id: "first", title: "Navigate", timestamp: 1, status: "completed" });
-    groups = updatePenTask(groups, task, ["new-file"], { id: "second", title: "Read", timestamp: 2, status: "completed" });
-    groups = updatePenTask(groups, { ...task, status: "completed" }, [], { id: "first", title: "Navigate", timestamp: 1, status: "completed", image: "capture" });
-    expect(groups[0].tabIds).toEqual(["new-browser", "new-file"]);
-    expect(groups[0].actions.map(({ id }) => id)).toEqual(["first", "second"]);
-    expect(groups[0].actions[0].image).toBe("capture");
-    expect(groups[0].status).toBe("completed");
+import { describe, expect, it } from "vitest";
+import { syncPenSubagentTasks } from "./pen-task-history";
+
+const ExistingTabs = new Set(["personal"]);
+const Worker = { id: "worker", goal: "Inspect scene", status: "running", since: 1, blockId: "blend" };
+
+describe("subagent task groups", () => {
+    it("never groups the main agent or queued subagents", () => {
+        expect(
+            syncPenSubagentTasks(
+                [],
+                "request",
+                [
+                    { ...Worker, id: "main" },
+                    { ...Worker, status: "queued" },
+                ],
+                ExistingTabs
+            )
+        ).toEqual([]);
+    });
+
+    it.each(["completed", "failed", "interrupted"])("removes a %s subagent group", (status) => {
+        const groups = syncPenSubagentTasks([], "request", [Worker], ExistingTabs);
+        expect(groups).toEqual([
+            expect.objectContaining({ id: "request:worker", title: "Inspect scene", tabIds: ["blend"] }),
+        ]);
+        expect(syncPenSubagentTasks(groups, "request", [{ ...Worker, status }], ExistingTabs)).toEqual([]);
+    });
+
+    it("keeps other requests and workers while removing finished groups", () => {
+        let groups = syncPenSubagentTasks([], "other", [Worker], ExistingTabs);
+        groups = syncPenSubagentTasks(groups, "request", [Worker, { ...Worker, id: "second" }], ExistingTabs);
+        groups = syncPenSubagentTasks(groups, "request", [{ ...Worker, id: "second" }], ExistingTabs);
+        expect(groups.map(({ id }) => id)).toEqual(["other:worker", "request:second"]);
+        expect(syncPenSubagentTasks(groups, "request", [], ExistingTabs).map(({ id }) => id)).toEqual(["other:worker"]);
+    });
+
+    it("leaves pre-existing tabs ungrouped and retains new tabs as a worker changes surfaces", () => {
+        let groups = syncPenSubagentTasks([], "request", [{ ...Worker, blockId: "personal" }], ExistingTabs);
+        expect(groups[0].tabIds).toEqual([]);
+        groups = syncPenSubagentTasks(groups, "request", [Worker], ExistingTabs);
+        groups = syncPenSubagentTasks(groups, "request", [{ ...Worker, blockId: "files" }], ExistingTabs);
+        expect(groups[0].tabIds).toEqual(["blend", "files"]);
+    });
 });

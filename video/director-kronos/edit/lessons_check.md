@@ -1,0 +1,186 @@
+# Lesson check — director-kronos
+Verify each on the render (look/measure), tick it or fix it before the user sees it.
+
+
+## Shipped house rules (default taste; skip a line only with a reason: user wish or measured reference)
+- [ ] [H-workflow-qualitaet-1] Brand und Sprache stehen im Brief und stammen aus dieser Anfrage.  ← Brand, Sprache und Stil kommen aus der aktuellen Anfrage. Nie annehmen, dass es der letzte
+- [ ] [H-workflow-qualitaet-2] Kontaktbögen von Referenz und eigenem Entwurf liegen vor.  ← Vor dem ersten Grafik-Entwurf einen Kontaktbogen aus fertigen Renders oder der Referenz an
+- [ ] [H-workflow-qualitaet-3] Konzept und Storyboard sind abgenommen, nicht nur gegen den Brief abgehakt.  ← Das Konzept-Gate nie abkürzen: vor dem Bauen eine ausgearbeitete Idee (Bildmetapher, roter
+- [ ] [H-workflow-qualitaet-4] `storyboard.html` existiert, jede Szene hat ein gerendertes Still, und die Seite ist im Browser geöffnet.  ← Das Storyboard kommt immer als HTML-Vorschau: pro Szene ein echtes Höhepunkt-Still aus der
+- [ ] [H-workflow-qualitaet-5] Die Design-Seite enthält nur Renders aus dem Projekt + Erklärtext pro Bild.  ← Design-Auswahl nie als abstrakte Tafel (Farbfelder, Platzhalter-Kästchen) zeigen: pro Look
+- [ ] [H-workflow-qualitaet-6] Kontaktbogen Render vs. Referenz nebeneinander.  ← Showcase oder Testvideo nie von Null in generischem Code bauen: abgenommene, gemessene Bau
+- [ ] [H-workflow-qualitaet-7] Storyboard und Kontaktbogen enthalten keine Szene, kein Motiv und kein Bild aus dem Vorgänger-Final.  ← Neues Video derselben Reihe: Technik und Code der abgenommenen Bausteine wiederverwenden, 
+- [ ] [H-workflow-qualitaet-8] Messtabelle Original vs. Nachbau pro Element; Onset-Delta ≤ 1 f.  ← Beim 1:1-Nachbau wird nichts geschätzt: jedes Element wird pro Frame gemessen (Position, G
+- [ ] [H-workflow-qualitaet-9] Kontaktbögen aller Bilder des Abschnitts liegen vor dem Bau im Projekt.  ← Vor jedem Nachbau JEDES Bild der Referenz ansehen (Kontaktbogen bei voller Bildrate), nich
+- [ ] [H-workflow-qualitaet-10] Crops Original | Nachbau liegen vor jeder Vorlage.  ← Der Builder-Bericht ist keine Abnahme: der Lead schaut vor jeder Vorlage selbst Crops nebe
+- [ ] [H-workflow-qualitaet-11] In der Asset-Liste sind keine Text- oder UI-PNGs aus Originalframes referenziert.  ← Nachbau für einen eigenen Generator: Text, UI, Karten und Pills werden als gebaute Element
+- [ ] [H-workflow-qualitaet-12] Vor dem Start hat jede Datei genau einen Besitzer.  ← Großer Nachbau mit parallelen Buildern: die Dateien VOR dem Start aufteilen (eine Datei pr
+- [ ] [H-workflow-qualitaet-13] Nach jedem Fix: liegt die Ursache im geteilten Rig/Kit?  ← Ein Fehler im geteilten Bauteil wird an der Quelle gefixt, nie nur im Wrapper einer Szene,
+- [ ] [H-workflow-qualitaet-14] `RESUME.md` existiert außerhalb des Scratch-Ordners.  ← Beim Stoppen eines Nachbaus den Stand so sichern, dass „weitermachen“ ohne Nachfragen läuf
+- [ ] [H-workflow-qualitaet-15] Jede Aussage im Skript ist im Bild sichtbar oder allgemein belegbar.  ← Erfundene Behauptungen aus fremden Referenzen kommen nicht ins eigene Skript. Beim Skriptv
+- [ ] [H-workflow-qualitaet-16] Final-Render erst nach ausdrücklichem „rendern“.  ← Vor dem Rendern eine Vorschau zeigen (Studio, Stills, Range-Preview) und auf Freigabe wart
+- [ ] [H-workflow-qualitaet-17] Die Checkliste aller Feedback-Punkte des Projekts ist abgehakt.  ← Feedback zu einem Part gilt als Stilregel fürs ganze Video: vor jedem neuen Part alle bish
+- [ ] [H-workflow-qualitaet-18] Nach der Abnahme gibt es nur Änderungen zu genannten Punkten.  ← Nach der Abnahme („sehr gut, nur ein paar Kleinigkeiten“) werden nur die genannten Punkte 
+- [ ] [H-workflow-qualitaet-19] Tempo pro Frame neu vs. abgenommen; Diff außerhalb der geänderten Elemente < 2/255.  ← „Nur X ändern“ heißt NUR X ändern: Kurve, Dauer, Blur und Unterlage der abgenommenen Trans
+- [ ] [H-workflow-qualitaet-20] Pro Abschnitt liegt nur die neueste Vorschau-mp4, die Quellen sind vollständig.  ← Vorschau-Renders aufräumen: verbessert eine neue Version die letzte, wird die vorherige Re
+- [ ] [H-motion-21] Geschwindigkeit pro Frame (Kamera + Hauptobjekt) ausgeben: keine Null-Frames mitten in Bewegung, kein Knick. Dazu ein Kontaktbogen mit jedem 2. Frame über jede Naht.  ← Übergänge, Morphs, Kurven und Pacing müssen beim ERSTEN Zeigen clean sein. Vor jeder Vorsc
+- [ ] [H-motion-22] Kurven, Dauern und Offsets im neuen Code sind identisch mit dem abgenommenen Code (nur `xK` skaliert).  ← Gibt es schon eine abgenommene Umsetzung derselben Bewegung, wird ihr Code 1:1 portiert (K
+- [ ] [H-motion-23] Keine Animationsdauer gegenüber der abgenommenen Fassung verkürzt, keine lineare Hauptbewegung.  ← „Clean/smooth“ heißt nicht schneller: Animationsdauern bleiben ruhig, gekürzt werden nur d
+- [ ] [H-motion-24] Keine Still-Runs > 8 f mitten in einer Szene. Im Nachbau ist nie mehr als ~0,4 s Standbild erlaubt, und der Anfang ist am energischsten.  ← Kein toter Halt: eine Animation, die früh fertig ist und dann steht, wirkt wie eine Pause.
+- [ ] [H-motion-25] Bei jedem Übergangspaar ist der Eingang an den Progress des Ausgangs gekoppelt.  ← „Nicht smooth“ liegt fast immer an der Kurve, nicht am Zeitpunkt: der Eingang hängt am For
+- [ ] [H-motion-26] Die Kamera-Geschwindigkeit pro Frame hat keinen Knick (Velocity-Jumps = 0).  ← Eine Bewegung ist EINE Formel: Fahrt und Kriechen werden ab Frame 0 addiert (z. B. `Ziel −
+- [ ] [H-motion-27] Um die Naht gibt es keine Frames mit Null-Delta.  ← Nichts friert ein: auch eine abgehende Ebene läuft weiter (t weiterlaufen lassen), selbst 
+- [ ] [H-motion-28] Die Onsets der Elemente liegen im Kontaktbogen 2–4 f auseinander.  ← Mehrere Elemente kommen 2–4 f versetzt und in unterschiedlicher Tiefe, nie als flacher Ges
+- [ ] [H-motion-29] In der Geschwindigkeitskurve sind erster und letzter Frame ~0 und das Maximum liegt in der Mitte. Kein Overshoot im Kamerapfad.  ← Kamera: langsam → schnell → langsam (easeInOut, Tempo 0 an beiden Enden), nie Feder oder S
+- [ ] [H-motion-30] In der px/Frame-Liste ist jeder Wert ~0,6–0,8 × sein Vorgänger, ohne Sprung.  ← Sehr kurze Kamerafahrt (< 0,5 s): easeOutQuint statt easeInOut, weil das Anfahren bei so w
+- [ ] [H-motion-31] Zoom-In ≤ 10 f, danach kein Einfrieren.  ← Zoom rein schnell (~9 f easeOut + leichtes Weiterkriechen), Zoom raus langsam und linear ü
+- [ ] [H-motion-32] Die Kurve überschreitet das Ziel um 1–3 % und es gibt keinen sichtbaren zweiten Rückschwinger.  ← Objekt-/UI-Landung: gedämpfte Feder MIT Startgeschwindigkeit (schießt sofort los, kein Eas
+- [ ] [H-motion-33] Die Kantenposition pro Frame zeigt einen Überschwinger.  ← Neue Flächen oder Farben (Boden, Panel) kommen als Objekt mit Feder ins Bild, nie als hart
+- [ ] [H-motion-34] Im Kontaktbogen sind Ausholen und Streckung sichtbar.  ← Gegen robotische Bewegung (Squash & Stretch): 6 f vor dem Start ~10 % der Objektgröße gege
+- [ ] [H-motion-35] Die neue Bewegung neben den Nachbarszenen ansehen: gleiche Kurvenfamilie?  ← Eine fremde, gemessene Bewegung wird nicht 1:1 übernommen, wenn das Video schon eine eigen
+- [ ] [H-motion-36] Der Cursor-Pfad hat einen Bogen und bremst am Ziel.  ← Cursor und Zeiger fliegen auf einer gebogenen Bahn (Bezier) mit Minimum-Jerk-Tempo und bre
+- [ ] [H-motion-37] Keine Grafik→Grafik-Naht ohne Übergang.  ← Zwischen Grafiken wird nie hart geschnitten: Push-through-Z, Morph eines Elements oder Swi
+- [ ] [H-motion-38] 2 f vor und 2 f nach jeder Naht Geschwindigkeit und Richtung messen: Abweichung < 15 %.  ← Der Geschwindigkeits-Peak liegt AUF der Naht: der Ausgang beschleunigt mit Ease-in in die 
+- [ ] [H-motion-39] Die Log-Zoomrate im letzten Frame vor der Naht ≈ erster Frame danach. Die tblend-Differenz über die Naht hat keinen Frame ~0 und keinen Sprung.  ← Eine Fahrt, die in die nächste Szene oder Engine übergibt, endet nie auf Tempo 0: am Überg
+- [ ] [H-motion-40] Letzter und erster Frame übereinandergelegt: Versatz < 5 px, Luminanzkurve ohne Sprung.  ← Die Naht ist pixelgleich: letzter Frame alt = erster Frame neu (Inhalt deckungsgleich), ni
+- [ ] [H-motion-41] Die Richtung des Übergangs ist gleich der Richtung der Fahrt davor. Die Kamera-x-Geschwindigkeit steigt monoton bis zum Schnitt, ohne dunkle Lücke.  ← Der Szenenübergang führt die laufende Kamerabewegung fort: fährt die Kamera seitwärts, kom
+- [ ] [H-motion-42] phaseCorrelate pro Frame: Tempo steigt bis zum Schnitt, bleibt gleich und fällt dann. Keine schwarzen Ränder.  ← Swipe im Premium-UI-Stil ist KEIN Vollbild-Wisch: die alte Szene driftet exponentiell besc
+- [ ] [H-motion-43] Die Naht-Frames neben der Referenz: Deckkraft gleich bis kurz vor dem Schnitt.  ← Bei Swipe- und Wegschieß-Übergängen bleibt das abgehende Objekt voll deckend, solange es b
+- [ ] [H-motion-44] Die Drehung endet als Element der neuen Szene, und der Winkel ändert sich danach weiter.  ← Dreh-Transitions brauchen ein konkretes Objekt (Fenster, Pille, Wort), das sich selbst dre
+- [ ] [H-motion-45] tblend-YAVG an der Naht ohne Einbruch, die Blickrichtung dreht monoton.  ← „Weiter drehen“ heißt eine reine Kameradrehung in Richtung der laufenden Bewegung (Winkelt
+- [ ] [H-motion-46] Nach der Naht bleibt der Zielpunkt im Bild fix, nur die Skalierung ändert sich.  ← Nach einem Zoom oder Dive fährt die Kamera auf derselben Achse weiter (gleicher Zielpunkt)
+- [ ] [H-motion-47] Kontaktbogen der Fahrt mit 12 f/s: keine Kante und kein Leerraum.  ← Eine Kamerafahrt über eine gebaute Fläche fährt nie über deren Rand ins Leere. Die Fläche 
+- [ ] [H-motion-48] Die Blattbreite ist am Anfang und Ende gleich (±5 %). Das Frame-Diff-Profil ist glockenförmig über ≥ 18 Frames.  ← Karte oder Bild als Übergang ins Vollbild: das BILD wächst über den Rand, der Inhalt darau
+- [ ] [H-motion-49] Die Hellbreite fällt pro Frame monoton über 4–5 Frames bis < 100 px. Kein Frame springt von hell auf dunkel.  ← Hell → dunkel nie hart schneiden, wenn die Referenz implodiert: das helle Bild zieht sich 
+- [ ] [H-motion-50] In den 10 Frames um den Wechsel gibt es kein hartes Weiß.  ← Übergang aus einem Icon/Dock in die nächste Szene: die Kamera fährt (ease-in, ohne Federn)
+- [ ] [H-motion-51] Die Maske weißer Pixel (min RGB ≥ 245) außerhalb des Hauptobjekts ist 0.  ← Vor einem Swipe aus einer 3D-Fahrt die letzten 4 Frames auf Störendes am Bildrand prüfen (
+- [ ] [H-motion-52] Das Szenenende ist das Anfangsbild der nächsten Szene.  ← Wenn eine Szene komplett durchfällt: eine neue Idee aus der BEDEUTUNG des Satzes bauen, ni
+- [ ] [H-motion-53] Bewegungsbeginn ≤ erstes Wort, Landung = Schlüsselwort ±3 f. Beim ersten Wort des neuen Satzes sind keine alten Objekte mehr zu sehen.  ← Eine Kamerafahrt auf einen Satz startet auf dessen ERSTEM Wort (oder kurz davor) und lande
+- [ ] [H-motion-54] Kontaktbogen der Landung: Objekt komplett im Bild, der Titel überdeckt es nicht.  ← Kameraflug um eine Szene auf einen Kernsatz: Log-Distanz-Blend, die Richtung dreht seitlic
+- [ ] [H-motion-55] Im Ausschnitt mitten im Tippen ist der Text scharf lesbar. Das Zoom-Tempo hat keinen zweiten Buckel.  ← Kamera, die getipptem Text folgt: der Fokus liegt von Anfang an fest auf der Textzeile (ke
+- [ ] [H-motion-56] Ab der Titel-Einblendung ist die Kamera-Geschwindigkeit 0 px/Frame und die Text-y-Position konstant.  ← Einstieg „Kamera fährt runter + Titel“: die Fahrt ist kurz (~0,6 s, langsam-schnell-langsa
+- [ ] [H-motion-57] Frames mit > 20 px/Frame zeigen Verwischung, tblend-YAVG ohne Sprünge.  ← Jede schnelle Fahrt (> ~15–20 px/Frame) bekommt echten Motion Blur: Unterframes rendern un
+- [ ] [H-motion-58] Im Übergangs-Frame ist die Schrift genauso verwischt wie das Bild.  ← Der Blur gilt für ALLES im Bild, auch 2D-Schrift-Overlays: die Schrift wird zu denselben U
+- [ ] [H-motion-59] Die Lücke zwischen den Elementen bleibt in Blur-Frames sichtbar.  ← Der Bewegungsblur benachbarter Elemente darf nicht ineinanderlaufen. Lieber die Schmierlän
+- [ ] [H-motion-60] Die Geschwindigkeitskurve hat keine Nullstellen zwischen den Zielen. Die Vorderkante führt um 2–3 f.  ← Glas-Indikator/Linse, die mehrere Ziele ansteuert: EINE durchgehende Fahrt (PCHIP durch di
+- [ ] [H-motion-61] Die Geschwindigkeit fällt monoton, die Rotation im letzten Frame ist > 0°/Frame. Jedes neue Objekt liegt auf der Linie Explosionspunkt → Ziel, und die Vignette-Alpha ist ab dem Explosions-Frame > 0.  ← Objekte aus einer Explosion oder einem Flash tauchen nie einfach auf: sie starten im Explo
+- [ ] [H-motion-62] Das Ellipsenverhältnis des Rings geht von ~0,6 auf ~0,15. Der Winkel pro Frame ist nie < ~2°, und die Spitzen auf den Beat-Frames sind ≥ 3× das Minimum.  ← Ring/Karussell als 3D-Donut bauen (Objekte fest auf einem Kreis, die Kamera-Elevation anim
+- [ ] [H-motion-63] Der Element-Winkel geht von ~45° vor vorne auf 90°. Das letzte Flugbild weicht < 5 % vom ersten Szenenbild ab, und die Kachelgröße steigt monoton (kein Sprung > 1,6×).  ← Element aus dem Ring ins Vollbild: das Ziel-Element steht eine Position vor „vorne“ (in Dr
+- [ ] [H-motion-64] Die Scherben sind nach ≤ 0,45 s aus dem Bild, und das Objekt im Loch wird nie von einer stehenden Wand abgeschnitten.  ← Szenenwechsel durch eine Wand in einen fremden Render: auf die Wand wird der Hintergrund d
+- [ ] [H-motion-65] Die 2. Ableitung der Objektposition nach der Landung ist < 0,5 px/f², ohne Vorzeichen-Zickzack.  ← Gemessene Posen (PnP, Tracks) aus Referenzen werden vor dem Wiederverwenden geglättet (Gau
+- [ ] [H-motion-66] Einen Pfeil in Echtzeit ansehen, nicht nur im Kontaktbogen. Keine Geschwindigkeitssprünge.  ← Pfeil- und Kreisbewegungen laufen als eine durchgehende Ease-Kurve ohne Halt in der Mitte.
+- [ ] [H-motion-67] Im Sheet (jedes 2. Frame) kippt der Screen nicht spät und es gibt keinen Helligkeitssprung.  ← Zoom-through in die nächste Szene endet MIT Tempo (ease-in), und die nächste Szene übernim
+- [ ] [H-schnitt-pacing-68] Kontaktbogen der ersten 5 s: bewegt sich ab Frame 1 etwas Starkes?  ← Die ersten 3–5 s entscheiden: ab Frame 1 bewegt sich etwas Starkes (saubere Motion Graphic
+- [ ] [H-schnitt-pacing-69] Keine Satz-zu-Satz-Pause unter ~0,15 s weggeschnitten.  ← Talking Head: natürliche Sprechpausen bleiben drin. Nur Versprecher, Fehlstarts und lange 
+- [ ] [H-schnitt-pacing-70] Lücken zwischen Phrasen bei −25 dB gemessen: im Satz ≤ 0,15 s, am Satzende 0,25–0,3 s, und die Naht ist unhörbar.  ← VO unter Animation: Pausen HÖRBAR messen (Pegel > max − 25 dB = Sprache; bei −45 dB zählt 
+- [ ] [H-schnitt-pacing-71] Das Warp-Tempo je Abschnitt liegt bei 0,9–1,15.  ← Nach dem Pausenkürzen das Bild per Zeit-Warp an die neuen Satzanfänge binden: PCHIP durch 
+- [ ] [H-schnitt-pacing-72] Tabelle Hook-Dauer / Innenpausen / Lücke, Referenz vs. Take.  ← VO nach Referenz: zuerst die Hook-Länge, die Pausen IM Hook und die Lücke Hook → nächster 
+- [ ] [H-schnitt-pacing-73] Liste Schnitt-Frame vs. gemessenem Akzent; Onsets im Hoch- und Tiefband getrennt ausdrucken.  ← Montage zur Musik nicht stur auf ein Viertelraster schneiden: die hörbaren Akzente messen 
+- [ ] [H-schnitt-pacing-74] Tiefband-Onset beider Tonspuren + Lag ausgeben; das Schlüsselbild des Übergangs ist das Referenzbild ±0.  ← Soll ein Übergang „wie in der Referenz auf dem Beat“ sitzen: den DROP im Tiefband (< 150 H
+- [ ] [H-schnitt-pacing-75] Tabelle Wort → Referenz-Schlag → eigener Onset, Abweichung < 0,1 s.  ← Wort-Timing nie schätzen: bei gleichem Song das Beat-Raster messen (Kick-Zeiten per Regres
+- [ ] [H-schnitt-pacing-76] Kein Zoom-Out als Fahrt im Talking-Head-Teil.  ← Talking Head: oft kurze Zoom-Punches rein. Raus wird hart auf 1,00 geschnitten, nie rausge
+- [ ] [H-schnitt-pacing-77] `ffprobe nb_frames` = Soll-Frames.  ← Das Video endet direkt nach dem letzten Wort, die Zuschauer swipen, sobald die Story vorbe
+- [ ] [H-text-captions-78] Der Hook-Text enthält Wörter aus dem ersten VO-Satz.  ← Der Text-Hook greift den gesprochenen Wortlaut auf (ein markiertes Kernwort). 2–4 Variante
+- [ ] [H-text-captions-79] Die Typo-Figur des Hooks unterscheidet sich von der der letzten Builds.  ← Nicht jeder Hook nach demselben Typo-Muster bauen (z. B. „oben kursive Serif, unten fett“)
+- [ ] [H-text-captions-80] Haupt- und Nebenzeile haben mindestens 3:1 Größenunterschied.  ← Einleitende Satzteile nie als zwei gleich große kleine Zeilen oben links stapeln, sondern 
+- [ ] [H-text-captions-81] Captions überall auf gleicher y-Position, ≤ 3 Wörter, keine schiefen Endzustände.  ← Ein Caption-System fürs ganze Video, auch im Hook: 1 Zeile, max. 3 Wörter, feste Stelle un
+- [ ] [H-text-captions-82] Keine Schriftfamilie im Build ohne geladene Datei; max. 1 Familie + Akzent.  ← Eine Schriftfamilie fürs ganze Video (+ höchstens ein bewusster Akzent). Die Markenschrift
+- [ ] [H-text-captions-83] Im Frame beim Wort-Onset ist das Wort schon scharf und deckend.  ← Text steht lesbar da, wenn das Wort gesprochen wird: die Einblendung (Blur/Opacity/Feder) 
+- [ ] [H-text-captions-84] Kein Lead-Text dauerhaft oben links; mind. 3 verschiedene Einstiege pro Szene; die Landungen zeigen Überschwinger.  ← Text nie als Block oben links: Wörter verteilen sich um das Motiv, das Keyword steht groß 
+- [ ] [H-text-captions-85] Im Standbild steht kein Wort auf 0°, und mindestens die Hälfte überlappt die Objektkante.  ← Wörter um ein Objekt (Monitor, Produkt) nie achsparallel daneben parken: jedes Wort ist le
+- [ ] [H-text-captions-86] Jedes 2. Frame: das Wort braucht ≥ 10 Frames bis voll sichtbar, Sprung pro Frame < 60 px.  ← Text, der in einer schnellen Kamera- oder Swipe-Ankunft erscheint, hängt nicht an der Welt
+- [ ] [H-text-captions-87] Bild für Bild über die Naht: kein Bild, in dem sich altes und neues Wort berühren; der Wortabstand ist nie kleiner als in Ruhe.  ← Nach einem Swipe kommt der erste Text in Swipe-Richtung herein (horizontal, kritisch gedäm
+- [ ] [H-text-captions-88] Letztes Bild vor dem Schnitt über das erste danach legen: gleiche Position (±2 px), Schrift, Größe und Farbe.  ← Text über einen Schnitt weiterführen: ein hervorgehobenes Wort bleibt an exakt derselben B
+- [ ] [H-text-captions-89] Bei Negations-Aufzählungen stehen nur Text und Strich im Bild.  ← Aufzählung „Nicht X, nicht Y, nur Z“ bleibt reine Typo mit Durchstreichen in Akzentfarbe. 
+- [ ] [H-text-captions-90] Im Standbild mitten im Tippen steht der Cursor direkt hinter dem letzten sichtbaren Zeichen.  ← Bei einer Tipp-Animation belegen nur schon getippte Zeichen Platz (noch nicht getippte gar
+- [ ] [H-text-captions-91] Keine Script-Font im Build; die Schrift wächst sichtbar Strich für Strich.  ← Handschrift nie aus einer Schreibschrift-Font setzen: sie wird als Stiftpfad gezeichnet (g
+- [ ] [H-text-captions-92] Kontaktbogen mit 15 Schritten: pro Bild höchstens eine wachsende Stiftspitze, nichts wird am Wortende nachgereicht.  ← Immer nur EIN Stift gleichzeitig: Wörter werden nacheinander getaktet, jeder Buchstabe ist
+- [ ] [H-text-captions-93] Crop Original über Nachbau beim Einblend-Bild und bei jedem Element, das den Text kreuzt.  ← Krakel in einer Referenz sind meist echte geschriebene Wörter: jedes Bild ansehen und mitl
+- [ ] [H-sound-94] Die Vorschau hat eine SFX-Spur, und `cues.txt` listet jedes Bild-Ereignis.  ← Keine Vorschau ohne Sound Design: SFX werden ab der ersten Vorschau mitgebaut, nicht erst 
+- [ ] [H-sound-95] Kein synthetisiertes `.wav` im Mix ohne Freigabe.  ← Keine selbst synthetisierten SFX (Pop auf jedem Wort, Synth-Ticks, Power-On, Impacts aus e
+- [ ] [H-sound-96] Jeder Bruch- oder Aufprall-Cue ist eine echte Aufnahme oder Generierung; Bewegungen nur `whoosh*`.  ← Physische Ereignisse (Wand bricht, Glas splittert, Aufprall) brauchen realistische Foley-S
+- [ ] [H-sound-97] SFX-Stamm vs. Bett pro Cue zwischen −6 und −15 dB; die Mix-LUFS sind nicht leiser als ohne SFX.  ← „Subtil“ heißt: Pegel relativ zum Bett AN DER STELLE (−7 bis −14 dB), nicht zum Gesamt-RMS
+- [ ] [H-sound-98] Jede Kamera-Transition im Cue-Sheet hat einen Whoosh ≥ −15 dB am Geschwindigkeitsmaximum.  ← Jeder Übergang zwischen Bildschirmen oder Szenen (Zoom-in, Zoom-out, Swipe) bekommt einen 
+- [ ] [H-sound-99] Der Aufprall-Cue liegt auf Landung/Bildrand ±1 Frame, und es gibt nur einen.  ← Fallende Objekte bekommen genau EINEN Aufprall-Sound, gesetzt, wenn das Objekt landet oder
+- [ ] [H-sound-100] Peak − Slice-Start ≤ 0,25 s; Spektral-Zentroid nicht steigend.  ← Keine Riser und keine Sounds mit Aufbau > 0,25 s (Reverse-Swoosh, Suckback, Glitch-Crescen
+- [ ] [H-sound-101] Zählung der dunklen Impacts im Cue-Sheet ≤ 3/min.  ← Dunkler Impact höchstens ~3× pro Minute, nur auf den größten Beats. Sonst variieren.
+- [ ] [H-sound-102] Transienten im platzierten Slice zählen (= 1); die Tick-Datei ist innerhalb eines Blocks gleich.  ← Wort-Einblendung = EIN Tick-Transient. Gleicher Tick pro Textblock, beim nächsten Block we
+- [ ] [H-sound-103] Der letzte Tick-Zeitpunkt = Ende der Zahl-Animation.  ← Zähler: ein Tick pro Zahlwechsel aus der Easing-Kurve, ≥ 45 ms Abstand, Pitch und Pegel st
+- [ ] [H-sound-104] Keine Datei 3× in Folge, Pitch-Spanne ≥ 0,3.  ← Wiederholte Objekte (Zettel, Karten, Kommentare): nur jedes 2. vertonen, ≥ 3 Dateien, Pitc
+- [ ] [H-sound-105] Der Mix hat keine Bett-Spur, wenn keine bestellt wurde.  ← Kein Musikbett unter VO + dichten SFX, außer es wird verlangt.
+- [ ] [H-sound-106] Das Atmo-Bed ist hörbar, aber unter allen Ticks; Peak ≤ −32 dB.  ← Unter jeder Szene liegt leise Atmosphäre (Raumton ~−34 dB + Drone ~−32 dB), die szenenüber
+- [ ] [H-sound-107] Jede Naht und jeder Morph hat einen Swoosh im Peak; keine Drone- oder Impact-Cues in UI-Szenen.  ← UI-/Apple-Look klingt anders: kein Drone, keine tiefen Schläge, keine Kino-Whooshes. Jeder
+- [ ] [H-sound-108] Der Variantenclip enthält keine gemeinsamen Cues im Fenster.  ← Wird eine SFX-Stelle abgelehnt: 3–4 Varianten als EIN Vergleichsclip, der sich nur an dies
+- [ ] [H-sound-109] Die VO-Spur ist genau ein durchgehender Take (kein `atrim`/`adelay` pro Wort).  ← TTS-VO nie in Wort- oder Satzstücke zerschneiden. Pausen und Tempo werden im Text gesteuer
+- [ ] [H-sound-110] `transcript.txt` liegt vor der Stilbeschreibung.  ← Bei jeder Referenz zuerst die Tonspur transkribieren, bevor man „keine Stimme“ sagt. Auch 
+- [ ] [H-sound-111] Eigene VO-Onsets je Stück liegen innerhalb ±0,1 s der Referenz.  ← „Wie Referenz X“ mit Musik: per Kreuzkorrelation prüfen, ob es derselbe Song ist und ab we
+- [ ] [H-sound-112] Außerhalb der SFX-Stellen < 3 dB Abweichung pro Band.  ← Musik einer Referenz ohne deren SFX nachbauen: den Stem am Original ausrichten, Pegel pro 
+- [ ] [H-design-farbe-layout-113] Die Augenlinie liegt bei ~0,45 H.  ← Augen ~45 % von oben, Captions knapp unter der Mitte, viel Leerraum, eine Idee pro Bild. C
+- [ ] [H-design-farbe-layout-114] Die Bounding-Boxes aller Texte gegen top 270 / bottom 1530 / right 930 messen.  ← Instagram-Safe-Zones (1080×1920): lesbare Grafik und Text oben ≥ 270 px, unten ≤ 1530 px, 
+- [ ] [H-design-farbe-layout-115] Keine zwei aufeinanderfolgenden Einblendungen mit derselben Form.  ← Die Grafik-Form folgt dem, was der Beat behauptet (Zähler, Kommentarblatt, Umwandlung …), 
+- [ ] [H-design-farbe-layout-116] Keine Einblendung, deren Text gleich dem Caption-Text ist.  ← Einblendungen wiederholen nicht, was die Caption sagt: die Caption trägt die Worte, die Gr
+- [ ] [H-design-farbe-layout-117] Pro Beat: zeigt das Bild, was gesagt wird?  ← Benennt die Stimme eine Sache oder Technik („3D-Kamerafahrten“), zeigt das Bild genau dies
+- [ ] [H-design-farbe-layout-118] Vor der Abgabe die Detail-Checkliste durchgehen: Material-Look, Licht auf ALLEN Flächen im Lichtweg, ein Glanzmoment je Requisit, Nebenfiguren leben.  ← Sekundäranimation ist Pflicht: Glanz auf Requisiten, Glas sieht nach Glas aus, Licht fällt
+- [ ] [H-design-farbe-layout-119] Paletten nebeneinander: keine Hauptfarbe gleich; die Objekte passen zum Thema des eigenen Videos.  ← Mechanik einer Referenz (Timing, Explosion, Flug) darf bleiben, aber mit eigener Farbwelt 
+- [ ] [H-design-farbe-layout-120] Bildmittel hinter dem Mockup hat Sättigung < 0,1.  ← Hintergrund-Ringe und -Flächen hinter UI-Mockups (Handy) sind neutral weiß/hellgrau, nie i
+- [ ] [H-design-farbe-layout-121] Kontaktbogen: keine sichtbare Kante oder Form im Dunkelverlauf.  ← Vignetten und Abdunklungen nie mit harter Kante: Smoothstep-Verlauf über ≥ halbe Bildbreit
+- [ ] [H-design-farbe-layout-122] Eigenes Design: Karte hell-milchig, Text dunkel. Nachbau: Glas-Fit wie im Original, Eckradius ±3 px.  ← Glas-Karten auf dunklem Wallpaper (eigenes Design): Milchglas (backdrop blur 30, saturate 
+- [ ] [H-design-farbe-layout-123] Render-Standbild neben Screenshot: gleiche Elemente an gleicher Stelle, gleiche Farben.  ← Nennt die Stimme ein Werkzeug oder Produkt, zeigt das Bild dessen echte Oberfläche (z. B. 
+- [ ] [H-design-farbe-layout-124] Vergleich mit der vorigen Fassung: Größe und Timing gleich, nur der Look geändert.  ← „Echt“ heißt: das genannte Element (z. B. die Eingabeleiste) sieht 1:1 aus, aber NICHT das
+- [ ] [H-design-farbe-layout-125] Die UI entspricht dem abgenommenen Baustein.  ← Vor jedem UI-Bau zuerst die eigenen abgenommenen Projekte nach dem Baustein durchsuchen. B
+- [ ] [H-design-farbe-layout-126] Standbild neben einem Dock-Screenshot: Bandfarbe, Rand, Trennstrich, Badge und Tooltip stimmen.  ← macOS-Oberflächen echt: echte App-Icons aus dem System exportieren statt nachzuzeichnen (f
+- [ ] [H-design-farbe-layout-127] Das Profil ist lesbar, die Elemente heben sich knapp ab, das Handy steht am Ende fast frontal, und kein Screenshot ist im Bild.  ← Handy-/Profil-Szenen: den App-Screen 1:1 als Code nachbauen (Maße vom Screenshot gemessen,
+- [ ] [H-design-farbe-layout-128] Im Standbild am Ende ist der Profilname lesbar und nichts angeschnitten.  ← Handy-CTA (Follow/Profil): Elemente wachsen aus Punkten (2 f versetzt), der Screen geht er
+- [ ] [H-design-farbe-layout-129] Kontaktbogen: Zeiger vor jeder Aktion sichtbar, das Klickbild liegt auf dem Wortanfang ±2 Bilder, nach dem Klick ist das Frame-Diff nie < 1.  ← UI-Aktionen, die die VO nennt (klicken, Enter drücken, ziehen), werden mit echtem Mauszeig
+- [ ] [H-design-farbe-layout-130] Jede Szene ist eine erkennbare Apple-UI in Glas.  ← Apple-Design heißt Liquid-Glass-Oberflächen von iOS/macOS (Notification, Maps, Sidebar/Tab
+- [ ] [H-design-farbe-layout-131] Keine zwei aufeinanderfolgenden Pfeile mit gleichem Winkel.  ← Pfeilwinkel variieren (schräg oder rechtwinklig, nie alle gleich), schnell rein und raus, 
+- [ ] [H-design-farbe-layout-132] Marker-Box rotate/skew = 0.  ← Rote Marker-Boxen nie schief (keine Rotation, kein Skew), immer gerade und eckig.
+- [ ] [H-design-farbe-layout-133] Die Pfeil-Bounding-Box schneidet das Caption-Band nicht.  ← Pfeile und Markierungen nie ins Caption-Band legen.
+- [ ] [H-design-farbe-layout-134] Liste der Pfeil-Assets im Build: ≥ 2 verschiedene.  ← Kreis auf rotem Untergrund gelb statt rot. Kreise bekommen keinen weißen Rand oder Schatte
+- [ ] [H-werkzeug-fallen-135] Caption-Offsets stammen aus ffprobe der Segmente.  ← `-t` gehört VOR `-i`. Caption-Offsets werden auf echte Segmentlängen (ffprobe) und in ganz
+- [ ] [H-werkzeug-fallen-136] Jede Revision hat einen neuen Dateinamen.  ← Ein neu exportiertes Final nie unter demselben Pfad ablegen: das NLE merkt sich die alte D
+- [ ] [H-werkzeug-fallen-137] Vollauflösungs-Still im Zoom: runde Glaskanten ohne Treppen.  ← Elemente mit `backdrop-filter`/`filter` in einem per CSS `scale()` vergrößerten Container 
+- [ ] [H-werkzeug-fallen-138] Gesichts-Crop jeder Figurenreihe: jeder Mund und beide Augen sind sichtbar.  ← SVG-Blur/Filter immer mit `filterUnits="userSpaceOnUse"` und fester Region. Die Prozent-Re
+- [ ] [H-werkzeug-fallen-139] Keine Familie im Build ohne geladene Datei.  ← Schriften per FontFace aus Datei laden, nie nur über `fontFamily`, sonst greift still ein 
+- [ ] [H-werkzeug-fallen-140] Totale: Fenster durchsichtig, keine Magenta-Flächen.  ← 3ds-Max-Raummodelle, die als OBJ + FBX geliefert werden, immer aus der FBX importieren: di
+- [ ] [H-werkzeug-fallen-141] Die Icons im Render sind identisch mit dem System.  ← macOS-App-Icons per JXA/NSWorkspace exportieren (`osascript -l JavaScript`, `iconForFile`)
+- [ ] [H-werkzeug-fallen-142] Parameter im Log ausgeben, bevor Testbilder verglichen werden.  ← zsh: Env-Parameter nie als ungequotete Variable an `env` übergeben (`env $E …`). zsh split
+- [ ] [H-werkzeug-fallen-143] Onset-Tabelle aus dem Pegel, nicht aus dem Transkript.  ← Whisper-Wortzeiten verschmieren an Pausen um bis zu 1 s. Für Takt und Warp werden Wortanfä
+- [ ] [H-werkzeug-fallen-144] Siehe `schnitt-pacing.md`.  ← Pausen bei −45 dB gemessen zählen Atem und Ausklang als Sprache. Für hörbare Pausen bei ma
+- [ ] [H-3d-145] Der Abschlussbericht nennt, wo 3D sitzt.  ← Bei kreativer Freiheit wird 3D gezielt dort eingesetzt, wo es den Beat trägt, und 2D und 3
+- [ ] [H-3d-146] Kontaktbogen 1 f/s: kein Bild > 50 % schwarz, Hauptobjekt ≥ 30 % der Fläche.  ← Das 3D-Bild muss gefüllt sein: das Hauptobjekt füllt 30–50 % des Bildes, der Raum ist warm
+- [ ] [H-3d-147] Im weitesten Frame ist der Raum hinter dem Gerät erkennbar, das Licht warm mit Schatten, und es gibt mindestens 3 Requisiten.  ← Eine 3D-Raumszene zeigt den Raum erkennbar: die Kamera auf die schönste Seite mit Möbeln u
+- [ ] [H-3d-148] In der Totalen steht der Tisch an der Fensterwand, es gibt Lichtflecken auf dem Tisch, und der Bildschirm ist ohne Schleier.  ← Ein Schreibtisch steht AM FENSTER, nie frei mitten im Raum. Abendstimmung: Sonnenuntergang
+- [ ] [H-3d-149] Kein Softbox-Stativ im Render.  ← Keine Softbox-Stative als Studio-Symbol. Studio erzählt man über Licht (Key-Licht geht aus
+- [ ] [H-3d-150] Still neben der Referenz: weiche Schatten, Spiegelungen, keine Plastik-Optik.  ← Realistische 3D-Szenen (echte Modelle, Raum, Licht) werden in Blender/Eevee gerendert, nic
+- [ ] [H-3d-151] Die Fall-Frames zeigen Kippkante, Aufschlag und Nachwippen plausibel.  ← Umfallende Objekte werden mit Rigid-Body-Physik simuliert (per Kinematic-Keys anschubsen, 
+- [ ] [H-3d-152] Im Frontal-Render reicht das Bild bis an den schmalen Rand, und in der Nahaufnahme ist der Text gestochen scharf.  ← Ein 3D-Bildschirm muss echt aussehen: Screen-Textur in 2× Auflösung (im engsten Ausschnitt
+- [ ] [H-3d-153] Im Render liegen Licht- und Schattenseite aller Objekte in EINER Richtung, Schlagschatten sind da, und alle Kanten laufen in dieselben Fluchtpunkte.  ← Eigene Szenen werden erst als 3D-Anordnung mit EINER Lichtquelle aufgebaut und als Sketch 
+- [ ] [H-3d-154] Die Wortflächen haben sichtbare Perspektive (Yaw/Pitch ≠ 0), und die Kamera bewegt sich während des Holds (> 0,5 Diff/Frame).  ← Text in einer 3D-Welt besteht aus flachen Schrift-Ebenen, die schräg im Raum verankert sin
+- [ ] [H-3d-155] Letzter Render-Frame vs. erster Szenen-Frame: Versatz < 5 px, Median-Abweichung < 3/255.  ← Übergang aus einem Blender-Render in eine Code-Szene: die Kamera wird relativ zum Bildschi
+- [ ] [H-3d-156] Unveränderte Pixel im Ausschnitt weichen < 2/255 ab.  ← Bildschirminhalt in einer fertigen Blender-Fahrt ändern, ohne die Szene anzufassen: die Te
+- [ ] [H-3d-157] Markerkugeln auf einem Testgitter liegen auf den Gitterpunkten.  ← Vorhandene Modelle zuerst in der eigenen Modell-Sammlung suchen, Licht per CC0-HDRI. Displ
+- [ ] [H-figuren-2d-158] Bein-Crop alle 2 f: die Schuhunterkante liegt auf der Bodenlinie, das Knie ist klar geknickt.  ← Gelenke funktionieren und Füße berühren den Boden. Gehen/Rennen ist ein echter Zyklus: der
+- [ ] [H-figuren-2d-159] Crop alle 4 f: Blickrichtung und Schrittweite wie im Original.  ← Läuft die Figur im Original im PROFIL (Gesicht zur Laufrichtung, schmaler Körper, ein schw
+- [ ] [H-figuren-2d-160] Armcheck je Figur über Anfang, Mitte und Ende jeder Geste: Ellbogen ±25 px, Hand ±20 px, keine Flügel-Ellbogen.  ← Arme nie nur über ein IK-Handziel mit Standardlängen setzen. Pro Geste die Peak-Frames im 
+- [ ] [H-figuren-2d-161] Pro Arm Schulter → Ellbogen → Hand als Linie verfolgen: zeigt der Knick zur Körpermitte, ist es falsch.  ← Ellbogen nie nach innen: der Ellbogen liegt außen (weg von der Körpermitte), nie quer über
+- [ ] [H-figuren-2d-162] Vergleichsframe in Originalgröße: Ärmel einfarbig, der Oberarm setzt auf Schulterhöhe an.  ← Kein dunkler Innenkanten-Strich auf den Ärmeln, wenn das Original flache Ärmel hat, sonst 
+- [ ] [H-figuren-2d-163] Row-Scan der Gliedmaßenbreite Original vs. Nachbau.  ← Die Dicke der Gliedmaßen wird pro Figur am Original gemessen (Breite des hellen Kerns an 2
+- [ ] [H-figuren-2d-164] Gitter-Frame: alle 6 Maße ±5 % zum Original.  ← Die Proportionen werden pro Einstellung am Original GEMESSEN (Gitter): Kopf-Oberkante, Sch
+- [ ] [H-figuren-2d-165] Hals- und Fuß-Crop über eine Bildfolge.  ← Köpfe sitzen auf dem Körper (Kragen hinter dem Kinn) und schweben nie. Füße zeigen in Blic
+- [ ] [H-figuren-2d-166] Kopf-Crop: Frisur-Kontur gegen Original.  ← Haare sind keine Mütze: kein Schirm, keine symmetrische Kuppel, die Ränder treffen die Kop
+- [ ] [H-figuren-2d-167] In der Großaufnahme ist der Kopfumriss glatt und die Haarschicht sichtbar.  ← Veränderungen an Figuren (Haare schneiden, Kleidung reißen) werden als Abwandlung gezeigt,
+- [ ] [H-figuren-2d-168] Mimik-Timeline des Originals als Liste notieren und gegen die Nachbau-Crops abhaken.  ← Gesichter leben: jede Figur hat zwei Augen und Brauen (auch Statisten, sofern das Original
+- [ ] [H-figuren-2d-169] Crop-Strip Original alle 5 f vs. Nachbau für jede Reaktion.  ← Reaktions-Beats werden Frame für Frame abgelesen (Blick + Mund alle 5 f), bevor die Mimik 
+- [ ] [H-figuren-2d-170] Im Standbild zeigen die Pupillen auf das Objekt.  ← Hält eine Figur ein Requisit, folgen die Pupillen ihm (Blick pro Frame aus der Objektposit
+- [ ] [H-figuren-2d-171] Ein Detail-Vergleich je Gesichtstyp und Requisit liegt vor der Vorschau.  ← Vor der ersten Vorschau Gesichter und Requisiten in Originalauflösung neben den Nachbau cr
+- [ ] [H-figuren-2d-172] Crop je Figur neben dem Original: Lichtseite, Kantenfarbe und -breite gemessen.  ← Das Licht wird pro Szene neu gemessen und auf JEDE Figur angewendet: eine Körperseite bele
+- [ ] [H-figuren-2d-173] Kanten-Crop: Rand in px und RGB gegen das Original.  ← Keine weiße Umrandung (Sticker-Rand/Halo) um Figuren oder Requisiten, die das Original nic
+- [ ] [H-figuren-2d-174] Pixelprobe Kopf Nachbau vs. Original ≤ 5 RGB.  ← Overlays (Glow, Körnung, Dunst) nie weiß oder additiv über dunkle Figuren legen. Die Körpe
+- [ ] [H-figuren-2d-175] In jedem Frame ist die Kegelspitze = Linsenmitte.  ← Lichtkegel beginnen exakt an der Lampenöffnung, zeigen entlang der Lampenachse und bewegen
+- [ ] [H-figuren-2d-176] Jede Berührung im Crop prüfen: der Kontaktpunkt ist sichtbar, nichts schwebt.  ← Physik stimmt auch außerhalb des Bildes: Kabel sind durchgehend verbunden, Dinge bewegen s
+- [ ] [H-figuren-2d-177] Jede Überschneidung einmal mit der Fußpunkt-y durchdenken.  ← Bei Überlappung entscheidet die Fußpunkt-y, was vorne steht. Verdeckte Statisten werden we
+- [ ] [H-figuren-2d-178] Unter der Platte sind kein Oberteil und keine Beine sichtbar, die Hände liegen auf der Platte.  ← Steht eine Figur HINTER Möbeln, ist die Reihenfolge Figur → Möbel → nur die Hände per Clip
+- [ ] [H-figuren-2d-179] Objektkante über eine Bildfolge gegen den Boden verfolgen: kein Eigenleben.  ← Feste Objekte (Theke, Möbel, Monitor) hängen an der Weltkamera ihres Raums, nie an der Kam
+- [ ] [H-figuren-2d-180] Bounding-Box Objekt vs. Rahmen im Still.  ← Wandobjekte (Uhr, Bilder, Lampen) überlappen nie Tür- oder Tafelrahmen: ≥ 10 px Abstand zu
+- [ ] [H-figuren-2d-181] Boden-Crop neben dem Original.  ← Böden und Oberflächen sind nie zu sauber: Textur, Schmutz, Kontaktschatten unter Objekten 

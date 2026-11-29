@@ -90,3 +90,26 @@ website/.next/
 
 /integrations/comfyui/upstream/
 /public/comfy-native/
+
+/public/blend-editor/
+
+# Local captures, inspection output and generated video previews.
+/output/
+/brag-output-*/
+/video/director-kronos/preview/
+/video/director-kronos/final/
+/video/director-kronos/production/qa-packages/
+/video/director-kronos/production/qa/
+/video/director-kronos/production/**/render/
+/video/director-kronos/production/**/pre-qa/
+/video/director-kronos/production/**/*.mp4
+
+.vite/
+.director/
+/public/workflow-node-preview/
+/video/director-kronos/production/tour/headers/
+
+# Generated local source-history snapshots and workflow previews.
+/design-references/hermes-live-history/versions/
+/design-references/settings-history/
+/public/workflow-command-preview/

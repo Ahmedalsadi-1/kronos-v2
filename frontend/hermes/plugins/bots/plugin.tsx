@@ -11,8 +11,8 @@ export function openBotsWorkspace() {
 
 export const BotsPlugin: HermesPlugin = {
     id: "kronterm-bots",
-    name: "Hermes Bot Mode",
-    description: "Hermes profile conversations, bot roster, avatars, groups, and routines.",
+    name: "KronOS Agent Bot Mode",
+    description: "KronOS Agent profile conversations, bot roster, avatars, groups, and routines.",
     register(ctx) {
         HermesBotMode.register({
             ...ctx,

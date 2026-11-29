@@ -14,6 +14,7 @@ export {};
 declare global {
     interface Window {
         hermesDesktop: {
+            googleAccount?: DesktopGoogleAccountBridge;
             swarmRecovery?: (command: import("../types/swarm").SwarmRecoveryCommand) => Promise<import("../types/swarm").SwarmRecoveryItem[]>;
             projectRooms?: {
                 command: (command: import("../types/project-room").ProjectRoomCommand) => Promise<import("../types/project-room").ProjectRoomState>;
@@ -69,6 +70,7 @@ declare global {
                         | "connections"
                         | "scratchpad"
                         | "comfy-workflow"
+                        | "blender"
                         | "activity"
                         | "control"
                         | "widgets"
@@ -1381,3 +1383,12 @@ export interface BackendExit {
     code: number | null;
     signal: string | null;
 }
+
+export type DesktopGoogleAccountBridge = {
+    status: () => Promise<import("../types/google-workspace").GoogleWorkspaceStatus>;
+    configure: () => Promise<import("../types/google-workspace").GoogleWorkspaceStatus>;
+    connect: () => Promise<import("../types/google-workspace").GoogleWorkspaceStatus>;
+    disconnect: (expectedEmail: string) => Promise<import("../types/google-workspace").GoogleWorkspaceStatus>;
+    verify: (expectedEmail: string) => Promise<{ calendarCount: number }>;
+    onChanged: (listener: (status: import("../types/google-workspace").GoogleWorkspaceStatus) => void) => () => void;
+};

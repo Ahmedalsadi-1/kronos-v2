@@ -12,6 +12,8 @@ import {
     useHover,
     useInteractions,
 } from "@floating-ui/react";
+import { $interfaceAppearance } from "@hermes/store/interface-appearance";
+import { useStore } from "@nanostores/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface TooltipProps {
@@ -40,6 +42,7 @@ function TooltipInner({
     divRef,
     hideOnClick = false,
 }: Omit<TooltipProps, "disable">) {
+    const { showTooltips } = useStore($interfaceAppearance);
     const [isOpen, setIsOpen] = useState(forceOpen);
     const [isVisible, setIsVisible] = useState(false);
     const [clickDisabled, setClickDisabled] = useState(false);
@@ -47,7 +50,7 @@ function TooltipInner({
     const prevForceOpenRef = useRef<boolean>(forceOpen);
 
     const { refs, floatingStyles, context } = useFloating({
-        open: isOpen,
+        open: isOpen && showTooltips,
         onOpenChange: (open) => {
             if (!open && forceOpen) {
                 return;
@@ -111,7 +114,7 @@ function TooltipInner({
         };
     }, []);
 
-    const hover = useHover(context, { enabled: !clickDisabled });
+    const hover = useHover(context, { enabled: !clickDisabled && showTooltips });
     const { getReferenceProps, getFloatingProps } = useInteractions([hover]);
 
     const handleClick = useCallback(
@@ -150,7 +153,7 @@ function TooltipInner({
             >
                 {children}
             </div>
-            {isOpen && (
+            {isOpen && showTooltips && (
                 <FloatingPortal>
                     <div
                         ref={refs.setFloating}

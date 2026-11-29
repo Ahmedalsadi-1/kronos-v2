@@ -1,5 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
+import { KronOSLaunchV2 } from "./launch-v2";
 import { KronTermFieldGuide } from "./FieldGuideVideo";
 import { KronTermIntro } from "./IntroVideo";
 import { KronTermOnboarding } from "./Video";
@@ -10,6 +11,7 @@ import { HEIGHT, INTRO_TOTAL_FRAMES, TOTAL_FRAMES, WIDTH } from "./theme";
 export const RemotionRoot: React.FC = () => {
     return (
         <>
+            <Composition id="KronOSLaunchV2" component={KronOSLaunchV2} durationInFrames={1380} fps={30} width={1920} height={1080} />
             <Composition
                 id="KronTermIntro"
                 component={KronTermIntro}

@@ -1,0 +1,305 @@
+/* Copyright 2026, KronOS. SPDX-License-Identifier: Apache-2.0 */
+.macro-settings-concept {
+    min-height: 100dvh;
+    background: #151515;
+    color: #d9dbe1;
+    font:
+        13px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        "Inter",
+        sans-serif;
+}
+.macro-settings-concept button,
+.macro-settings-concept select,
+.macro-settings-concept a,
+.macro-settings-concept input[type="range"] {
+    cursor: pointer;
+}
+.concept-toolbar {
+    min-height: 88px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    justify-content: space-between;
+    border-bottom: 1px solid #303135;
+}
+.concept-toolbar strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+}
+.concept-toolbar span {
+    display: block;
+    color: #9b9ea8;
+    font-size: 12px;
+    margin-top: 3px;
+}
+.concept-toolbar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.concept-toolbar button,
+.concept-reopen {
+    border: 1px solid #3b3c40;
+    border-radius: 6px;
+    padding: 7px 10px;
+    background: transparent;
+}
+.concept-toolbar button[aria-pressed="true"] {
+    background: #343539;
+    border-color: #62636a;
+}
+.concept-stage {
+    position: relative;
+    height: calc(100dvh - 130px);
+    min-height: 650px;
+    display: grid;
+    place-items: center;
+}
+.macro-settings-concept .os-hermes-settings-dialog {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    height: min(680px, calc(100% - 42px));
+}
+.macro-settings-concept .os-hermes-settings-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.macro-settings-concept .os-hermes-settings-titlebar button {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    border-radius: 50%;
+}
+.macro-settings-concept .os-hermes-settings-titlebar button:hover {
+    background: #ffffff15;
+}
+.macro-settings-concept .os-hermes-settings-body {
+    flex: 1;
+    min-height: 0;
+}
+.concept-settings-layout {
+    display: grid;
+    height: 100%;
+    min-height: 0;
+}
+.macro-settings-concept .concept-settings-layout > main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.macro-settings-concept .settings-content-scroll {
+    padding-inline: 52px !important;
+}
+.macro-settings-concept .settings-content-layout {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+.macro-settings-concept [data-settings-row] > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    min-height: 64px;
+}
+.macro-settings-concept [data-settings-wide] > div {
+    display: block;
+}
+.macro-settings-concept [data-settings-row] select,
+.macro-settings-concept [data-settings-row] button:not([role="switch"]),
+.macro-settings-concept [data-settings-row] input:not([type="range"]),
+.macro-settings-concept [data-settings-row] a {
+    background: #202125;
+    border: 1px solid #2c2d31;
+    border-radius: 8px;
+    padding: 5px 9px;
+    color: #d9dbe1;
+    font: inherit;
+    font-size: 12px;
+}
+.macro-settings-concept [data-settings-row] textarea {
+    width: 100%;
+    padding: 9px 11px;
+    margin-top: 12px;
+    border: 1px solid #35363b;
+    background: #202125;
+    color: #d9dbe1;
+    resize: vertical;
+    font: inherit;
+}
+.macro-settings-concept [data-settings-group] {
+    padding: 0;
+}
+.concept-intro {
+    color: #9b9ea8;
+    margin: 4px 0 24px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.macro-settings-concept [data-settings-section-heading] {
+    padding: 0;
+    margin: 24px 0 6px;
+}
+.macro-settings-concept .settings-section {
+    margin-bottom: 22px;
+}
+.concept-mail-preview {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #303135;
+    border-radius: 8px;
+    margin: 9px 0 16px;
+    align-items: center;
+    color: #a3a6af;
+    font-size: 11px;
+}
+.concept-mail-preview > div {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+.concept-mail-preview strong {
+    color: #d9dbe1;
+    font-weight: 500;
+}
+.concept-mail-preview small {
+    width: 100%;
+    font-size: 11px;
+}
+.concept-mail-dot {
+    width: 5px;
+    height: 5px;
+    background: #529df7;
+    border-radius: 50%;
+}
+.concept-signature-action {
+    margin-top: 8px;
+}
+.concept-signature-preview {
+    margin-top: 12px;
+    padding: 14px;
+    border-left: 2px solid #6a6d77;
+    white-space: pre-wrap;
+}
+.concept-color-choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.concept-color-choice > span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.concept-status {
+    background: #28292d;
+    border: 1px solid #44464d;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    color: #c5c7cf;
+}
+.concept-keyboard {
+    padding: 16px;
+    background: #202125;
+    border: 1px solid #303135;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+.concept-keyboard > div {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    margin: 4px 0;
+}
+.concept-keyboard span {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #3e4047;
+    border-radius: 4px;
+    color: #a2a5ae;
+    font-size: 10px;
+}
+.concept-keyboard [data-highlight] {
+    background: #d9dbe1;
+    color: #18191c;
+    border-color: #d9dbe1;
+}
+.concept-shortcut-search {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #3b3c43;
+    background: #202125;
+    border-radius: 7px;
+    color: inherit;
+}
+.concept-footnote {
+    font-size: 11px;
+    color: #9b9ea8;
+    margin-top: 14px;
+}
+.concept-provenance {
+    text-align: center;
+    padding: 10px 20px;
+    color: #9699a3;
+    font-size: 10px;
+}
+.macro-settings-concept :is(button, input, select, textarea, a):focus-visible {
+    outline: 2px solid #959eb4;
+    outline-offset: 3px;
+}
+@media (max-width: 760px) {
+    .concept-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 12px 16px;
+        gap: 10px;
+    }
+    .concept-toolbar nav {
+        gap: 4px;
+    }
+    .concept-toolbar button {
+        font-size: 11px;
+        padding: 6px;
+    }
+    .concept-stage {
+        height: calc(100dvh - 180px);
+        min-height: 650px;
+    }
+    .macro-settings-concept .os-hermes-settings-dialog {
+        width: calc(100% - 24px);
+        height: calc(100% - 24px);
+        border-width: 10px;
+    }
+    .concept-settings-layout {
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .macro-settings-concept .settings-content-scroll {
+        padding-inline: 22px !important;
+    }
+    .macro-settings-concept [data-settings-row] > div {
+        gap: 10px;
+    }
+    .concept-keyboard {
+        padding: 8px;
+    }
+    .concept-keyboard span {
+        width: 22px;
+        height: 27px;
+    }
+}

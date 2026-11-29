@@ -3,7 +3,7 @@ import { deleteLearningNode } from '@hermes/hermes'
 import { type Translations, useI18n } from '@hermes/i18n'
 import { notify } from '@hermes/store/notifications'
 
-export const ARCHIVE_SKILL_DESCRIPTION = 'The skill is archived and can be restored with `hermes curator restore`.'
+export const ARCHIVE_SKILL_DESCRIPTION = 'The skill is archived and can be restored from the agent runtime’s archived skills.'
 
 export function notifySkillArchived(t: Translations): void {
   notify({ kind: 'success', message: t.skills.skillArchivedMessage, title: t.skills.skillArchivedTitle })

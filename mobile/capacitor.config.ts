@@ -3,14 +3,14 @@ import { KeyboardResize, KeyboardStyle } from "@capacitor/keyboard";
 
 const config: CapacitorConfig = {
     appId: "dev.kronterm.iphone",
-    appName: "KronTerm",
+    appName: "KronOS",
     webDir: "dist",
     server: {
         iosScheme: "kronterm",
     },
     ios: {
         contentInset: "never",
-        backgroundColor: "#ffffff",
+        backgroundColor: "#1c1c1e",
         preferredContentMode: "mobile",
     },
     plugins: {
@@ -20,7 +20,7 @@ const config: CapacitorConfig = {
         },
         Keyboard: {
             resize: KeyboardResize.Native,
-            style: KeyboardStyle.Light,
+            style: KeyboardStyle.Dark,
         },
     },
 };

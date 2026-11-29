@@ -26,7 +26,8 @@ const WindowActions = new Set([
 
 export function validateOSSurfaceControl(
     state: OSModeState,
-    rawInput: WorkspaceSurfaceControlInput
+    rawInput: WorkspaceSurfaceControlInput,
+    penObjectTarget = false
 ): string | undefined {
     const input = resolveOSControlAction(rawInput);
     if (
@@ -54,7 +55,7 @@ export function validateOSSurfaceControl(
         }
     }
     if (input.action === "update_object" || input.action === "delete_object") {
-        if (!input.objectid || !state.objects.some((object) => object.id === input.objectid)) {
+        if (!input.objectid || (!penObjectTarget && !state.objects.some((object) => object.id === input.objectid))) {
             return "OS canvas object not found.";
         }
         if (

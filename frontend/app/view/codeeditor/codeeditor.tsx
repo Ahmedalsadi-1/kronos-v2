@@ -10,6 +10,7 @@ import { boundNumber } from "@/util/util";
 import type * as MonacoTypes from "monaco-editor";
 import * as MonacoModule from "monaco-editor";
 import { useEffect, useMemo, useRef } from "react";
+import { mountAgentTextRanges } from "./agent-text-ranges";
 
 function defaultEditorOptions(): MonacoTypes.editor.IEditorOptions {
     const opts: MonacoTypes.editor.IEditorOptions = {
@@ -55,6 +56,10 @@ export function CodeEditor({
 }: CodeEditorProps) {
     const appearance = useCoucouWorkbenchAppearance();
     const divRef = useRef<HTMLDivElement>(null);
+    const agentFileName = useRef(fileName);
+    agentFileName.current = fileName;
+    const refreshAgentRanges = useRef<() => void>(null);
+    useEffect(() => refreshAgentRanges.current?.(), [fileName]);
     const unmountRef = useRef<() => void>(null);
     const lspLanguageRef = useRef<string | undefined>(undefined);
     const minimapEnabled = useOverrideConfigAtom(blockId, "editor:minimapenabled") ?? false;
@@ -130,12 +135,19 @@ export function CodeEditor({
             }
         }
 
-        if (onMount) {
-            const cleanup = onMount(editor, monaco);
-            unmountRef.current = cleanup;
-            return cleanup;
-        }
-        return undefined;
+        const clearRanges = mountAgentTextRanges(editor, monaco, blockId, () => agentFileName.current);
+        refreshAgentRanges.current = clearRanges.refresh;
+        const cleanup = onMount?.(editor, monaco);
+        let disposed = false;
+        const dispose = () => {
+            if (disposed) return;
+            disposed = true;
+            clearRanges();
+            refreshAgentRanges.current = null;
+            cleanup?.();
+        };
+        unmountRef.current = dispose;
+        return dispose;
     }
 
     const editorOpts = useMemo(() => {

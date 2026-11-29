@@ -3,26 +3,29 @@ import { Capacitor } from "@capacitor/core";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AgentChat } from "./components/agent-chat";
+import { DesktopWindow } from "./components/desktop-window";
 import { FocusedSurface } from "./components/focused-surface";
 import { HostSheet, type ConnectHostInput } from "./components/host-sheet";
+import { KronosCanvas } from "./components/kronos-canvas";
+import { KronosFrame, type KronosSection } from "./components/kronos-frame";
+import { KronosHome } from "./components/kronos-home";
+import { KronosToolsPanel } from "./components/kronos-tools-panel";
 import { LocalAgent } from "./components/local-agent";
 import { LocalLinuxPanel } from "./components/local-linux-panel";
 import { LocalTools } from "./components/local-tools";
-import { MobileWorkspace } from "./components/mobile-workspace";
 import type { SurfaceWidget } from "./components/surface-browser";
 import { ToastStack } from "./components/toast-stack";
+import { desktopSurfaces, workspacePreviews, type DesktopWorkspace } from "./lib/desktop-workspace";
 import { resultHaptic, selectionHaptic, tapHaptic } from "./lib/haptics";
 import { loadHosts, makeHostProfile, saveHosts } from "./lib/host-store";
 import type { RoutedAgentObjective, RuntimeTarget } from "./lib/kron-local-workspace";
 import { KronosHostClient, normalizeHostUrl } from "./lib/kronos-client";
 import { localLinux } from "./lib/local-linux";
-import { shouldStartLocalLinux } from "./lib/local-linux-protocol";
 import { gatewayReconnectDelay, transitionMobileLifecycle } from "./lib/mobile-lifecycle";
 import {
     endNativeWorkspace,
     listenWorkspaceNotifications,
     parseWorkspaceDeepLink,
-    requestWorkspaceNotifications,
     updateNativeWorkspace,
     type NativeWorkspaceSurface,
 } from "./lib/native-workspace";
@@ -80,6 +83,9 @@ export const App = () => {
     const [hostsLoaded, setHostsLoaded] = useState(false);
     const [hostsOpen, setHostsOpen] = useState(false);
     const [chatOpen, setChatOpen] = useState(true);
+    const [homePage, setHomePage] = useState<"home" | "sessions" | undefined>("home");
+    const [section, setSection] = useState<KronosSection>();
+    const [freshConversation, setFreshConversation] = useState(false);
     const [localToolsOpen, setLocalToolsOpen] = useState(false);
     const [localLinuxOpen, setLocalLinuxOpen] = useState(false);
     const [localLinuxTab, setLocalLinuxTab] = useState("terminal");
@@ -89,6 +95,7 @@ export const App = () => {
     const phoneSurfaces = useSyncExternalStore(phoneWidgetSurfaces.subscribe, phoneWidgetSurfaces.getSnapshot);
     const linuxState = useSyncExternalStore(localLinux.subscribe, localLinux.getSnapshot);
     const [focusedSurface, setFocusedSurface] = useState<Surface>();
+    const [desktopSurface, setDesktopSurface] = useState<Surface>();
     const [controlMode, setControlMode] = useState<SurfaceControlMode>("watch");
     const [leaseEndsAt, setLeaseEndsAt] = useState<number>();
     const [refreshing, setRefreshing] = useState(false);
@@ -228,6 +235,23 @@ export const App = () => {
                     phoneControl,
                     surfaces: buildSurfaces(profile, sessions, statuses, browserStates, sandboxes, phoneControl),
                 };
+                if (health.workspaceAvailable) {
+                    const workspace = await client
+                        .agentApi<DesktopWorkspace>("/mobile/workspace/snapshot")
+                        .catch(() => null);
+                    if (workspace) {
+                        snapshot.workspaceTabId = workspace.tabid;
+                        snapshot.surfaces.push(...desktopSurfaces(profile, workspace));
+                        const capture = await client
+                            .agentApi<{ frame: string }>("/mobile/workspace/frame")
+                            .catch(() => null);
+                        if (capture) {
+                            const frames = await workspacePreviews(workspace, capture.frame, profile).catch(() => ({}));
+                            if (authorizedHosts.current.has(profile.id))
+                                setPreviews((current) => ({ ...current, ...frames }));
+                        }
+                    }
+                }
                 if (!authorizedHosts.current.has(profile.id)) return null;
                 setHostStates((current) => ({ ...current, [profile.id]: runtime }));
                 setSnapshots((current) => ({ ...current, [profile.id]: snapshot }));
@@ -277,7 +301,13 @@ export const App = () => {
             const hosts = await loadHosts();
             setProfiles(hosts);
             setHostStates(Object.fromEntries(hosts.map((host) => [host.id, emptyRuntime(host)])));
-            setChatHostId(undefined);
+            const pairedMac = hosts.find((host) => host.kind === "computer" && host.token);
+            if (pairedMac) {
+                authorizedHosts.current.add(pairedMac.id);
+                setChatHostId(pairedMac.id);
+                setSelectedHostId(pairedMac.id);
+                setChatOpen(false);
+            }
             setHostsLoaded(true);
         })();
         return () => {
@@ -287,6 +317,17 @@ export const App = () => {
             }
         };
     }, [clearEventRefreshTimers]);
+
+    useEffect(() => {
+        if (Capacitor.isNativePlatform()) {
+            void StatusBar.setStyle({
+                style:
+                    (homePage || chatOpen) && !hostsOpen && !focusedSurface && !desktopSurface && !localLinuxOpen
+                        ? Style.Light
+                        : Style.Dark,
+            }).catch(() => undefined);
+        }
+    }, [homePage, chatOpen, hostsOpen, focusedSurface, desktopSurface, localLinuxOpen]);
 
     useEffect(() => {
         let disposed = false;
@@ -458,23 +499,6 @@ export const App = () => {
     );
 
     useEffect(() => {
-        if (
-            !shouldStartLocalLinux(
-                hostsLoaded,
-                lifecycleActive,
-                hostRuntimes
-                    .filter((host) => authorizedHosts.current.has(host.profile.id))
-                    .map((host) => host.connection),
-                networkOnline
-            ) ||
-            linuxState.phase !== "idle"
-        )
-            return;
-        setChatOpen(true);
-        void localLinux.start().catch(() => undefined);
-    }, [hostsLoaded, lifecycleActive, hostRuntimes, linuxState.phase, networkOnline]);
-
-    useEffect(() => {
         void localLinux.setActive(lifecycleActive).catch(() => undefined);
     }, [lifecycleActive]);
 
@@ -532,10 +556,10 @@ export const App = () => {
     const chatConnection = hostStates[chatHostId ?? ""];
 
     useEffect(() => {
-        if (chatSession?.id || !chatHostId) return;
+        if (chatSession?.id || !chatHostId || freshConversation) return;
         const session = snapshots[chatHostId]?.sessions[0];
         if (session) setChatSession(session);
-    }, [chatHostId, chatSession?.id, snapshots]);
+    }, [chatHostId, chatSession?.id, snapshots, freshConversation]);
 
     useEffect(() => {
         if (Capacitor.getPlatform() !== "ios") return;
@@ -676,7 +700,7 @@ export const App = () => {
     );
 
     const ensureSession = useCallback(
-        async (host: HostProfile, title = "KronTerm iPhone"): Promise<KronosSession> => {
+        async (host: HostProfile, title = "New conversation"): Promise<KronosSession> => {
             const runtime = hostStates[host.id];
             if (runtime?.connection !== "online") {
                 throw new Error(runtime?.detail || "The iPhone session API is unavailable.");
@@ -684,13 +708,14 @@ export const App = () => {
             if (chatHostId === host.id && chatSession?.id) {
                 return chatSession;
             }
-            const existing = snapshots[host.id]?.sessions[0];
+            const existing = freshConversation ? undefined : snapshots[host.id]?.sessions[0];
             const session = existing ?? (await clientFor(host).createSession(title));
             setChatHostId(host.id);
             setChatSession(session);
+            setFreshConversation(false);
             return session;
         },
-        [chatHostId, chatSession, clientFor, hostStates, snapshots]
+        [chatHostId, chatSession, clientFor, hostStates, snapshots, freshConversation]
     );
 
     const loadPreview = useCallback(
@@ -735,6 +760,11 @@ export const App = () => {
         (surface: Surface) => {
             setLastUsedSurfaceId(surface.id);
             phoneWidgetSurfaces.markUsed(surface.id);
+            if (surface.desktopBlockId) {
+                setDesktopSurface(surface);
+                setChatOpen(false);
+                return;
+            }
             if (surface.localLinux) {
                 setLocalLinuxTab(surface.localWidget ?? "terminal");
                 setLocalBrowserPageId(surface.pageId);
@@ -923,26 +953,31 @@ export const App = () => {
                 let label = input.label;
                 let capabilities: string[] | undefined;
                 if (input.kind === "computer") {
-                    const pairing = await KronosHostClient.pair(baseUrl, input.code ?? "");
+                    const pairing = input.qrTicket
+                        ? await KronosHostClient.pairQr(baseUrl, input.qrTicket)
+                        : await KronosHostClient.pair(baseUrl, input.code ?? "");
                     token = pairing.token;
                     label = label.trim() || pairing.hostName;
                     capabilities = pairing.capabilities;
                 }
-                const profile = makeHostProfile(
-                    { label, baseUrl, kind: input.kind, token, capabilities },
-                    profiles.length
+                const previous = profiles.find(
+                    (profile) => profile.kind === "computer" && normalizeHostUrl(profile.baseUrl) === baseUrl
                 );
-                const health = await clientFor(profile).health();
-                const next = [...profiles, profile];
+                const profile = previous
+                    ? { ...previous, label, token, capabilities: capabilities ?? previous.capabilities }
+                    : makeHostProfile({ label, baseUrl, kind: input.kind, token, capabilities }, profiles.length);
+                const next = [...profiles.filter((item) => item.id !== profile.id), profile];
                 await saveHosts(next);
                 authorizedHosts.current.add(profile.id);
                 setProfiles(next);
                 setHostStates((current) => ({ ...current, [profile.id]: emptyRuntime(profile) }));
                 setSelectedHostId(profile.id);
-                const snapshot = await refreshHost(profile, health);
+                const snapshot = await refreshHost(profile);
                 setChatHostId(profile.id);
                 setChatSession(snapshot?.sessions[0]);
-                setChatOpen(true);
+                setChatOpen(!input.qrTicket);
+                setLocalLinuxOpen(false);
+                if (input.qrTicket) setPairingUrl("");
                 setHostsOpen(false);
                 if (snapshot?.host.connection === "online") {
                     pushToast("success", `${profile.label} connected`, "iPhone chat is available.");
@@ -1158,13 +1193,30 @@ export const App = () => {
 
     const openWidget = useCallback(
         async (widget: SurfaceWidget): Promise<void> => {
+            const desktopHosts = profiles.filter(
+                (profile) =>
+                    authorizedHosts.current.has(profile.id) &&
+                    snapshots[profile.id]?.host.profile.capabilities.includes("workspace")
+            );
+            const desktopHost = desktopHosts.find((profile) => profile.id === chatHostId) ?? desktopHosts[0];
+            if (desktopHost && widget !== "kronoscode") {
+                const client = clientFor(desktopHost);
+                const result = await client.agentApi<{ workspace: DesktopWorkspace; blockId?: string }>(
+                    "/mobile/workspace/open",
+                    { method: "POST", body: JSON.stringify({ widget }) }
+                );
+                await refreshHost(desktopHost);
+                const created = desktopSurfaces(desktopHost, result.workspace).find(
+                    (surface) => surface.desktopBlockId === result.blockId
+                );
+                if (created) openSurface(created);
+                return;
+            }
             if (
-                ["sandbox", "terminal", "kronoscode"].includes(widget) &&
+                ["sandbox", "terminal", "kronoscode", "browser", "file", "app"].includes(widget) &&
                 !hostRuntimes.some((host) => host.connection === "online")
             ) {
-                setLocalLinuxOpen(true);
-                setChatOpen(false);
-                await localLinux.start();
+                setHostsOpen(true);
                 return;
             }
             if (widget === "browser") {
@@ -1227,6 +1279,7 @@ export const App = () => {
             }
         },
         [
+            chatHostId,
             hostRuntimes,
             chooseHost,
             clientFor,
@@ -1244,6 +1297,7 @@ export const App = () => {
     const openAgentChat = useCallback(() => {
         setChatOpen(true);
         void selectionHaptic();
+        if (!currentChatHost) return;
         try {
             const host = currentChatHost ?? chooseHost("kronoscode");
             setChatHostId(host.id);
@@ -1499,209 +1553,387 @@ export const App = () => {
     }, [clientFor, controlMode, focusedSurface, profiles]);
 
     return (
-        <div className="kronterm-app">
-            {!chatOpen && !localToolsOpen ? (
-                <MobileWorkspace
-                    blocked={hostsOpen || !!focusedSurface || localLinuxOpen}
-                    surfaces={surfaces}
+        <KronosFrame
+            homeOpen={!!homePage}
+            onHome={() => setHomePage("home")}
+            onSessions={() => setHomePage("sessions")}
+            canvas={!chatOpen && !localToolsOpen}
+            title={chatSession?.title}
+            hostLabel={currentChatHost?.label}
+            connected={
+                chatConnection?.connection === "online" ||
+                (chatConnection?.connection === "degraded" &&
+                    !!snapshots[chatHostId ?? ""]?.host.profile.capabilities.includes("workspace"))
+            }
+            sessions={chatHostId ? (snapshots[chatHostId]?.sessions ?? []) : []}
+            selectedSession={chatSession?.id}
+            onSession={(session) => {
+                setHomePage(undefined);
+                setChatSession(session);
+                setFreshConversation(false);
+                setChatOpen(true);
+                setLocalToolsOpen(false);
+            }}
+            onNewChat={() => {
+                setHomePage(undefined);
+                setChatSession(undefined);
+                setFreshConversation(true);
+                setChatOpen(true);
+                setLocalToolsOpen(false);
+                document.dispatchEvent(new Event("kronos:new-local-chat"));
+            }}
+            onCanvas={() => {
+                setHomePage(undefined);
+                setLocalToolsOpen(false);
+                setChatOpen(false);
+            }}
+            onChat={() => {
+                setHomePage(undefined);
+                setLocalToolsOpen(false);
+                setChatOpen(true);
+            }}
+            onHosts={() => setHostsOpen(true)}
+            onSettings={() => {
+                if (currentChatHost) setHostsOpen(true);
+                else document.dispatchEvent(new Event("kronos:model-settings"));
+            }}
+            onSection={(selected) => {
+                if (
+                    !["Workflows", "Bot mode"].includes(selected) ||
+                    !currentChatHost ||
+                    !snapshots[currentChatHost.id]?.host.profile.capabilities.includes("workspace")
+                ) {
+                    setSection(selected);
+                    return;
+                }
+                void (async () => {
+                    try {
+                        const result = await clientFor(currentChatHost).agentApi<{
+                            workspace: DesktopWorkspace;
+                            blockId?: string;
+                        }>("/mobile/workspace/open", {
+                            method: "POST",
+                            body: JSON.stringify({ widget: selected === "Workflows" ? "workflows" : "bots" }),
+                        });
+                        await refreshHost(currentChatHost);
+                        const surface = desktopSurfaces(currentChatHost, result.workspace).find(
+                            (surface) => surface.desktopBlockId === result.blockId
+                        );
+                        if (!surface) throw new Error("The computer did not return the opened editor window");
+                        openSurface(surface);
+                    } catch (reason) {
+                        pushToast("error", `Could not open ${selected.toLowerCase()}`, errorMessage(reason));
+                        setSection(selected);
+                    }
+                })();
+            }}
+        >
+            <div className="kronterm-app">
+                {homePage && (
+                    <KronosHome
+                        blocked={hostsOpen}
+                        page={homePage}
+                        connected={hostRuntimes.some(
+                            (host) => host.profile.id === currentChatHost?.id && host.connection === "online"
+                        )}
+                        hostLabel={currentChatHost?.label}
+                        sessions={chatHostId ? (snapshots[chatHostId]?.sessions ?? []) : []}
+                        surfaces={surfaces.filter((surface) => surface.hostId === currentChatHost?.id)}
+                        previews={previews}
+                        onPage={(page) => {
+                            setHomePage(page === "chat" ? undefined : page);
+                            if (page === "chat") {
+                                setChatOpen(true);
+                                setLocalToolsOpen(false);
+                            }
+                        }}
+                        onSession={(session) => {
+                            setHomePage(undefined);
+                            setChatSession(session);
+                            setFreshConversation(false);
+                            setChatOpen(true);
+                            setLocalToolsOpen(false);
+                        }}
+                        onNewChat={() => {
+                            setHomePage(undefined);
+                            setChatSession(undefined);
+                            setFreshConversation(true);
+                            setChatOpen(true);
+                            setLocalToolsOpen(false);
+                            document.dispatchEvent(new Event("kronos:new-local-chat"));
+                        }}
+                        onHosts={() => setHostsOpen(true)}
+                        onSettings={() => setHostsOpen(true)}
+                        onArtifacts={() => {
+                            setHomePage(undefined);
+                            setSection("Artifacts");
+                        }}
+                        onWorkspace={() => {
+                            setHomePage(undefined);
+                            setChatOpen(false);
+                            setLocalToolsOpen(false);
+                        }}
+                        onOpenSurface={(surface) => {
+                            setHomePage(undefined);
+                            openSurface(surface);
+                        }}
+                        onBrowser={() => {
+                            setHomePage(undefined);
+                            void openWidget("browser").catch((reason) =>
+                                pushToast("error", "Could not open browser", errorMessage(reason))
+                            );
+                        }}
+                        onSandbox={() => {
+                            setHomePage(undefined);
+                            void openWidget("sandbox").catch((reason) =>
+                                pushToast("error", "Could not open sandbox", errorMessage(reason))
+                            );
+                        }}
+                    />
+                )}
+                {desktopSurface && profiles.some((profile) => profile.id === desktopSurface.hostId) && (
+                    <DesktopWindow
+                        surface={desktopSurface}
+                        client={clientFor(profiles.find((profile) => profile.id === desktopSurface.hostId)!)}
+                        onClose={() => setDesktopSurface(undefined)}
+                    />
+                )}
+                {!homePage && !chatOpen && !localToolsOpen ? (
+                    <KronosCanvas
+                        key={`${chatHostId ?? "iphone"}:${snapshots[chatHostId ?? ""]?.workspaceTabId ?? "local"}`}
+                        workspaceKey={`${chatHostId ?? "iphone"}:${snapshots[chatHostId ?? ""]?.workspaceTabId ?? "local"}`}
+                        blocked={hostsOpen || !!focusedSurface || localLinuxOpen || !!desktopSurface}
+                        surfaces={surfaces}
+                        hosts={hostRuntimes}
+                        closedSurfaces={closedSurfaces}
+                        refreshing={refreshing}
+                        onOpenSurface={openSurface}
+                        onOpenChat={openAgentChat}
+                        onOpenHosts={() => setHostsOpen(true)}
+                        onRefresh={refreshAll}
+                        onOpenWidget={openWidget}
+                        onLocalTools={() => {
+                            void openWidget("file");
+                        }}
+                        onRestoreSurface={(closed) => void restoreSurface(closed)}
+                        onMoveSurface={async (surface, position) => {
+                            const host = profiles.find((profile) => profile.id === surface.hostId);
+                            if (!host || !surface.desktopBlockId) return;
+                            await clientFor(host).agentApi("/mobile/workspace/control", {
+                                method: "POST",
+                                body: JSON.stringify({ action: "move", blockId: surface.desktopBlockId, ...position }),
+                            });
+                            await refreshHost(host);
+                        }}
+                    />
+                ) : null}
+                {!homePage && !chatOpen && localToolsOpen ? (
+                    <LocalTools
+                        blocked={hostsOpen || !!focusedSurface || localLinuxOpen}
+                        onBack={() => setLocalToolsOpen(false)}
+                        onRemoteShell={() => openWidget("kronoscode")}
+                    />
+                ) : null}
+
+                <FocusedSurface
+                    surface={focusedSurface}
+                    previewUrl={focusedSurface ? previews[focusedSurface.id] : undefined}
+                    loading={surfaceLoading}
+                    controlMode={controlMode}
+                    leaseEndsAt={leaseEndsAt}
+                    onBack={closeFocusedSurface}
+                    onRefresh={refreshFocusedSurface}
+                    onBrowserSnapshot={loadBrowserControls}
+                    onBrowserAction={runBrowserAction}
+                    onSandboxAction={runSandboxAction}
+                    onTerminalSubscribe={subscribeFocusedTerminal}
+                    onTerminalInput={sendFocusedTerminalInput}
+                    onTerminalResize={resizeFocusedTerminal}
+                    onControlMode={changeControlMode}
+                    onAskKronos={() => void openKronosForSurface()}
+                    onResumeKronos={async (note) => {
+                        const surface = focusedSurface;
+                        const host = profiles.find((profile) => profile.id === surface?.hostId);
+                        if (!surface || !host) throw new Error("The widget host is unavailable");
+                        const session = await ensureSession(host, `Continue ${surface.title}`);
+                        await clientFor(host).sendMessage(
+                            session.id,
+                            `I finished taking control of ${surface.title}. ${note.trim() || "Continue the task from the current state."}`,
+                            session.directory
+                        );
+                        setFocusedSurface(undefined);
+                        setControlMode("watch");
+                        setLeaseEndsAt(undefined);
+                        setChatOpen(true);
+                    }}
+                    onStop={stopFocusedSurface}
+                />
+                {
+                    <LocalLinuxPanel
+                        open={localLinuxOpen}
+                        foreground={lifecycleActive}
+                        initialTab={localLinuxTab}
+                        initialBrowserPageId={localBrowserPageId}
+                        onAgent={() => {
+                            setLocalLinuxOpen(false);
+                            setChatOpen(true);
+                        }}
+                        onResumeAgent={(note) => {
+                            setChatHostId(undefined);
+                            setLocalLinuxOpen(false);
+                            setChatOpen(true);
+                            setLocalResumeRequest({
+                                id: crypto.randomUUID(),
+                                text: `I finished taking control of the local widget. ${note.trim() || "Continue from the current state."}`,
+                            });
+                        }}
+                        onBack={() => {
+                            setLocalLinuxOpen(false);
+                            setChatOpen(true);
+                            setLocalToolsOpen(false);
+                        }}
+                    />
+                }
+
+                {hostsOpen && !focusedSurface ? (
+                    <button
+                        className="sheet-backdrop"
+                        type="button"
+                        aria-label="Close sheet"
+                        onClick={() => setHostsOpen(false)}
+                    />
+                ) : null}
+
+                <HostSheet
+                    hostsLoaded={hostsLoaded}
+                    pairingUrl={pairingUrl}
+                    onUse={(id) => {
+                        const host = profiles.find((profile) => profile.id === id);
+                        if (!host) return;
+                        authorizedHosts.current.add(id);
+                        if (id !== chatHostId) setChatSession(undefined);
+                        setChatHostId(id);
+                        setSelectedHostId(id);
+                        setProfiles((current) => [...current]);
+                        void refreshHost(host);
+                        setHostsOpen(false);
+                        setLocalLinuxOpen(false);
+                        setChatOpen(!host.capabilities.includes("workspace"));
+                    }}
+                    onUseLocal={() => {
+                        authorizedHosts.current.clear();
+                        for (const client of clientsRef.current.values()) client.close();
+                        setSnapshots({});
+                        setRuntimeSurfaces([]);
+                        setChatHostId(undefined);
+                        setChatSession(undefined);
+                        setHostStates(
+                            Object.fromEntries(profiles.map((profile) => [profile.id, emptyRuntime(profile)]))
+                        );
+                        setProfiles((current) => [...current]);
+                        setHostsOpen(false);
+                        setLocalLinuxOpen(true);
+                        setChatOpen(false);
+                        void localLinux
+                            .start()
+                            .catch((reason) => pushToast("error", "Local Linux unavailable", errorMessage(reason)));
+                    }}
+                    open={hostsOpen}
                     hosts={hostRuntimes}
-                    closedSurfaces={closedSurfaces}
-                    refreshing={refreshing}
-                    onOpenSurface={openSurface}
-                    onOpenChat={openAgentChat}
-                    onOpenHosts={() => setHostsOpen(true)}
+                    connecting={connecting}
+                    onClose={() => setHostsOpen(false)}
+                    onConnect={connectHost}
+                    onRemove={removeHost}
                     onRefresh={refreshAll}
-                    onOpenWidget={openWidget}
-                    onLocalTools={() => setLocalToolsOpen(true)}
-                    onRestoreSurface={(closed) => void restoreSurface(closed)}
-                    onNotifications={
-                        Capacitor.getPlatform() === "ios"
-                            ? async () => {
-                                  const granted = await requestWorkspaceNotifications();
-                                  pushToast(
-                                      "neutral",
-                                      granted ? "Task alerts enabled" : "Notifications are off",
-                                      granted
-                                          ? "Result and attention alerts are enabled for this device."
-                                          : "You can enable notifications in iPhone Settings."
-                                  );
-                              }
-                            : undefined
+                />
+
+                <AgentChat
+                    open={
+                        !!currentChatHost &&
+                        !homePage &&
+                        chatOpen &&
+                        !hostsOpen &&
+                        !focusedSurface &&
+                        !localLinuxOpen &&
+                        lifecycleActive
+                    }
+                    lastUsedSurfaceId={phoneWidgetSurfaces.getLastUsedId() ?? lastUsedSurfaceId}
+                    hostsLoaded={hostsLoaded}
+                    host={currentChatHost}
+                    session={chatSession}
+                    client={currentChatHost ? clientFor(currentChatHost) : null}
+                    onEnsureSession={() => ensureSession(currentChatHost ?? chooseHost("kronoscode"))}
+                    onOpenHosts={() => setHostsOpen(true)}
+                    onOpenWorkspace={() => {
+                        setLocalToolsOpen(false);
+                        setChatOpen(false);
+                    }}
+                    surfaces={surfaces.filter(
+                        (surface) =>
+                            surface.localLinux ||
+                            (surface.hostId === chatHostId &&
+                                (!surface.sessionId || surface.sessionId === chatSession?.id))
+                    )}
+                    onOpenSurface={openSurface}
+                    connectionError={
+                        chatConnection?.connection === "online"
+                            ? undefined
+                            : (chatConnection?.detail ?? "Checking host compatibility…")
                     }
                 />
-            ) : null}
-            {!chatOpen && localToolsOpen ? (
-                <LocalTools
-                    blocked={hostsOpen || !!focusedSurface || localLinuxOpen}
-                    onBack={() => setLocalToolsOpen(false)}
-                    onRemoteShell={() => openWidget("kronoscode")}
-                />
-            ) : null}
 
-            <FocusedSurface
-                surface={focusedSurface}
-                previewUrl={focusedSurface ? previews[focusedSurface.id] : undefined}
-                loading={surfaceLoading}
-                controlMode={controlMode}
-                leaseEndsAt={leaseEndsAt}
-                onBack={closeFocusedSurface}
-                onRefresh={refreshFocusedSurface}
-                onBrowserSnapshot={loadBrowserControls}
-                onBrowserAction={runBrowserAction}
-                onSandboxAction={runSandboxAction}
-                onTerminalSubscribe={subscribeFocusedTerminal}
-                onTerminalInput={sendFocusedTerminalInput}
-                onTerminalResize={resizeFocusedTerminal}
-                onControlMode={changeControlMode}
-                onAskKronos={() => void openKronosForSurface()}
-                onResumeKronos={async (note) => {
-                    const surface = focusedSurface;
-                    const host = profiles.find((profile) => profile.id === surface?.hostId);
-                    if (!surface || !host) throw new Error("The widget host is unavailable");
-                    const session = await ensureSession(host, `Continue ${surface.title}`);
-                    await clientFor(host).sendMessage(
-                        session.id,
-                        `I finished taking control of ${surface.title}. ${note.trim() || "Continue the task from the current state."}`,
-                        session.directory
-                    );
-                    setFocusedSurface(undefined);
-                    setControlMode("watch");
-                    setLeaseEndsAt(undefined);
-                    setChatOpen(true);
-                }}
-                onStop={stopFocusedSurface}
-            />
-            {
-                <LocalLinuxPanel
-                    open={localLinuxOpen}
-                    foreground={lifecycleActive}
-                    initialTab={localLinuxTab}
-                    initialBrowserPageId={localBrowserPageId}
-                    onAgent={() => {
-                        setLocalLinuxOpen(false);
-                        setChatOpen(true);
-                    }}
-                    onResumeAgent={(note) => {
-                        setChatHostId(undefined);
-                        setLocalLinuxOpen(false);
-                        setChatOpen(true);
-                        setLocalResumeRequest({
-                            id: crypto.randomUUID(),
-                            text: `I finished taking control of the local widget. ${note.trim() || "Continue from the current state."}`,
-                        });
-                    }}
-                    onBack={() => {
-                        setLocalLinuxOpen(false);
-                        setChatOpen(true);
+                <LocalAgent
+                    open={!homePage && !currentChatHost && chatOpen && !hostsOpen && !focusedSurface && !localLinuxOpen}
+                    surfaces={surfaces}
+                    resumeRequest={localResumeRequest}
+                    lastUsedSurfaceId={phoneWidgetSurfaces.getLastUsedId() ?? lastUsedSurfaceId}
+                    onOpenSurface={openSurface}
+                    onHosts={() => setHostsOpen(true)}
+                    onWorkspace={() => {
                         setLocalToolsOpen(false);
+                        setChatOpen(false);
+                    }}
+                    onLaunchWidget={(widget) => {
+                        phoneWidgetSurfaces.markUsed(
+                            widget === "browser"
+                                ? "phone-browser-initial"
+                                : widget === "desktop"
+                                  ? "phone-desktop"
+                                  : "local-linux"
+                        );
+                        setLocalLinuxTab(widget);
+                        setLocalLinuxOpen(true);
+                        setChatOpen(false);
                     }}
                 />
-            }
 
-            {hostsOpen && !focusedSurface ? (
-                <button
-                    className="sheet-backdrop"
-                    type="button"
-                    aria-label="Close sheet"
-                    onClick={() => setHostsOpen(false)}
+                <ToastStack
+                    toasts={toasts}
+                    onDismiss={(id) => setToasts((current) => current.filter((toast) => toast.id !== id))}
                 />
-            ) : null}
-
-            <HostSheet
-                pairingUrl={pairingUrl}
-                onUse={(id) => {
-                    const host = profiles.find((profile) => profile.id === id);
-                    if (!host) return;
-                    authorizedHosts.current.add(id);
-                    if (id !== chatHostId) setChatSession(undefined);
-                    setChatHostId(id);
-                    setSelectedHostId(id);
-                    setProfiles((current) => [...current]);
-                    void refreshHost(host);
-                    setHostsOpen(false);
-                    setLocalLinuxOpen(false);
-                    setChatOpen(true);
-                }}
-                onUseLocal={() => {
-                    authorizedHosts.current.clear();
-                    for (const client of clientsRef.current.values()) client.close();
-                    setSnapshots({});
-                    setRuntimeSurfaces([]);
-                    setChatHostId(undefined);
-                    setChatSession(undefined);
-                    setHostStates(Object.fromEntries(profiles.map((profile) => [profile.id, emptyRuntime(profile)])));
-                    setProfiles((current) => [...current]);
-                    setHostsOpen(false);
-                    setLocalLinuxOpen(true);
-                    setChatOpen(false);
-                    void localLinux
-                        .start()
-                        .catch((reason) => pushToast("error", "Local Linux unavailable", errorMessage(reason)));
-                }}
-                open={hostsOpen}
-                hosts={hostRuntimes}
-                connecting={connecting}
-                onClose={() => setHostsOpen(false)}
-                onConnect={connectHost}
-                onRemove={removeHost}
-                onRefresh={refreshAll}
-            />
-
-            <AgentChat
-                open={!!currentChatHost && chatOpen && !hostsOpen && !focusedSurface && !localLinuxOpen}
-                lastUsedSurfaceId={phoneWidgetSurfaces.getLastUsedId() ?? lastUsedSurfaceId}
-                hostsLoaded={hostsLoaded}
-                host={currentChatHost}
-                session={chatSession}
-                client={currentChatHost ? clientFor(currentChatHost) : null}
-                onEnsureSession={() => ensureSession(currentChatHost ?? chooseHost("kronoscode"))}
-                onOpenHosts={() => setHostsOpen(true)}
-                onOpenWorkspace={() => {
-                    setLocalToolsOpen(false);
-                    setChatOpen(false);
-                }}
-                surfaces={surfaces.filter(
-                    (surface) =>
-                        surface.localLinux ||
-                        (surface.hostId === chatHostId && (!surface.sessionId || surface.sessionId === chatSession?.id))
+                {section && (
+                    <KronosToolsPanel
+                        section={section}
+                        client={currentChatHost ? clientFor(currentChatHost) : undefined}
+                        surfaces={surfaces}
+                        onOpenSurface={openSurface}
+                        onConnect={() => {
+                            setSection(undefined);
+                            setHostsOpen(true);
+                        }}
+                        onClose={() => setSection(undefined)}
+                        onAsk={async (prompt) => {
+                            if (currentChatHost) {
+                                const session = await ensureSession(currentChatHost);
+                                await clientFor(currentChatHost).sendMessage(session.id, prompt, session.directory);
+                            } else setLocalResumeRequest({ id: crypto.randomUUID(), text: prompt });
+                            setSection(undefined);
+                            setChatOpen(true);
+                            setLocalToolsOpen(false);
+                        }}
+                    />
                 )}
-                onOpenSurface={openSurface}
-                connectionError={
-                    chatConnection?.connection === "online"
-                        ? undefined
-                        : (chatConnection?.detail ?? "Checking host compatibility…")
-                }
-            />
-
-            <LocalAgent
-                open={!currentChatHost && chatOpen && !hostsOpen && !focusedSurface && !localLinuxOpen}
-                surfaces={surfaces}
-                resumeRequest={localResumeRequest}
-                lastUsedSurfaceId={phoneWidgetSurfaces.getLastUsedId() ?? lastUsedSurfaceId}
-                onOpenSurface={openSurface}
-                onHosts={() => setHostsOpen(true)}
-                onWorkspace={() => {
-                    setLocalToolsOpen(false);
-                    setChatOpen(false);
-                }}
-                onLaunchWidget={(widget) => {
-                    phoneWidgetSurfaces.markUsed(
-                        widget === "browser"
-                            ? "phone-browser-initial"
-                            : widget === "desktop"
-                              ? "phone-desktop"
-                              : "local-linux"
-                    );
-                    setLocalLinuxTab(widget);
-                    setLocalLinuxOpen(true);
-                    setChatOpen(false);
-                }}
-            />
-
-            <ToastStack
-                toasts={toasts}
-                onDismiss={(id) => setToasts((current) => current.filter((toast) => toast.id !== id))}
-            />
-        </div>
+            </div>
+        </KronosFrame>
     );
 };

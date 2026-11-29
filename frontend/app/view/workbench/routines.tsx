@@ -224,7 +224,7 @@ export function RoutinesSection({ recordId, compact }: WorkbenchSectionProps) {
                 </div>
                 <div className="kw-routine-actions">
                     <select
-                        aria-label="Hermes profile"
+                        aria-label="KronOS Agent profile"
                         value={profile}
                         disabled={Boolean(busy)}
                         onChange={(event) => setProfile(event.target.value)}
@@ -365,7 +365,7 @@ export function RoutinesSection({ recordId, compact }: WorkbenchSectionProps) {
                             <p>
                                 {jobs.length
                                     ? "Try another search or show all routines."
-                                    : "Create a routine to run an agent on a schedule. Your existing Hermes scheduler runs it and records its history."}
+                                    : "Create a routine to run an agent on a schedule. Your existing KronOS Agent scheduler runs it and records its history."}
                             </p>
                             <button
                                 type="button"
@@ -433,7 +433,7 @@ export function RoutinesSection({ recordId, compact }: WorkbenchSectionProps) {
                                     disabled={Boolean(busy)}
                                     onChange={(event) => setValue("schedule", event.target.value)}
                                 />
-                                <span>Use a cron expression or a schedule accepted by Hermes.</span>
+                                <span>Use a cron expression or a schedule accepted by KronOS Agent.</span>
                             </label>
                             <label>
                                 Agent instruction
@@ -449,7 +449,7 @@ export function RoutinesSection({ recordId, compact }: WorkbenchSectionProps) {
                             {job?.no_agent && (
                                 <p>
                                     This is a script-only routine. Its script is preserved and must be edited in the
-                                    existing Hermes routine editor.
+                                    existing KronOS Agent routine editor.
                                 </p>
                             )}
                             <label>
@@ -461,7 +461,7 @@ export function RoutinesSection({ recordId, compact }: WorkbenchSectionProps) {
                                     disabled={Boolean(busy)}
                                     onChange={(event) => setValue("deliver", event.target.value)}
                                 />
-                                <span>Local or a delivery target already configured in Hermes.</span>
+                                <span>Local or a delivery target already configured in KronOS Agent.</span>
                             </label>
                             <footer>
                                 <button

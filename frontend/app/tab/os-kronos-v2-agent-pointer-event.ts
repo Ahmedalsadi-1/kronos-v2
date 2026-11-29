@@ -5,6 +5,7 @@ export type KronOSV2AgentPointerDetail = {
     blockId: string;
     point: { x: number; y: number };
     action: string;
+    description?: string;
     scrollAxis?: "x" | "y";
     typingDurationMs?: number;
     followDelayMs?: number;

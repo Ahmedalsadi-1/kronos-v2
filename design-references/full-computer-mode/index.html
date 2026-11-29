@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KronOS · Full computer mode</title>
+    <link rel="stylesheet" href="./preview.css" />
+  </head>
+  <body>
+    <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="monitor" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="13" rx="2" />
+        <path d="M8 21h8m-4-4v4" />
+      </symbol>
+      <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" /></symbol>
+      <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9H3Z" /></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+      <symbol id="replay" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></symbol>
+      <symbol id="collapse" viewBox="0 0 24 24"><path d="m8 3 4 4 4-4M8 21l4-4 4 4M3 12h18" /></symbol>
+      <symbol id="pointer" viewBox="0 0 24 24"><path d="m4 3 5 17 3-7 7-3Z" /></symbol>
+    </svg>
+    <header class="study-bar">
+      <div>
+        <span class="study-mark">K</span><span>Full computer mode</span><span class="study-separator">/</span
+        ><span class="muted">Motion preview</span>
+      </div>
+      <div>
+        <span class="preview-label">Simulated desktop</span
+        ><button id="replay-demo">
+          <svg><use href="#replay" /></svg>Replay transition</button
+        ><label class="speed-label"
+          >Speed<select id="speed" aria-label="Animation speed">
+            <option value="1">1×</option>
+            <option value="1.7">Slow</option>
+          </select></label
+        >
+      </div>
+    </header>
+    <main class="app-window" id="app" data-mode="chat" data-phase="idle">
+      <header class="window-bar">
+        <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="../kronos-frame-preview/kronos-logo.svg" alt="KronOS" class="logo" />
+        <span class="workspace-name">Personal workspace</span>
+        <span class="window-divider"></span><span class="chat-tab">Chat</span>
+        <span class="window-end">Full screen chat</span>
+      </header>
+      <div class="chat-heading">
+        <span class="conversation-title">Organize my desktop</span
+        ><span class="context-label"
+          ><svg><use href="#monitor" /></svg>Your Mac<span class="heading-dot"></span>Full screen chat only</span
+        >
+      </div>
+      <section class="chat-surface">
+        <div class="conversation" id="conversation">
+          <div class="user-message">Put the screenshots on my desktop into a Screenshots folder.</div>
+          <div class="assistant-message">
+            <span class="agent-mark">K</span>
+            <div>
+              <strong id="speaker">KronOS</strong>
+              <p id="intro">I can do that on your Mac. Turn on Full computer to work together here.</p>
+            </div>
+          </div>
+        </div>
+        <div class="computer-reveal" id="computer-reveal" aria-hidden="true" inert>
+          <section class="computer-panel" aria-label="Simulated computer session">
+            <header class="computer-toolbar">
+              <div class="computer-title">
+                <svg><use href="#monitor" /></svg><strong>Your Mac</strong><span class="toolbar-separator"></span
+                ><span id="session-status"><i class="status-dot"></i>Ready</span>
+              </div>
+              <div class="computer-controls">
+                <button id="pause-session" aria-label="Pause demonstration">
+                  <svg><use href="#pause" /></svg><span>Pause</span></button
+                ><button id="stop-session"><span class="stop-square"></span>Stop</button
+                ><button id="collapse-session" aria-label="Collapse computer preview" title="Collapse computer preview">
+                  <svg><use href="#collapse" /></svg>
+                </button>
+              </div>
+            </header>
+            <div class="computer-body">
+              <div class="desktop" id="desktop">
+                <div class="wallpaper-shape shape-one"></div>
+                <div class="wallpaper-shape shape-two"></div>
+                <div class="mac-menu">
+                  <div>
+                    <span class="apple-mark">●</span><b>Finder</b><span>File</span><span>Edit</span><span>View</span
+                    ><span>Go</span>
+                  </div>
+                  <span>Thu 9:41</span>
+                </div>
+                <div class="desktop-item item-one">
+                  <div class="picture-icon"><div></div></div>
+                  <span>Screenshot 01.png</span>
+                </div>
+                <div class="desktop-item item-two">
+                  <div class="picture-icon"><div></div></div>
+                  <span>Screenshot 02.png</span>
+                </div>
+                <div class="desktop-item item-three">
+                  <div class="picture-icon"><div></div></div>
+                  <span>Screenshot 03.png</span>
+                </div>
+                <div class="desktop-item existing-folder">
+                  <div class="folder-icon"></div>
+                  <span>Projects</span>
+                </div>
+                <div class="finder-window" id="finder-window">
+                  <div class="finder-top">
+                    <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <span>Desktop</span><span class="finder-view-icon">▦</span>
+                  </div>
+                  <div class="finder-content">
+                    <aside>
+                      <span class="finder-section-title">Favorites</span><span>Recents</span
+                      ><span class="finder-selected"
+                        ><svg><use href="#monitor" /></svg>Desktop</span
+                      ><span>Documents</span><span>Downloads</span>
+                    </aside>
+                    <div class="finder-files">
+                      <div class="finder-file selected-file">
+                        <div class="picture-icon"><div></div></div>
+                        <span>Screenshot 01.png</span>
+                      </div>
+                      <div class="finder-file selected-file">
+                        <div class="picture-icon"><div></div></div>
+                        <span>Screenshot 02.png</span>
+                      </div>
+                      <div class="finder-file selected-file">
+                        <div class="picture-icon"><div></div></div>
+                        <span>Screenshot 03.png</span>
+                      </div>
+                      <div class="finder-file result-folder">
+                        <div class="folder-icon"></div>
+                        <span>Screenshots</span><small>3 items</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="finder-footer" id="finder-footer">4 items</div>
+                </div>
+                <div class="demo-cursor" id="demo-cursor">
+                  <svg><use href="#pointer" /></svg><span id="cursor-agent">KronOS</span><i></i>
+                </div>
+                <div class="desktop-caption">Illustrative desktop · no access to your computer</div>
+                <div class="desktop-dock">
+                  <span class="finder-dock-icon">⌑</span
+                  ><span class="dock-folder"
+                    ><svg><use href="#folder" /></svg></span
+                  ><span class="dock-note"></span><span class="dock-divider"></span><span class="dock-trash">▤</span>
+                </div>
+                <div class="paused-overlay">
+                  <svg><use href="#pause" /></svg><strong>You're in control</strong
+                  ><span id="pause-copy">The agent is paused.</span
+                  ><button id="resume-overlay">
+                    Resume demonstration<svg><use href="#play" /></svg>
+                  </button>
+                </div>
+              </div>
+              <aside class="activity-panel">
+                <div class="activity-heading">
+                  Activity<span class="activity-count" id="activity-count">0 / 3</span>
+                </div>
+                <p class="activity-task">Organize desktop<br />screenshots</p>
+                <ol class="activity-list">
+                  <li data-step="1">
+                    <span class="step-indicator">1</span>
+                    <div>Open Desktop<small>Finder</small></div>
+                  </li>
+                  <li data-step="2">
+                    <span class="step-indicator">2</span>
+                    <div>Select screenshots<small>3 image files</small></div>
+                  </li>
+                  <li data-step="3">
+                    <span class="step-indicator">3</span>
+                    <div>Move into folder<small>Screenshots</small></div>
+                  </li>
+                </ol>
+                <div class="activity-foot">
+                  <span class="local-dot"></span>
+                  <div id="engine-label">Controlled by KronOS<small>Local grounding & actions</small></div>
+                </div>
+              </aside>
+            </div>
+            <footer class="computer-footer">
+              <div><span class="status-dot"></span><span id="action-caption">Preparing the desktop preview</span></div>
+              <span class="escape-hint"><kbd>Esc</kbd> to pause</span>
+            </footer>
+          </section>
+        </div>
+        <div class="completion-message" id="completion-message" role="status" aria-hidden="true">
+          <span class="completion-check"
+            ><svg><use href="#check" /></svg
+          ></span>
+          <p>
+            Demo complete. Three screenshots, one folder.<small
+              >This was a visual demonstration. Your files are unchanged.</small
+            >
+          </p>
+        </div>
+        <div class="composer-wrap">
+          <form class="composer" id="composer">
+            <label class="sr-only" for="message">Message your agent</label
+            ><textarea id="message" rows="1" placeholder="Ask, follow up, or take over…"></textarea>
+            <div class="composer-bottom">
+              <div class="composer-left">
+                <label class="agent-select"
+                  ><span class="small-agent-mark">K</span
+                  ><select id="agent" aria-label="Choose computer agent">
+                    <option value="KronOS">KronOS</option>
+                    <option value="KronOS Pi">KronOS Pi</option>
+                    <option value="Local Jev">Local Jev</option>
+                  </select></label
+                ><span class="composer-divider"></span
+                ><button type="button" class="mode-button" id="toggle-mode" aria-pressed="false">
+                  <svg><use href="#monitor" /></svg><span>Full computer</span><span class="mode-switch"><i></i></span>
+                </button>
+              </div>
+              <button class="send-button" type="submit" aria-label="Run visual demonstration">
+                <svg><use href="#arrow" /></svg>
+              </button>
+            </div>
+          </form>
+          <div class="composer-caption">
+            <span id="mode-caption">Your conversation stays here. Your computer opens above it.</span
+            ><span>Preview only</span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <span><span class="footer-dot"></span>Full screen chat study</span
+      ><span id="study-description">Click Full computer to see the transition.</span
+      ><button id="toggle-notes" aria-expanded="false">
+        Design notes<svg><use href="#chevron" /></svg>
+      </button>
+    </footer>
+    <aside class="design-notes" id="design-notes" hidden>
+      <strong>A computer inside the conversation.</strong>
+      <p>
+        The mode lives beside the agent selector. The desktop expands in the chat column; the conversation and composer
+        remain in place. Pause hands control back, Stop ends the session, and collapsing keeps the current state.
+      </p>
+      <p>
+        The same session surface supports KronOS, KronOS Pi and a local Jev controller. This prototype simulates the
+        interaction only. It adds no controls to Canvas and makes no desktop or model API calls.
+      </p>
+      <p>
+        Motion: a quiet 560 ms reveal, a 360 ms content entrance, and no spring overshoot. Reduced-motion preferences
+        are respected. Graphite and the existing purple accent keep continuity with the approved KronOS frame.
+      </p>
+    </aside>
+    <script src="./preview.js"></script>
+  </body>
+</html>

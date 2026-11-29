@@ -1,8 +1,9 @@
 import type { SurfaceCapability } from "./wsh-bridge.js";
 
 export function isToolAllowedBySurfaceCapability(name: string, capability?: SurfaceCapability): boolean {
+    if (name.startsWith("blender_") || name.startsWith("scene3d_")) return capability?.hostMode !== "web-fullscreen" && (!capability?.sandboxComputerId || capability.sandboxComputerMode === "hybrid") && (!capability?.delegationScope || capability.delegationScope === "inherit");
     if (name.startsWith("swarm_")) return !capability?.delegationScope && capability?.hostMode !== "web-fullscreen";
-    if (name.startsWith("comfyui_"))
+    if (name.startsWith("comfyui_") || name.startsWith("kronrender_"))
         return (
             capability?.hostMode !== "web-fullscreen" &&
             (!capability?.delegationScope || capability.delegationScope === "inherit") &&
@@ -49,6 +50,7 @@ export function isToolAllowedBySurfaceCapability(name: string, capability?: Surf
                 "canvas_",
                 "lsp_",
                 "n8n_",
+                "workbench_",
                 "device_",
             ].some((prefix) => name.startsWith(prefix))
         );

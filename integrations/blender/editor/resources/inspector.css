@@ -1,0 +1,634 @@
+/* Copyright 2026, KronOS. SPDX-License-Identifier: Apache-2.0 */
+.scene-properties.scene-properties {
+    --Bg-Primary: #222224;
+    --Fills-F1: #2d2d30;
+    --Separators-S1: #37373b;
+    --foreground: #d7d7dc;
+    --border: #37373b;
+    background: var(--Bg-Primary);
+    color: var(--foreground);
+    font:
+        12px/1.4 system-ui,
+        sans-serif;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #4a4a50 transparent;
+}
+.scene-properties.scene-properties > [role="separator"] {
+    display: none;
+}
+.scene-properties.scene-properties .tree-section {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: 184px;
+}
+.scene-properties.scene-properties.tree-collapsed .tree-section {
+    flex: 0 0 26px;
+}
+.scene-properties.scene-properties .tree-heading,
+.scene-properties.scene-properties .property-heading h3 {
+    flex: none;
+    height: 26px;
+    min-height: 26px;
+    padding: 3px 10px;
+    font-size: 12px;
+    line-height: 20px;
+}
+.scene-properties.scene-properties .tree-heading,
+.scene-properties.scene-properties .property-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--Bg-Primary);
+}
+.scene-properties.scene-properties .property-heading {
+    min-height: 26px;
+    padding-right: 10px;
+    flex: none;
+}
+.scene-properties.scene-properties .property-heading h3 {
+    flex: 1;
+}
+.scene-properties.scene-properties .tree-scroll {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 0 7px 4px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #4a4a50 transparent;
+}
+.scene-properties.scene-properties .scene-tree-row {
+    height: 22px;
+    gap: 4px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+.scene-properties.scene-properties .scene-tree-row .tree-select {
+    min-height: 20px;
+    padding-block: 0;
+    font-size: 11px;
+}
+.scene-properties.scene-properties .tree-expand,
+.scene-properties.scene-properties [data-tree-toggle] {
+    width: 20px !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    padding: 2px !important;
+}
+.scene-properties.scene-properties .property-section {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+    border-top: 1px solid var(--Separators-S1);
+}
+.scene-properties.scene-properties .property-scroll {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 0 10px 5px;
+}
+.scene-properties.scene-properties .property-scroll > section {
+    gap: 0;
+}
+.scene-properties.scene-properties .property-field,
+.scene-properties.scene-properties .property-vector {
+    min-height: 26px;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    gap: 5px;
+    font-size: 11px;
+    line-height: 18px;
+}
+.scene-properties.scene-properties .property-vector {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr);
+    align-items: center;
+}
+.scene-properties.scene-properties .property-vector > header {
+    min-width: 0;
+    min-height: 0;
+    font-size: 11px;
+    line-height: 13px;
+}
+.scene-properties.scene-properties .property-vector::before {
+    display: none;
+}
+.scene-properties.scene-properties .scene-vector,
+.scene-properties.scene-properties .tuple-input {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    min-width: 0;
+}
+.scene-properties.scene-properties .property-vector:has(> .scene-vector > header) {
+    display: block;
+}
+.scene-properties.scene-properties .scene-vector:has(> header) {
+    grid-template-columns: 50px repeat(3, minmax(0, 1fr));
+    align-items: center;
+}
+.scene-properties.scene-properties .scene-vector > header {
+    grid-column: auto;
+    gap: 3px;
+    font-size: 11px;
+}
+.scene-properties.scene-properties .model-setting-number,
+.scene-properties.scene-properties .model-setting-number .number-input {
+    min-width: 0;
+    height: 24px;
+    min-height: 24px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+.scene-properties.scene-properties .model-setting-number .number-input {
+    padding: 3px;
+}
+.scene-properties.scene-properties .model-setting-number.compact .number-slider {
+    width: 14px;
+    min-width: 14px;
+    flex: 0 0 14px;
+}
+.scene-properties.scene-properties .model-setting-number .number-input input {
+    width: 100%;
+    min-width: 0;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+.scene-properties.scene-properties .property-field input:not([type="checkbox"]) {
+    height: 24px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+/* Lens, clipping, linked shots and materials expand without taking space from transforms. */
+.scene-properties.scene-properties:not([data-blend-options="open"]):not(.animation-only)
+    .property-scroll
+    [data-camera-controls],
+.scene-properties.scene-properties:not([data-blend-options="open"]):not(.animation-only)
+    .property-scroll
+    .property-field,
+.scene-properties.scene-properties:not([data-blend-options="open"]):not(.animation-only)
+    .property-scroll
+    [data-scene-property]:not(
+        [data-scene-property="position"],
+        [data-scene-property="rotation"],
+        [data-scene-property="scale"]
+    ),
+.scene-properties.scene-properties:not([data-blend-options="open"]):not(.animation-only)
+    .property-scroll
+    > section:not(
+        :has([data-scene-property="position"], [data-scene-property="rotation"], [data-scene-property="scale"])
+    ) {
+    display: none;
+}
+.scene-properties.scene-properties:not([data-blend-options="open"]):not(.animation-only) .property-scroll h4 {
+    display: none;
+}
+.scene-properties.scene-properties [data-camera-controls] {
+    gap: 3px;
+    padding: 0 0 4px;
+}
+.scene-properties.scene-properties [data-camera-controls] > p {
+    display: none;
+}
+.scene-properties.scene-properties [data-camera-controls] button {
+    min-height: 24px;
+    padding-block: 3px;
+    font-size: 11px;
+}
+.scene-properties.scene-properties [data-linked-shots] {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 11px;
+}
+.scene-properties.scene-properties #blend-native-controls {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+    color: inherit;
+}
+.scene-properties.scene-properties #blend-native-controls:empty {
+    display: none;
+}
+.scene-properties.scene-properties #blend-native-controls > .blender-layer-controls {
+    flex: 0 0 auto;
+    border-bottom: 0;
+}
+.scene-properties.scene-properties .blender-layer-body {
+    overflow: visible;
+}
+.scene-properties.scene-properties .blender-layer-heading {
+    min-height: 26px !important;
+}
+.scene-properties.scene-properties .blender-layer-toolbar {
+    margin-bottom: 3px;
+}
+.scene-properties.scene-properties .blender-layer-tabs {
+    margin-bottom: 4px;
+}
+.scene-properties.scene-properties .blend-inspector-options {
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #aaaab2;
+    padding: 3px 6px;
+    font:
+        11px/18px system-ui,
+        sans-serif;
+}
+.scene-properties.scene-properties .blend-inspector-options[aria-expanded="true"],
+.scene-properties.scene-properties .blend-inspector-options:hover {
+    background: var(--Fills-F1);
+    color: var(--foreground);
+}
+.scene-properties.scene-properties :is(button, summary, select, [role="button"]) {
+    cursor: pointer;
+}
+.scene-properties.scene-properties :is(button, input, select, summary):focus-visible {
+    outline: 2px solid #8ca9df;
+    outline-offset: -2px;
+}
+.blender-catalog-embedded {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.blender-catalog-embedded > p {
+    margin: 3px 0;
+    font-size: 11px;
+    opacity: 0.7;
+}
+.blender-catalog-embedded > div:first-child {
+    display: flex;
+}
+.blender-catalog-embedded > div:has(> div > div > p) {
+    max-height: 160px;
+    overflow: auto;
+}
+
+.scene-properties.scene-properties .model-setting-number.compact {
+    display: flex;
+    align-items: center;
+    padding: 0 3px;
+    gap: 3px;
+    background: var(--Fills-F1);
+}
+.scene-properties.scene-properties .model-setting-number.compact .number-input {
+    flex: 1 1 0;
+    width: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.scene-properties.scene-properties .blender-layer-controls[data-embedded] {
+    border: 0;
+}
+.blender-layer-controls[data-embedded] > .blender-layer-heading,
+.blender-layer-controls[data-embedded] .blender-layer-toolbar,
+.blender-layer-controls[data-embedded] .blender-layer-tabs {
+    display: none;
+}
+.scene-properties.scene-properties:not([data-blend-options="open"]) .blender-project-config {
+    display: none;
+}
+.scene-properties.scene-properties .blender-project-config {
+    margin-bottom: 6px;
+}
+
+.scene-properties.scene-properties .blender-layer-controls[data-embedded] :is(button, select, input) {
+    min-height: 24px;
+    padding: 3px 5px;
+}
+.scene-properties.scene-properties .blender-layer-controls[data-embedded] .blender-layer-body {
+    padding-bottom: 6px;
+}
+
+/* The tree stays anchored while the shared configuration area uses the remaining height. */
+.scene-properties.scene-properties {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+    min-width: 0;
+}
+.scene-properties.scene-properties .tree-section {
+    flex: 0 0 184px;
+    max-height: 208px;
+    overflow: hidden;
+}
+.scene-properties.scene-properties .tree-scroll {
+    flex: 1 1 0;
+}
+.scene-properties.scene-properties .property-section {
+    flex: 0 0 auto;
+}
+.scene-properties.scene-properties #blend-native-controls {
+    flex: 1 1 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+.scene-properties.scene-properties #blend-native-controls > .blender-layer-controls {
+    flex: 1 0 auto;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.scene-properties.scene-properties .blender-layer-body,
+.scene-properties.scene-properties .blend-edit-tools {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+}
+.scene-properties.scene-properties .blender-catalog-embedded {
+    flex: 1 0 auto;
+    min-width: 0;
+}
+.scene-properties.scene-properties .blender-library-results {
+    max-height: none;
+    overflow: visible;
+}
+.scene-properties.scene-properties .blend-inline-config {
+    min-width: 0;
+    width: 100%;
+}
+.scene-properties.scene-properties .blend-inline-config header {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 3px 0 8px;
+}
+.scene-properties.scene-properties .blend-inline-config strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.scene-properties.scene-properties .blend-inline-config form {
+    display: grid;
+    gap: 6px;
+}
+.scene-properties.scene-properties .blend-config-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+.scene-properties.scene-properties .blend-config-field > span {
+    overflow-wrap: anywhere;
+}
+.scene-properties.scene-properties .blend-config-field input[type="checkbox"] {
+    width: 16px;
+    justify-self: end;
+}
+.scene-properties.scene-properties .blend-config-vector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+}
+.scene-properties.scene-properties .blend-config-vector input {
+    min-width: 0;
+    width: 100%;
+}
+.scene-properties.scene-properties .blend-inline-config fieldset {
+    border: 0;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+}
+.scene-properties.scene-properties .blend-config-apply {
+    width: 100%;
+    background: var(--Fills-F1);
+    margin-top: 6px;
+}
+.scene-properties.scene-properties .property-scroll {
+    max-height: 32vh;
+    overflow: auto;
+}
+@media (max-height: 380px) {
+    .scene-properties.scene-properties .tree-section {
+        flex-basis: 120px;
+    }
+}
+
+.blend-editor-layout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+.blend-editor-layout > .scene-preview {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 0;
+}
+.blend-has-config > .scene-preview .scene-properties {
+    display: none !important;
+}
+.scene-properties.blend-unified-config {
+    width: clamp(260px, 24vw, 340px);
+    flex: 0 0 auto;
+    border-left: 1px solid var(--Separators-S1);
+}
+.blend-unified-config > .blend-scene-outline {
+    flex: 0 0 184px;
+    height: 184px;
+    width: 100%;
+    border: 0;
+}
+.blend-scene-outline > .property-section,
+.blend-scene-details > .tree-section,
+.blend-scene-details > [role="separator"] {
+    display: none !important;
+}
+.blend-unified-config > .blend-scene-details {
+    width: 100%;
+    flex: 0 0 auto;
+    height: auto;
+    max-height: 40%;
+    overflow: auto;
+    border: 0;
+}
+.blend-scene-details .property-scroll {
+    max-height: none !important;
+}
+.blend-unified-config #blend-native-controls {
+    border-top: 1px solid var(--Separators-S1);
+}
+
+.blend-unified-config > .scene-properties {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.scene-properties.scene-properties .blend-config-group {
+    border: 0;
+    border-top: 1px solid var(--Separators-S1);
+    padding: 4px 0;
+    margin: 0;
+    min-width: 0;
+}
+.scene-properties.scene-properties .blend-config-group > summary {
+    cursor: pointer;
+    min-height: 26px;
+    padding: 3px 0;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.scene-properties.scene-properties .blend-config-group > summary:focus-visible {
+    outline: 2px solid #8ca9df;
+}
+.scene-properties.scene-properties .blend-config-group > .blend-config-group {
+    margin-left: 8px;
+}
+.scene-properties.scene-properties .blend-config-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+}
+.scene-properties.scene-properties .blend-config-vector {
+    margin: 0;
+}
+.scene-properties.scene-properties .blend-config-vector legend {
+    font-size: 11px;
+    padding: 0;
+    margin-bottom: 3px;
+}
+.scene-properties.scene-properties .blend-config-field {
+    min-height: 26px;
+}
+.scene-properties.scene-properties .blend-config-field :is(input, select) {
+    min-width: 0;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+}
+.scene-properties.scene-properties .blend-config-field input[type="checkbox"] {
+    appearance: auto;
+    width: 16px;
+    min-height: 16px;
+}
+
+.scene-properties.scene-properties :is(.blend-config-field, .blend-config-component) input.blend-config-toggle {
+    appearance: none;
+    position: relative;
+    width: 28px;
+    height: 16px;
+    min-height: 16px;
+    border: 0;
+    border-radius: 999px;
+    background: #4a4a50;
+    padding: 0 !important;
+}
+.scene-properties.scene-properties .blend-config-toggle::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+}
+.scene-properties.scene-properties .blend-config-toggle:checked {
+    background: #278aff;
+}
+.scene-properties.scene-properties .blend-config-toggle:checked::before {
+    transform: translateX(12px);
+}
+
+.scene-properties.scene-properties .blend-config-component {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 3px;
+    padding: 0 4px;
+    border-radius: 5px;
+    background: var(--Fills-F1);
+}
+.scene-properties.scene-properties .blend-config-component > span {
+    font-size: 11px;
+    opacity: 0.45;
+}
+.scene-properties.scene-properties .blend-config-component > input:not([type="checkbox"]) {
+    width: 0;
+    flex: 1 1 0;
+    padding-inline: 0;
+    background: transparent;
+}
+
+.scene-properties.scene-properties .blend-config-field :is(input:not([type="checkbox"]), select) {
+    background: var(--Fills-F1);
+    font-size: 11px;
+}
+.scene-properties.scene-properties .blend-config-component input {
+    font-size: 11px;
+}
+
+.scene-properties.scene-properties > .tree-section {
+    flex-basis: var(--blend-tree-height, 184px);
+    max-height: none;
+}
+.blend-unified-config > .blend-scene-outline {
+    flex-basis: var(--blend-tree-height, 184px);
+    height: var(--blend-tree-height, 184px);
+}
+.blend-scene-outline > .tree-section {
+    flex: 1 1 0 !important;
+    max-height: none !important;
+}
+.scene-properties[data-blend-camera-resized] > :is(.blend-scene-details, .property-section) {
+    flex: 0 0 var(--blend-camera-height);
+    height: var(--blend-camera-height);
+    max-height: none;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+.scene-properties[data-blend-camera-resized] > .property-section .property-scroll {
+    max-height: none;
+    overflow: visible;
+}
+.blend-inspector-resize-host {
+    flex: 0 0 6px;
+    height: 6px;
+    min-height: 6px;
+    width: 100%;
+}
+.blend-inspector-resizer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 6px;
+    width: 100%;
+    cursor: row-resize;
+    touch-action: none;
+    border-block: 1px solid transparent;
+    box-sizing: border-box;
+    background: var(--Bg-Primary);
+}
+.blend-inspector-resizer > span {
+    width: 28px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--Separators-S1);
+}
+.blend-inspector-resizer:hover,
+.blend-inspector-resizer:focus-visible {
+    background: var(--Fills-F1);
+    outline: none;
+}
+.blend-inspector-resizer:hover > span,
+.blend-inspector-resizer:focus-visible > span {
+    background: #8ca9df;
+}

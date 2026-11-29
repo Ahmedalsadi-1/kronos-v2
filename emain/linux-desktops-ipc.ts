@@ -1,6 +1,7 @@
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
+import { RpcApi } from "@/app/store/wshclientapi";
 import { BrowserWindow, dialog, ipcMain } from "electron";
 import type { LinuxDesktopAction, SandboxComputerAccessRequest } from "../frontend/types/linux-desktops";
 import type { SandboxLoginUiCommand } from "../frontend/types/sandbox-login";
@@ -9,8 +10,10 @@ import {
     bindSandboxChatComputer,
     bindSandboxComputer,
     computerTabForChats,
+    hasSandboxComputerForTab,
     hasSeparateChatComputer,
     registerComputerChats,
+    registeredComputerChatTabs,
     sandboxChatComputer,
     sandboxChatSelection,
     sandboxComputerForTab,
@@ -18,6 +21,7 @@ import {
 } from "./computer-access-policy";
 import { isTrustedNativeHudSender, nativeHudTaskContext } from "./emain-hud";
 import { getWaveTabViewByWebContentsId } from "./emain-tabview";
+import { ElectronWshClient } from "./emain-wsh";
 import { getLinuxDesktopsRuntime } from "./linux-desktops-runtime";
 import { getSandboxLoginBroker } from "./sandbox-login";
 
@@ -73,9 +77,32 @@ export function registerLinuxDesktopsIpc(): void {
         const sessionId = input?.sessionIds?.at(-1);
         if (input?.enabled != null && ownerTabId !== senderTabId && sandboxChatComputer(ownerTabId, sessionId))
             throw new Error("Manage the separate sandbox from the chat's owning workspace.");
-        const workspaceId =
-            tabId === senderTabId ? (tab?.savedInitOpts?.workspaceId ?? hudContext?.workspaceId) : undefined;
-        if (input?.sessionIds) registerComputerChats(tabId, input.sessionIds, workspaceId);
+        let workspaceId = tabId === senderTabId ? hudContext?.workspaceId : undefined;
+        if (tabId === senderTabId && !workspaceId && input?.sessionIds?.length) {
+            const workspaces = await RpcApi.WorkspaceListCommand(ElectronWshClient, { timeout: 5000 });
+            workspaceId = workspaces?.find((entry) => entry.workspacedata.tabids.includes(tabId))?.workspacedata.oid;
+            if (!workspaceId) throw new Error("The chat's owning workspace is still connecting.");
+        }
+        if (input?.sessionIds) {
+            const previousTabs = registeredComputerChatTabs(input.sessionIds).filter((id) => id !== tabId);
+            const unbound = () =>
+                !hasSandboxComputerForTab(tabId) && previousTabs.every((id) => !hasSandboxComputerForTab(id));
+            if (tabId === senderTabId && previousTabs.length && unbound()) {
+                const previous = await Promise.all(
+                    previousTabs.map((id) => RpcApi.GetTabCommand(ElectronWshClient, id, { timeout: 5000 }))
+                );
+                if (
+                    previous.every((tab) => tab == null) &&
+                    unbound() &&
+                    registeredComputerChatTabs(input.sessionIds).every(
+                        (id) => previousTabs.includes(id) || id === tabId
+                    )
+                ) {
+                    registerComputerChats(tabId, input.sessionIds, workspaceId, true);
+                }
+            }
+            registerComputerChats(tabId, input.sessionIds, workspaceId);
+        }
         const chatComputer = sandboxChatComputer(tabId, sessionId);
         if (input?.enabled != null) {
             if (typeof input.enabled !== "boolean") throw new Error("Invalid Computer mode selection.");

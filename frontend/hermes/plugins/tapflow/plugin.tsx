@@ -24,7 +24,7 @@ function TapflowPane() {
                 Configure Tapflow MCP
             </button>
             <p className="text-xs text-(--ui-text-tertiary)">
-                Configure the relay in the widget. Connect Tapflow MCP in Hermes before running device tasks.
+                Configure the relay in the widget. Connect Tapflow MCP in KronOS Agent before running device tasks.
             </p>
         </section>
     );

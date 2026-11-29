@@ -401,3 +401,113 @@ describe("Google workspace provider", () => {
         await expect(h.service.command(command)).rejects.toThrow("different or changed event");
     });
 });
+
+it("refreshes hosted Google grants through the managed callback instead of sending a web client to Google", async () => {
+    let saved: GoogleStoredAccount = {
+        client: { clientId: "kronos-onboarding", authMode: "kronos" },
+        email: "owner@example.com",
+        tokens: {
+            accessToken: "old-provider-access",
+            refreshToken: "provider-refresh",
+            expiresAt: 1,
+            kronosUserId: "owner",
+        },
+    };
+    const refreshManagedTokens = vi.fn(async (previous) => ({
+        ...previous,
+        accessToken: "new-provider-access",
+        expiresAt: Date.now() + 3600000,
+    }));
+    const fetcher = vi.fn(async (_url: string, _options?: RequestInit) => Response.json({ items: [] }));
+    const service = new GoogleWorkspaceService({
+        read: async () => saved,
+        write: async (value) => {
+            saved = value;
+        },
+        configure: async () => undefined,
+        authorize: async () => saved.tokens,
+        refreshManagedTokens,
+        fetch: fetcher,
+    });
+    await service.command({ action: "calendar.list", expectedEmail: "owner@example.com" });
+    expect(refreshManagedTokens).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0][0]).toContain("/calendar/v3/");
+    expect((fetcher.mock.calls[0][1].headers as Record<string, string>).Authorization).toBe(
+        "Bearer new-provider-access"
+    );
+    expect(saved.tokens.accessToken).toBe("new-provider-access");
+});
+
+it("clears an expired hosted grant after refresh failure so subsequent requests cannot loop on stale credentials", async () => {
+    let saved: GoogleStoredAccount = {
+        client: { clientId: "kronos-onboarding", authMode: "kronos" },
+        email: "owner@example.com",
+        tokens: { accessToken: "expired-google", refreshToken: "fixture-refresh", expiresAt: 1 },
+    };
+    const refreshManagedTokens = vi.fn(async () => {
+        throw new Error("Reconnect Google");
+    });
+    const fetcher = vi.fn();
+    const service = new GoogleWorkspaceService({
+        read: async () => saved,
+        write: async (value) => {
+            saved = value;
+        },
+        configure: async () => undefined,
+        authorize: async () => saved.tokens,
+        refreshManagedTokens,
+        fetch: fetcher,
+    });
+    await expect(service.command({ action: "calendar.list", expectedEmail: "owner@example.com" })).rejects.toThrow(
+        "Reconnect Google"
+    );
+    expect((await service.command({ action: "status" })).connected).toBe(false);
+    expect(saved.tokens).toBeUndefined();
+    expect(fetcher).not.toHaveBeenCalled();
+    await expect(service.command({ action: "calendar.list" })).rejects.toThrow("Connect your Google account");
+    expect(refreshManagedTokens).toHaveBeenCalledTimes(1);
+});
+
+it("explains disabled Google APIs without exposing the provider response", async () => {
+    const h = harness(
+        vi.fn(async () =>
+            Response.json(
+                {
+                    error: {
+                        message: "private-access owner@example.com",
+                        errors: [{ reason: "accessNotConfigured" }],
+                        details: [
+                            {
+                                reason: "SERVICE_DISABLED",
+                                metadata: { service: "calendar-json.googleapis.com", consumer: "projects/123456789" },
+                            },
+                        ],
+                    },
+                },
+                { status: 403 }
+            )
+        )
+    );
+    await expect(h.service.command({ action: "calendar.list" })).rejects.toThrow(
+        "Google Calendar API is disabled in Google Cloud project 123456789. Enable it in Google Cloud Console, wait a few minutes, then try again."
+    );
+});
+
+it("distinguishes insufficient Google scopes from quota errors", async () => {
+    for (const [reason, message] of [
+        [
+            "insufficientPermissions",
+            "Reconnect Google from Settings → Connections and approve the requested Gmail and Calendar permissions.",
+        ],
+        ["rateLimitExceeded", "Google request limit reached. Wait a few minutes, then try again."],
+    ]) {
+        const h = harness(vi.fn(async () => Response.json({ error: { errors: [{ reason }] } }, { status: 403 })));
+        await expect(h.service.command({ action: "calendar.list" })).rejects.toThrow(message);
+    }
+});
+
+it("handles non-JSON Google rejections without replacing them with parsing errors", async () => {
+    const h = harness(vi.fn(async () => new Response("private-access", { status: 403 })));
+    await expect(h.service.command({ action: "calendar.list" })).rejects.toThrow("Google denied this request (403)");
+});

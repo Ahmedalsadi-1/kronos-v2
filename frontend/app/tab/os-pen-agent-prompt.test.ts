@@ -1,7 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { preparePenAgentPrompt, readPenRunSettings } from "./os-pen-agent-prompt";
+import { preparePenAgentPrompt, preparePenPiPrompt, readPenRenderSettings, readPenRunSettings } from "./os-pen-agent-prompt";
 
 describe("Pen chat run options", () => {
+    it("carries canvas references and generation settings into Pi's bounded prompt", () => {
+        const prompt = preparePenPiPrompt("Apply my drawn direction", { render: { nodeIds: ["photo", "drawing"], aspectRatio: "9:16", generationQuantity: 3, action: "edit" } });
+        expect(prompt).toContain('"nodeIds":["photo","drawing"]');
+        expect(prompt).toContain('"quantity":3');
+        expect(prompt).toContain('"aspectRatio":"9:16"');
+        expect(prompt).toContain("kronrender_edit_canvas");
+        expect(prompt).toContain("comfyui_prepare_canvas");
+        expect(prompt).toMatch(/User request:\nApply my drawn direction$/);
+        expect(() => preparePenPiPrompt("x".repeat(4000), { render: { nodeIds: ["photo"] } })).toThrow("Shorten");
+    });
+    it("routes a bounded composition request through KronRender for either agent", () => {
+        const options = { render: { nodeIds: ["reference-a", "drawing-b"], action: "edit", aspectRatio: "16:9", generationQuantity: 4 } };
+        const prompt = preparePenAgentPrompt("Use these references", options);
+        expect(prompt).toContain("kronrender_edit_canvas");
+        expect(prompt).toContain("comfyui_prepare_canvas");
+        expect(prompt).toContain("comfyui_place_on_canvas");
+        expect(prompt).toContain("call_kronos_tool");
+        expect(prompt).toContain("Produce 4 assets at aspect ratio 16:9");
+        expect(prompt).toContain('"reference-a","drawing-b"');
+        expect(prompt).toContain("Do not substitute Pen cloud generation");
+        expect(preparePenAgentPrompt("Hello", {})).not.toContain("Canvas render request");
+        expect(preparePenAgentPrompt("Hello", options, undefined, true)).not.toContain("Canvas render request");
+        expect(readPenRenderSettings({ render: { aspectRatio: "invalid", generationQuantity: 500, nodeIds: [null, 3, "valid"] } }))
+            .toMatchObject({ aspectRatio: "Auto", quantity: 30, nodeIds: ["valid"] });
+    });
     it("directs design requests to the live editor without delegating a default run", () => {
         const prompt = preparePenAgentPrompt("Add a frame", {});
         expect(prompt).toContain("workspace_design_execute");

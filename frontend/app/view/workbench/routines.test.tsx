@@ -126,7 +126,7 @@ describe("connected routines", () => {
             expect(node.textContent).toContain("Recorded scheduler output");
             expect(mocks.request.mock.calls.some(([request]) => /trigger/.test(request.path))).toBe(false);
             await act(async () => {
-                change(node.querySelector('[aria-label="Hermes profile"]'), "research");
+                change(node.querySelector('[aria-label="KronOS Agent profile"]'), "research");
             });
             expect(mocks.request).toHaveBeenCalledWith({
                 profile: "research",

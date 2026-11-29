@@ -167,7 +167,7 @@ export function Intro({ personality, seed }: IntroProps) {
         >
             <div className="w-full min-w-0">
                 <p className="m-0 text-[0.6875rem] font-semibold tracking-[0.1em] text-(--ui-text-secondary) uppercase">
-                    {panelMode ? "KronOS Agent" : "Hermes Agent"}
+                    {panelMode ? "KronOS Agent" : "KronOS Agent"}
                 </p>
                 <h2 className="mx-auto mt-2.5 mb-2 max-w-[24ch] text-[clamp(1.25rem,4cqi,1.75rem)] leading-tight font-semibold tracking-tight text-(--ui-text-primary) text-balance">
                     {copy.headline}

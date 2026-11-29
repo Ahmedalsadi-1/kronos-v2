@@ -18,9 +18,10 @@ export interface CursorOverlayProps {
     dotColor?: string;
     /** Name tag shown beside the agent cursor, e.g. "Hermes · click Save". */
     label?: string;
+    action?: string;
 }
 
-export function CursorOverlay({ cursorPoint, active = true, triggerClickFlash, label }: CursorOverlayProps) {
+export function CursorOverlay({ cursorPoint, active = true, triggerClickFlash, label, action }: CursorOverlayProps) {
     const host = useRef<HTMLDivElement>(null);
     const controller = useRef<ReturnType<typeof mountAgentCursor>>(null);
     const lastClick = useRef<number>(undefined);
@@ -37,13 +38,12 @@ export function CursorOverlay({ cursorPoint, active = true, triggerClickFlash, l
         }
         const click = triggerClickFlash != null && triggerClickFlash !== lastClick.current;
         lastClick.current = triggerClickFlash;
-        controller.current?.update(cursorPoint, label, click, reducedMotion);
-    }, [active, cursorPoint, triggerClickFlash, label, reducedMotion]);
+        controller.current?.update(cursorPoint, label, click, reducedMotion, { action, dragging: action === "drag" });
+    }, [active, cursorPoint, triggerClickFlash, label, action, reducedMotion]);
     return (
         <div
             ref={host}
             className="__kron-cursor-overlay"
-            aria-hidden="true"
             style={{ position: "absolute", inset: 0, zIndex: 2147483647, pointerEvents: "none", overflow: "hidden" }}
         />
     );

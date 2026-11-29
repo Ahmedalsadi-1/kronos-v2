@@ -280,3 +280,51 @@
     background: var(--color-panel);
     z-index: 1;
 }
+.kw-calendar-next {
+    border-bottom: 1px solid var(--wb-edge);
+    flex-shrink: 0;
+}
+.kw-calendar-next > button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    border: 0;
+    padding: 10px 14px;
+    text-align: left;
+}
+.kw-calendar-next > button > span {
+    color: var(--wb-muted);
+    font-size: 11px;
+}
+.kw-calendar-next strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+}
+.kw-calendar-next time {
+    margin-left: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--wb-accent);
+    font-size: 11px;
+}
+.kw-calendar-next p,
+.kw-calendar-hidden-notice {
+    margin: 0;
+    padding: 8px 14px;
+    color: var(--wb-muted);
+    font-size: 11px;
+}
+.kw-calendar-day .kw-calendar-event,
+.kw-calendar-allday {
+    background: color-mix(in srgb, var(--calendar-event-color, var(--wb-accent)) 14%, var(--wb-bg));
+    color: var(--wb-text);
+    border-inline-start: 2px solid var(--calendar-event-color, var(--wb-accent));
+}
+.kw-calendar-agenda > button {
+    border-inline-start: 2px solid var(--calendar-event-color, var(--wb-accent));
+}

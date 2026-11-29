@@ -77,6 +77,7 @@ export function ensureKronRender(): Promise<void> {
     const startup = (async () => {
         if (await renderIsReady(signal)) return;
         signal.throwIfAborted();
+        let startupFailure = "";
         if (!renderChild) {
             const { root, python, base } = renderInstallation();
             const userDirectory = path.join(base, "user");
@@ -107,9 +108,17 @@ export function ensureKronRender(): Promise<void> {
             const released = () => {
                 if (renderChild === child) renderChild = null;
             };
-            child.once("error", released);
-            child.once("exit", released);
-            child.stderr?.resume();
+            child.once("error", (error) => {
+                startupFailure = error.message;
+                released();
+            });
+            child.once("exit", (code, signal) => {
+                startupFailure = `Engine exited (${code ?? signal}). ${startupFailure}`;
+                released();
+            });
+            child.stderr?.on("data", (chunk) => {
+                startupFailure = (startupFailure + chunk.toString()).slice(-4096);
+            });
         }
         const child = renderChild;
         const deadline = Date.now() + 900_000;
@@ -118,7 +127,8 @@ export function ensureKronRender(): Promise<void> {
             if (await renderIsReady(signal)) return;
         }
         if (await renderIsReady(signal)) return;
-        throw new Error("KronRender did not become ready. Check its local runtime and port 8188.");
+        signal.throwIfAborted();
+        throw new Error(`KronRender did not become ready. Check its local runtime and port 8188. ${startupFailure}`);
     })();
     renderStartup = startup;
     void startup

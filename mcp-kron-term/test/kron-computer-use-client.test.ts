@@ -58,6 +58,9 @@ test("warmup completes initialization before queued tools and records private ag
         assert.equal(calls[0].name, "initialize");
         assert.ok(calls.slice(1).every((call) => call.initialized));
         const diagnostics = client.diagnostics() as any;
+        assert.equal(diagnostics.backend, "open-computer-use");
+        assert.equal(diagnostics.decisionProvider, "current KronOS or Pi agent");
+        assert.equal(diagnostics.binary, process.env.KRON_COMPUTER_USE_BIN);
         assert.equal(diagnostics.latency.startup.count, 1);
         assert.equal(diagnostics.latency.get_app_state.count, 2);
         assert.equal(diagnostics.latency["call:warm"].count, 1);

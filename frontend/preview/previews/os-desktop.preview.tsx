@@ -24,7 +24,7 @@ const windows: OSDesktopWindow[] = [
         icon: "view:web",
         active: false,
         minimized: false,
-        agentLabel: "Hermes · click Code",
+        agentLabel: "KronOS Agent · click Code",
     },
     {
         blockId: "files",

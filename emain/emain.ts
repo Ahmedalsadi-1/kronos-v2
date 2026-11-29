@@ -18,7 +18,8 @@ import { installBrowserElementTool } from "./browser-element-tool";
 import { browserBookmarksDirectory, restoreBrowserExtensions } from "./browser/browser-migration";
 import { watchBrowserSession } from "./browser/browser-site-settings";
 import { registerPrivateBrowserPartition } from "./browser/browser-sessions";
-import { ensureKronRender, stopKronRender } from "./comfyui-runtime";
+import { stopKronRender } from "./comfyui-runtime";
+import { stopWorkspaceIntegrationStartup } from "./workspace-integration-startup";
 import { initializeComputerAccessPersistence } from "./computer-access-policy";
 import { recordDiagnostic } from "./diagnostics";
 import {
@@ -319,6 +320,7 @@ electronApp.on("before-quit", (e) => {
         return;
     }
     setGlobalIsQuitting(true);
+    stopWorkspaceIntegrationStartup();
     void stopAllAgentManagers();
     HermesRuntime.stop();
     KronosCodeRuntime.stop();
@@ -530,7 +532,6 @@ async function appMain() {
     configureAuthKeyRequestInjection(electron.session.defaultSession);
     await restoreBrowserExtensions();
     initIpcHandlers();
-    void ensureKronRender().catch((error) => console.log("KronRender startup:", error.message));
 
     try {
         initElectronWshClient();
@@ -559,7 +560,7 @@ async function appMain() {
                         meta: {
                             "onboarding:lastversion": CurrentOnboardingVersion,
                             [KronosSetupCompletedKey]: true,
-                        },
+                        } as MetaType,
                     });
                 });
                 if (!finished) {

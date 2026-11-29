@@ -1,10 +1,19 @@
 // @vitest-environment jsdom
 
 import { afterEach, expect, it, vi } from "vitest";
-import { modelOptionsQueryKey, requestModelOptions } from "./model-options";
+import { isModelSelectable, modelOptionsQueryKey, requestModelOptions } from "./model-options";
 
 const rest = vi.hoisted(() => vi.fn());
 vi.mock("@hermes/hermes", () => ({ getGlobalModelOptions: rest }));
+
+it("rejects unavailable, unauthenticated and absent catalog models", () => {
+    const provider = { slug: "example", name: "Example", models: ["ready", "locked"], unavailable_models: ["locked"] };
+    expect(isModelSelectable(provider, "ready")).toBe(true);
+    expect(isModelSelectable(provider, "locked")).toBe(false);
+    expect(isModelSelectable(provider, "removed")).toBe(false);
+    expect(isModelSelectable({ ...provider, authenticated: false }, "ready")).toBe(false);
+    expect(isModelSelectable({ ...provider, models: [""] }, "")).toBe(false);
+});
 
 afterEach(() => {
     delete window.hermesDesktop;

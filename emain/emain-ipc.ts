@@ -1,3 +1,4 @@
+import { registerComposerNativeAppsIpc } from "./composer-native-apps-ipc";
 import { grantManagedRuntimeRequests, revokeManagedRuntimeSender } from "./authkey";
 import { registerDiagnosticsIpc } from "./diagnostics";
 import { agentBotCommand, openBotDesktop, openMausBotConnection, projectRoomCommand } from "./openmausbot-runtime";
@@ -38,6 +39,8 @@ import {
 
 import { registerAgentInputIpc } from "./agent-input-ipc";
 import { registerAppStreamInputIpc } from "./appstream-input";
+import { registerBlenderWorkspaceIpc } from "./blender-workspace";
+import { registerScene3dIpc } from "./scene3d-service";
 import { registerComfyUiIpc } from "./comfyui-ipc";
 import { registerComputerTargetsIpc } from "./computer-targets-ipc";
 import { loadNativeAppIcons } from "./emain-app-icons";
@@ -71,6 +74,7 @@ import { synthesizePenVoice } from "./pen-tiny-voca";
 import { handleCtrlShiftState } from "./emain-util";
 import { getWaveVersion } from "./emain-wavesrv";
 import { createNewWaveWindow, getWaveWindowByWebContentsId } from "./emain-window";
+import { setFullComputerWindow } from "./full-computer-window";
 import { ElectronWshClient } from "./emain-wsh";
 import { openKronosSignIn } from "./kronos-signin";
 import { kronosAccount } from "./kronos-auth";
@@ -89,11 +93,13 @@ import { registerNativeHudIpc } from "./native-hud-ipc";
 import { registerNativeSurfaceCaptureIpc } from "./native-surface-capture";
 import { registerNativeTaskGroupsIpc } from "./native-task-groups-ipc";
 import { registerProductivityIpc } from "./productivity-ipc";
+import { NotificationCueClaims } from "./notification-cue-claims";
 import { registerGoogleWorkspaceIpc } from "./google-workspace-ipc";
 import { managedAppBlocked } from "./productivity-runtime";
 import { registerSystemAppearanceIpc } from "./system-appearance-ipc";
 
 const ManagedWorkflowSenders = new WeakSet<Electron.WebContents>();
+const NotificationClaims = new NotificationCueClaims();
 
 const electronApp = electron.app;
 
@@ -359,6 +365,18 @@ function saveImageFileWithNativeDialog(
 }
 
 export function initIpcHandlers() {
+    electron.ipcMain.handle("full-computer-window", async (event, input: { enabled?: boolean; compact?: boolean; reducedMotion?: boolean } = {}) => {
+        const window = getWaveWindowByWebContentsId(event.sender.id);
+        if (!window || event.senderFrame !== event.sender.mainFrame || !input || typeof input !== "object" ||
+            (input.enabled != null && typeof input.enabled !== "boolean") ||
+            (input.compact != null && typeof input.compact !== "boolean") ||
+            (input.reducedMotion != null && typeof input.reducedMotion !== "boolean")) {
+            throw new Error("Invalid compact computer window request.");
+        }
+        const area = electron.screen.getDisplayMatching(window.getBounds()).workArea;
+        return setFullComputerWindow(window, area, input.enabled, input.reducedMotion,
+            (bounds) => electron.screen.getDisplayMatching(bounds).workArea, input.compact);
+    });
     electron.ipcMain.handle("kronos-account-status", (event) => {
         if (event.senderFrame !== event.sender.mainFrame || !getWaveTabViewByWebContentsId(event.sender.id)) {
             throw new Error("Unknown account status renderer.");
@@ -445,13 +463,25 @@ export function initIpcHandlers() {
     });
     registerMacVmIpc();
     registerAppStreamInputIpc((sender) => getWaveTabViewByWebContentsId(sender.id) != null);
+    registerBlenderWorkspaceIpc((sender) => getWaveTabViewByWebContentsId(sender.id) != null);
+    registerScene3dIpc((sender) => getWaveTabViewByWebContentsId(sender.id) != null);
     registerNativeSurfaceCaptureIpc((sender) => getWaveTabViewByWebContentsId(sender.id) != null);
     registerNativeHudIpc();
     registerProductivityIpc();
+    electron.ipcMain.handle("claim-notification-cue", (event, key: unknown) => {
+        if (
+            event.senderFrame !== event.sender.mainFrame ||
+            (!getWaveTabViewByWebContentsId(event.sender.id) && !isTrustedNativeHudSender(event.sender.id))
+        ) {
+            throw new Error("Untrusted notification caller");
+        }
+        return NotificationClaims.claim(key);
+    });
     registerGoogleWorkspaceIpc();
     registerComfyUiIpc();
     registerComputerTargetsIpc();
     registerNativeTaskGroupsIpc();
+    registerComposerNativeAppsIpc();
     registerLinuxDesktopsIpc();
     registerSystemAppearanceIpc();
     electron.ipcMain.on("desktop-pet-voice", (event, input: unknown) => {

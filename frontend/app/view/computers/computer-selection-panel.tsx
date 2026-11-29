@@ -225,7 +225,7 @@ export function ComputerSelection({
             .then(
                 () => {
                     if (action || vm || mode === "point") onClose();
-                    else setNotice("Image and context queued for Hermes. Failed sends return to its draft.");
+                    else setNotice("Image and context queued for KronOS Agent. Failed sends return to its draft.");
                 },
                 (error) => setNotice(error instanceof Error ? error.message : "Could not queue selection.")
             )
@@ -467,7 +467,7 @@ export function ComputerSelection({
                             }
                             onClick={() => sendSelection(annotation)}
                         >
-                            {sending ? "Sending…" : "Send to Hermes"}
+                            {sending ? "Sending…" : "Send to KronOS Agent"}
                         </SystemButton>
                     </div>
                     <p role="status">

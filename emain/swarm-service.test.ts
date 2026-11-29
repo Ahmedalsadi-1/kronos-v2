@@ -106,6 +106,15 @@ describe("SwarmService", () => {
         return { attempts, inventory, planned, publish, status, start, worker };
     }
 
+    it("inspects an attached canonical parent chat without requiring a duplicate runtime identity", async () => {
+        fixture();
+        const parent = { ...Parent, toolSessionId: undefined, chatId: "parent-chat" };
+        await expect(service.command("swarm_status", {}, parent)).resolves.toEqual([]);
+        await expect(service.command("swarm_targets", {}, parent)).resolves.toMatchObject({ targets: [Browser, Device] });
+        await expect(service.command("swarm_status", {}, { ...parent, delegationScope: "widgets" }))
+            .rejects.toThrow("attached parent");
+    });
+
     it("plans through MACU and dispatches independent selected targets concurrently", async () => {
         const { attempts, planned, publish, status, start, worker } = fixture();
         await expect(service.command("swarm_targets", {}, Parent)).resolves.toEqual({

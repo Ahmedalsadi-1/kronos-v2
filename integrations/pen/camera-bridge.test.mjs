@@ -156,6 +156,18 @@ test("native camera coordinates align with live widgets and host updates do not 
     assert.equal(messages.at(-1).result.success, true);
   }
   assert.deepEqual(navigation, ["kronos:canvas-chat", "full-chat"]);
+  let openedLayers = 0, openedSidebar = 0;
+  doc.querySelector = (selector) => selector.includes('"Layers"') ? {
+    getBoundingClientRect: () => ({ right: -10, width: 32 }),
+    getAttribute: () => "false",
+    click: () => openedLayers++,
+  } : { click: () => openedSidebar++ };
+  await windowEvents.message({ origin: "http://localhost", source: parent,
+    data: { source: "kronos-pen-host", id: "blender-controls", method: "show_blender_controls", params: {} } });
+  assert.equal(messages.at(-1).result.success, true);
+  assert.equal(openedSidebar, 1);
+  assert.equal(openedLayers, 1);
+
 
 });
 

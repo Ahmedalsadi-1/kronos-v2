@@ -11,7 +11,7 @@ export function AgentSurfaceCursor({
     surfaceId,
     coordinates = "local",
     webviewRef,
-    surfaceEffects = true,
+    surfaceEffects = false,
     visible = true,
 }: {
     blockId?: string;
@@ -22,7 +22,11 @@ export function AgentSurfaceCursor({
     surfaceEffects?: boolean;
     visible?: boolean;
 }) {
-    const { cursorPoint, cursorActive, clickFlashCount, cursorLabel } = useAgentOverlays(surface, blockId, surfaceId);
+    const { cursorPoint, cursorActive, clickFlashCount, cursorLabel, cursorAction } = useAgentOverlays(
+        surface,
+        blockId,
+        surfaceId
+    );
     const cursorOwner = `${surface ?? "surface"}:${blockId ?? "block"}:${surfaceId ?? ""}`;
     const element = useRef<HTMLDivElement>(null);
     const controller = useRef<ReturnType<typeof mountAgentCursor>>(null);
@@ -61,7 +65,8 @@ export function AgentSurfaceCursor({
         visible && cursorActive,
         cursorLabel,
         clickFlashCount,
-        reducedMotion
+        reducedMotion,
+        cursorAction
     );
     useEffect(() => {
         if (!visible || !cursorActive || !cursorPoint || !element.current) {
@@ -110,12 +115,24 @@ export function AgentSurfaceCursor({
         }
         const click = clickFlashCount != null && clickFlashCount !== lastClick.current;
         lastClick.current = clickFlashCount;
-        controller.current?.update(target, cursorLabel, click, reducedMotion);
-    }, [cursorActive, cursorPoint, reducedMotion, coordinates, clickFlashCount, cursorLabel, cursorOwner, visible]);
+        controller.current?.update(target, cursorLabel, click, reducedMotion, {
+            action: cursorAction,
+            dragging: cursorAction === "drag",
+        });
+    }, [
+        cursorActive,
+        cursorPoint,
+        reducedMotion,
+        coordinates,
+        clickFlashCount,
+        cursorLabel,
+        cursorAction,
+        cursorOwner,
+        visible,
+    ]);
     return (
         <div
             ref={element}
-            aria-hidden="true"
             style={{
                 position: "absolute",
                 inset: 0,

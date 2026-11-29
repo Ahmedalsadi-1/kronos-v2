@@ -1,0 +1,74 @@
+[
+  {
+    "commit": "96eb35d53",
+    "date": "2026-08-16",
+    "title": "feat(hermes): mount Hermes desktop UI as native widget",
+    "number": 1
+  },
+  {
+    "commit": "3c683c1c5",
+    "date": "2026-08-22",
+    "title": "feat(ui): present agent surfaces as KronTerm",
+    "number": 2
+  },
+  {
+    "commit": "69f44e918",
+    "date": "2026-08-24",
+    "title": "feat(workspace): integrate Hermes agent surfaces",
+    "number": 3
+  },
+  {
+    "commit": "69126f964",
+    "date": "2026-09-29",
+    "title": "feat(agent): rename Hermes to KronTerm Agent, rebuild stale wsh, fix dev KronosCode path",
+    "number": 4
+  },
+  {
+    "commit": "58d7cd766",
+    "date": "2026-10-16",
+    "title": "Update KronTerm OS features, remove KronosChamber UI components, and various improvements across frontend, backend, and mobile",
+    "number": 5
+  },
+  {
+    "commit": "a2bf615d5",
+    "date": "2026-10-16",
+    "title": "chore(workspace): snapshot KronTerm work before Linux port",
+    "number": 6
+  },
+  {
+    "commit": "1c5a3c7b8",
+    "date": "2026-10-27",
+    "title": "feat: kronterm settings from kronoschamber",
+    "number": 7
+  },
+  {
+    "commit": "1e66fbb9a",
+    "date": "2026-11-02",
+    "title": "feat: sync KronTerm workspace, computer, and workflow updates",
+    "number": 8
+  },
+  {
+    "commit": "1cc383106",
+    "date": "2026-11-13",
+    "title": "chore: checkpoint KronOS workspace and Pen editor integration",
+    "number": 9
+  },
+  {
+    "commit": "aa7336d06",
+    "date": "2026-11-15",
+    "title": "feat(workspace): checkpoint KronOS v2 live canvas",
+    "number": 10
+  },
+  {
+    "commit": "f216ef4ce",
+    "date": "2026-11-19",
+    "title": "chore: checkpoint pending KronOS v2 work before app audit",
+    "number": 11
+  },
+  {
+    "commit": "current",
+    "date": "Working tree",
+    "title": "Current Hermes settings",
+    "number": 12
+  }
+]

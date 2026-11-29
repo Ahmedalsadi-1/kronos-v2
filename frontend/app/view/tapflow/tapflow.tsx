@@ -228,10 +228,10 @@ export function TapflowWidget({ blockId }: ViewComponentProps<TapflowModel>) {
                             })
                         }
                     >
-                        Prepare task in Hermes
+                        Prepare task in KronOS Agent
                     </button>
                     <p className="text-xs opacity-70">
-                        Adds the task and selected targets to chat. Submit in Hermes after connecting Tapflow MCP; no
+                        Adds the task and selected targets to chat. Submit in KronOS Agent after connecting Tapflow MCP; no
                         devices are deployed by this button.
                     </p>
                 </div>

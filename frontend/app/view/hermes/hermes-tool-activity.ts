@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { filePathFromAgentInput } from "@/types/agent-file-activity";
+import { textTargetFromAgentInput } from "@/types/agent-text-range";
 import {
     inferAgentActivityAction,
     pointFromAgentActivityInput,
@@ -115,6 +116,7 @@ export function hermesToolActivityToAgentActivity(activity: HermesToolActivity):
         action,
         blockid,
         filepath: surface === "file" ? filePathFromAgentInput(activity.args) : undefined,
+        textRange: textTargetFromAgentInput(activity.args),
         detail: describeHermesTool(activity.name, activity.args, activity.context),
         point: pointFromAgentActivityInput(activity.args),
         risk: surface === "terminal" || action === "type" ? "write" : "read",

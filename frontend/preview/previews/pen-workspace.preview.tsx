@@ -745,7 +745,7 @@ export function PenWorkspacePreview() {
                                     {messages.length ? (
                                         messages.map((message, index) => (
                                             <div key={index} data-role={message.role}>
-                                                {message.role === "assistant" && <strong>Hermes</strong>}
+                                                {message.role === "assistant" && <strong>KronOS Agent</strong>}
                                                 <p>{message.text}</p>
                                             </div>
                                         ))

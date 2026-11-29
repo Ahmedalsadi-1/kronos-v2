@@ -1,3 +1,6 @@
+import { ComponentLabComposer } from "./component-lab-composer";
+import { ComponentLabGates } from "./component-lab-gates";
+import { ComponentLabMenus } from "./component-lab-menus";
 import { normalizeChatAppearance } from "./os-chat-appearance-model";
 import { useWindowFrame } from "./os-window-frame-settings";
 // Copyright 2026, Command Line Inc.
@@ -5,15 +8,19 @@ import { useWindowFrame } from "./os-window-frame-settings";
 
 import type { WorkbenchPresentation, WorkbenchSection } from "@/app/view/workbench/workbench-sections";
 import { SystemCenterOpenEvent } from "@/app/workspace/command-center-events";
+import { getApi } from "@/store/global";
 import { ArrowDownToLine, Eye, EyeOff, GripHorizontal, PanelRight, PanelsTopLeft, Settings } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
+import { OSChatOpening } from "./os-chat-opening";
 import { OSChatSessionsSidebar } from "./os-chat-sessions-sidebar";
+import { closeFullComputerPanels, FullComputerEnteredEvent } from "./os-computer-mode-transition";
 import { KronosMarkStyles, KronosSidebarMark, setKronosMarkOrigin } from "./os-kronos-mark";
 import { transitionOSPanels } from "./os-panel-motion";
 import type { PenChatDockTab } from "./os-pen-chat-dock-model";
 import workspaceStyles from "./os-pen-workspace-chrome.css?inline";
 import { clampSessionsSidebarWidth, resolveSessionsSidebarResize } from "./os-sessions-sidebar";
+import { settingsSectionForSurface } from "./os-settings-context";
 import { OSWebDownloads } from "./os-web-navbar";
 import { OSWorkspaceApps } from "./os-workspace-apps";
 import workspaceAppStyles from "./os-workspace-apps.css?inline";
@@ -72,6 +79,31 @@ export function OSPenWorkspaceChrome({
     const [sidebarWidth, setSidebarWidth] = useState(appearance.sidebarwidth);
     const [sidebarCompact, setSidebarCompact] = useState(false);
     const [chatVisible, setChatVisible] = useState(root.hasAttribute("data-kronos-full-chat"));
+    const wasFullChat = useRef(false);
+    useEffect(() => {
+        if (!visible) return;
+        const closePanels = () => closeFullComputerPanels(editorDocument, onRegular);
+        view?.addEventListener(FullComputerEnteredEvent, closePanels);
+        return () => view?.removeEventListener(FullComputerEnteredEvent, closePanels);
+    }, [editorDocument, onRegular, view, visible]);
+    useEffect(() => {
+        const active = visible && chatVisible;
+        if (wasFullChat.current && !active) {
+            void getApi()
+                ?.fullComputerWindow?.({ compact: false })
+                .catch((error) => console.warn("Could not restore the chat window bounds", error));
+        }
+        wasFullChat.current = active;
+    }, [visible, chatVisible]);
+    useEffect(
+        () => () => {
+            if (wasFullChat.current)
+                void getApi()
+                    ?.fullComputerWindow?.({ compact: false })
+                    .catch((error) => console.warn("Could not restore the chat window bounds", error));
+        },
+        []
+    );
     const [replacementHost, setReplacementHost] = useState<HTMLElement>();
     const [replacementFooter, setReplacementFooter] = useState<HTMLDivElement>();
     const [headerFooter, setHeaderFooter] = useState<HTMLDivElement>();
@@ -97,6 +129,12 @@ export function OSPenWorkspaceChrome({
         compact?: boolean;
     }>(null);
     const sidebarOpen = Boolean(slots.rail);
+    useEffect(() => {
+        if (!visible || !chatVisible || (!sidebarOpen && !showMedia)) return;
+        void getApi()
+            ?.fullComputerWindow?.({ compact: false })
+            .catch((error) => console.warn("Could not make room for workspace content", error));
+    }, [visible, chatVisible, sidebarOpen, showMedia]);
     const replaceSidebar = windowFrame.enabled && visible && chatVisible && sidebarOpen;
     const sidebarInset =
         sidebarOpen && chatVisible
@@ -137,7 +175,9 @@ export function OSPenWorkspaceChrome({
             height,
             compact: kind === "sidebar" && sidebarCompact,
         };
-        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+        if (event.currentTarget instanceof Element) {
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+        }
     };
     const moveDrag = (event: React.PointerEvent<HTMLElement> | PointerEvent) => {
         const start = drag.current;
@@ -195,7 +235,7 @@ export function OSPenWorkspaceChrome({
     useLayoutEffect(() => {
         root.style.setProperty(
             "--kronos-window-controls-inset",
-            view?.navigator.platform.startsWith("Mac") ? "72px" : "0px"
+            getApi()?.getPlatform?.() === "darwin" || view?.navigator.platform.startsWith("Mac") ? "72px" : "0px"
         );
         const style = editorDocument.createElement("style");
         style.textContent = workspaceStyles + KronosMarkStyles + workspaceAppStyles;
@@ -205,7 +245,11 @@ export function OSPenWorkspaceChrome({
         const sync = () => {
             setChatVisible(root.hasAttribute("data-kronos-full-chat"));
             const left = editorDocument.querySelector<HTMLElement>("[data-titlebar-left]");
-            if (left && title.parentElement !== left) left.append(title);
+            if (left) {
+                if (root.hasAttribute("data-kronos-full-chat")) {
+                    if (left.firstElementChild !== title) left.prepend(title);
+                } else if (title.parentElement !== left || left.lastElementChild !== title) left.append(title);
+            }
             const rail = editorDocument.querySelector<HTMLElement>("[data-kronos-history-docked]");
             const next: Slots = {
                 title: left ? title : undefined,
@@ -499,6 +543,7 @@ export function OSPenWorkspaceChrome({
     };
     return (
         <>
+            {visible && <><ComponentLabGates editorDocument={editorDocument}/><ComponentLabComposer editorDocument={editorDocument}/><ComponentLabMenus editorDocument={editorDocument}/><OSChatOpening editorDocument={editorDocument}/></>}
             {replacementHost &&
                 slots.rail &&
                 createPortal(
@@ -571,7 +616,14 @@ export function OSPenWorkspaceChrome({
                             onClick={() =>
                                 window.dispatchEvent(
                                     new CustomEvent(SystemCenterOpenEvent, {
-                                        detail: { center: "control", section: "canvas" },
+                                        detail: {
+                                            center: "control",
+                                            section: settingsSectionForSurface({
+                                                canvas: !root.hasAttribute("data-kronos-full-chat"),
+                                                app: tabs.find((tab) => tab.id === activeTab)?.app,
+                                                section: tabs.find((tab) => tab.id === activeTab)?.section,
+                                            }),
+                                        },
                                     })
                                 )
                             }

@@ -11,6 +11,7 @@ import * as WOS from "@/store/wos";
 import { goHistory, goHistoryBack, goHistoryForward } from "@/util/historyutil";
 import { checkKeyPressed } from "@/util/keyutil";
 import { getModelPreviewFormat } from "@/util/model-preview";
+import { isScene3dPath } from "@/util/scene3d";
 import { addOpenMenuItems } from "@/util/previewutil";
 import { base64ToString, fireAndForget, isBlank, jotaiLoadableValue, stringToBase64 } from "@/util/util";
 import { formatRemoteUri } from "@/util/waveutil";
@@ -264,7 +265,7 @@ export class PreviewModel implements ViewModel {
                 };
             }
             const file = jotaiLoadableValue(get(this.loadableFileInfo), null);
-            if (file && !file.isdir && !file.notfound && getModelPreviewFormat(file.path)) {
+            if (file && !file.isdir && !file.notfound && (getModelPreviewFormat(file.path) || isScene3dPath(file.path))) {
                 return "cube";
             }
             return iconForFile(mimeType);
@@ -548,7 +549,7 @@ export class PreviewModel implements ViewModel {
         if (fileInfo?.notfound) {
             return { specializedView: "codeedit" };
         }
-        if (!fileInfo.isdir && getModelPreviewFormat(fileInfo.path)) {
+        if (!fileInfo.isdir && (getModelPreviewFormat(fileInfo.path) || isScene3dPath(fileInfo.path))) {
             return { specializedView: "streaming" };
         }
         if (mimeType == null) {

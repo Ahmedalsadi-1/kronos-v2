@@ -15,16 +15,16 @@ afterEach(() => {
     $workspaceCanvasPanels.set(false);
 });
 
-it("opens the existing popup from the canvas and retires any embedded workflow picker", () => {
+it("routes both command entry points into the unified node picker", () => {
     $workspaceCanvasPanels.set(true);
     openCommandPalette();
-    expect($workflowPickerSource.get()).toBe("commands");
+    expect($workflowPickerSource.get()).toBe("n8n");
     expect($commandPaletteOpen.get()).toBe(false);
     $commandPalettePage.set("theme");
     openCommandPalettePopup();
-    expect($workflowPickerSource.get()).toBeNull();
-    expect($commandPalettePage.get()).toBeNull();
-    expect($commandPaletteOpen.get()).toBe(true);
+    expect($workflowPickerSource.get()).toBe("n8n");
+    expect($commandPalettePage.get()).toBe("theme");
+    expect($commandPaletteOpen.get()).toBe(false);
     closeCommandPalette();
     expect($commandPaletteOpen.get()).toBe(false);
 });

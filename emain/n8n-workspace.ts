@@ -150,10 +150,10 @@ export class N8nWorkspace {
             );
             if (!document) throw new Error("Reconnect the workflow editor before changing its graph.");
             if ((!workflowId || document.workflowId === workflowId) && document.dirty)
-                throw new Error("Save the current workflow edits before asking Hermes to change the graph.");
+                throw new Error("Save the current workflow edits before asking KronOS Agent to change the graph.");
         }
         if (this.desktops.get(n8nScopeKey(context))?.dirty)
-            throw new Error("Save the current workflow edits before asking Hermes to change the graph.");
+            throw new Error("Save the current workflow edits before asking KronOS Agent to change the graph.");
         const origin = new URL(this.runtime.status().url).origin;
         const canvases: Electron.WebContents[] = [];
         for (const contents of webContents.getAllWebContents()) {
@@ -170,7 +170,7 @@ export class N8nWorkspace {
             if (!state) throw new Error("Reload the workflow canvas to attach the workflow builder.");
             if (state.dirty)
                 throw new Error(
-                    "Save the current canvas edits before changing workflows or asking Hermes to edit them."
+                    "Save the current canvas edits before changing workflows or asking KronOS Agent to edit them."
                 );
             canvases.push(contents);
         }
@@ -201,7 +201,7 @@ export class N8nWorkspace {
                     "window.__KRONTERM_WORKFLOW_HOST__?.beginDocumentMutation?.()"
                 );
                 if (!acquired)
-                    throw new Error("Save the current workflow edits before asking Hermes to change the graph.");
+                    throw new Error("Save the current workflow edits before asking KronOS Agent to change the graph.");
                 leases.push(contents);
             }
             return await operation();
@@ -568,7 +568,7 @@ export class N8nWorkspace {
         }
         if (input.operation === "account") {
             if (input.account)
-                throw new Error("Workflow access is managed by your Hermes session. No separate login is needed.");
+                throw new Error("Workflow access is managed by your KronOS Agent session. No separate login is needed.");
             const config = JSON.parse(await bridge.listWidgets());
             const status = await this.runtime.start(context, { ...config.defaultwidgets, ...config.widgets });
             await workflowAccount(status.url);

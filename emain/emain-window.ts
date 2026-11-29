@@ -23,6 +23,7 @@ import { ElectronWshClient } from "./emain-wsh";
 import { installOSOverviewGestures } from "./os-overview-gestures";
 import { updater } from "./updater";
 import { activateExistingWorkspace } from "./workspace-activation";
+import { startWorkspaceIntegrations } from "./workspace-integration-startup";
 
 const DevInitTimeoutMs = 5000;
 
@@ -32,8 +33,8 @@ export type WindowOpts = {
     foregroundWindow?: boolean;
 };
 
-export const MinWindowWidth = 800;
-export const MinWindowHeight = 500;
+export const MinWindowWidth = 360;
+export const MinWindowHeight = 320;
 
 export function calculateWindowBounds(
     winSize?: { width?: number; height?: number },
@@ -173,7 +174,7 @@ export class WaveBrowserWindow extends BaseWindow {
             width: winBounds.width,
             height: winBounds.height,
             minWidth: compare ? Math.min(winBounds.width, MinWindowWidth) : MinWindowWidth,
-            ...(compare && { title: comparison === "sequential" ? "KronOS — Harness comparison" : comparison === "pi" ? "KronOS — Pi" : comparison === "hermes" ? "KronOS — Hermes" : "KronOS — OpenCode" }),
+            ...(compare && { title: comparison === "sequential" ? "KronOS — Harness comparison" : comparison === "pi" ? "KronOS — Pi" : comparison === "hermes" ? "KronOS — KronOS Agent" : "KronOS — OpenCode" }),
             minHeight: MinWindowHeight,
             show: false,
         };
@@ -414,6 +415,17 @@ export class WaveBrowserWindow extends BaseWindow {
     }
 
     private async initializeTab(tabView: WaveTabView, primaryStartupTab: boolean) {
+        if (primaryStartupTab) {
+            void startWorkspaceIntegrations(
+                tabView.webContents,
+                { workspaceId: this.workspaceId, tabId: tabView.waveTabId },
+                { ...this.fullConfig?.defaultwidgets, ...this.fullConfig?.widgets }
+            ).then((states) => {
+                for (const state of states) {
+                    if (state.state === "failed") console.warn(`${state.id} startup:`, state.error);
+                }
+            }).catch((error) => console.warn("Workspace integration startup:", error));
+        }
         const clientId = await getClientId();
         await this.awaitWithDevTimeout(tabView.initPromise, "initPromise", tabView.waveTabId);
         this.contentView.addChildView(tabView);

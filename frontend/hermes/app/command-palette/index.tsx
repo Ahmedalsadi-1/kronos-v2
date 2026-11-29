@@ -1,4 +1,5 @@
 import { openWorkspaceTool, WorkspaceTools } from '@hermes/app/settings/workspace-tools'
+import { WorkflowPopupSurface } from '@/app/tab/workflow-popup-surface'
 import { notifyError } from '@hermes/store/notifications'
 import { WorkflowPickerResults } from '@hermes/app/workflows/workflow-picker-results'
 import { $workspaceCanvasPanels } from '@hermes/lib/kronterm-sidebar'
@@ -503,8 +504,15 @@ function themeSupportsMode(name: string, target: 'light' | 'dark'): boolean {
  * The `openCount` key remounts the body per open, which is what lets local
  * search/sub-page state reset without a close effect.
  */
+export function NodePickerActions() {
+  const target = useStore($workflowPickerCommandTarget)
+  if (!target) return null
+  return createPortal(<CommandPaletteBody pickerTarget={target} onExited={() => {}} />, target.element)
+}
+
 export function CommandPalette({ contentClassName }: { contentClassName?: string } = {}) {
   const open = useStore($commandPaletteOpen)
+  const hosted = useKronTermSettingsHost() != null
   const canvasPanels = useStore($workspaceCanvasPanels)
   const pickerTarget = useStore($workflowPickerCommandTarget)
   const pickerSource = useStore($workflowPickerSource)
@@ -535,7 +543,7 @@ export function CommandPalette({ contentClassName }: { contentClassName?: string
     return () => clearTimeout(timer)
   }, [open, retire])
 
-  if (canvasPanels && !open && !mounted) {
+  if (hosted || (canvasPanels && !open && !mounted)) {
     if (!pickerTarget) return null
     return createPortal(
       <CommandPaletteBody onExited={retire} pickerTarget={pickerTarget} preferred={pickerSource === 'commands'} />,
@@ -562,6 +570,7 @@ function CommandPaletteBody({
   preferred?: boolean
 }) {
   const embedded = pickerTarget != null
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const { t } = useI18n()
   const pendingPage = useStore($commandPalettePage)
   const bindings = useStore($bindings)
@@ -723,6 +732,25 @@ function CommandPaletteBody({
     setPage((prev) => (prev ? (PAGE_PARENTS[prev] ?? null) : null))
   }, [])
 
+  useEffect(() => {
+    if (!embedded) return
+    const list = pickerTarget.element.closest('[data-workspace-widget-slot]')?.parentElement
+    if (!list) return
+    list.toggleAttribute('data-kronterm-action-page', page != null)
+    return () => list.removeAttribute('data-kronterm-action-page')
+  }, [embedded, page, pickerTarget?.element])
+
+  useEffect(() => {
+    if (!embedded || !page) return
+    const back = (event: Event) => {
+      event.preventDefault()
+      goBack()
+      window.dispatchEvent(new CustomEvent('kronterm:workflow-picker-query', { detail: '' }))
+    }
+    window.addEventListener('kronterm:workflow-picker-back', back)
+    return () => window.removeEventListener('kronterm:workflow-picker-back', back)
+  }, [embedded, page, goBack])
+
   const settingsSectionLabel = useCallback(
     (section: (typeof SECTIONS)[number]) => t.settings.sections[section.id] ?? section.label,
     [t.settings.sections]
@@ -872,11 +900,12 @@ function CommandPaletteBody({
                 [
                   ['terminal', 'Terminal'],
                   ['browser', 'Browser'],
+                  ['blender', 'Blender · native workspace'],
                   ['files', 'Files'],
                   ['connections', 'Connections'],
                   ['scratchpad', 'Scratchpad'],
                   ['activity', 'Activity Center'],
-                  ['control', 'Hermes Settings'],
+                  ['control', 'KronOS Agent Settings'],
                 ] as const
               ).map(([action, label]) => ({
                 id: `workspace-${action}`,
@@ -1017,7 +1046,7 @@ function CommandPaletteBody({
           ]
         : []),
       {
-        heading: cc.commandCenter,
+        heading: 'System',
         items: [
           {
             icon: Archive,
@@ -1442,7 +1471,7 @@ function CommandPaletteBody({
 
   const activePage = page ? subPages[page] : null
   const unrankedGroups = activePage ? activePage.groups : groups
-  const rankedSearch = embedded && search.trim().toLowerCase() === 'super space' ? '' : search
+  const rankedSearch = search
   const visibleGroups = useMemo(() => rankGroups(unrankedGroups, rankedSearch), [unrankedGroups, rankedSearch])
   const placeholder = activePage ? activePage.placeholder : t.commandCenter.searchPlaceholder
 
@@ -1451,16 +1480,7 @@ function CommandPaletteBody({
     if (item.to) {
       setPage(item.to)
       setSearch('')
-      if (embedded) {
-        const root = $workflowPickerCommandTarget.get()?.element.getRootNode()
-        const input = root instanceof ShadowRoot
-          ? root.querySelector<HTMLInputElement>('[data-test-id="node-creator-search-bar"]')
-          : null
-        if (input) {
-          input.value = ''
-          input.dispatchEvent(new Event('input', { bubbles: true }))
-        }
-      }
+      if (embedded) window.dispatchEvent(new CustomEvent('kronterm:workflow-picker-query', { detail: '' }))
 
       return
     }
@@ -1486,12 +1506,15 @@ function CommandPaletteBody({
   }
 
   if (embedded) {
-    const unique = new Map<string, PaletteItem>()
-    for (const group of visibleGroups) {
-      for (const item of group.items) {
-        if (!unique.has(item.id)) unique.set(item.id, item)
-      }
-    }
+    const seen = new Set<string>()
+    const pickerGroups = visibleGroups.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => {
+        if (seen.has(item.id)) return false
+        seen.add(item.id)
+        return true
+      }),
+    }))
     const specialPage = page === 'pets' || page === 'install-theme'
     return (
       <>
@@ -1503,22 +1526,27 @@ function CommandPaletteBody({
             {t.commandCenter.back} / {activePage.title}
           </button>
         )}
-        <WorkflowPickerResults
-          overflow={pickerTarget.overflow}
-          previewCount={activePage ? 5 : preferred ? 3 : 1}
-          entries={[...unique.values()].map((item) => ({
-            id: item.id,
-            label: item.label,
-            detail: item.detail ? `Super Space · ${item.detail}` : 'Super Space',
-            icon: <item.icon size={20} />,
-            onSelect: (event) => {
-              noteSelectMods(event)
-              handleSelect(item)
-            },
-          }))}
-        />
+        {pickerGroups.map((group, index) => (
+          <WorkflowPickerResults
+            key={group.heading ?? index}
+            heading={group.heading || 'Actions'}
+            query={search}
+            overflow={pickerTarget.overflow}
+            entries={group.items.map((item) => ({
+              id: item.id,
+              label: modHeld && item.modLabel ? item.modLabel : item.label,
+              detail: [item.detail, item.active ? 'Current' : ''].filter(Boolean).join(' · '),
+              disabled: item.disabled,
+              icon: <item.icon size={20} />,
+              onSelect: (event) => {
+                noteSelectMods(event)
+                handleSelect(item)
+              },
+            }))}
+          />
+        ))}
         {specialPage && (
-          <Command shouldFilter={false}>
+          <Command shouldFilter={false} data-workflow-action-content="">
             <CommandList>
               {page === 'pets' ? (
                 <PetPalettePage
@@ -1553,6 +1581,7 @@ function CommandPaletteBody({
         </button>
       )}
       <CommandInput
+        ref={searchInputRef}
         className="h-12 text-sm"
         wrapperClassName="h-14 gap-3 px-4"
         onKeyDown={(event) => {
@@ -1617,6 +1646,12 @@ function CommandPaletteBody({
       {/* Transparent overlay: keeps click-away + focus trap, but no dim/blur. */}
       <DialogPrimitive.Overlay className="fixed inset-0 z-(--z-over-modal)" />
       <DialogPrimitive.Content
+        asChild={!!kronTermSettingsHost}
+        onOpenAutoFocus={(event) => {
+          if (!kronTermSettingsHost) return
+          event.preventDefault()
+          searchInputRef.current?.focus()
+        }}
         aria-describedby={undefined}
         data-hermes-command-palette=""
         className={cn(
@@ -1637,8 +1672,17 @@ function CommandPaletteBody({
           }
         }}
       >
-        <DialogPrimitive.Title className="sr-only">{t.commandCenter.paletteTitle}</DialogPrimitive.Title>
-        {command}
+        {kronTermSettingsHost ? (
+          <WorkflowPopupSurface title={t.commandCenter.paletteTitle} onClose={closeCommandPalette}>
+            <DialogPrimitive.Title className="sr-only">{t.commandCenter.paletteTitle}</DialogPrimitive.Title>
+            {command}
+          </WorkflowPopupSurface>
+        ) : (
+          <>
+            <DialogPrimitive.Title className="sr-only">{t.commandCenter.paletteTitle}</DialogPrimitive.Title>
+            {command}
+          </>
+        )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   )

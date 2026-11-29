@@ -10,6 +10,7 @@ import { activePenCanvasTabAtom, requestPenEditor } from "@/app/tab/os-pen-edito
 import { getApi } from "@/store/global";
 import { getWebServerEndpoint } from "@/util/endpoints";
 import { getModelPreviewFormat } from "@/util/model-preview";
+import { isScene3dPath } from "@/util/scene3d";
 import { formatRemoteUri } from "@/util/waveutil";
 import { useAtomValue } from "jotai";
 import {
@@ -29,6 +30,7 @@ import type { SpecializedViewProps } from "./preview";
 import "./preview-image.css";
 
 const ModelPreview = lazy(() => import("./preview-3d").then((module) => ({ default: module.ModelPreview })));
+const Scene3dPreview = lazy(() => import("./scene3d-file").then((module) => ({ default: module.Scene3dFilePreview })));
 
 function ImageZoomControls({ scale }: { scale: number }) {
     const { zoomIn, zoomOut, resetTransform } = useControls();
@@ -541,6 +543,11 @@ function StreamingPreview({ model }: SpecializedViewProps) {
     usp.set("path", remotePath);
     const streamingUrl = `${getWebServerEndpoint()}/wave/stream-file?${usp.toString()}`;
     const modelFormat = getModelPreviewFormat(filePath);
+    if (isScene3dPath(filePath)) return (
+        <Suspense fallback={<CenteredDiv>Opening 3D scene…</CenteredDiv>}>
+            <Scene3dPreview key={filePath} path={filePath} local={!conn || conn === "local"} />
+        </Suspense>
+    );
     if (modelFormat) {
         return (
             <Suspense fallback={<CenteredDiv>Loading 3D preview…</CenteredDiv>}>

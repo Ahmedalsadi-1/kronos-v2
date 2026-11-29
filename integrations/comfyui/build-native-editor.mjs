@@ -33,6 +33,10 @@ function patch(filename, changes) {
 
 fs.copyFileSync(path.join(integration, "native-editor.ts"), path.join(upstream, "src/kronos-editor.ts"));
 fs.copyFileSync(path.join(integration, "native-host.ts"), path.join(upstream, "src/kronos-host.ts"));
+fs.copyFileSync(
+    path.resolve(integration, "../../frontend/hermes-shared/product-branding.ts"),
+    path.join(upstream, "src/kronos-product-branding.ts")
+);
 
 patch("src/components/graph/GraphCanvas.vue", [
     ['class="absolute inset-0 isolate"', 'class="absolute inset-0 isolate" :class="{ \'pointer-events-none\': nativeHost }"'],

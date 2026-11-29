@@ -52,7 +52,7 @@ export async function runHermesWorkflowWorker(
         throw new Error("Provide a workflow task of 1–40000 characters.");
     const controller = new AbortController();
     const timeoutMs = Math.min(600, Math.max(15, Number(input.timeoutSeconds) || 180)) * 1000;
-    const timer = setTimeout(() => controller.abort(new Error("Hermes workflow worker timed out.")), timeoutMs);
+    const timer = setTimeout(() => controller.abort(new Error("KronOS Agent workflow worker timed out.")), timeoutMs);
     const abort = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
     const gateway = new JsonRpcGatewayClient({
         socketFactory: (url) => new WebSocket(url) as unknown as globalThis.WebSocket,
@@ -74,7 +74,7 @@ export async function runHermesWorkflowWorker(
             {
                 profile: WorkflowProfile,
                 source: "desktop",
-                title: "Hermes workflow worker",
+                title: "KronOS Agent workflow worker",
                 close_on_disconnect: true,
                 idempotency_key: randomUUID(),
             },
@@ -95,7 +95,7 @@ export async function runHermesWorkflowWorker(
                 abort.addEventListener("abort", onAbort, { once: true });
                 unsubscribeState = gateway.onState((state) => {
                     if (state === "closed" || state === "error")
-                        reject(new Error("Hermes workflow connection closed."));
+                        reject(new Error("KronOS Agent workflow connection closed."));
                 });
                 unsubscribe = gateway.onAny((event) => {
                     if (event.session_id !== sessionId) return;
@@ -107,16 +107,16 @@ export async function runHermesWorkflowWorker(
                     };
                     if (event.type === "message.complete") {
                         if (payload?.status && payload.status !== "complete")
-                            reject(new Error(payload.text || `Hermes worker ${payload.status}`));
+                            reject(new Error(payload.text || `KronOS Agent worker ${payload.status}`));
                         else resolve({ sessionId, storedSessionId, text: payload?.text ?? "", usage: payload?.usage });
                     }
                     if (["approval.request", "clarify.request", "sudo.request", "secret.request"].includes(event.type))
                         reject(
                             new Error(
-                                `Hermes worker needs user action: ${event.type}. Run this task in Hermes chat to respond to the request.`
+                                `KronOS Agent worker needs user action: ${event.type}. Run this task in Hermes chat to respond to the request.`
                             )
                         );
-                    if (event.type === "error") reject(new Error(payload?.message || "Hermes workflow worker failed."));
+                    if (event.type === "error") reject(new Error(payload?.message || "KronOS Agent workflow worker failed."));
                 });
                 const task = `${WorkflowSoul}\nAssigned workflow: ${input.workflowId || "none selected"}\nExecution: ${input.executionId || "builder"}\nInput data: ${JSON.stringify(input.input ?? {})}\n\nUser task:\n${input.task}`;
                 void gateway

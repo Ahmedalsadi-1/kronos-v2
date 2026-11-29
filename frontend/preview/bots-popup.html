@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KronOS · Bots</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #1b1b1d;
+        --panel: #29292c;
+        --row: #333336;
+        --line: #ffffff12;
+        --text: #ededef;
+        --muted: #929297;
+        --accent: #c5b6eb;
+        font:
+          14px -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: var(--text);
+        background: #111113;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        background: none;
+      }
+      button:hover {
+        background: #ffffff09;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      button svg {
+        flex-shrink: 0;
+      }
+      .window {
+        margin: 28px auto;
+        width: calc(100% - 56px);
+        height: calc(100dvh - 56px);
+        min-height: 610px;
+        border: 1px solid #ffffff24;
+        border-radius: 22px;
+        background: #2b2b2d;
+        overflow: hidden;
+      }
+      .tabs {
+        height: 52px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 0 24px;
+        color: var(--muted);
+        border-bottom: 1px solid #ffffff06;
+      }
+      .dots {
+        display: flex;
+        gap: 7px;
+      }
+      .dots i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #66666b;
+      }
+      .tab {
+        background: #ffffff06;
+        border: 1px solid #ffffff08;
+        padding: 7px 14px;
+        border-radius: 8px;
+        min-width: 210px;
+        color: #ddd;
+      }
+      .workspace {
+        height: calc(100% - 52px);
+        position: relative;
+        margin: 0 10px 10px;
+        border-radius: 22px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .top {
+        padding: 26px;
+        display: flex;
+        gap: 22px;
+        color: var(--muted);
+      }
+      .top button {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+      }
+      .back {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .welcome {
+        position: absolute;
+        left: 50%;
+        top: 40%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        width: 90%;
+      }
+      .mark {
+        font-size: 42px;
+        color: #74747b;
+        margin-bottom: 26px;
+        font-weight: 200;
+      }
+      .welcome h1 {
+        font-size: 30px;
+        font-weight: 400;
+        letter-spacing: -0.7px;
+        margin: 0;
+      }
+      .compose {
+        position: absolute;
+        bottom: 26px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(800px, 85%);
+      }
+      .context {
+        height: 46px;
+        background: #27272a;
+        margin: 0 26px;
+        border-radius: 20px 20px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 0 20px;
+      }
+      .context button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #babac0;
+        padding: 6px 0;
+        white-space: nowrap;
+      }
+      .context button.active {
+        color: var(--accent);
+      }
+      .composer {
+        height: 114px;
+        border: 1px solid #ffffff12;
+        border-radius: 24px;
+        background: #252528;
+        padding: 18px;
+        color: #85858d;
+      }
+      .composer-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 26px;
+      }
+      .send {
+        border-radius: 50%;
+        background: #ffffff12;
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+      }
+      .preview {
+        position: fixed;
+        bottom: 7px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #73737a;
+        font-size: 10px;
+        letter-spacing: 0.5px;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: #0008;
+        backdrop-filter: blur(5px);
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        z-index: 10;
+      }
+      .scrim[hidden] {
+        display: none;
+      }
+      .popup {
+        width: 650px;
+        max-width: 100%;
+        max-height: calc(100dvh - 48px);
+        overflow: auto;
+        background: var(--panel);
+        border: 1px solid #ffffff16;
+        border-radius: 26px;
+        box-shadow: 0 30px 110px #0009;
+        padding: 24px 30px 26px;
+        animation: enter 0.16s ease-out;
+      }
+      .popup-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .eyebrow {
+        color: #aaaab0;
+        font-size: 12px;
+      }
+      .icon-button {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #b5b5bd;
+      }
+      .team {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 104px;
+        margin: 3px 0 8px;
+      }
+      .face {
+        display: inline-block;
+        position: relative;
+        flex-shrink: 0;
+        background: #b7a4dc;
+        width: 28px;
+        height: 23px;
+        border-radius: 11px;
+        transform: rotate(-8deg);
+      }
+      .face:before,
+      .face:after {
+        content: "";
+        position: absolute;
+        top: 7px;
+        width: 3px;
+        height: 6px;
+        border-radius: 3px;
+        background: #fff;
+        transform: rotate(-20deg);
+      }
+      .face:before {
+        left: 12px;
+      }
+      .face:after {
+        left: 19px;
+      }
+      .face.two {
+        background: #73737e;
+        border-radius: 50%;
+        width: 27px;
+        height: 27px;
+        transform: rotate(12deg);
+      }
+      .face.three {
+        background: #aabbb1;
+        border-radius: 60% 45% 55% 45%;
+        transform: rotate(30deg);
+      }
+      .team .face {
+        width: 58px;
+        height: 47px;
+        margin: 0 -2px;
+        transform: translateY(-14px) rotate(-12deg);
+      }
+      .team .face:before {
+        left: 29px;
+        top: 16px;
+        width: 5px;
+        height: 10px;
+      }
+      .team .face:after {
+        left: 42px;
+        top: 16px;
+        width: 5px;
+        height: 10px;
+      }
+      .team .two {
+        width: 65px;
+        height: 65px;
+        transform: translateY(14px) rotate(12deg);
+        z-index: 1;
+        background: #71717d;
+      }
+      .team .three {
+        height: 57px;
+        transform: translateY(16px) rotate(30deg);
+      }
+      h2 {
+        text-align: center;
+        font-weight: 550;
+        font-size: 23px;
+        letter-spacing: -0.5px;
+        margin: 0 0 8px;
+      }
+      .subtitle {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 0 24px;
+      }
+      .section {
+        border-radius: 15px;
+        background: var(--row);
+        overflow: hidden;
+        margin-top: 13px;
+      }
+      .row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 57px;
+        padding: 0 18px;
+        text-align: left;
+        position: relative;
+      }
+      .row + .row:before {
+        content: "";
+        position: absolute;
+        left: 62px;
+        right: 0;
+        top: 0;
+        height: 1px;
+        background: var(--line);
+      }
+      .row .label {
+        flex: 1;
+      }
+      .chevron {
+        color: #777780;
+        width: 15px;
+      }
+      .add {
+        color: var(--accent);
+      }
+      .add svg {
+        margin: 0 5px;
+      }
+      .single .row {
+        min-height: 55px;
+      }
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #9e9ea6;
+        font-size: 11px;
+        letter-spacing: 0.4px;
+        margin: 24px 5px 8px;
+      }
+      .routine-empty {
+        color: #898991;
+        font-size: 12px;
+        padding: 20px 18px 20px 62px;
+      }
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 24px;
+        color: #8c8c95;
+        font-size: 11px;
+      }
+      .primary {
+        background: var(--accent);
+        color: #24202c;
+        border-radius: 9px;
+        padding: 10px 17px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .primary:hover {
+        background: #d2c5ef;
+      }
+      .detail[hidden],
+      .overview[hidden] {
+        display: none;
+      }
+      .detail h2 {
+        text-align: left;
+        margin: 24px 0 8px;
+      }
+      .detail p {
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 13px;
+      }
+      .detail input,
+      .detail textarea {
+        width: 100%;
+        border: 1px solid #ffffff18;
+        border-radius: 10px;
+        background: #202023;
+        padding: 12px;
+        margin: 10px 0;
+        resize: vertical;
+      }
+      .detail label {
+        font-size: 12px;
+        color: #aaaab4;
+      }
+      .detail .primary {
+        margin-top: 14px;
+      }
+      .check {
+        color: var(--accent);
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(7px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .popup {
+          animation: none;
+        }
+      }
+      @media (max-width: 700px) {
+        .window {
+          margin: 10px;
+          width: calc(100% - 20px);
+          height: calc(100dvh - 30px);
+        }
+        .tabs {
+          gap: 10px;
+        }
+        .tabs > span {
+          display: none;
+        }
+        .context {
+          gap: 15px;
+          padding: 0 12px;
+          margin: 0 8px;
+          font-size: 12px;
+        }
+        .context svg {
+          width: 14px;
+        }
+        .popup {
+          padding: 20px;
+        }
+        .welcome h1 {
+          font-size: 25px;
+        }
+        .compose {
+          width: 94%;
+        }
+        .scrim {
+          padding: 12px;
+        }
+        .footer {
+          gap: 12px;
+        }
+      }
+      .tool-summary {
+        color: var(--accent);
+        font-size: 12px;
+        margin: 16px 0;
+      }
+      .tool-group {
+        border: 0;
+        padding: 0;
+        margin: 18px 0 0;
+        min-width: 0;
+      }
+      .tool-group legend {
+        font-size: 12px;
+        color: #b0b0b9;
+        margin-bottom: 9px;
+        padding: 0;
+      }
+      .tool-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .tool-options label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid #ffffff12;
+        border-radius: 10px;
+        padding: 12px;
+        background: #ffffff03;
+        cursor: pointer;
+        color: var(--text);
+      }
+      .tool-options label:has(input:checked) {
+        border-color: #c5b6eb66;
+        background: #c5b6eb0d;
+      }
+      .tool-options input {
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .tool-options label:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .tools-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 22px;
+        position: sticky;
+        bottom: -26px;
+        background: var(--panel);
+        padding: 14px 0;
+      }
+      .tools-actions > button:first-child {
+        color: var(--muted);
+        font-size: 12px;
+        padding: 8px;
+      }
+      @media (max-width: 450px) {
+        .tool-options {
+          grid-template-columns: 1fr;
+        }
+      }
+      .member-actions {
+        display: flex;
+        border-top: 1px solid var(--line);
+      }
+      .member-actions .row {
+        width: 50%;
+        min-height: 50px;
+        justify-content: center;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+      .member-actions .row + .row {
+        border-left: 1px solid var(--line);
+      }
+      .member-actions .row + .row:before {
+        display: none;
+      }
+      .category-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 20px 0 18px;
+      }
+      .category-pills button {
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: #ffffff06;
+        border: 1px solid #ffffff0d;
+        font-size: 12px;
+        color: #a5a5ad;
+      }
+      .category-pills button[aria-selected="true"] {
+        background: var(--accent);
+        color: #292331;
+        border-color: transparent;
+      }
+      .tool-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-height: 78px;
+        align-content: flex-start;
+      }
+      .tool-options label {
+        border-radius: 999px;
+        padding: 9px 13px;
+        gap: 7px;
+        font-size: 12px;
+      }
+      .tool-options input {
+        width: 12px;
+        height: 12px;
+      }
+      .tools-actions {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .instruction-generate {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 4px 0 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .secondary {
+        border: 1px solid #c5b6eb44;
+        border-radius: 999px;
+        color: var(--accent);
+        padding: 9px 13px;
+        font-size: 12px;
+      }
+      .detail .generation-status {
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--accent);
+        margin: 0 0 14px;
+      }
+      .generation-status:empty {
+        display: none;
+      }
+      .group-bot-option {
+        cursor: pointer;
+      }
+      .group-bot-option:hover {
+        background: #ffffff05;
+      }
+      .group-bot-option input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .primary:disabled {
+        opacity: 0.35;
+      }
+      .bot-member-row {
+        gap: 12px;
+      }
+      .edit-bot {
+        font-size: 11px;
+        color: var(--muted);
+        padding: 6px 10px;
+        border-radius: 999px;
+      }
+      .edit-bot:hover {
+        color: var(--accent);
+      }
+      .bot-edit-tabs {
+        display: flex;
+        gap: 6px;
+        margin: 20px 0;
+      }
+      .bot-edit-tabs button {
+        border-radius: 999px;
+        padding: 8px 13px;
+        font-size: 12px;
+        background: #ffffff06;
+        color: var(--muted);
+      }
+      .bot-edit-tabs button[aria-selected="true"] {
+        background: var(--accent);
+        color: #292331;
+      }
+      .admin-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+        cursor: pointer;
+      }
+      .admin-option input {
+        width: 16px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      .admin-option strong {
+        display: block;
+        font-weight: 500;
+        color: var(--text);
+        font-size: 13px;
+      }
+      .admin-option small {
+        display: block;
+        color: var(--muted);
+        margin-top: 5px;
+        font-size: 12px;
+      }
+      .detail .admin-note {
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg style="display: none">
+      <defs>
+        <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7h6l2-3h8a2 2 0 0 1 2 2v13H3z" /></symbol>
+        <symbol id="bot" viewBox="0 0 24 24">
+          <rect x="4" y="7" width="16" height="13" rx="4" />
+          <path d="M12 7V3m-4 9v2m8-2v2m-7 3h6M1 11v5m22-5v5" />
+        </symbol>
+        <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" /></symbol>
+        <symbol id="person" viewBox="0 0 24 24">
+          <circle cx="10" cy="7" r="4" />
+          <path d="M3 21v-3a6 6 0 0 1 10-4m5-1v8m-4-4h8" />
+        </symbol>
+        <symbol id="document" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6" /></symbol>
+        <symbol id="back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7" /></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      </defs>
+    </svg>
+    <div class="window">
+      <div class="tabs">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="tab">◉ &nbsp; New tab</div>
+        <span>Chat with KronOS Agent</span><span style="margin-left: auto">＋</span>
+      </div>
+      <main class="workspace">
+        <div class="top"><button>◌ &nbsp; Show chats</button><span class="back">← &nbsp; Open canvas</span></div>
+        <div class="welcome">
+          <div class="mark">⌁</div>
+          <h1>What should we build today?</h1>
+        </div>
+        <div class="compose">
+          <div class="context">
+            <button>
+              <svg><use href="#document" /></svg>This computer</button
+            ><button>
+              <svg><use href="#folder" /></svg>Select project</button
+            ><button id="bots" aria-haspopup="dialog" aria-expanded="false">
+              <svg><use href="#bot" /></svg>Bots</button
+            ><button aria-label="More options">···</button>
+          </div>
+          <div class="composer">
+            Create, plan or research… @ to attach, / for skills
+            <div class="composer-bottom">
+              <span>＋</span><span>π &nbsp; ♩ &nbsp; <button class="send" aria-label="Send">↑</button></span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div class="preview">INTERACTIVE DESIGN PREVIEW · SAMPLE BOTS</div>
+    <div class="scrim" id="scrim" hidden>
+      <section class="popup" role="dialog" aria-modal="true" aria-labelledby="title">
+        <div class="popup-top">
+          <span class="eyebrow" id="crumb">Bots / Group details</span
+          ><button class="icon-button" id="close" aria-label="Close bots">
+            <svg><use href="#close" /></svg>
+          </button>
+        </div>
+        <div class="overview" id="overview">
+          <div class="team" aria-hidden="true">
+            <i class="face"></i><i class="face two"></i><i class="face three"></i>
+          </div>
+          <h2 id="title">Research, Design &amp; Chief of Staff</h2>
+          <p class="subtitle">Your team for the next big idea.</p>
+          <div class="section" id="members"></div>
+          <div class="section single">
+            <button class="row" id="tools">
+              <svg><use href="#document" /></svg><span class="label">Tools</span
+              ><svg class="chevron"><use href="#chevron" /></svg>
+            </button>
+          </div>
+          <div class="section single">
+            <button class="row" id="instructions">
+              <svg><use href="#document" /></svg><span class="label">Instructions</span
+              ><svg class="chevron"><use href="#chevron" /></svg>
+            </button>
+          </div>
+          <div class="section-title"><span>ROUTINES</span><span id="routine-count">0 active</span></div>
+          <div class="section" id="routines">
+            <div class="routine-empty" id="empty-routine">No routines yet</div>
+            <button class="row add" id="add-routine">
+              <svg><use href="#plus" /></svg><span class="label">Add routine</span>
+            </button>
+          </div>
+          <div class="footer">
+            <span id="member-count">3 bots · Shared conversation</span
+            ><button class="primary" id="start">Open group chat ↗</button>
+          </div>
+        </div>
+        <div class="detail" id="detail" hidden></div>
+      </section>
+    </div>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      let members = [
+        { name: "UX Research", role: "Finds the questions worth asking.", shape: "" },
+        { name: "Design", role: "Turns ideas into clear, considered interfaces.", shape: "two" },
+        { name: "Chief of Staff", role: "Connects the work and keeps the team moving.", shape: "three" },
+      ];
+      const toolGroups = [
+        { name: "Widgets", tools: ["Browser", "Terminal", "Files", "Preview"] },
+        { name: "Design", tools: ["Design canvas", "3D scene", "Blender"] },
+        { name: "Emulators · Labs", tools: ["Android emulator", "iPhone simulator"] },
+        { name: "Media", tools: ["Image editing", "Video editing", "Audio"] },
+        { name: "Automation", tools: ["KronFlow", "Macros"] },
+        { name: "Workspace", tools: ["Documents", "Tasks", "Calendar"] },
+      ];
+      let selectedTools = new Set(["Browser", "Files", "Design canvas"]);
+      let instructions = "";
+      let taskDescription = "";
+      let routines = [];
+      const icon = (name) => `<svg><use href="#${name}"/></svg>`;
+      function render() {
+        $("members").replaceChildren();
+        members.forEach((member, i) => {
+          const row = document.createElement("div");
+          row.className = "row bot-member-row";
+          const face = document.createElement("i");
+          face.className = `face ${member.shape}`;
+          face.setAttribute("aria-hidden", "true");
+          const name = document.createElement("span");
+          name.className = "label";
+          name.textContent = member.name;
+          const edit = document.createElement("button");
+          edit.className = "edit-bot";
+          edit.textContent = "Edit";
+          edit.setAttribute("aria-label", `Edit ${member.name}`);
+          edit.onclick = () => editMember(i);
+          const chat = document.createElement("button");
+          chat.className = "icon-button";
+          chat.innerHTML = icon("chevron");
+          chat.setAttribute("aria-label", `Chat with ${member.name}`);
+          chat.onclick = () => openDirectChat(member);
+          row.append(face, name, edit, chat);
+          $("members").append(row);
+        });
+        const add = document.createElement("button");
+        add.className = "row add";
+        add.innerHTML = icon("person") + "<span>Add member</span>";
+        add.onclick = addMember;
+        const actions = document.createElement("div");
+        actions.className = "member-actions";
+        const groupchat = document.createElement("button");
+        groupchat.className = "row add";
+        groupchat.textContent = "Groupchat ↗";
+        groupchat.onclick = pickGroupBots;
+        actions.append(add, groupchat);
+        $("members").append(actions);
+        $("member-count").textContent = `${members.length} bots · Shared conversation`;
+      }
+      let groupParticipants;
+      function pickGroupBots() {
+        const selected = new Set(groupParticipants ?? members);
+        detail(
+          "Groupchat",
+          '<p>Choose the bots for this conversation.</p><div class="section" id="group-bots"></div><div class="tools-actions"><span id="group-count" role="status"></span><button class="primary" id="open-selected-group">Open groupchat</button></div>'
+        );
+        const update = () => {
+          $("group-count").textContent = `${selected.size} selected · Choose 2–6 bots`;
+          $("open-selected-group").disabled = selected.size < 2 || selected.size > 6;
+        };
+        members.forEach((member) => {
+          const label = document.createElement("label");
+          label.className = "row group-bot-option";
+          const face = document.createElement("i");
+          face.className = `face ${member.shape}`;
+          face.setAttribute("aria-hidden", "true");
+          const name = document.createElement("span");
+          name.className = "label";
+          name.textContent = member.name;
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.checked = selected.has(member);
+          input.onchange = () => {
+            input.checked ? selected.add(member) : selected.delete(member);
+            update();
+          };
+          label.append(face, name, input);
+          $("group-bots").append(label);
+        });
+        $("open-selected-group").onclick = () => {
+          if (selected.size < 2 || selected.size > 6) return;
+          groupParticipants = members.filter((member) => selected.has(member));
+          $("start").click();
+        };
+        update();
+      }
+      function detail(title, content) {
+        $("overview").hidden = true;
+        $("detail").hidden = false;
+        $("crumb").textContent = "Bots / " + title;
+        $("detail").innerHTML =
+          `<button class="icon-button" id="return" aria-label="Back to group">${icon("back")}</button><h2 id="detail-title"></h2>` +
+          content;
+        $("detail-title").textContent = title;
+        $("return").onclick = overview;
+        $("detail").querySelector("input,textarea,button.primary")?.focus();
+      }
+      function overview() {
+        $("overview").hidden = false;
+        $("detail").hidden = true;
+        $("crumb").textContent = "Bots / Group details";
+        render();
+        $("close").focus();
+      }
+      function openDirectChat(member) {
+        close();
+        document.querySelector(".welcome h1").textContent = `Chat with ${member.name}`;
+        document.querySelector(".mark").textContent = "◌";
+        document.querySelector(".composer").firstChild.textContent = `Message ${member.name}…`;
+        document.querySelector(".tab").textContent = member.name;
+      }
+      function editMember(i) {
+        const member = members[i];
+        const draft = new Set(member.tools ?? selectedTools);
+        detail(
+          `Edit ${member.name}`,
+          '<div class="bot-edit-tabs" role="tablist" aria-label="Bot settings"><button role="tab" aria-selected="true" data-panel="instructions">Instructions</button><button role="tab" aria-selected="false" data-panel="tools">Tools</button><button role="tab" aria-selected="false" data-panel="admin">Admin level</button></div><section id="bot-instructions-panel"><label>Bot instructions<textarea id="bot-instructions" rows="6" placeholder="How should this bot work?"></textarea></label></section><section id="bot-tools-panel" hidden><p>Tools available to this bot.</p><div id="bot-tool-categories" class="category-pills" role="tablist" aria-label="Bot tool categories"></div><div id="bot-tool-list" class="tool-options" role="tabpanel"></div><div id="bot-tool-count" class="tool-summary" role="status"></div></section><section id="bot-admin-panel" hidden><p>Choose how much this bot can do.</p><div id="admin-levels"></div><p class="admin-note">Preview only. These choices do not change runtime permissions.</p></section><div class="tools-actions"><span>Applies to this bot only</span><button class="primary" id="save">Save changes</button></div>'
+        );
+        $("bot-instructions").value = member.instructions ?? member.role;
+        document.querySelectorAll(".bot-edit-tabs button").forEach(
+          (button) =>
+            (button.onclick = () => {
+              document
+                .querySelectorAll(".bot-edit-tabs button")
+                .forEach((tab) => tab.setAttribute("aria-selected", String(tab === button)));
+              ["instructions", "tools", "admin"].forEach(
+                (panel) => ($("bot-" + panel + "-panel").hidden = panel !== button.dataset.panel)
+              );
+            })
+        );
+        const updateTools = () => {
+          $("bot-tool-count").textContent = `${draft.size} selected`;
+          [...$("bot-tool-categories").children].forEach((button, index) => {
+            const group = toolGroups[index];
+            const count = group.tools.filter((name) => draft.has(name)).length;
+            button.textContent = group.name + (count ? ` · ${count}` : "");
+          });
+        };
+        const showTools = (index) => {
+          [...$("bot-tool-categories").children].forEach((button, i) =>
+            button.setAttribute("aria-selected", String(i === index))
+          );
+          $("bot-tool-list").replaceChildren();
+          $("bot-tool-list").setAttribute("aria-label", toolGroups[index].name);
+          toolGroups[index].tools.forEach((tool) => {
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.checked = draft.has(tool);
+            input.onchange = () => {
+              input.checked ? draft.add(tool) : draft.delete(tool);
+              updateTools();
+            };
+            const text = document.createElement("span");
+            text.textContent = tool;
+            label.append(input, text);
+            $("bot-tool-list").append(label);
+          });
+        };
+        toolGroups.forEach((group, index) => {
+          const button = document.createElement("button");
+          button.setAttribute("role", "tab");
+          button.onclick = () => showTools(index);
+          button.onkeydown = (event) => {
+            if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+              event.preventDefault();
+              const next = (index + (event.key === "ArrowRight" ? 1 : -1) + toolGroups.length) % toolGroups.length;
+              showTools(next);
+              $("bot-tool-categories").children[next].focus();
+            }
+          };
+          $("bot-tool-categories").append(button);
+        });
+        updateTools();
+        showTools(0);
+        [
+          ["Viewer", "Read and suggest. No changes."],
+          ["Member", "Use selected tools. Ask before making changes."],
+          ["Admin", "Manage group settings and delegate work."],
+        ].forEach(([name, description]) => {
+          const label = document.createElement("label");
+          label.className = "admin-option";
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "admin-level";
+          input.value = name;
+          input.checked = (member.adminLevel ?? "Member") === name;
+          const copy = document.createElement("span");
+          const title = document.createElement("strong");
+          title.textContent = name;
+          const text = document.createElement("small");
+          text.textContent = description;
+          copy.append(title, text);
+          label.append(input, copy);
+          $("admin-levels").append(label);
+        });
+        $("save").onclick = () => {
+          member.instructions = $("bot-instructions").value;
+          member.tools = [...draft];
+          member.adminLevel = document.querySelector('input[name="admin-level"]:checked').value;
+          overview();
+        };
+      }
+      function addMember() {
+        detail(
+          "Add a member",
+          '<p>Give another bot a place on your team.</p><label>Bot name<input id="bot-name" placeholder="e.g. Engineer" maxlength="40"></label><label>Role<input id="bot-role" placeholder="What should this bot help with?"></label><button class="primary" id="save">Add to group</button>'
+        );
+        $("save").onclick = () => {
+          const name = $("bot-name").value.trim();
+          if (!name) {
+            $("bot-name").focus();
+            return;
+          }
+          members.push({ name, role: $("bot-role").value, shape: "two" });
+          overview();
+        };
+      }
+      $("tools").onclick = () => {
+        const draft = new Set(selectedTools);
+        detail(
+          "Tools",
+          '<p>Pick categories, then choose your tools.</p><div class="category-pills" id="categories" role="tablist" aria-label="Tool categories"></div><div id="tool-options" class="tool-options" role="tabpanel"></div><div class="tools-actions"><span id="tool-summary" role="status"></span><button class="primary" id="save">Save tools</button></div>'
+        );
+        const summary = () => {
+          $("tool-summary").textContent = `${draft.size} selected`;
+          [...$("categories").children].forEach((button, i) => {
+            const group = toolGroups[i];
+            const count = group.tools.filter((name) => draft.has(name)).length;
+            button.textContent = group.name + (count ? ` · ${count}` : "");
+          });
+        };
+        const show = (index) => {
+          [...$("categories").children].forEach((button, i) =>
+            button.setAttribute("aria-selected", String(i === index))
+          );
+          $("tool-options").replaceChildren();
+          $("tool-options").setAttribute("aria-label", toolGroups[index].name);
+          toolGroups[index].tools.forEach((name) => {
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.checked = draft.has(name);
+            input.onchange = () => {
+              input.checked ? draft.add(name) : draft.delete(name);
+              summary();
+            };
+            const text = document.createElement("span");
+            text.textContent = name;
+            label.append(input, text);
+            $("tool-options").append(label);
+          });
+        };
+        toolGroups.forEach((group, index) => {
+          const button = document.createElement("button");
+          button.setAttribute("role", "tab");
+          button.onclick = () => show(index);
+          button.onkeydown = (event) => {
+            if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+              event.preventDefault();
+              const next = (index + (event.key === "ArrowRight" ? 1 : -1) + toolGroups.length) % toolGroups.length;
+              show(next);
+              $("categories").children[next].focus();
+            }
+          };
+          $("categories").append(button);
+        });
+        summary();
+        show(0);
+        $("save").onclick = () => {
+          selectedTools = new Set(draft);
+          $("tools").querySelector(".label").textContent = `Tools · ${selectedTools.size} selected`;
+          overview();
+        };
+      };
+      $("instructions").onclick = () => {
+        detail(
+          "Instructions",
+          '<label>Describe the task<input id="task-description" placeholder="e.g. Research and design a simple booking app"></label><div class="instruction-generate"><span id="selected-context"></span><button id="generate" class="secondary">Generate instructions</button></div><p id="generation-status" role="status" class="generation-status"></p><label>Group instructions<textarea id="instruction-text" rows="6" placeholder="Write instructions, or generate a starting point above."></textarea></label><button class="primary" id="save">Save instructions</button>'
+        );
+        $("task-description").value = taskDescription;
+        $("instruction-text").value = instructions;
+        $("selected-context").textContent = `${selectedTools.size} tools selected`;
+        $("generate").onclick = () => {
+          const task = $("task-description").value.trim();
+          if (!task) {
+            $("generation-status").textContent = "Add a short task description first.";
+            $("task-description").focus();
+            return;
+          }
+          const tools = [...selectedTools];
+          const steps = toolGroups
+            .filter((group) => group.tools.some((tool) => selectedTools.has(tool)))
+            .map((group) => {
+              const selected = group.tools.filter((tool) => selectedTools.has(tool)).join(", ");
+              const guidance = {
+                Widgets: "Inspect the workspace, gather evidence, and verify changes",
+                Design: "Explore the design and refine a clear, editable result",
+                "Emulators · Labs": "Check the main user flow on the selected test devices",
+                Media: "Create and review the media needed for the task",
+                Automation: "Build repeatable steps and test them before use",
+                Workspace: "Organize the deliverables and record the next actions",
+              };
+              return `• ${guidance[group.name]} using ${selected}.`;
+            });
+          $("instruction-text").value =
+            `Goal: ${task}.\n\nWork as a team, assign work by role, and share concise findings.\n\n${steps.join("\n")}\n\n${tools.length ? "Use only the selected tools. Ask before using another tool." : "No tools are selected. Plan the task and ask which tools are needed before taking action."} Verify the result and report any unfinished work.`;
+          $("generation-status").textContent =
+            "Draft generated from your task and selected tools. Preview uses a local template.";
+        };
+        $("save").onclick = () => {
+          instructions = $("instruction-text").value;
+          taskDescription = $("task-description").value;
+          overview();
+        };
+      };
+      $("add-routine").onclick = () => {
+        detail(
+          "Add a routine",
+          '<p>Define repeatable work for your team. This preview saves the routine locally for this visit.</p><label>Routine name<input id="routine-name" placeholder="e.g. Review this week’s progress"></label><label>Instructions<textarea id="routine-text" rows="3" placeholder="What should the team do?"></textarea></label><button class="primary" id="save">Add routine</button>'
+        );
+        $("save").onclick = () => {
+          const name = $("routine-name").value.trim();
+          if (!name) {
+            $("routine-name").focus();
+            return;
+          }
+          routines.push(name);
+          $("empty-routine")?.remove();
+          const row = document.createElement("div");
+          row.className = "row";
+          row.textContent = name;
+          $("routines").insertBefore(row, $("add-routine"));
+          $("routine-count").textContent = `${routines.length} defined`;
+          overview();
+        };
+      };
+      function close() {
+        $("scrim").hidden = true;
+        $("bots").setAttribute("aria-expanded", "false");
+        $("bots").classList.remove("active");
+        $("bots").focus();
+      }
+      $("bots").onclick = () => {
+        $("scrim").hidden = false;
+        $("bots").setAttribute("aria-expanded", "true");
+        $("bots").classList.add("active");
+        overview();
+      };
+      $("close").onclick = close;
+      $("scrim").onclick = (e) => {
+        if (e.target === $("scrim")) close();
+      };
+      document.addEventListener("keydown", (e) => {
+        if ($("scrim").hidden) return;
+        if (e.key === "Escape") close();
+        if (e.key === "Tab") {
+          const controls = [...document.querySelectorAll(".popup button,.popup input,.popup textarea")].filter(
+            (el) => el.getClientRects().length
+          );
+          const first = controls[0],
+            last = controls.at(-1);
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+          if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      $("start").onclick = () => {
+        close();
+        document.querySelector(".welcome h1").textContent = (groupParticipants ?? members)
+          .map((member) => member.name)
+          .join(" + ");
+        document.querySelector(".mark").textContent = "◌";
+        document.querySelector(".composer").firstChild.textContent = "Message your group…";
+        $("start").textContent = "Return to group chat ↗";
+      };
+      render();
+    </script>
+  </body>
+</html>

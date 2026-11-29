@@ -24,7 +24,9 @@ export type PenActivityRow = {
     since: number;
 };
 
-export type PenActivityRun = { rows: PenActivityRow[]; sessionId?: string; storedId?: string; since: number };
+export type PenActivityCheckpoint = { imageUrl?: string; id: string; title: string; status: "running" | "done" | "failed" | "stopped"; at: number };
+
+export type PenActivityRun = { agent?: { name: string; goal: string; status: string }; checkpoints?: PenActivityCheckpoint[]; rows: PenActivityRow[]; sessionId?: string; storedId?: string; since: number };
 
 export function describePenWorker(worker: SubagentProgress, since: number): PenActivityRow {
     const { id, goal, status, currentTool, lastTool, summary, stream, sessionId, swarm } = worker;
@@ -63,6 +65,10 @@ export function OSPenActivityPreview({
         style.textContent = previewStyles;
         editorDocument.head.append(style);
         const sync = () => {
+            if (!editorDocument.documentElement.hasAttribute("data-kronos-full-chat")) {
+                setPlacement(previous => previous ? undefined : previous);
+                return;
+            }
             const split = editorDocument.documentElement.hasAttribute("data-kronos-chat-split");
             const mounts = Array.from(
                 editorDocument.querySelectorAll<HTMLElement>("[data-kronos-agent-preview]")
@@ -81,7 +87,7 @@ export function OSPenActivityPreview({
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ["class", "hidden", "data-kronos-chat-split", "data-kronos-floating-minimized"],
+            attributeFilter: ["class", "hidden", "data-kronos-chat-split", "data-kronos-full-chat", "data-kronos-floating-minimized"],
         });
         view.addEventListener("resize", sync);
         sync();
@@ -95,6 +101,10 @@ export function OSPenActivityPreview({
     const run = runs.get(conversationId);
     if (!run) return null;
     const rows = new Map(run.rows.map((row) => [row.id, row]));
+    if (run.agent && !rows.has("main")) rows.set("main", {
+        id: "main", goal: run.agent.goal, detail: "", status: run.agent.status,
+        since: run.since, sessionId: run.sessionId,
+    });
     for (const key of new Set([run.storedId, run.sessionId])) {
         for (const worker of key ? (workersBySession[key] ?? []) : []) {
             if (worker.startedAt < run.since) continue;
@@ -104,14 +114,14 @@ export function OSPenActivityPreview({
         }
     }
     const eligible = Array.from(rows.values())
-        .slice(0, 13)
-        .filter((row) => row.id !== "main" || (!placement.split && (row.blockId || row.imageUrl)));
+        .filter((row) => row.id !== "main" || Boolean(run.agent) || (!placement.split && (row.blockId || row.imageUrl)));
     if (!eligible.length) return null;
     return (
         <ActivityPreview
             key={JSON.stringify([conversationId, run.since])}
             rows={eligible}
             mount={placement.mount}
+            onOpenRun={(workerId) => editorDocument.defaultView?.dispatchEvent(new CustomEvent("kronos:open-agent-run", { detail: { conversationId, workerId: workerId === "main" ? undefined : workerId } }))}
             onOpenWidget={onOpenWidget}
             onOpenTheater={(workerId) => onOpenTheater(conversationId, workerId)}
         />
@@ -122,14 +132,17 @@ function ActivityPreview({
     rows,
     mount,
     onOpenWidget,
+    onOpenRun,
     onOpenTheater,
 }: {
     rows: PenActivityRow[];
+    onOpenRun: (workerId: string) => void;
     mount: HTMLElement;
     onOpenWidget: (id: string) => Promise<boolean>;
     onOpenTheater: (workerId: string) => void;
 }) {
     const [selectedId, setSelectedId] = useState<string>();
+    const seenWorkers = useRef(new Set(rows.map(row => row.id)));
     const [expanded, setExpanded] = useState(false);
     const [details, setDetails] = useState(false);
     const [openError, setOpenError] = useState(false);
@@ -144,6 +157,12 @@ function ActivityPreview({
     const snapshot = surface?.identity === identity ? surface.snapshot : undefined;
     const blockId = snapshot?.targetKey ? snapshot.blockId : selected.blockId;
     const running = status === "running" || status === "queued";
+    useEffect(() => {
+        const dispatched = rows.filter(row => row.id !== "main" && !seenWorkers.current.has(row.id));
+        seenWorkers.current = new Set(rows.map(row => row.id));
+        if (!expanded && dispatched.length) setSelectedId(dispatched.at(-1).id);
+    }, [rows.map(row => row.id).join("\0"), expanded]);
+
 
     useEffect(
         () =>
@@ -226,16 +245,20 @@ function ActivityPreview({
     return (
         <>
             {createPortal(
-                <div className="pen-activity-compact" style={{ visibility: expanded ? "hidden" : undefined }}>
+                <div className="pen-activity-compact" style={{ visibility: expanded ? "hidden" : undefined, cursor: !image ? "pointer" : undefined }}
+                    onClick={event => {
+                        if (!image && !(event.target as Element).closest("button, select, option")) onOpenRun(id);
+                    }}>
                     <button
                         type="button"
                         className="pen-activity-thumbnail"
                         ref={thumbnail}
-                        aria-label={`Expand activity preview: ${caption}`}
-                        aria-haspopup="dialog"
+                        aria-label={`${image ? "Expand activity preview" : "Open agent run"}: ${caption}`}
+                        aria-haspopup={image ? "dialog" : undefined}
                         onClick={(event) => {
                             event.stopPropagation();
-                            setExpanded(true);
+                            if (image) setExpanded(true);
+                            else onOpenRun(id);
                         }}
                     >
                         {media}

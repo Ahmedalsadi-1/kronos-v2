@@ -3,6 +3,10 @@
 
 import type { ModelPreviewFormat } from "@/util/model-preview";
 import { LoadingManager, Material, Mesh, MeshStandardMaterial, Object3D, Texture } from "three";
+import DracoWasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
+import DracoWrapper from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 
@@ -154,6 +158,18 @@ export async function loadPreviewModel(url: string, format: ModelPreviewFormat, 
         if (resource.startsWith("blob:")) return resource;
         throw new Error("External model resources are unavailable in this preview.");
     });
-    const gltf = await new GLTFLoader(manager).parseAsync(data, "");
-    return { model: gltf.scene, dispose: () => disposeModels(gltf.scenes) };
+    const decoders = new Map([
+        ["kronos-draco/draco_wasm_wrapper.js", DracoWrapper],
+        ["kronos-draco/draco_decoder.wasm", DracoWasm],
+    ]);
+    const decoderManager = new LoadingManager().setURLModifier((resource) => {
+        const bundled = decoders.get(resource);
+        if (!bundled) throw new Error("Unknown 3D decoder resource.");
+        return bundled;
+    });
+    const draco = new DRACOLoader(decoderManager).setDecoderPath("kronos-draco/").setDecoderConfig({ type: "wasm" });
+    try {
+        const gltf = await new GLTFLoader(manager).setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).parseAsync(data, "");
+        return { model: gltf.scene, dispose: () => disposeModels(gltf.scenes) };
+    } finally { draco.dispose(); }
 }

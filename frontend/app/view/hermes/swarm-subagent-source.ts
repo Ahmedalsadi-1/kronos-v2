@@ -66,7 +66,7 @@ export async function stopSwarmChild(sessionId: string, getGatewayWsUrl: () => P
     try {
         await gateway.connect(await getGatewayWsUrl());
         const result = await gateway.request<{ status?: string }>("session.interrupt", { session_id: sessionId }, 5000);
-        if (result?.status !== "interrupted") throw new Error("Hermes did not confirm the worker interrupt.");
+        if (result?.status !== "interrupted") throw new Error("KronOS Agent did not confirm the worker interrupt.");
     } finally {
         gateway.close();
     }

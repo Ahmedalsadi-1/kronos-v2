@@ -119,7 +119,7 @@ export function BotsWidget({ withinHermes = false }: { withinHermes?: boolean })
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-accent">
             <div className="flex flex-wrap items-center gap-2 border-b border-border p-2 text-sm">
-                <span className="mr-auto font-medium">{withinHermes ? "Bots in Hermes" : "Bots and settings"}</span>
+                <span className="mr-auto font-medium">{withinHermes ? "Bots in KronOS Agent" : "Bots and settings"}</span>
                 <button
                     aria-pressed={showConversations}
                     aria-controls={conversationsId}
@@ -170,7 +170,7 @@ export function BotsWidget({ withinHermes = false }: { withinHermes?: boolean })
                 >
                     <p className="mb-3 text-sm text-muted">
                         {withinHermes
-                            ? "Select a conversation to continue it in this Hermes chat."
+                            ? "Select a conversation to continue it in this KronOS Agent chat."
                             : "Continue the same conversation in chat or HUD, or open the bot’s desktop."}
                     </p>
                     {bots.length === 0 && (
@@ -204,7 +204,7 @@ export function BotsWidget({ withinHermes = false }: { withinHermes?: boolean })
                                             className="cursor-pointer border border-border px-3 py-2 text-xs"
                                             onClick={() => openConversation(bot.id, task.threadId, "panel")}
                                         >
-                                            {withinHermes ? "Chat in Hermes" : "Open chat"}
+                                            {withinHermes ? "Chat in KronOS Agent" : "Open chat"}
                                         </button>
                                         {!withinHermes && (
                                             <button

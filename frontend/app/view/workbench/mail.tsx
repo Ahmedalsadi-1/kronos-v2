@@ -1,6 +1,7 @@
 // Adapted from Macro WorkspaceEmail / EmailRows at 5cff5f5; see mail-provenance.md.
 
 import type { GoogleWorkspaceStatus } from "@/types/google-workspace";
+import { deliverWorkspaceNotification } from "@hermes/lib/workspace-notifications";
 import {
     Archive,
     ArrowLeft,
@@ -20,15 +21,9 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { GoogleConnection, googleWorkspace } from "./google-workspace";
 import { googleMailLabels, googleMailQuery, googleMailRecord } from "./mail-google";
-import {
-    exportEml,
-    filterMail,
-    makeMailDraft,
-    parseEml,
-    parseMailArchive,
-    type MailFolder,
-    type MailMessage,
-} from "./mail-model";
+import { exportEml, filterMail, parseEml, parseMailArchive, type MailFolder, type MailMessage } from "./mail-model";
+import { MailArrivalTracker } from "./mail-notification-model";
+import { mailDraftAccountMatches, makePreferredMailDraft, useMailPreferences } from "./mail-preferences";
 import styles from "./mail.css?inline";
 import { useWorkbenchRecordState } from "./workbench-record-state";
 import { useWorkRecords } from "./workbench-store";
@@ -59,6 +54,7 @@ function shortDate(date: string): string {
 }
 
 export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSectionProps) {
+    const preferences = useMailPreferences();
     const { records: localRecords, upsert, error } = useWorkRecords<MailMessage>("mail", scope);
     const viewStore = useWorkRecords<WorkRecord & { source: "local" | "gmail"; folder: MailFolder }>(
         "mail-view",
@@ -73,6 +69,7 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
     const [sending, setSending] = useState(false);
     const googleGeneration = useRef(0);
     const sendBusy = useRef(false);
+    const arrivals = useRef(new MailArrivalTracker());
     const previousMailbox = useRef({ source, email: account.email });
     const records =
         source === "gmail"
@@ -92,6 +89,7 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
     const selected = records.find((record) => record.id === selectedId);
     const messages = filterMail(records, folder, query, unreadOnly);
     const draft = selected?.folder === "drafts" ? selected : undefined;
+    const draftAccountMatches = !draft || mailDraftAccountMatches(draft, account.email);
     useWorkbenchRecordState(selectedId, sending);
     const setSource = (next: "local" | "gmail") => {
         setSourceState(next);
@@ -128,6 +126,17 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
             });
             if (revision !== googleGeneration.current) return;
             const received = result.messages.map((message) => googleMailRecord(message, account.email || ""));
+            if (!pageToken && folder === "inbox" && !query.trim() && account.email) {
+                for (const message of arrivals.current.arrivals(`${scope}:${account.email}`, received)) {
+                    void deliverWorkspaceNotification({
+                        kind: "mail",
+                        id: message.id,
+                        title: "New mail",
+                        body: `${message.from}: ${message.subject}`,
+                        ...(onOpen ? { onOpen: () => onOpen("mail", message.id) } : {}),
+                    }).catch(() => {});
+                }
+            }
             setRemoteMessages((previous) =>
                 pageToken
                     ? [...new Map([...previous, ...received].map((message) => [message.id, message])).values()]
@@ -179,7 +188,7 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
     };
     const compose = (reply?: MailMessage) => {
         const created = save({
-            ...makeMailDraft(reply),
+            ...makePreferredMailDraft(preferences, reply),
             ...(source === "gmail"
                 ? { from: account.email || "", googleAccount: account.email, googleThreadId: reply?.googleThreadId }
                 : {}),
@@ -225,6 +234,11 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
     };
     const send = async () => {
         if (!draft || sendBusy.current || !account.connected || source !== "gmail") return;
+        if (!mailDraftAccountMatches(draft, account.email)) {
+            setSavingError(`This draft belongs to ${draft.googleAccount}. Reconnect that account to send it.`);
+            return;
+        }
+        const sendingAccount = draft.googleAccount || account.email;
         if (draft.deliveryState === "sending" || draft.deliveryState === "uncertain") {
             setSavingError("Delivery was not confirmed. Check Gmail Sent before creating another message.");
             return;
@@ -237,7 +251,7 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
         setSending(true);
         setSavingError("");
         const requestId = draft.sendRequestId || crypto.randomUUID();
-        if (!save({ ...draft, sendRequestId: requestId, deliveryState: "sending" })) {
+        if (!save({ ...draft, googleAccount: sendingAccount, sendRequestId: requestId, deliveryState: "sending" })) {
             sendBusy.current = false;
             setSending(false);
             return;
@@ -245,7 +259,7 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
         try {
             await googleWorkspace({
                 action: "mail.send",
-                expectedEmail: account.email,
+                expectedEmail: sendingAccount,
                 requestId,
                 to: draft.to,
                 cc: draft.cc,
@@ -256,7 +270,8 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
             });
             save({
                 ...draft,
-                from: account.email || draft.from,
+                from: sendingAccount || draft.from,
+                googleAccount: sendingAccount,
                 folder: "sent",
                 deliveryState: "sent",
                 sendRequestId: requestId,
@@ -265,7 +280,7 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
             setFolder("sent");
             setNotice("Sent through Gmail.");
         } catch (cause) {
-            save({ ...draft, sendRequestId: requestId, deliveryState: "uncertain" });
+            save({ ...draft, googleAccount: sendingAccount, sendRequestId: requestId, deliveryState: "uncertain" });
             setSavingError(
                 `${cause instanceof Error ? cause.message : "Sending failed."} Delivery is not confirmed. Check Gmail Sent before retrying.`
             );
@@ -313,6 +328,7 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
         <section
             className="kronos-workbench-mail"
             data-compact={compact || undefined}
+            data-row-style={preferences.rowStyle}
             aria-label="Mail workspace"
             onKeyDown={(event) => {
                 if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f") {
@@ -484,7 +500,9 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
                                         )}
                                         <span className="kw-mail-sender">{message.from || "Draft"}</span>
                                         <span className="kw-mail-subject">{message.subject || "(No subject)"}</span>
-                                        <span className="kw-mail-snippet">{message.body.replace(/\s+/g, " ")}</span>
+                                        {preferences.rowStyle === "classic" && (
+                                            <span className="kw-mail-snippet">{message.body.replace(/\s+/g, " ")}</span>
+                                        )}
                                         {message.starred && (
                                             <Star className="kw-mail-star" size={12} fill="currentColor" />
                                         )}
@@ -549,7 +567,9 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
                                     <input
                                         aria-label={`Draft ${label.toLowerCase()}`}
                                         value={
-                                            field === "from" && source === "gmail" ? account.email || "" : draft[field]
+                                            field === "from" && source === "gmail"
+                                                ? draft.googleAccount || account.email || draft.from
+                                                : draft[field]
                                         }
                                         readOnly={Boolean(draft.googleId) || (field === "from" && source === "gmail")}
                                         disabled={sending}
@@ -572,6 +592,8 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
                                         className="kw-mail-compose"
                                         disabled={
                                             sending ||
+                                            !account.connected ||
+                                            !draftAccountMatches ||
                                             draft.deliveryState === "sending" ||
                                             draft.deliveryState === "uncertain"
                                         }
@@ -592,9 +614,11 @@ export function MailSection({ scope, recordId, compact, onOpen }: WorkbenchSecti
                                         ? "Delivery is unconfirmed. Check Gmail Sent before creating another draft."
                                         : draft.googleId
                                           ? "This draft is read-only here. Open Gmail to edit it."
-                                          : source === "gmail"
-                                            ? "Sends from your connected Google account."
-                                            : "Choose a connected Gmail account to send, or export this draft."}
+                                          : source === "gmail" && !draftAccountMatches
+                                            ? `This draft belongs to ${draft.googleAccount}. Reconnect that account to send it.`
+                                            : source === "gmail"
+                                              ? "Sends from your connected Google account."
+                                              : "Choose a connected Gmail account to send, or export this draft."}
                                 </p>
                                 <button
                                     type="button"

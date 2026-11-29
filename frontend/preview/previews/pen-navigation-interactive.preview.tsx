@@ -818,7 +818,7 @@ export function PenNavigationInteractive() {
                                             <span className="pi-spacer" />
                                             <div className="pi-tool-anchor">
                                                 <button
-                                                    aria-label="Hermes chat tools"
+                                                    aria-label="KronOS Agent chat tools"
                                                     onClick={() => setMenu(menu === "tools" ? null : "tools")}
                                                 >
                                                     <SlidersHorizontal size={15} />

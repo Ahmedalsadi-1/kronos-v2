@@ -17,6 +17,7 @@ export const DefaultComfyOrigin = "http://127.0.0.1:8188";
 export type ComfyRequest =
     | { action: "health" | "editor" | "connect"; origin: string }
     | { action: "submit"; origin: string; workflow: ComfyWorkflow }
+    | { action: "upload"; origin: string; dataUrl: string }
     | { action: "refresh"; origin: string; id?: string }
     | { action: "recipe"; origin: string; id: string }
     | { action: "cancel"; origin: string; id: string }
@@ -31,6 +32,7 @@ export type ComfyResponse = {
     previewDigest?: string;
     filePath?: string;
     editorUrl?: string;
+    inputImage?: ComfyImage;
 };
 
 export function comfyOrigin(input: string): string {

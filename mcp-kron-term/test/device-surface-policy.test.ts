@@ -12,3 +12,14 @@ test("parent and inherited hybrid workers can observe and control devices withou
         assert.equal(isToolAllowedBySurfaceCapability(name, { ...parent, sandboxComputerMode: "sandbox" }), false);
     }
 });
+
+test("Hybrid retains Office tools while exclusive sandbox and restricted delegates do not", () => {
+    const parent = { hostMode: "kronterm", sandboxComputerId: "vm", sandboxComputerMode: "hybrid" } as any;
+    for (const name of ["workbench_query", "workbench_save", "workbench_google_read", "workbench_service_read"]) {
+        assert.equal(isToolAllowedBySurfaceCapability(name, parent), true);
+        assert.equal(isToolAllowedBySurfaceCapability(name, { ...parent, delegationScope: "inherit" }), true);
+        assert.equal(isToolAllowedBySurfaceCapability(name, { ...parent, delegationScope: "sandbox" }), false);
+        assert.equal(isToolAllowedBySurfaceCapability(name, { ...parent, delegationScope: "widgets" }), false);
+        assert.equal(isToolAllowedBySurfaceCapability(name, { ...parent, sandboxComputerMode: "sandbox" }), false);
+    }
+});

@@ -1,0 +1,465 @@
+.scene3d-editor {
+    --s3-bg: var(--kt-content, #181818);
+    --s3-panel: var(--kt-popover, #252525);
+    --s3-line: var(--kt-separator, #333);
+    --s3-text: var(--kt-label, #ededed);
+    --s3-muted: var(--kt-label-secondary, #aaa);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    background: var(--s3-bg);
+    color: var(--s3-text);
+    font:
+        12px -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    container-type: inline-size;
+}
+.scene3d-editor button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    border: 0;
+    border-radius: 5px;
+    padding: 5px 7px;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    white-space: nowrap;
+}
+.scene3d-editor button:hover {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.scene3d-editor button:disabled {
+    opacity: 0.45;
+}
+.scene3d-editor :focus-visible {
+    outline: 2px solid var(--kt-focus-ring, var(--accent-color, #8875ff));
+    outline-offset: 2px;
+}
+.scene3d-editor button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--s3-text) 13%, transparent);
+}
+.scene3d-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--s3-line);
+    flex-shrink: 0;
+}
+.scene3d-header strong {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.scene3d-spacer {
+    flex: 1;
+}
+.scene3d-save-state {
+    font-size: 11px;
+    color: var(--s3-muted);
+    white-space: nowrap;
+}
+.scene3d-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+.scene3d-stage {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    background: #202323;
+}
+.scene3d-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+}
+.scene3d-tools {
+    position: absolute;
+    left: 12px;
+    top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--s3-line);
+    border-radius: 7px;
+    background: var(--s3-panel);
+    box-shadow: 0 3px 12px #0002;
+}
+.scene3d-tools hr {
+    width: 22px;
+    border: 0;
+    border-top: 1px solid var(--s3-line);
+    margin: 3px auto;
+}
+.scene3d-view-label {
+    position: absolute;
+    top: 14px;
+    left: 64px;
+    color: #e1e4df;
+    font-size: 11px;
+    pointer-events: none;
+}
+.scene3d-view-label span {
+    color: #b8bfb8;
+}
+.scene3d-stage-footer {
+    position: absolute;
+    bottom: 10px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #c4ccc3;
+    font-size: 10px;
+    pointer-events: none;
+}
+.scene3d-empty {
+    position: absolute;
+    left: 20%;
+    top: 45%;
+    right: 10%;
+    color: #d8ded7;
+    line-height: 1.6;
+    text-align: center;
+}
+.scene3d-inspector {
+    width: 236px;
+    max-width: 43%;
+    flex-shrink: 0;
+    background: var(--s3-panel);
+    border-left: 1px solid var(--s3-line);
+    overflow: auto;
+    scrollbar-width: thin;
+}
+.scene3d-tabs {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 6px 8px;
+    background: var(--s3-panel);
+    border-bottom: 1px solid var(--s3-line);
+}
+.scene3d-tabs button {
+    flex: 1;
+    font-size: 11px;
+}
+.scene3d-tabs button[aria-selected="true"] {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.scene3d-section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px 5px;
+    color: var(--s3-muted);
+    font-size: 11px;
+}
+.scene3d-add {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.scene3d-add select {
+    width: 48px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.scene3d-tree {
+    max-height: 190px;
+    overflow: auto;
+    padding: 4px 7px;
+}
+.scene3d-tree-row {
+    display: flex;
+    align-items: center;
+    border-radius: 4px;
+}
+.scene3d-tree-row[data-selected="true"] {
+    background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.scene3d-tree-row > button:first-child {
+    flex: 1;
+    justify-content: flex-start;
+    min-width: 0;
+}
+.scene3d-tree-row > button:first-child span {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.scene3d-tree-row > button:last-child {
+    color: var(--s3-muted);
+}
+.scene3d-import {
+    margin: 2px 10px;
+    color: var(--s3-muted) !important;
+}
+.scene3d-properties {
+    padding: 12px;
+}
+.scene3d-properties fieldset {
+    padding: 12px 0;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--s3-line);
+}
+.scene3d-properties legend {
+    padding: 0 5px 0 0;
+    font-size: 11px;
+    font-weight: 600;
+}
+.scene3d-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0;
+    color: var(--s3-muted);
+    font-size: 11px;
+    min-width: 0;
+}
+.scene3d-field input {
+    min-width: 0;
+    width: 92px;
+    max-width: 60%;
+    padding: 5px 6px;
+    border: 1px solid var(--s3-line);
+    border-radius: 4px;
+    background: var(--s3-bg);
+    color: var(--s3-text);
+    font: inherit;
+}
+.scene3d-field input[type="color"] {
+    width: 42px;
+    height: 27px;
+    padding: 2px;
+    cursor: pointer;
+}
+.scene3d-vector {
+    display: flex;
+    gap: 5px;
+}
+.scene3d-vector .scene3d-field {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+.scene3d-vector .scene3d-field span {
+    font-size: 10px;
+    text-transform: uppercase;
+}
+.scene3d-vector input {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.scene3d-properties textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 82px;
+    resize: vertical;
+    border: 1px solid var(--s3-line);
+    border-radius: 5px;
+    padding: 8px;
+    background: var(--s3-bg);
+    color: var(--s3-text);
+    font: inherit;
+    line-height: 1.6;
+}
+.scene3d-hint {
+    color: var(--s3-muted);
+    font-size: 11px;
+    line-height: 1.65;
+    margin: 8px 0 12px;
+}
+.scene3d-properties h3 {
+    font-size: 13px;
+    margin: 2px 0 8px;
+}
+.scene3d-primary {
+    margin-top: 10px;
+    background: var(--accent-color, #8875ff) !important;
+    color: #fff !important;
+    width: 100%;
+    font-weight: 600 !important;
+}
+.scene3d-delete {
+    color: var(--s3-muted) !important;
+}
+.scene3d-generation {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+.scene3d-generation progress {
+    width: 100%;
+    accent-color: var(--accent-color, #8875ff);
+}
+.scene3d-generation small {
+    color: var(--s3-muted);
+    font-size: 10px;
+}
+.scene3d-timeline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 3px 12px;
+    border-top: 1px solid var(--s3-line);
+    background: var(--s3-panel);
+    flex-shrink: 0;
+}
+.scene3d-timeline output {
+    min-width: 36px;
+    font-variant-numeric: tabular-nums;
+}
+.scene3d-timeline input {
+    min-width: 30px;
+    flex: 1;
+    accent-color: var(--accent-color, #8875ff);
+    cursor: pointer;
+}
+.scene3d-track-label {
+    font-size: 10px;
+    color: var(--s3-muted);
+    border-left: 1px solid var(--s3-line);
+    padding-left: 12px;
+}
+.scene3d-error {
+    padding: 8px 12px;
+    background: #522b24;
+    color: #ffe0d5;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.scene3d-error button {
+    float: right;
+    font-size: 11px;
+}
+.scene3d-loading {
+    height: 100%;
+    display: grid;
+    place-content: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+}
+@container (max-width:560px) {
+    .scene3d-inspector {
+        width: 205px;
+        max-width: 49%;
+    }
+    .scene3d-header {
+        gap: 4px;
+        padding-inline: 8px;
+    }
+    .scene3d-header button span,
+    .scene3d-save-state,
+    .scene3d-stage-footer span:last-child,
+    .scene3d-track-label {
+        display: none;
+    }
+    .scene3d-tools {
+        left: 7px;
+    }
+    .scene3d-view-label {
+        display: none;
+    }
+    .scene3d-properties {
+        padding: 8px;
+    }
+    .scene3d-field {
+        font-size: 10px;
+    }
+    .scene3d-timeline {
+        gap: 6px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .scene3d-editor * {
+        scroll-behavior: auto;
+    }
+}
+
+.scene3d-canvas {
+    position: relative;
+    background: transparent;
+    pointer-events: none;
+}
+.scene3d-canvas .scene3d-body,
+.scene3d-canvas .scene3d-stage {
+    background: transparent;
+    overflow: visible;
+}
+.scene3d-canvas .scene3d-stage canvas,
+.scene3d-canvas :is(button, input, textarea, select, .scene3d-inspector, .scene3d-error) {
+    pointer-events: auto;
+}
+.scene3d-canvas .scene3d-header {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    right: 8px;
+    min-height: 30px;
+    padding: 3px 6px;
+    border: 1px solid var(--s3-line);
+    border-radius: 8px;
+    background: var(--s3-panel);
+    pointer-events: auto;
+}
+.scene3d-canvas .scene3d-header > :is(svg, strong, .scene3d-save-state, .scene3d-spacer),
+.scene3d-canvas :is(.scene3d-view-label, .scene3d-stage-footer, .scene3d-tools) {
+    display: none;
+}
+.scene3d-canvas .scene3d-inspector {
+    position: absolute;
+    z-index: 3;
+    right: 8px;
+    top: 52px;
+    bottom: 52px;
+    max-width: calc(100% - 16px);
+    border: 1px solid var(--s3-line);
+    border-radius: 8px;
+}
+.scene3d-canvas .scene3d-timeline {
+    position: absolute;
+    z-index: 2;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    border: 1px solid var(--s3-line);
+    border-radius: 8px;
+    pointer-events: auto;
+}
+.scene3d-canvas .scene3d-timeline[hidden] {
+    display: none;
+}
+.scene3d-canvas .scene3d-empty {
+    pointer-events: auto;
+}

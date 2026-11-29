@@ -5,23 +5,35 @@
 }
 [data-kronos-sidebar-toggle] {
     display: inline-flex;
-    margin-inline-start: auto;
+    margin-inline-start: 0;
+}
+:root[data-kronos-full-chat] [data-kronos-sidebar-toggle] {
+    order: -1;
+    margin-inline-start: 0;
+    margin-inline-end: 4px;
 }
 [data-kronos-sidebar-toggle] button {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
     border-radius: 6px;
     cursor: pointer;
     color: var(--foreground);
     transition: width 220ms cubic-bezier(0.2, 0.82, 0.2, 1);
 }
+[data-kronos-sidebar-toggle] .os-kronos-mark {
+    width: 28px;
+    height: 28px;
+}
+[data-kronos-sidebar-toggle] .os-kronos-mark[data-expanded="true"] {
+    width: 70px;
+}
 [data-kronos-sidebar-toggle] button:hover {
     background: color-mix(in srgb, currentColor 10%, transparent);
 }
 [data-kronos-sidebar-toggle] button[aria-expanded="true"] {
-    width: 68px;
+    width: 80px;
 }
 [data-kronos-sidebar-toggle] button:focus-visible {
     outline: 2px solid var(--foreground);
@@ -31,8 +43,18 @@
     z-index: 20;
     flex-shrink: 0;
 }
-:root:not([data-kronos-sidebar-open]) [data-titlebar-left] {
-    margin-inline-start: max(0px, calc(var(--kronos-window-controls-inset, 72px) - 12px));
+[data-titlebar-left] > :not([data-kronos-sidebar-toggle]) {
+    display: none !important;
+}
+[data-titlebar-left]::before,
+[data-titlebar-left]::after {
+    display: none !important;
+}
+[data-titlebar-left] {
+    margin-inline-start: 0;
+    padding-inline: var(--kronos-window-controls-inset, 0px) 0;
+    background: transparent;
+    box-shadow: none;
 }
 :root[data-kronos-sidebar-open] [data-titlebar-left] {
     position: fixed;
@@ -41,7 +63,7 @@
     max-inline-size: none;
     height: 48px;
     margin: 0;
-    padding-inline: max(12px, calc(var(--kronos-window-controls-inset, 72px) - 12px)) 10px;
+    padding-inline: calc(12px + var(--kronos-window-controls-inset, 0px)) 10px;
     translate: none;
     border-radius: 0;
     background: transparent;
@@ -643,7 +665,7 @@ section:has(> [data-kronos-history-docked]) {
 }
 @media (max-width: 640px) {
     :root[data-kronos-sidebar-open] [data-titlebar-left] {
-        padding-inline-start: 12px;
+        padding-inline-start: calc(12px + var(--kronos-window-controls-inset, 0px));
     }
     .pen-sidebar-pinned {
         grid-template-columns: repeat(2, minmax(0, 1fr));

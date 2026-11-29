@@ -23,6 +23,7 @@ import { useHudClickThrough } from "./click-through";
 import { useHudGlass } from "./glass";
 import { useHudGoto, useReportHudSession } from "./handoff";
 import { hudTranscriptHeight } from "./layout";
+import { observeHudLayout } from "./observe-layout";
 import { useHudResizeHandle } from "./resize-handle";
 import { useHudThreadFocus } from "./thread-focus";
 
@@ -53,9 +54,6 @@ const HUD_COLLAPSE_MS = Math.round(HUD_FADE_MS * 0.66);
  *  so an empty transcript measures a true zero instead of a 12px strip. */
 const HUD_SHEET_OVERHANG_PX = 12;
 
-/** Composer on top, transcript always hanging below it — Spotlight's shape,
- *  rather than flipping to follow the screen edge the HUD is parked against. */
-const HUD_THREAD_ALWAYS_BELOW = true;
 const $hasUserMessage = computed($messages, (messages) => messages.some((message) => message.role === "user"));
 
 const composerHasFocus = () => document.activeElement?.closest(`[data-slot="${RICH_INPUT_SLOT}"]`) != null;
@@ -202,61 +200,19 @@ export function HudShell() {
     useReportHudSession();
     useHudGoto(useNavigate());
 
-    // Which screen EDGE the window is parked against. Parked tight to the top,
-    // the composer flips to the window's top edge and the thread grows DOWN
-    // (data-hud-edge). Computed here from window.screenY — no IPC: the renderer
-    // always knows where its window is. Polled because the DOM has no
-    // window-move event; 300ms is imperceptible for a layout flip.
-    //
-    // EDGE-tight, not a midpoint rule: the first cut compared topGap<bottomGap,
-    // which flips the layout the moment the window crosses the vertical center
-    // of the screen — reported (correctly) as "flips way too early". Now it
-    // flips to 'top' only when the HUD is actually parked against the top, and
-    // back once it clearly leaves — the gap between the two thresholds is
-    // hysteresis so the layout can't flutter while it's dragged along the line.
     const [edge, setEdge] = useState<"bottom" | "top">("top");
-
+    const rootRef = useRef<HTMLDivElement | null>(null);
     useEffect(() => {
-        // Measured on the WINDOW, and flush-only. Flipping is what lets the bar
-        // reach the top of the screen at all: the window's top edge can sit against
-        // the menu bar, and the flip moves the composer to that edge. Keying it off
-        // the visible panel instead meant it could never fire — the panel hugs the
-        // bar at the bottom of the window — and took the top of the screen away
-        // with it. FLIP_OFF is just enough hysteresis that the 300ms poll can't
-        // flutter on sub-pixel jitter while parked.
-        const FLIP_ON = 0;
-        const FLIP_OFF = 4;
-
-        const measure = () => {
-            // TRYING IT: the bar stays on top and the transcript always hangs below,
-            // wherever the HUD is parked. Flip the constant to re-enable the
-            // edge-aware layout (the CSS for both orientations is still here).
-            if (rootRef.current?.closest('[data-chat-placement="bottom"]')) {
-                setEdge("bottom");
-                return;
-            }
-            if (HUD_THREAD_ALWAYS_BELOW) {
-                setEdge("top");
-
-                return;
-            }
-
-            // availTop ≈ menu bar / notch inset on macOS; screenY is in full-screen
-            // coordinates, so "parked at the top" means screenY ≈ availTop, not 0.
-            const availTop = (window.screen as { availTop?: number }).availTop ?? 0;
-            const topGap = window.screenY - availTop;
-
-            setEdge((prev) => (topGap <= FLIP_ON ? "top" : topGap >= FLIP_OFF ? "bottom" : prev));
-        };
-
+        const root = rootRef.current;
+        if (!root) return;
+        const measure = () => setEdge(root.closest('[data-chat-placement="bottom"]') ? "bottom" : "top");
+        const observer = new MutationObserver(measure);
+        // Placement belongs to the host and can change without remounting the conversation.
+        for (let element: HTMLElement = root; element; element = element.parentElement) {
+            observer.observe(element, { attributes: true, attributeFilter: ["data-chat-placement"] });
+        }
         measure();
-        const timer = setInterval(measure, 300);
-        window.addEventListener("resize", measure);
-
-        return () => {
-            clearInterval(timer);
-            window.removeEventListener("resize", measure);
-        };
+        return () => observer.disconnect();
     }, []);
 
     // Whether bar + band actually cover the window. Gates the frost, which is
@@ -267,7 +223,6 @@ export function HudShell() {
     // capped it almost never covers the window, so this is almost always false —
     // which is correct, and asking anything looser paints the slab back.
     const [filled, setFilled] = useState(false);
-    const rootRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         const root = rootRef.current;
@@ -276,23 +231,8 @@ export function HudShell() {
             return;
         }
 
-        let viewport: HTMLElement | null = null;
-        const ro = new ResizeObserver(() => measure());
-
         const measure = () => {
-            const el = viewport ?? root.querySelector<HTMLElement>('[data-slot="aui_thread-viewport"]');
-
-            if (el !== viewport) {
-                viewport = el;
-
-                if (el) {
-                    ro.observe(el);
-
-                    if (el.firstElementChild) {
-                        ro.observe(el.firstElementChild);
-                    }
-                }
-            }
+            const el = root.querySelector<HTMLElement>('[data-slot="aui_thread-viewport"]');
 
             // How tall the band actually needs to be — the tight bbox of the message
             // rows only. Measuring to the viewport edge counted the full-window scroll
@@ -336,26 +276,13 @@ export function HudShell() {
             const barHeight = bar?.getBoundingClientRect().height ?? 0;
 
             if (bar) {
-                ro.observe(bar);
                 root.style.setProperty("--hud-bar-height", `${Math.round(barHeight)}px`);
             }
 
             setFilled(barHeight + visible >= viewportHeight - 1);
         };
 
-        // The viewport mounts async (lazy chat surface); poll briefly until it
-        // exists, then let the ResizeObserver own it. Window resize is separate:
-        // the transcript's rows may not change size, but the available scrollback
-        // must, so observing the rows alone cannot update the band.
-        measure();
-        const probe = setInterval(measure, 500);
-        window.addEventListener("resize", measure);
-
-        return () => {
-            clearInterval(probe);
-            window.removeEventListener("resize", measure);
-            ro.disconnect();
-        };
+        return observeHudLayout(root, measure);
     }, []);
 
     useHudGlass(rootRef, recent || held, filled);

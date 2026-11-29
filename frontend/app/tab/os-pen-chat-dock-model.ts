@@ -7,7 +7,7 @@ import {
     type WorkbenchSection,
 } from "@/app/view/workbench/workbench-sections";
 
-const PenChatDockApps = ["browser", "terminal", "files", "sandbox", "android", "iphone", "workbench"] as const;
+const PenChatDockApps = ["browser", "terminal", "files", "sandbox", "android", "iphone", "workbench", "blend"] as const;
 
 export type PenMobileSelection = { platform: "android" | "iphone"; targetId?: string; name?: string };
 
@@ -27,6 +27,7 @@ export type PenChatDockTab = {
 
 export function getPenChatDockTitle(app: PenChatDockApp, meta: MetaType & { "web:title"?: string }) {
     if (app === "workbench") return workbenchSectionInfo(meta["workbench:section"]).title;
+    if (app === "blend") return String(meta["frame:title"] || meta["blender:title"] || "Blend");
     if (app === "browser") return meta["web:title"]?.trim() || meta.url;
     if (app === "files") return meta.file?.split("/").filter(Boolean).at(-1);
     return String(meta["frame:title"] ?? "").trim() || undefined;

@@ -12,6 +12,10 @@ import { GlobalModel } from "@/app/store/global-model";
 import { globalStore } from "@/app/store/jotaiStore";
 import { getTabModelByTabId, TabModelContext } from "@/app/store/tab-model";
 import { startAppTaskIntegration } from "@/app/view/workbench/tasks-integration";
+import { startMentionNotifications } from "@/app/view/workbench/mention-notifications";
+import { startMailNotificationMonitor } from "@/app/view/workbench/mail-notification-monitor";
+import { requestWorkbench } from "@/app/view/workbench/workbench-sections";
+import { CalendarReminderMonitor } from "@/app/view/workbench/calendar-reminders";
 import { WaveEnvContext } from "@/app/waveenv/waveenv";
 import { makeWaveEnvImpl } from "@/app/waveenv/waveenvimpl";
 import { Workspace } from "@/app/workspace/workspace";
@@ -25,6 +29,7 @@ import * as keyutil from "@/util/keyutil";
 import { PLATFORM } from "@/util/platformutil";
 import * as util from "@/util/util";
 import { getFileTreeDndManager } from "@hermes/app/right-sidebar/files/dnd-manager";
+import { bindInterfacePreferences } from "@hermes/store/interface-appearance";
 import clsx from "clsx";
 import debug from "debug";
 import { Provider, useAtomValue } from "jotai";
@@ -47,9 +52,13 @@ const focusLog = debug("wave:focus");
 
 const App = ({ onFirstRender }: { onFirstRender: () => void }) => {
     const tabId = useAtomValue(atoms.staticTabId);
+    const workspaceId = useAtomValue(atoms.workspaceId);
     const waveEnvRef = useRef(makeWaveEnvImpl());
     useEffect(installClientDiagnostics, []);
+    useEffect(() => bindInterfacePreferences(document), []);
     useEffect(startAppTaskIntegration, []);
+    useEffect(startMentionNotifications, []);
+    useEffect(() => startMailNotificationMonitor((recordId) => requestWorkbench({ section: "mail", recordId, presentation: "widget" })), []);
     useEffect(() => {
         onFirstRender();
     }, []);
@@ -58,6 +67,7 @@ const App = ({ onFirstRender }: { onFirstRender: () => void }) => {
             <WaveEnvContext.Provider value={waveEnvRef.current}>
                 <TabModelContext.Provider value={getTabModelByTabId(tabId)}>
                     <MinimalUiController />
+                    <CalendarReminderMonitor scope={workspaceId || "default"} />
                     <AppInner />
                 </TabModelContext.Provider>
             </WaveEnvContext.Provider>

@@ -76,6 +76,7 @@ it("reserves a slot and shows a persisted local confirmation linked to its actua
 });
 it("checks Google availability and keeps an uncertain reservation locked after a failed create", async () => {
     command.mockImplementation(async (request) => {
+        if (request.action === "calendar.list") return { calendars: [] };
         if (request.action === "events.list") return { events: [] };
         if (request.action === "events.save") throw new Error("Connection closed");
         throw new Error("Unexpected request");

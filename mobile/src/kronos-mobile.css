@@ -1,0 +1,1517 @@
+:root {
+    color-scheme: dark;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #dedee2;
+    background: #1c1c1e;
+    --ink: #dedee2;
+    --muted: #aaaab0;
+    --paper: #1c1c1e;
+    --paper-bright: #26262b;
+    --line: #ffffff18;
+    --glass: #29292d;
+    --blue: #7970ee;
+    --blue-deep: #7970ee;
+    --orange: #aaaab0;
+    --green: #6dc98c;
+    --shadow: none;
+}
+
+html,
+body,
+#root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #1c1c1e;
+}
+* {
+    box-sizing: border-box;
+}
+button,
+input,
+textarea,
+select {
+    font: inherit;
+    color: inherit;
+}
+button {
+    cursor: pointer;
+}
+button:disabled {
+    cursor: pointer;
+    opacity: 0.42;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid #b7b0ff;
+    outline-offset: 2px;
+}
+button,
+input,
+textarea,
+select {
+    -webkit-tap-highlight-color: transparent;
+}
+.kronos-mobile-frame {
+    height: 100dvh;
+    width: 100%;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.5;
+    background: #1c1c1e;
+}
+.kronos-frame-main {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+.kronos-topbar {
+    height: 43px;
+    flex: 0 0 43px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    border-bottom: 1px solid #ffffff10;
+    background: #262628;
+}
+.kronos-topbar button,
+.kronos-chat-nav button,
+.kronos-canvas-nav button,
+.kronos-sessions button,
+.kronos-canvas button,
+.kronos-composer button,
+.kronos-tools-panel button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    color: #d0d0d5;
+    background: transparent;
+    box-shadow: none;
+    font-weight: 400;
+}
+.kronos-topbar button {
+    min-width: 34px;
+    min-height: 36px;
+    padding: 7px;
+    border-radius: 6px;
+}
+.kronos-mobile-frame svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.4;
+    flex-shrink: 0;
+}
+.kronos-topbar .kronos-device-pill {
+    min-width: 48px;
+    min-height: 24px;
+    height: 24px;
+    padding: 3px 12px;
+    background: #6c5bf4;
+    color: white;
+    border: 1px solid #9b8dff;
+    border-radius: 18px;
+    margin-right: 4px;
+}
+.kronos-device-pill.is-connected::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    background: #a9f0bc;
+    border-radius: 50%;
+    margin-left: 5px;
+}
+.kronos-document-name {
+    min-width: 0;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #e5e5e7;
+    font-weight: 500;
+    padding: 0 4px;
+}
+.kronos-brand {
+    width: 23px;
+    height: 25px;
+    object-fit: contain;
+}
+.kronos-topbar .kronos-account,
+.kronos-account {
+    display: inline-grid;
+    place-items: center;
+    background: #008ec8;
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    width: 25px;
+    height: 25px;
+    min-height: 25px;
+    min-width: 25px;
+    padding: 0;
+    margin-left: auto;
+}
+.kronos-chat-nav,
+.kronos-canvas-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    min-height: 56px;
+    flex: 0 0 auto;
+}
+.kronos-chat-nav button,
+.kronos-canvas-nav button {
+    gap: 7px;
+    font-size: 12px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 22px;
+}
+.kronos-chat-nav button:first-child {
+    background: #262628;
+    border: 1px solid #ffffff1e;
+}
+.kronos-chat-nav button:nth-child(2) {
+    padding-left: 5px;
+}
+.kronos-canvas-nav {
+    gap: 0;
+}
+.kronos-canvas-nav button:first-child,
+.kronos-canvas-nav button:nth-child(2) {
+    background: #28282c;
+    border-radius: 18px 0 0 18px;
+}
+.kronos-canvas-nav button:nth-child(2) {
+    border-radius: 0 18px 18px 0;
+}
+.kronos-canvas-nav > span {
+    flex: 1;
+}
+.kronos-frame-content {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+.kronos-frame-content .kronterm-app {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    background: #1c1c1e;
+}
+.kronos-frame-content .agent-chat {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    background: #1c1c1e;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    transform: none;
+    box-shadow: none;
+    display: none;
+    z-index: 1;
+}
+.kronos-frame-content .agent-chat.is-open {
+    display: flex;
+    flex-direction: column;
+}
+.kronos-frame-content .agent-chat-shell-bar {
+    display: none;
+}
+.kronos-frame-content .agent-chat-mobile-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding: 0 11px 10px;
+    gap: 0;
+}
+.kronos-frame-content .agent-chat-transcript {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 2px 12px;
+    background: none;
+    gap: 12px;
+}
+.kronos-frame-content .agent-chat-transcript:has(.kronos-chat-start) {
+    justify-content: flex-end;
+}
+.kronos-chat-start {
+    width: 100%;
+    max-width: 620px;
+    margin: auto auto 40px;
+    padding-top: 44px;
+}
+.kronos-chat-start h1,
+.kronos-chat-start h2 {
+    font-size: 13px;
+    font-weight: 550;
+    margin: 0 0 10px;
+    color: #d5d5d9;
+    letter-spacing: 0;
+    line-height: 1.4;
+}
+.kronos-chat-start h1 {
+    font-size: 14px;
+}
+.kronos-chat-start h2 {
+    margin: 22px 0 4px;
+}
+.kronos-chat-start p {
+    color: #a1a1a8;
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 0;
+}
+.kronos-prompt-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+.kronos-prompt-list button {
+    max-width: 100%;
+    min-height: 31px;
+    background: #26262b;
+    border: 1px solid #414146;
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: #c8c8ce;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.kronos-prompt-list button:hover {
+    background: #303036;
+}
+.kronos-composer {
+    flex: 0 0 auto;
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    background: #26262b;
+    border: 1px solid #414146;
+    border-radius: 19px;
+    padding: 10px 9px 6px;
+}
+.kronos-composer textarea {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    max-height: 150px;
+    resize: vertical;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    outline: none;
+    padding: 0 4px;
+    font-size: 13px;
+    color: #dddde2;
+    line-height: 1.5;
+}
+.kronos-composer textarea::placeholder {
+    color: #a1a1a8;
+    opacity: 1;
+}
+.kronos-composer-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+.kronos-composer-toolbar button {
+    min-width: 31px;
+    min-height: 34px;
+    padding: 6px;
+    border-radius: 6px;
+}
+.kronos-composer-toolbar svg {
+    width: 15px;
+    height: 15px;
+    color: #b0b0b7;
+}
+.kronos-composer .kronos-attach-button {
+    gap: 5px;
+    font-size: 10px;
+    white-space: nowrap;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+.kronos-toolbar-spacer {
+    flex: 1;
+    min-width: 0;
+}
+.kronos-composer-toolbar .kronos-send {
+    border-radius: 50%;
+    background: #4b4b54;
+    width: 26px;
+    height: 26px;
+    min-height: 26px;
+    min-width: 26px;
+    margin-left: 4px;
+}
+.kronos-composer-options {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    background: #333337;
+    border: 1px solid #ffffff24;
+    border-radius: 10px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    z-index: 3;
+}
+.kronos-composer-options button {
+    padding: 10px 12px;
+    font-size: 12px;
+    justify-content: flex-start;
+}
+.kronos-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+}
+.kronos-attachments > span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid #ffffff20;
+    border-radius: 6px;
+    padding: 3px 5px;
+    font-size: 11px;
+}
+.kronos-attachments button {
+    padding: 2px;
+}
+.kronos-inline-error {
+    font-size: 11px;
+    color: #f5b1a4;
+    margin: 4px;
+}
+.kronos-canvas-error {
+    position: absolute;
+    z-index: 8;
+    top: 0;
+    left: 55px;
+    right: 12px;
+    border: 1px solid #ffffff20;
+    border-radius: 8px;
+    background: #333034;
+    padding: 10px;
+    font-size: 12px;
+}
+.kronos-interaction {
+    flex-shrink: 0;
+    background: #29292e;
+    border: 1px solid #ffffff25;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+.kronos-interaction pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 140px;
+    overflow: auto;
+}
+.kronos-interaction form {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+.kronos-interaction input {
+    min-width: 0;
+    flex: 1;
+    background: #1c1c1e;
+    border: 1px solid #ffffff25;
+    border-radius: 7px;
+    padding: 8px;
+}
+.kronos-interaction button {
+    background: #414148;
+    border: 1px solid #ffffff20;
+    border-radius: 7px;
+    padding: 8px 12px;
+    margin-right: 6px;
+    min-height: 36px;
+}
+.kronos-frame-content .agent-chat-message,
+.kronos-frame-content .local-agent-message {
+    max-width: 100%;
+    color: #d8d8dd;
+    font-size: 14px;
+    background: transparent;
+    padding: 8px 0;
+}
+.kronos-frame-content .agent-chat-message p,
+.kronos-frame-content .local-agent-message p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.kronos-frame-content .is-user,
+.kronos-frame-content .local-agent-message.user {
+    align-self: flex-end;
+    background: #2b2b30;
+    border: 1px solid #ffffff12;
+    border-radius: 14px;
+    padding: 9px 13px;
+    max-width: 90%;
+}
+.kronos-frame-content .agent-avatar {
+    background: transparent;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+}
+.kronos-frame-content .agent-avatar i {
+    display: none;
+}
+.kronos-frame-content .agent-avatar::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    background: url("/brand/kronos-logo.svg") center / contain no-repeat;
+}
+.kronos-tool-call {
+    border: 1px solid #ffffff18;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+.kronos-tool-call summary {
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+}
+.kronos-tool-call pre {
+    max-height: 260px;
+    overflow: auto;
+    font-size: 11px;
+    white-space: pre-wrap;
+}
+.kronos-frame-content .composer-widget-dock {
+    background: transparent;
+    margin: 4px 0;
+}
+.kronos-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    border: 0;
+    background: #0008;
+    z-index: 90;
+}
+.kronos-sessions {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: env(safe-area-inset-top) auto env(safe-area-inset-bottom) 0;
+    width: min(100%, 420px);
+    background: #464646;
+    color: #dedee2;
+    padding: 7px 15px 12px;
+    z-index: 91;
+    overflow: auto;
+    border-right: 1px solid #ffffff1a;
+}
+.kronos-sessions > header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 50px;
+    margin-bottom: 5px;
+}
+.kronos-sessions > header > img {
+    width: 27px;
+    height: 30px;
+}
+.kronos-sessions > header > strong {
+    font-size: 18px;
+    font-weight: 500;
+}
+.kronos-sessions > header > small {
+    color: #bbb;
+    font-size: 10px;
+}
+.kronos-sessions > header > button {
+    margin-left: auto;
+    min-width: 36px;
+    min-height: 36px;
+}
+.kronos-sessions > button {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 9px 9px;
+    font-size: 13px;
+    min-height: 39px;
+    border-radius: 7px;
+    width: 100%;
+}
+.kronos-sessions button:hover,
+.kronos-sessions button[aria-current="page"] {
+    background: #ffffff13;
+}
+.kronos-sessions .kronos-sidebar-canvas {
+    border: 1px solid #ffffff23;
+    margin: 5px 0 8px;
+    min-height: 36px;
+}
+.kronos-sidebar-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #ffffff20;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: #ffffff06;
+    margin-bottom: 10px;
+}
+.kronos-sidebar-search input {
+    min-width: 0;
+    width: 100%;
+    height: 25px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 12px;
+}
+.kronos-sidebar-search input::placeholder {
+    color: #c0c0c6;
+}
+.kronos-sessions h2 {
+    font-size: 13px;
+    font-weight: 550;
+    margin: 18px 5px 10px;
+}
+.kronos-session-list {
+    flex: 1;
+    min-height: 100px;
+}
+.kronos-session-list button {
+    width: 100%;
+    justify-content: flex-start;
+    font-size: 12px;
+    text-align: left;
+    padding: 8px 9px;
+    min-height: 36px;
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.kronos-session-list p {
+    font-size: 12px;
+    color: #c4c4ca;
+    padding: 0 9px;
+}
+.kronos-sessions footer {
+    border-top: 1px solid #ffffff18;
+    padding-top: 10px;
+}
+.kronos-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 10px;
+    border-bottom: 1px solid #ffffff12;
+    font-size: 12px;
+}
+.kronos-profile > span:last-child {
+    border: 1px solid #ffffff25;
+    border-radius: 7px;
+    padding: 5px 12px;
+    min-width: 140px;
+}
+.kronos-sidebar-controls {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+}
+.kronos-sidebar-controls button {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 6px;
+}
+.kronos-sessions .kronos-sidebar-account {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    padding: 5px 4px;
+    min-height: 38px;
+    font-size: 12px;
+}
+.kronos-sidebar-account .kronos-account {
+    margin: 0;
+}
+.kronos-sidebar-account > svg {
+    margin-left: auto;
+}
+.kronos-canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1c1c1e;
+}
+.kronos-canvas-viewport {
+    position: absolute;
+    inset: 0 0 120px;
+    overflow: hidden;
+    touch-action: none;
+}
+.kronos-canvas-world {
+    position: absolute;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+}
+.kronos-canvas-window {
+    position: absolute;
+    width: 320px;
+    border: 1px solid #77777d;
+    background: #151517;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.kronos-canvas-window > header,
+.kronos-canvas-object > header {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    height: 32px;
+    padding: 3px 8px;
+    background: #2c2c30;
+    touch-action: none;
+    font-size: 13px;
+}
+.kronos-canvas-window > header > span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.kronos-canvas-window > header > button {
+    height: 28px;
+    width: 28px;
+}
+.kronos-canvas-window-content {
+    display: flex !important;
+    width: 100%;
+    min-height: 220px;
+    padding: 0;
+    text-align: left;
+}
+.kronos-canvas-window-content > img {
+    width: 100%;
+    height: 230px;
+    object-fit: contain;
+    display: block;
+}
+.kronos-canvas-window-content > pre {
+    font:
+        12px/1.6 ui-monospace,
+        monospace;
+    color: #b9d8bf;
+    width: 100%;
+    padding: 14px;
+    overflow: hidden;
+    white-space: pre-wrap;
+}
+.kronos-canvas-window-content > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 15px;
+}
+.kronos-canvas-window-content > div > svg {
+    width: 28px;
+    height: 28px;
+}
+.kronos-canvas-window-content small {
+    color: #aaaab0;
+    text-align: center;
+}
+.kronos-canvas-object {
+    position: absolute;
+    width: 240px;
+    height: 180px;
+    border: 1px solid #ffffff45;
+    border-radius: 5px;
+    background: #444035;
+}
+.kronos-canvas-object header {
+    background: #ffffff08;
+    justify-content: space-between;
+}
+.kronos-canvas-object textarea {
+    width: 100%;
+    height: 140px;
+    background: transparent;
+    border: 0;
+    resize: none;
+    padding: 12px;
+    font-size: 15px;
+}
+.kronos-canvas-object.type-rectangle {
+    background: #ffffff08;
+}
+.kronos-canvas-object.type-text {
+    background: transparent;
+}
+.kronos-drawing-rail {
+    position: absolute;
+    left: 10px;
+    top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: #26262b;
+    border: 1px solid #ffffff1e;
+    border-radius: 24px;
+    padding: 6px 3px;
+}
+.kronos-drawing-rail button {
+    width: 33px;
+    height: 35px;
+    border-radius: 50%;
+    padding: 8px;
+}
+.kronos-drawing-rail button[aria-pressed="true"] {
+    background: #ffffff13;
+}
+.kronos-canvas-empty {
+    position: absolute;
+    top: 42%;
+    left: 60px;
+    right: 15px;
+    text-align: center;
+    pointer-events: none;
+}
+.kronos-canvas-empty p {
+    font-size: 15px;
+    margin: 0 0 5px;
+}
+.kronos-canvas-empty > span {
+    font-size: 12px;
+    color: #a1a1a8;
+    display: block;
+}
+.kronos-canvas-empty button {
+    pointer-events: auto;
+    border: 1px solid #ffffff25;
+    border-radius: 7px;
+    padding: 7px 14px;
+    margin-top: 15px;
+    font-size: 12px;
+    background: #26262b;
+}
+.kronos-canvas-footer {
+    position: absolute;
+    bottom: 120px;
+    right: 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.kronos-canvas-footer > div {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ffffff18;
+    border-radius: 20px;
+    background: #26262b;
+    padding: 0 5px;
+}
+.kronos-canvas-footer button {
+    height: 33px;
+    min-width: 30px;
+    font-size: 11px;
+    padding: 6px;
+}
+.kronos-canvas-footer > button {
+    border: 1px solid #ffffff18;
+    background: #26262b;
+    border-radius: 9px;
+}
+.kronos-canvas-chat-entry {
+    position: absolute;
+    bottom: 10px;
+    left: 11px;
+    right: 11px;
+    height: 96px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch !important;
+    border: 1px solid #414146 !important;
+    border-radius: 19px;
+    background: #26262b !important;
+    padding: 12px;
+    color: #a1a1a8 !important;
+    text-align: left;
+    font-size: 12px;
+}
+.kronos-canvas-chat-entry > span {
+    flex: 1;
+}
+.kronos-canvas-chat-entry > div {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+.kronos-canvas-chat-entry > div > span:first-of-type {
+    flex: 1;
+}
+.kronos-send-symbol {
+    display: grid;
+    place-items: center;
+    background: #4b4b54;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+}
+.kronos-canvas-menu,
+.kronos-canvas-layers {
+    position: absolute;
+    z-index: 5;
+    top: 10px;
+    left: 58px;
+    right: 12px;
+    max-height: 70%;
+    overflow: auto;
+    background: #303034;
+    border: 1px solid #ffffff24;
+    border-radius: 12px;
+    padding: 10px;
+}
+.kronos-canvas-menu header,
+.kronos-canvas-layers header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 2px 8px;
+}
+.kronos-canvas-menu button,
+.kronos-canvas-layers button {
+    padding: 9px;
+    min-height: 36px;
+    gap: 8px;
+}
+.kronos-canvas-menu > button,
+.kronos-canvas-layers > button {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+    border-radius: 6px;
+}
+.kronos-canvas-menu button:hover,
+.kronos-canvas-layers button:hover {
+    background: #ffffff10;
+}
+.kronos-canvas-menu small {
+    display: block;
+    color: #aaaab0;
+    padding: 10px;
+}
+.kronos-tools-panel {
+    position: fixed;
+    inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    z-index: 75;
+    background: #1c1c1e;
+    display: flex;
+    flex-direction: column;
+}
+.kronos-tools-panel > header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #ffffff18;
+}
+.kronos-tools-panel > header > h1 {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+}
+.kronos-tools-panel > header > button {
+    width: 38px;
+    height: 38px;
+}
+.kronos-tools-content {
+    padding: 18px;
+    overflow: auto;
+}
+.kronos-tools-content p {
+    color: #aaaab0;
+    font-size: 13px;
+}
+.kronos-tools-content button {
+    min-height: 38px;
+    border: 1px solid #ffffff25;
+    border-radius: 7px;
+    padding: 8px 12px;
+    margin: 8px 8px 0 0;
+}
+.kronos-tool-entry {
+    border-bottom: 1px solid #ffffff15;
+    padding: 15px 0;
+}
+.kronos-tool-entry h2 {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+}
+.kronos-tool-entry small {
+    display: block;
+    color: #aaaab0;
+}
+.kronos-tools-content textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px;
+    background: #26262b;
+    border: 1px solid #ffffff25;
+    border-radius: 10px;
+}
+.kronos-frame-content .mobile-settings,
+.kronos-frame-content .host-sheet,
+.kronos-frame-content .phone-browser,
+.kronos-frame-content .local-tools,
+.kronos-frame-content .focused-surface {
+    background: #1c1c1e;
+    color: #dedee2;
+}
+.kronos-frame-content .mobile-settings input,
+.kronos-frame-content .host-sheet input,
+.kronos-frame-content .mobile-settings select,
+.kronos-frame-content .host-sheet select {
+    background: #26262b;
+    border-color: #ffffff25;
+    color: #dedee2;
+}
+.kronos-frame-content .mobile-settings-content,
+.kronos-frame-content .mobile-settings nav,
+.kronos-frame-content .host-sheet-header {
+    background: #1c1c1e;
+}
+.kronos-desktop-window {
+    position: fixed;
+    inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    display: flex;
+    flex-direction: column;
+    background: #1c1c1e;
+    z-index: 80;
+    padding: 8px 12px;
+}
+.kronos-desktop-window header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.kronos-desktop-window header strong {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.kronos-desktop-window button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    justify-content: center;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #ffffff20;
+    background: #26262b;
+    border-radius: 8px;
+}
+.kronos-desktop-mode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    color: #aaaab0;
+    font-size: 12px;
+}
+.kronos-desktop-image {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.kronos-desktop-image > img {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.kronos-desktop-image > span {
+    position: absolute;
+    bottom: 10px;
+    background: #26262bdd;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+.kronos-desktop-window > form {
+    display: flex;
+    gap: 8px;
+    padding: 10px 0;
+}
+.kronos-desktop-window input {
+    min-width: 0;
+    flex: 1;
+    background: #26262b;
+    border: 1px solid #ffffff20;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 14px;
+}
+.kronos-desktop-window > .kronos-browser-bar {
+    order: 0;
+    gap: 2px;
+    padding: 8px;
+    border-bottom: 1px solid #ffffff12;
+}
+.kronos-browser-bar button {
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    padding: 8px;
+}
+.kronos-browser-bar input {
+    width: 0;
+    font-size: 16px;
+}
+.kronos-desktop-window nav {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 6px;
+}
+@media (max-width: 360px) {
+    .kronos-composer-toolbar button {
+        min-width: 29px;
+        padding: 5px;
+    }
+    .kronos-composer .kronos-attach-button > span {
+        display: none;
+    }
+    .kronos-chat-start {
+        margin-bottom: 22px;
+        padding-top: 20px;
+    }
+}
+@media (min-width: 700px) {
+    .kronos-chat-start {
+        margin-bottom: 50px;
+    }
+    .kronos-drawing-rail {
+        left: 16px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+.kronos-mobile-frame [hidden] {
+    display: none !important;
+}
+.kronos-canvas-viewport {
+    bottom: 76px;
+}
+.kronos-canvas-footer {
+    bottom: 76px;
+}
+.kronos-canvas-chat-entry {
+    height: 46px;
+    border-radius: 16px;
+    justify-content: center !important;
+}
+.kronos-canvas-chat-entry > span {
+    flex: initial;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.kronos-canvas-chat-entry > div {
+    display: none;
+}
+.kronos-canvas-window {
+    border-color: #ffffff24;
+    border-radius: 9px;
+}
+.kronos-canvas-window > header {
+    background: #252528;
+}
+.kronos-desktop-window {
+    padding: 0;
+}
+.kronos-desktop-window > header {
+    padding: 8px 12px;
+    min-height: 54px;
+    border-bottom: 1px solid #ffffff10;
+}
+.kronos-desktop-window > header button {
+    border: 0;
+    background: transparent;
+}
+.kronos-desktop-image {
+    order: 1;
+    background: #171719;
+}
+.kronos-desktop-mode {
+    order: 3;
+    padding: 10px 16px;
+    border-top: 1px solid #ffffff10;
+}
+.kronos-desktop-mode > span {
+    font-size: 11px;
+    color: #a1a1a8;
+}
+.kronos-desktop-window > p[role="alert"] {
+    order: 2;
+    padding: 0 16px;
+}
+.kronos-desktop-window > form {
+    order: 4;
+    padding: 6px 12px;
+}
+.kronos-desktop-window > nav {
+    order: 5;
+    padding: 6px 12px 10px;
+}
+.kronos-window-tools {
+    position: absolute;
+    top: 54px;
+    right: 12px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 200px;
+    padding: 12px;
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+    background: #2b2b30;
+    font-size: 12px;
+}
+.kronos-frame-content .local-linux-panel {
+    background: #1c1c1e;
+    color: #dedee2;
+    padding-bottom: env(safe-area-inset-bottom);
+    max-width: none;
+}
+.local-linux-panel > .mobile-workspace-header {
+    min-height: 54px;
+    padding: 6px 12px;
+    background: transparent;
+    border-bottom: 1px solid #ffffff10;
+}
+.local-linux-panel > .mobile-workspace-header strong {
+    font-size: 14px;
+    font-weight: 500;
+}
+.local-linux-panel > .mobile-workspace-header button {
+    color: #dedee2;
+    background: transparent;
+    border: 0;
+    min-width: 38px;
+    min-height: 38px;
+}
+.local-linux-panel > .linux-browser-tabs {
+    background: #27272c;
+    border-color: #ffffff15;
+    padding: 8px 12px;
+}
+.local-linux-panel .linux-browser-tabs button {
+    color: #bcbcc4;
+    border-radius: 7px;
+}
+.local-linux-panel .linux-browser-tabs button[aria-selected="true"] {
+    background: #ffffff12;
+    color: #ededf1;
+}
+.local-linux-panel > .linux-tab-content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+.local-linux-panel .local-linux-output {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 20px 16px;
+    background: #19191c;
+    color: #d3d3db;
+    font-size: 12px;
+    line-height: 1.65;
+    min-height: 0;
+}
+.local-linux-panel .local-linux-composer {
+    padding: 10px 14px;
+    border-top: 1px solid #ffffff15;
+}
+.local-linux-panel .local-linux-composer input {
+    background: transparent;
+    border: 0;
+    color: #ededf1;
+    font-size: 14px;
+}
+.local-linux-panel .local-linux-composer button {
+    background: #3d3d44;
+    color: #ededf1;
+}
+.local-linux-panel > .local-widget-control-bar {
+    background: #1c1c1e;
+    border-top: 1px solid #ffffff10;
+    padding: 10px 16px;
+}
+.local-linux-panel > .local-widget-control-bar button {
+    background: #313137;
+    color: #dedee2;
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+    min-height: 40px;
+}
+.linux-session-details,
+.linux-terminal-options,
+.linux-keyboard-details,
+.focus-secondary-controls {
+    flex-shrink: 0;
+    padding: 0 16px;
+    font-size: 11px;
+    color: #aaaab3;
+}
+.linux-session-details > summary,
+.linux-terminal-options > summary,
+.linux-keyboard-details > summary,
+.focus-secondary-controls > summary {
+    cursor: pointer;
+    padding: 10px 0;
+}
+.linux-session-details[open] {
+    max-height: 30vh;
+    overflow: auto;
+}
+.linux-session-details .local-linux-status {
+    padding: 4px 0;
+    color: #bcbcc4;
+    background: transparent;
+}
+.linux-session-details button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid #ffffff20;
+    background: transparent;
+    color: #dedee2;
+}
+.focus-secondary-controls {
+    width: 100%;
+    padding: 0;
+}
+.focus-secondary-controls .focus-safety-row {
+    padding: 5px 0;
+}
+.linux-desktop-controls {
+    flex-shrink: 0;
+    padding: 0 14px 8px;
+    color: #aaaab3;
+    font-size: 12px;
+}
+.linux-desktop-controls > summary {
+    padding: 12px 0;
+    cursor: pointer;
+}
+.local-linux-panel .linux-tool-pane {
+    background: #1c1c1e;
+    color: #dedee2;
+}
+.local-linux-panel .linux-desktop {
+    padding: 0;
+}
+.local-linux-panel .linux-desktop-screen {
+    border: 0;
+    border-radius: 0;
+    background: #171719;
+    margin: 0;
+}
+
+.kronos-canvas-window {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+}
+.kronos-canvas-window > header {
+    background: transparent;
+    padding: 0 0 7px;
+    height: 29px;
+    font-size: 12px;
+    color: #b9b9c0;
+}
+.kronos-canvas-window-content {
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    overflow: hidden;
+}
+.remote-trackpad {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    height: clamp(180px, 27dvh, 260px);
+    min-height: 180px;
+    border: 1px solid #ffffff13;
+    border-radius: 18px;
+    background: #26262b;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    color: #aaaab3;
+}
+.remote-trackpad[aria-disabled="true"] {
+    opacity: 0.55;
+}
+.remote-trackpad-hint {
+    position: absolute;
+    bottom: 15px;
+    left: 15px;
+    right: 54px;
+    font-size: 10px;
+    line-height: 1.5;
+    pointer-events: none;
+}
+.remote-trackpad-keyboard {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border: 0 !important;
+    border-radius: 10px;
+    background: transparent !important;
+    color: #bcbcc4;
+    cursor: pointer;
+}
+.remote-trackpad-keyboard[aria-pressed="true"] {
+    background: #ffffff10 !important;
+}
+.remote-trackpad-keyboard svg {
+    width: 19px;
+    height: 19px;
+}
+.remote-pointer {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    width: 20px !important;
+    height: 20px !important;
+    fill: #f4f4f7;
+    stroke: #171719;
+    stroke-width: 1.5;
+    filter: drop-shadow(0 1px 2px #0008);
+}
+.kronos-desktop-window > .remote-trackpad {
+    order: 2;
+    width: calc(100% - 24px);
+    margin: 12px 12px 0;
+}
+.local-linux-panel .linux-tab-content:has(> .linux-desktop) {
+    padding: 0;
+    overflow: hidden;
+}
+.local-linux-panel .linux-desktop {
+    height: 100%;
+    min-height: 0;
+    justify-content: flex-start;
+    overflow: hidden;
+}
+.local-linux-panel .linux-desktop-screen {
+    flex: 1;
+    min-height: 0;
+}
+.local-linux-panel .linux-desktop-screen canvas {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+}
+.local-linux-panel .linux-desktop-controls {
+    padding: 12px;
+}
+.local-linux-panel .linux-desktop-controls .linux-tool-buttons {
+    margin-top: 8px;
+}
+.host-local-fallback {
+    border-top: 1px solid #ffffff15;
+    margin-top: 20px;
+    padding-top: 12px;
+    color: #aaaab3;
+    font-size: 12px;
+}
+.host-local-fallback summary {
+    padding: 8px 0;
+    cursor: pointer;
+}
+.host-local-fallback button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #ffffff20;
+    border-radius: 8px;
+    color: #dedee2;
+    background: transparent;
+}
+.host-pairing-sheet .host-pairing-guide p,
+.host-pairing-sheet .host-pairing-heading > span {
+    color: #aaaab3;
+}
+.host-pairing-sheet .host-pairing-link-row button {
+    background: #44404f;
+    border: 1px solid #ffffff20;
+    color: #ededf1;
+}

@@ -21,7 +21,7 @@ const provider = (
 ): AgentCliProvider => ({ id, label, executable, documentationUrl, ...(args ? { arguments: args } : {}) });
 
 export const AgentCliProviders: readonly AgentCliProvider[] = [
-    provider("hermes", "Hermes", "hermes", "https://github.com/NousResearch/hermes-agent"),
+    provider("hermes", "KronOS Agent", "hermes", "https://github.com/NousResearch/hermes-agent"),
     provider("codex", "Codex", "codex", "https://developers.openai.com/codex/cli"),
     provider("claude-code", "Claude Code", "claude", "https://docs.anthropic.com/en/docs/claude-code/overview"),
     provider("gemini", "Gemini CLI", "gemini", "https://github.com/google-gemini/gemini-cli"),

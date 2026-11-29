@@ -18,6 +18,7 @@ import {
     type AgentActivitySurface,
 } from "../frontend/types/agent-activity";
 import { filePathFromAgentInput } from "../frontend/types/agent-file-activity";
+import { textTargetFromAgentInput, type AgentTextTarget } from "../frontend/types/agent-text-range";
 import type { AcpEvent } from "./acp";
 import { listNativeHudWebContents, publishNativeNotchActivity } from "./emain-hud";
 import type { OverlayAnimationCommand } from "./emain-overlay";
@@ -728,7 +729,16 @@ type AcpCanvasTaskState = {
     replyId?: string;
     replyText: string;
     runid: string;
-    tools: Map<string, { blockid?: string; surface: AgentActivitySurface; title: string; filepath?: string }>;
+    tools: Map<
+        string,
+        {
+            blockid?: string;
+            surface: AgentActivitySurface;
+            title: string;
+            filepath?: string;
+            textRange?: AgentTextTarget;
+        }
+    >;
     turn: number;
 };
 
@@ -1010,7 +1020,8 @@ export function notifyDesktopPetActivity(event: AcpEvent) {
         const blockid = blockIdFromAcpInput(data?.rawInput);
         const surface = inferAgentActivitySurface(title, blockid);
         const filepath = surface === "file" ? filePathFromAgentInput(data?.rawInput) : undefined;
-        task.tools.set(toolId, { blockid, surface, title, filepath });
+        const textRange = textTargetFromAgentInput(data?.rawInput);
+        task.tools.set(toolId, { blockid, surface, title, filepath, textRange });
         notifyDesktopPetSurfaceActivity({
             ...acpActivityBase(event, task, toolId, task.currentDecisionId || task.lastNodeId),
             phase:
@@ -1026,6 +1037,7 @@ export function notifyDesktopPetActivity(event: AcpEvent) {
             action: inferAgentActivityAction(title),
             detail: title,
             filepath,
+            textRange,
             point: pointFromAgentActivityInput(data?.rawInput),
             path: pathFromToolInput(data?.rawInput) ?? undefined,
             target: targetFromToolInput(data?.rawInput),
@@ -1056,9 +1068,11 @@ export function notifyDesktopPetActivity(event: AcpEvent) {
             action: previewimageurl ? "screenshot" : "verify",
             detail: previewimageurl ? "Captured tool evidence" : title,
             filepath: filePathFromAgentInput(data?.rawInput) ?? priorTool?.filepath,
+            textRange: textTargetFromAgentInput(data?.rawInput) ?? priorTool?.textRange,
             previewimageurl,
             verificationstatus: data?.status === "failed" ? "failed" : "verified",
         });
+        if (priorTool) priorTool.textRange = undefined;
         task.lastNodeId = toolId;
         task.needsDecision = true;
         return;

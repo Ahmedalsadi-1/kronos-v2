@@ -10,7 +10,7 @@ import {
     Smartphone,
     Trash2,
 } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { parsePairingLink } from "../lib/pairing-link";
 import type { HostKind, HostRuntimeState } from "../types";
 import "./host-pairing.css";
@@ -21,9 +21,11 @@ export interface ConnectHostInput {
     kind: HostKind;
     token?: string;
     code?: string;
+    qrTicket?: string;
 }
 
 interface HostSheetProps {
+    hostsLoaded?: boolean;
     open: boolean;
     hosts: HostRuntimeState[];
     connecting: boolean;
@@ -46,18 +48,19 @@ const KindOptions: Array<{ kind: HostKind; label: string; detail: string; icon: 
     {
         kind: "computer",
         label: "My computer",
-        detail: "Pair the KronLink Host running on your Mac or PC",
+        detail: "Pair the KronLink connector running on your computer",
         icon: Laptop2,
     },
     {
         kind: "sandbox",
         label: "Self-hosted",
-        detail: "Connect your own KronosCode or KronTerm server",
+        detail: "Connect your own KronOS Agent server",
         icon: Server,
     },
 ];
 
 export const HostSheet = ({
+    hostsLoaded = true,
     open,
     hosts,
     connecting,
@@ -79,6 +82,7 @@ export const HostSheet = ({
     const [qrLink, setQrLink] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
+    const attemptedQr = useRef(new Set<string>());
     const busy = connecting || submitting;
     const refresh = async () => {
         setRefreshing(true);
@@ -98,7 +102,7 @@ export const HostSheet = ({
             setError(reason instanceof Error ? reason.message : "Could not remove computer");
         }
     };
-    const applyLink = (value: string) => {
+    const applyLink = async (value: string) => {
         const link = parsePairingLink(value);
         if (!link) {
             setError("Pairing link is invalid or expired. Generate a new QR on your Mac.");
@@ -106,13 +110,33 @@ export const HostSheet = ({
         }
         setBaseUrl(link.baseUrl);
         setKind("computer");
-        setAdding(true);
         setCode("");
         setError("");
+        if (!link.ticket) {
+            setAdding(true);
+            return;
+        }
+        if (attemptedQr.current.has(link.ticket)) return;
+        attemptedQr.current.add(link.ticket);
+        setAdding(false);
+        setSubmitting(true);
+        try {
+            await onConnect({
+                kind: "computer",
+                label: link.hostName || "",
+                baseUrl: link.baseUrl,
+                qrTicket: link.ticket,
+            });
+            setQrLink("");
+        } catch (reason) {
+            setError(reason instanceof Error ? reason.message : "Could not connect to this Mac. Scan a fresh QR code.");
+        } finally {
+            setSubmitting(false);
+        }
     };
     useEffect(() => {
-        if (pairingUrl) applyLink(pairingUrl);
-    }, [pairingUrl]);
+        if (pairingUrl && open && hostsLoaded) void applyLink(pairingUrl);
+    }, [pairingUrl, open, hostsLoaded]);
 
     useEffect(() => {
         if (!open) {
@@ -148,8 +172,8 @@ export const HostSheet = ({
                     <ChevronDown />
                 </button>
                 <div>
-                    <strong>Computers & devices</strong>
-                    <small>Local first. Connect a computer when you need it.</small>
+                    <strong>Connect your Mac</strong>
+                    <small>Your canvas and tools, on your iPhone.</small>
                 </div>
                 <button
                     type="button"
@@ -162,16 +186,6 @@ export const HostSheet = ({
             </header>
 
             <div className="host-sheet-body">
-                {onUseLocal && (
-                    <button className="host-local-device" type="button" onClick={onUseLocal} disabled={busy}>
-                        <Smartphone aria-hidden="true" />
-                        <span>
-                            <strong>This iPhone</strong>
-                            <small>Local workspace, browser and Linux tools</small>
-                        </span>
-                        <span className="host-local-action">Use locally</span>
-                    </button>
-                )}
                 <section className="host-pairing-guide" aria-labelledby="host-pairing-title">
                     <div className="host-pairing-heading">
                         <Laptop2 aria-hidden="true" />
@@ -179,10 +193,16 @@ export const HostSheet = ({
                         <span>LAN</span>
                     </div>
                     <ol>
-                        <li>Start KronLink Host with LAN access on your Mac and open its pairing page.</li>
-                        <li>Scan its QR with iPhone Camera, or paste the pairing link below.</li>
-                        <li>Enter the six-digit code displayed on your Mac.</li>
+                        <li>On your Mac, open the KronOS pairing QR.</li>
+                        <li>Scan it with your iPhone Camera.</li>
+                        <li>KronOS opens and connects to that Mac automatically.</li>
                     </ol>
+                    <details className="host-qr-setup">
+                        <summary>Show the QR on your Mac</summary>
+                        <p>Run this in a KronOS terminal on your Mac. The pairing QR opens in its canvas.</p>
+                        <code>npm --prefix mobile run pair:mac</code>
+                        <p>Run from your KronOS project folder. Leave the connector running while connected.</p>
+                    </details>
                     <label htmlFor="mac-pairing-link">Pairing link</label>
                     <div className="host-pairing-link-row">
                         <input
@@ -195,15 +215,13 @@ export const HostSheet = ({
                             autoCorrect="off"
                             disabled={busy}
                         />
-                        <button type="button" onClick={() => applyLink(qrLink)} disabled={busy || !qrLink.trim()}>
-                            Continue
+                        <button type="button" onClick={() => void applyLink(qrLink)} disabled={busy || !qrLink.trim()}>
+                            {busy ? "Connecting…" : "Connect"}
                         </button>
                     </div>
-                    <p>
-                        Keep both devices on the same Wi-Fi or a reachable private network. This uses KronTerm LAN
-                        pairing.
-                    </p>
+                    <p>Keep both devices on the same Wi-Fi. The QR connects to the Mac that displays it.</p>
                 </section>
+                {busy && <p role="status">Connecting to your Mac…</p>}
                 {error ? (
                     <p className="form-error" role="alert">
                         {error}
@@ -369,6 +387,15 @@ export const HostSheet = ({
                         <Plus />
                         Enter a host address instead
                     </button>
+                )}
+                {onUseLocal && (
+                    <details className="host-local-fallback">
+                        <summary>On this iPhone (Labs)</summary>
+                        <button type="button" onClick={onUseLocal} disabled={busy}>
+                            <Smartphone />
+                            Use local iPhone tools
+                        </button>
+                    </details>
                 )}
             </div>
         </section>

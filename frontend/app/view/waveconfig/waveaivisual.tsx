@@ -604,6 +604,7 @@ export const WaveAIVisualContent = memo(({ model }: WaveAIVisualContentProps) =>
                                             <option value="custom">Custom</option>
                                             <option value="kronos">KronOS Agent</option>
                                             <option value="openai">OpenAI</option>
+                                            <option value="nvidia">NVIDIA NIM</option>
                                             <option value="google">Google Gemini</option>
                                             <option value="openrouter">OpenRouter</option>
                                             <option value="azure">Azure OpenAI</option>
@@ -616,6 +617,8 @@ export const WaveAIVisualContent = memo(({ model }: WaveAIVisualContentProps) =>
                                                 selectedMode["ai:provider"] === "kronos" ||
                                                 selectedMode["ai:provider"] === "kronoscode"
                                                     ? "Kronos expects provider/model, for example anthropic/claude-sonnet-4-5."
+                                                    : selectedMode["ai:provider"] === "nvidia"
+                                                    ? "NVIDIA NIM model name (e.g., meta/llama-3.1-405b-instruct)."
                                                     : undefined
                                             }
                                         />
@@ -643,6 +646,8 @@ export const WaveAIVisualContent = memo(({ model }: WaveAIVisualContentProps) =>
                                                 selectedMode["ai:provider"] === "kronos" ||
                                                 selectedMode["ai:provider"] === "kronoscode"
                                                     ? "Base URL for the local KronosCode server."
+                                                    : selectedMode["ai:provider"] === "nvidia"
+                                                    ? "NVIDIA NIM endpoint (e.g., https://integrate.api.nvidia.com/v1 or local NIM URL)."
                                                     : "Mostly for local servers and OpenAI-compatible APIs. Leave blank for provider-based modes like OpenAI or Gemini."
                                             }
                                         />

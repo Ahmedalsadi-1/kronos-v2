@@ -8,7 +8,14 @@ export default defineConfig({
     optimizeDeps: { entries: ["settings.html", "aside-settings.html"] },
     build: {
         rollupOptions: {
-            input: [path.resolve(__dirname, "settings.html"), path.resolve(__dirname, "aside-settings.html")],
+            input: [
+                path.resolve(__dirname, "settings.html"),
+                path.resolve(__dirname, "connections.html"),
+                path.resolve(__dirname, "connections-picker.html"),
+                path.resolve(__dirname, "delegation.html"),
+                path.resolve(__dirname, "aside-settings.html"),
+                path.resolve(__dirname, "settings-macro-concept.html"),
+            ],
         },
         outDir: "../../output/settings-polish/build",
         emptyOutDir: false,

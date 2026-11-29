@@ -252,6 +252,45 @@ describe("persistent block ownership", () => {
         }
     });
 
+    it("lets Blender paint outside its slot while preserving the shared live owner", async () => {
+        vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+        let frame: FrameRequestCallback;
+        vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { frame = callback; return 1; });
+        vi.stubGlobal("cancelAnimationFrame", vi.fn());
+        const element = document.createElement("div");
+        document.body.append(element);
+        const root = createRoot(element);
+        try {
+            await act(() => root.render(
+                <PersistentBlockProvider blockIds={["browser"]}>
+                    <div className="os-mode-root">
+                        <div className="os-kronos-live-plane">
+                            <section className="os-window" data-blender-canvas="" style={{ overflow: "hidden" }}>
+                                <PersistentBlock nodeModel={model()} preview={false} />
+                            </section>
+                        </div>
+                    </div>
+                </PersistentBlockProvider>
+            ));
+            const slot = element.querySelector<HTMLElement>("[data-block-slot]");
+            const plane = element.querySelector<HTMLElement>(".os-kronos-live-plane");
+            Object.defineProperties(slot, { offsetWidth: { value: 300 }, offsetHeight: { value: 240 } });
+            slot.getBoundingClientRect = () => new DOMRect(200, 200, 300, 240);
+            plane.getBoundingClientRect = () => new DOMRect(100, 0, 1100, 800);
+            frame(0);
+            const host = element.querySelector<HTMLElement>("[data-live-blockid]");
+            expect(host.hasAttribute("data-live-blender-canvas")).toBe(true);
+            expect(host.style.overflow).toBe("visible");
+            expect(host.style.clipPath).toBe("none");
+            expect(host.style.pointerEvents).toBe("none");
+            expect((host as any).kronosBlenderViewport.width).toBe(1100);
+            expect(counts.mounts).toBe(1);
+        } finally {
+            await act(() => root.unmount());
+            element.remove();
+        }
+    });
+
     it("reads each ancestor's computed style only once per geometry pass", async () => {
         vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
         let frame: FrameRequestCallback;

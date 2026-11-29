@@ -33,7 +33,7 @@ it("renders feedback inside the browser, restores it after navigation, and clear
     document.body.append(host);
     const root = createRoot(host);
     function Test({ active = true, clicks = 1 }: { active?: boolean; clicks?: number }) {
-        useBrowserAgentCursor(ref, { x: 120, y: 80 }, active, "Hermes · Click", clicks, true);
+        useBrowserAgentCursor(ref, { x: 120, y: 80 }, active, "Hermes · Click", clicks, true, "drag");
         return null;
     }
     try {
@@ -41,7 +41,7 @@ it("renders feedback inside the browser, restores it after navigation, and clear
         const script = executeJavaScript.mock.calls.at(-1)[0];
         expect(script).toContain("window.__showKronCursor?.(true)");
         expect(script).toContain('window.__updateKronCursor?.({"x":120,"y":80}, "Hermes · Click",');
-        expect(script).toContain(", true);");
+        expect(script).toContain(', true, "drag");');
         expect(script).not.toContain("mousemove");
         executeJavaScript.mockClear();
         await act(async () => guest.dispatchEvent(new Event("dom-ready")));

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { registerBlockComponentModel, unregisterBlockComponentModel } from "@/app/store/block-model-registry";
 import { globalStore } from "@/app/store/jotaiStore";
 import { attachOSResourceToKronos, writeOSResourceDragPayload } from "@/app/store/os-resource-service";
 import { RpcApi } from "@/app/store/wshclientapi";
@@ -36,6 +37,7 @@ let container: HTMLDivElement;
 afterEach(async () => {
     agentActivityTimeline.clear();
     if (root) await act(async () => root.unmount());
+    unregisterBlockComponentModel("files");
     container?.remove();
     vi.useRealTimers();
     vi.clearAllMocks();
@@ -104,6 +106,7 @@ async function mount() {
         handleFileSave: vi.fn(async () => globalStore.set(newFileContent, null)),
         updateOpenFileModalAndError: vi.fn(),
     };
+    registerBlockComponentModel("files", { viewModel: mocks.model } as any);
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);

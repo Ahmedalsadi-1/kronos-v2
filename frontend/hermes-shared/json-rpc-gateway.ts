@@ -1,3 +1,4 @@
+import { productText } from './product-branding'
 export type GatewayEventName =
   | 'gateway.ready'
   | 'session.info'
@@ -395,7 +396,7 @@ export class JsonRpcGatewayClient {
 
       if (frame.error) {
         call.reject(
-          new JsonRpcGatewayError(frame.error.message || 'Hermes RPC failed', {
+          new JsonRpcGatewayError(productText(frame.error.message || 'KronOS Agent RPC failed'), {
             code: typeof frame.error.code === 'number' ? frame.error.code : undefined,
             data: frame.error.data
           })

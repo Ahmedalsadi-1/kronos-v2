@@ -137,7 +137,7 @@ const PluginCapabilityDescriptions: Record<PluginCapabilityKind, string> = {
     "files:watch": "Watch files inside the active workspace for changes",
     "terminal:read": "Read recent output from terminals in the active workspace",
     "browser:read": "Read the page content of browser widgets in the active workspace",
-    "agents:tools": "Offer tools that Hermes can call, labeled with the plugin name",
+    "agents:tools": "Offer tools that KronOS Agent can call, labeled with the plugin name",
     "agents:evidence": "Attach evidence and results to agent runs",
     "network:connect": "Connect only to the network hosts listed by the plugin",
     "terminal:create": "Open new terminals",

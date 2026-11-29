@@ -49,7 +49,7 @@ export class SwarmService {
         if (
             !context?.tabId ||
             !context.workspaceId ||
-            !context.toolSessionId ||
+            !(context.toolSessionId || context.chatId) ||
             isSwarmScoped(context) ||
             context.delegationScope ||
             context.n8nWorkerId
@@ -153,7 +153,9 @@ export class SwarmService {
             if (revisionRun && revisionRun.revision !== args.expectedRevision)
                 throw new Error("Swarm revision changed; inspect its status before replanning.");
             if (revisionRun && !this.contexts.has(revisionRun.id))
-                throw new Error("Review the restored run's uncertain targets in Subagents before starting a new swarm.");
+                throw new Error(
+                    "Review the restored run's uncertain targets in Subagents before starting a new swarm."
+                );
             const ids = revisionRun ? revisionRun.targets.map((target) => target.id) : args.targetIds;
             if (
                 !Array.isArray(ids) ||

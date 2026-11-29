@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { collectSurfaceOccluders } from "@/app/block/persistent-block-geometry";
 import { globalStore } from "@/app/store/jotaiStore";
 import {
     BrowserLibraryModel,
@@ -251,7 +252,7 @@ it("opens New Tab while preserving tab order and saved browser profiles", async 
     }
 });
 
-it("shares the titlebar and pane geometry and opens a typed URL using the omnibox", async () => {
+it.each(["side panel", "expanded"])("supports URL opening and tab splits in %s", async (presentation) => {
     const env = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
     const previous = env.IS_REACT_ACT_ENVIRONMENT;
     env.IS_REACT_ACT_ENVIRONMENT = true;
@@ -366,7 +367,7 @@ it("shares the titlebar and pane geometry and opens a typed URL using the omnibo
             editorDocument.querySelector<HTMLButtonElement>('[aria-label="Widget side panel"]').click()
         );
         expect(editorDocument.querySelector('[data-titlebar-right] [aria-label="Widget tabs"]').textContent).toContain(
-            "New tab"
+            "Start"
         );
 
         const panel = editorDocument.querySelector("[data-chat-fullscreen]");
@@ -505,6 +506,9 @@ it("shares the titlebar and pane geometry and opens a typed URL using the omnibo
         );
         expect(filePreview).not.toBeNull();
         await act(async () => filePreview.click());
+        if (presentation === "expanded") {
+            await act(async () => editorDocument.querySelector<HTMLButtonElement>('[aria-label="Expand tab"]').click());
+        }
         expect(onActiveTab).toHaveBeenLastCalledWith("preview");
         expect(editorDocument.querySelector('[data-kronos-chat-tabs] [data-active="true"]').textContent).toContain(
             "index.ts"
@@ -518,10 +522,66 @@ it("shares the titlebar and pane geometry and opens a typed URL using the omnibo
                 dataTransfer: { setData: vi.fn() },
             });
         await act(async () => terminal.dispatchEvent(dragEvent("dragstart")));
+        const splitOverlay = host.querySelector<HTMLElement>(".pen-chat-split-drop");
+        const liveSlot = host.querySelector<HTMLElement>('[data-widget-preview-id="preview"]');
+        expect(splitOverlay).not.toBeNull();
+        expect(liveSlot).not.toBeNull();
+        vi.spyOn(splitOverlay, "getBoundingClientRect").mockReturnValue({
+            x: 0,
+            y: 0,
+            width: 800,
+            height: 600,
+        } as DOMRect);
+        expect(collectSurfaceOccluders(host, liveSlot, null, true)).toContainEqual({
+            x: 0,
+            y: 0,
+            width: 800,
+            height: 600,
+        });
         await act(async () => host.querySelector('[data-side="top"]').dispatchEvent(dragEvent("drop")));
         expect(host.querySelector(".pen-chat-widget-panes").getAttribute("data-split-axis")).toBe("vertical");
         expect(strip.querySelector('[data-split-side="start"]').textContent).toContain("Terminal");
         expect(strip.querySelector('[data-split-side="end"]').textContent).toContain("index.ts");
+
+        // The selected tab must be draggable too, including from an existing split.
+        const selectedTab = [...strip.querySelectorAll("button")].find(
+            (button) => button.textContent.trim() === "index.ts"
+        );
+        await act(async () => selectedTab.dispatchEvent(dragEvent("dragstart")));
+        const rightTarget = host.querySelector('[data-side="right"]');
+        expect(rightTarget).not.toBeNull();
+        await act(async () => rightTarget.dispatchEvent(dragEvent("drop")));
+        expect(host.querySelector(".pen-chat-widget-panes").getAttribute("data-split-axis")).toBe("horizontal");
+        expect(strip.querySelector('[data-split-side="start"]').textContent).toContain("Terminal");
+        expect(strip.querySelector('[data-split-side="end"]').textContent).toContain("index.ts");
+
+        await act(async () => selectedTab.dispatchEvent(dragEvent("dragstart")));
+        await act(async () => selectedTab.dispatchEvent(dragEvent("drop")));
+        expect(host.querySelector(".pen-chat-widget-panes").getAttribute("data-split")).toBe("false");
+        await act(async () => selectedTab.dispatchEvent(dragEvent("dragstart")));
+        expect(host.querySelector('[data-side="left"]')).not.toBeNull();
+        await act(async () => host.querySelector('[data-side="left"]').dispatchEvent(dragEvent("drop")));
+        expect(strip.querySelector('[data-split-side="start"]').textContent).toContain("index.ts");
+        expect(strip.querySelector('[data-split-side="end"]').textContent).toContain("Terminal");
+
+        const newTab = [...strip.querySelectorAll("button")].find((button) => button.textContent.trim() === "Start");
+        await act(async () => newTab.click());
+        await act(async () => terminal.dispatchEvent(dragEvent("dragstart")));
+        expect(host.querySelector(".pen-chat-split-drop")).toBeNull();
+        await act(async () => terminal.dispatchEvent(dragEvent("dragend")));
+
+        await act(async () => selectedTab.click());
+        await act(async () => terminal.dispatchEvent(dragEvent("dragstart")));
+        const leftTarget = host.querySelector('[data-side="left"]');
+        await act(async () => leftTarget.dispatchEvent(dragEvent("dragover")));
+        expect(leftTarget.getAttribute("data-targeted")).toBe("true");
+        await act(async () => leftTarget.dispatchEvent(dragEvent("dragleave")));
+        expect(leftTarget.hasAttribute("data-targeted")).toBe(false);
+        await act(async () => leftTarget.dispatchEvent(dragEvent("drop")));
+        const closeSelected = strip.querySelector<HTMLButtonElement>('[aria-label="Close index.ts"]');
+        await act(async () => closeSelected.click());
+        expect(onActiveTab).toHaveBeenLastCalledWith("terminal");
+        expect(host.querySelector(".pen-chat-widget-panes").getAttribute("data-split")).toBe("false");
     } finally {
         await act(async () => root.unmount());
         frame.remove();
@@ -715,10 +775,10 @@ it.each(["chat", "new-tab", "canvas"] as const)(
         try {
             await act(async () => render(startupView));
             const dock = host.querySelector<HTMLElement>(".pen-chat-dock");
-            expect(dock.hidden).toBe(startupView !== "new-tab");
+            expect(dock.hidden).toBe(true);
             expect(onActiveTab).not.toHaveBeenCalledWith(expect.any(String));
             await act(async () => render(startupView === "new-tab" ? "chat" : "new-tab"));
-            expect(dock.hidden).toBe(startupView !== "new-tab");
+            expect(dock.hidden).toBe(true);
         } finally {
             await act(async () => root.unmount());
             host.remove();

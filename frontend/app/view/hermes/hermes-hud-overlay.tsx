@@ -168,14 +168,14 @@ export function HermesHudFrame({
                             </Button>
                         </Tip>
                         {placement === "shell" && (
-                            <Tip label={detached ? "Attach Hermes to OS frame" : "Detach Hermes as floating island"}>
+                            <Tip label={detached ? "Attach KronOS Agent to OS frame" : "Detach KronOS Agent as floating island"}>
                                 <Button
                                     className="cursor-pointer"
                                     size="icon-titlebar"
                                     variant="ghost"
                                     type="button"
                                     aria-label={
-                                        detached ? "Attach Hermes to OS frame" : "Detach Hermes as floating island"
+                                        detached ? "Attach KronOS Agent to OS frame" : "Detach KronOS Agent as floating island"
                                     }
                                     onClick={() => {
                                         if (!detached)

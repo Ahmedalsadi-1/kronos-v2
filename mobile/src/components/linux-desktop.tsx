@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { V86 } from "v86";
 import WasmUrl from "v86/build/v86.wasm?url";
 import { phoneWidgetSurfaces } from "../lib/phone-widget-surfaces";
+import { RemoteTrackpad } from "./remote-trackpad";
 
 export function LinuxDesktop({ active, controlEnabled = true }: { active: boolean; controlEnabled?: boolean }) {
     const screen = useRef<HTMLDivElement>(null);
@@ -13,10 +14,13 @@ export function LinuxDesktop({ active, controlEnabled = true }: { active: boolea
     const [error, setError] = useState("");
     const keyboard = useRef<HTMLTextAreaElement>(null);
     const directPointer = useRef<{ x: number; y: number } | undefined>(undefined);
-    const lastTap = useRef(0);
-    const dragged = useRef(false);
-    const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-    useEffect(() => () => clearTimeout(clickTimer.current), []);
+    const [keyboardOpen, setKeyboardOpen] = useState(false);
+    useEffect(() => {
+        if (!active || !controlEnabled) {
+            keyboard.current?.blur();
+            setKeyboardOpen(false);
+        }
+    }, [active, controlEnabled]);
     useEffect(() => {
         if (phase !== "running") return;
         const publish = () => {
@@ -46,7 +50,6 @@ export function LinuxDesktop({ active, controlEnabled = true }: { active: boolea
         return () => clearInterval(timer);
     }, [phase, active]);
     useEffect(() => () => phoneWidgetSurfaces.remove("phone-desktop"), []);
-    const pointer = useRef<{ x: number; y: number } | undefined>(undefined);
     const mouse = (name: string, value: unknown) => {
         phoneWidgetSurfaces.markUsed("phone-desktop");
         (vm.current as (V86 & { bus: { send: (event: string, data: unknown) => void } }) | undefined)?.bus.send(
@@ -156,71 +159,52 @@ export function LinuxDesktop({ active, controlEnabled = true }: { active: boolea
                     ]);
                     directPointer.current = { x, y };
                     click();
-                    keyboard.current?.focus({ preventScroll: true });
+                    keyboard.current?.blur();
+                    setKeyboardOpen(false);
                 }}
             >
                 <div style={{ whiteSpace: "pre", font: "14px monospace", lineHeight: "14px" }} />
                 <canvas style={{ display: "none" }} />
             </div>
             {phase === "running" && controlEnabled && (
-                <>
-                    <div
-                        className="linux-trackpad"
-                        role="group"
-                        aria-label="Desktop touch trackpad"
-                        onPointerDown={(event) => {
-                            dragged.current = false;
-                            event.currentTarget.setPointerCapture(event.pointerId);
-                            pointer.current = { x: event.clientX, y: event.clientY };
+                <div className="linux-desktop-controls">
+                    <RemoteTrackpad
+                        onMove={(dx, dy) => mouse("mouse-delta", [dx * 3, -dy * 3])}
+                        onClick={() => click()}
+                        onDoubleClick={() => {
+                            click();
+                            click();
                         }}
-                        onPointerMove={(event) => {
-                            if (!pointer.current) return;
-                            if (
-                                Math.abs(event.clientX - pointer.current.x) +
-                                    Math.abs(event.clientY - pointer.current.y) >
-                                2
-                            )
-                                dragged.current = true;
-                            mouse("mouse-delta", [
-                                (event.clientX - pointer.current.x) * 3,
-                                -(event.clientY - pointer.current.y) * 3,
-                            ]);
-                            pointer.current = { x: event.clientX, y: event.clientY };
+                        onRightClick={() => click(true)}
+                        keyboardOpen={keyboardOpen}
+                        onInteract={() => {
+                            keyboard.current?.blur();
+                            setKeyboardOpen(false);
                         }}
-                        onPointerUp={() => {
-                            pointer.current = undefined;
-                        }}
-                        onClick={() => {
-                            if (dragged.current) return;
-                            const now = Date.now();
-                            if (now - lastTap.current < 320) {
-                                clearTimeout(clickTimer.current);
-                                click(true);
-                                lastTap.current = 0;
-                            } else {
-                                lastTap.current = now;
-                                clickTimer.current = setTimeout(() => click(), 320);
+                        onKeyboard={() => {
+                            if (keyboardOpen) {
+                                keyboard.current?.blur();
+                                setKeyboardOpen(false);
+                                return;
                             }
+                            if (keyboard.current) {
+                                keyboard.current.readOnly = false;
+                                keyboard.current.focus({ preventScroll: true });
+                            }
+                            setKeyboardOpen(true);
                         }}
-                        onPointerCancel={() => {
-                            pointer.current = undefined;
-                        }}
-                    >
-                        Drag · tap to click · double-tap for right-click
-                    </div>
-                    <div className="linux-tool-buttons" onPointerDown={(event) => event.preventDefault()}>
-                        <button type="button" onClick={() => click()}>
-                            Click
-                        </button>
-                        <button type="button" onClick={() => click(true)}>
-                            Right click
-                        </button>
-                    </div>
+                    />
                     <textarea
                         ref={keyboard}
                         className="desktop-keyboard-bridge"
                         aria-label="Desktop input bridge"
                         defaultValue=" "
+                        readOnly={!keyboardOpen}
+                        tabIndex={-1}
+                        onBlur={(event) => {
+                            if (!(event.relatedTarget as HTMLElement)?.closest("[data-trackpad-keyboard]"))
+                                setKeyboardOpen(false);
+                        }}
                         autoCapitalize="none"
                         autoCorrect="off"
                         spellCheck={false}
@@ -246,21 +230,20 @@ export function LinuxDesktop({ active, controlEnabled = true }: { active: boolea
                             }
                         }}
                     />
-                    <div className="linux-tool-buttons" onPointerDown={(event) => event.preventDefault()}>
-                        <button type="button" onClick={() => keyboard.current?.focus({ preventScroll: true })}>
-                            Keyboard
-                        </button>
-                        <button type="button" onClick={() => vm.current?.keyboard_send_scancodes([0x1c, 0x9c])}>
-                            Enter
-                        </button>
-                        <button type="button" onClick={() => vm.current?.keyboard_send_scancodes([0x0f, 0x8f])}>
-                            Tab
-                        </button>
-                        <button type="button" onClick={() => vm.current?.keyboard_send_scancodes([0x01, 0x81])}>
-                            Esc
-                        </button>
-                    </div>
-                </>
+                    {keyboardOpen && (
+                        <div className="linux-tool-buttons" onPointerDown={(event) => event.preventDefault()}>
+                            <button type="button" onClick={() => vm.current?.keyboard_send_scancodes([0x1c, 0x9c])}>
+                                Enter
+                            </button>
+                            <button type="button" onClick={() => vm.current?.keyboard_send_scancodes([0x0f, 0x8f])}>
+                                Tab
+                            </button>
+                            <button type="button" onClick={() => vm.current?.keyboard_send_scancodes([0x01, 0x81])}>
+                                Esc
+                            </button>
+                        </div>
+                    )}
+                </div>
             )}
         </div>
     );

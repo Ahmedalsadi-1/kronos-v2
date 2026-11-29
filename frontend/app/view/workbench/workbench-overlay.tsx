@@ -1,6 +1,7 @@
 // Copyright 2026, KronOS.
 // SPDX-License-Identifier: Apache-2.0
 
+import { useWindowFrame } from "@/app/tab/os-window-frame-settings";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import hostStyles from "./workbench-host.css?inline";
@@ -27,6 +28,7 @@ export function WorkbenchOverlay({
     enabled?: boolean;
     targetId?: string;
 }) {
+    const frame = useWindowFrame();
     const [request, setRequest] = useState<WorkbenchOpenRequest>();
     const [failure, setFailure] = useState("");
     const dialog = useRef<HTMLDivElement>(null);
@@ -158,6 +160,8 @@ export function WorkbenchOverlay({
             <style>{hostStyles}</style>
             <div
                 className="workbench-overlay"
+                data-integrated-frame={popup && frame.enabled ? "" : undefined}
+                style={popup ? frame.style : undefined}
                 ref={dialog}
                 role={popup ? "dialog" : "complementary"}
                 aria-modal={popup || undefined}

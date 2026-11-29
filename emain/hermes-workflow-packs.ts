@@ -26,7 +26,7 @@ export async function installHermesWorkflowPack(
         throw new Error("Choose a supported workflow pack and review its source and license before installing.");
     }
     if (!hermesHome || !path.isAbsolute(hermesHome)) {
-        throw new Error("Hermes did not report an absolute profile directory. Nothing was installed.");
+        throw new Error("KronOS Agent did not report an absolute profile directory. Nothing was installed.");
     }
     const resourcesPath = (process as typeof process & { resourcesPath?: string }).resourcesPath;
     const candidates = [

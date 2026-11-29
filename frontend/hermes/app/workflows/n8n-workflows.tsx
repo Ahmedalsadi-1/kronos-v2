@@ -10,12 +10,11 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@hermes/components/ui/dropdown-menu";
-import { useEffect, useRef, useState } from "react";
 import { requestWorkflowManagement } from "@hermes/shared/workflow-management";
+import { useEffect, useRef, useState } from "react";
 import { N8nSurfaces, type N8nSurface, type N8nWorkspaceState } from "../../../types/n8n-workspace";
 import { runN8nWorkspaceCommand as command, type N8nRuntimeState } from "./n8n-workspace-client";
 import { useWorkflowContext } from "./workflow-context";
-
 
 type WorkspaceState = N8nRuntimeState;
 type Workflow = NonNullable<N8nWorkspaceState["workflows"]>[number];
@@ -203,19 +202,25 @@ export function N8nWorkflows({ active = true }: { active?: boolean } = {}) {
             <section aria-label="Workflow navigation" aria-busy={busy} className="space-y-2 p-3 text-xs">
                 <h2 className="font-medium">Workflows</h2>
                 <p>Workflows are connected to another tab.</p>
-                {displayedError && <p role="alert" className="text-red-400">{displayedError}</p>}
+                {displayedError && (
+                    <p role="alert" className="text-red-400">
+                        {displayedError}
+                    </p>
+                )}
                 <button
                     type="button"
                     disabled={busy}
                     className="cursor-pointer underline underline-offset-4"
-                    onClick={() => void perform(async () => {
-                        const result = await command<{ cancelled?: boolean }>("switch-workspace", {
-                            expectedGeneration: state.occupiedGeneration,
-                        });
-                        if (result.cancelled) return;
-                        await pendingRead.current?.catch(() => {});
-                        await refresh(true);
-                    })}
+                    onClick={() =>
+                        void perform(async () => {
+                            const result = await command<{ cancelled?: boolean }>("switch-workspace", {
+                                expectedGeneration: state.occupiedGeneration,
+                            });
+                            if (result.cancelled) return;
+                            await pendingRead.current?.catch(() => {});
+                            await refresh(true);
+                        })
+                    }
                 >
                     {busy ? "Switching connection…" : "Switch connection to this tab"}
                 </button>

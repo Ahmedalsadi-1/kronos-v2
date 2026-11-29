@@ -223,6 +223,13 @@ it.each([true, false])("leaves space for Pen mini chat above live widgets (prese
         await act(async () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
         expect(plane.style.clipPath).toContain("M0 50H600V150H0Z");
         expect(dock.style.clipPath).toBe(plane.style.clipPath);
+        const splitTarget = document.createElement("div");
+        splitTarget.dataset.liveBlockOccluder = "";
+        dock.append(splitTarget);
+        vi.spyOn(splitTarget, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 800, 600));
+        const dockClip = dock.style.clipPath;
+        await act(async () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+        expect(dock.style.clipPath).toBe(dockClip);
         review.remove();
         dock.remove();
         const voice = engine.contentDocument.createElement("div");
@@ -687,7 +694,7 @@ it("lists stored Hermes chats and projects only the selected transcript into Pen
     const unregister = registerCanvasChatSubmit(submit);
     try {
         $sessions.set([
-            { id: "stored", title: "Design notes", message_count: 1 },
+            { id: "stored", title: "Design notes", message_count: 1, git_repo_root: "/workspace/design" },
             { id: "archived", title: "Old notes", message_count: 1, archived: true },
         ] as ReturnType<typeof $sessions.get>);
         $sessionStates.set({
@@ -753,7 +760,7 @@ it("lists stored Hermes chats and projects only the selected transcript into Pen
                 expect.objectContaining({
                     method: "hermes_history_results",
                     params: expect.objectContaining({
-                        rows: [{ id: "stored", title: "Design notes" }],
+                        rows: [{ id: "stored", title: "Design notes", projectId: "/workspace/design", projectName: "design" }],
                     }),
                 }),
                 expect.objectContaining({
@@ -1092,5 +1099,40 @@ it("sleeps settled full-chat clipping and wakes for geometry changes while canva
         clock.mockRestore();
         host.remove();
         engine.remove();
+    }
+});
+
+it("uses theme-aware orbital motion for canvas loading and a still mark for reduced motion", async () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+        Appearance.reducedMotion = false;
+        Appearance.colorScheme = "dark";
+        await act(async () => root.render(<OSPenEditor tabId="orbit-loading" visible />));
+        const video = host.querySelector(".os-pen-editor-loading-logo video") as HTMLVideoElement;
+        expect(video).not.toBeNull();
+        expect(video.getAttribute("src")).toContain("orbit-logo-animation.mp4");
+        expect(video.autoplay).toBe(true);
+        expect(video.loop).toBe(true);
+        expect(video.muted).toBe(true);
+        expect(host.querySelector(".os-pen-editor-startup h2")).toBeNull();
+        expect(host.querySelector(".sr-only")?.textContent).toBe("Opening your canvas");
+
+        Appearance.colorScheme = "light";
+        await act(async () => root.render(<OSPenEditor tabId="orbit-loading" visible />));
+        expect(host.querySelector("video")?.getAttribute("src")).toContain("orbit-logo-animation-light.mp4");
+
+        Appearance.reducedMotion = true;
+        await act(async () => root.render(<OSPenEditor tabId="orbit-loading" visible />));
+        expect(host.querySelector(".os-pen-editor-loading-logo video")).toBeNull();
+        expect(host.querySelector(".os-pen-editor-loading-logo img")?.getAttribute("src")).toContain(
+            "orbit-logo-dark.png"
+        );
+    } finally {
+        Appearance.colorScheme = "dark";
+        Appearance.reducedMotion = true;
+        await act(async () => root.unmount());
+        host.remove();
     }
 });

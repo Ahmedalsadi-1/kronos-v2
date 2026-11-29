@@ -3,6 +3,7 @@
 
 // Fog and press metrics adapted from iFurySt/open-codex-computer-use.
 // Copyright (c) 2026 Leo. MIT: THIRD_PARTY_NOTICES/computer-cursor-motion.txt.
+import { AgentCursorReferenceFont, mountReferenceCursor } from "./agent-cursor-reference";
 import { type CursorPoint } from "./computer-cursor-motion";
 
 export function sampleAgentParticle(
@@ -56,26 +57,6 @@ export function drawAgentCursor(
     ctx.save();
     ctx.translate(point.x, point.y);
     const pulse = !reducedMotion && clickAge >= 0 && clickAge < 320 ? Math.sin((clickAge / 320) * Math.PI) : 0;
-    const fog = ctx.createRadialGradient(5, 10, 0, 5, 10, 25 + pulse * 3);
-    fog.addColorStop(0, "rgba(242,128,166,0.26)");
-    fog.addColorStop(0.5, "rgba(232,133,185,0.12)");
-    fog.addColorStop(0.82, "rgba(222,148,201,0.04)");
-    fog.addColorStop(1, "rgba(242,148,185,0)");
-    ctx.fillStyle = fog;
-    ctx.fillRect(-40, -30, 90, 90);
-    if (pulse > 0) {
-        const hues = ["244,143,168", "232,156,201", "211,164,220"];
-        hues.forEach((hue, index) => {
-            const angle = (index / hues.length) * Math.PI * 2;
-            const x = Math.cos(angle) * 9;
-            const y = Math.sin(angle) * 9;
-            const glow = ctx.createRadialGradient(x, y, 0, x, y, 27);
-            glow.addColorStop(0, `rgba(${hue},${pulse * 0.2})`);
-            glow.addColorStop(1, `rgba(${hue},0)`);
-            ctx.fillStyle = glow;
-            ctx.fillRect(x - 27, y - 27, 54, 54);
-        });
-    }
     ctx.save();
     ctx.scale(1 - pulse * 0.12, 1 - pulse * 0.08);
     ctx.lineJoin = "round";
@@ -89,9 +70,12 @@ export function drawAgentCursor(
     ctx.lineTo(7.1, 21);
     ctx.quadraticCurveTo(6.1, 22.8, 5.5, 20.5);
     ctx.closePath();
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "rgba(241,117,158,0.55)";
-    ctx.shadowBlur = 10;
+    ctx.fillStyle = "#f4f4f5";
+    ctx.strokeStyle = "#1c1c1f";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.shadowColor = "rgba(0,0,0,0.22)";
+    ctx.shadowBlur = 4;
     ctx.shadowOffsetY = 1;
     ctx.fill();
     ctx.shadowBlur = 0;
@@ -109,8 +93,8 @@ export function drawAgentCursor(
         const left = Math.max(4 - point.x, Math.min(12, viewport - point.x - width - 4));
         const top = Math.max(4 - point.y, Math.min(16, viewportHeight - point.y - 32));
         ctx.beginPath();
-        ctx.roundRect(left, top, width, 28, 14);
-        ctx.fillStyle = "rgba(40,43,48,0.94)";
+        ctx.roundRect(left, top, width, 28, 8);
+        ctx.fillStyle = "#141416";
         ctx.shadowColor = "rgba(20,28,42,0.22)";
         ctx.shadowBlur = 10;
         ctx.shadowOffsetY = 3;
@@ -120,6 +104,12 @@ export function drawAgentCursor(
         ctx.strokeStyle = "rgba(255,255,255,0.2)";
         ctx.lineWidth = 1;
         ctx.stroke();
+        const edge = ctx.createLinearGradient(left, top, left + width, top);
+        edge.addColorStop(0, "#f06db5");
+        edge.addColorStop(0.55, "#b98af0");
+        edge.addColorStop(1, "#4fb0fe");
+        ctx.fillStyle = edge;
+        ctx.fillRect(left + 6, top + 27, Math.max(0, width - 12), 1);
         ctx.fillStyle = "#fff";
         ctx.fillText(text, left + 9, top + 18);
     }
@@ -127,7 +117,7 @@ export function drawAgentCursor(
 }
 
 export function advanceAgentCursor(point: CursorPoint, target: CursorPoint, velocity: CursorPoint, dt: number) {
-    const omega = 18;
+    const omega = 48;
     const decay = Math.exp(-omega * dt);
     const next = { x: point.x, y: point.y };
     const speed = { x: velocity.x, y: velocity.y };
@@ -146,7 +136,9 @@ export function mountAgentCursor(
     advance = advanceAgentCursor,
     onPosition?: (point: CursorPoint) => void,
     sampleParticle = sampleAgentParticle,
-    surfaceEffects = true
+    surfaceEffects = false,
+    mountReference = mountReferenceCursor,
+    referenceFont = AgentCursorReferenceFont
 ) {
     const canvas = document.createElement("canvas");
     const aura = document.createElement("div");
@@ -176,6 +168,9 @@ export function mountAgentCursor(
     canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
     host.appendChild(canvas);
     const ctx = canvas.getContext("2d");
+    const reference = surfaceEffects ? undefined : mountReference(host, referenceFont);
+    if (reference) canvas.style.visibility = "hidden";
+    let lastReferenceUpdate = -Infinity;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let point: CursorPoint, target: CursorPoint;
     let velocity = { x: 0, y: 0 };
@@ -193,6 +188,7 @@ export function mountAgentCursor(
         frame = undefined;
         ctx?.clearRect(0, 0, canvas.width, canvas.height);
         aura.hidden = true;
+        reference?.clear();
     };
     const render = (now: number) => {
         frame = undefined;
@@ -209,7 +205,7 @@ export function mountAgentCursor(
         }
         const moving =
             Math.hypot(point.x - target.x, point.y - target.y) > 0.1 || Math.hypot(velocity.x, velocity.y) > 0.5;
-        if (!reduced && !pendingClick && now - lastPaint < 32) {
+        if (!reduced && !pendingClick && now - lastPaint < 16) {
             frame = requestAnimationFrame(render);
             return;
         }
@@ -294,12 +290,24 @@ export function mountAgentCursor(
             }
         }
         draw(ctx, point, now - clickAt, label, reduced);
-        onPosition?.(point);
-        if ((!reduced && surfaceEffects) || moving || ripples.length || (!reduced && now - clickAt < 320))
+        onPosition?.(reference ? reference.position() : point);
+        if (
+            (!reduced && surfaceEffects) ||
+            moving ||
+            ripples.length ||
+            (!reduced && now - clickAt < 320) ||
+            (reference && onPosition && !reduced && now - lastReferenceUpdate < 560)
+        )
             frame = requestAnimationFrame(render);
     };
     return {
-        update(next: CursorPoint, nextLabel = "", click = false, reduce = media.matches) {
+        update(
+            next: CursorPoint,
+            nextLabel = "",
+            click = false,
+            reduce = media.matches,
+            options: { action?: string; dragging?: boolean; description?: string } = {}
+        ) {
             if (destroyed || !ctx || !Number.isFinite(next.x) || !Number.isFinite(next.y)) return;
             target = { ...next };
             aura.hidden = !surfaceEffects;
@@ -307,6 +315,8 @@ export function mountAgentCursor(
             point ??= { ...target };
             label = nextLabel;
             reduced = reduce;
+            lastReferenceUpdate = performance.now();
+            reference?.update(next, nextLabel, click, reduce, options);
             if (click) pendingClick = true;
             if (frame == null) {
                 lastTime = performance.now();
@@ -326,6 +336,7 @@ export function mountAgentCursor(
             destroyed = true;
             clear();
             canvas.remove();
+            reference?.destroy();
             aura.remove();
             style.remove();
         },
@@ -333,16 +344,26 @@ export function mountAgentCursor(
 }
 
 export function injectedAgentCursorScript(): string {
+    const source = mountReferenceCursor.toString();
+    let revision = 0;
+    for (const character of source + AgentCursorReferenceFont)
+        revision = (Math.imul(revision, 31) + character.charCodeAt(0)) | 0;
+    const version = JSON.stringify(`reference:${source.length}:${revision}`);
     return `(() => {
-        if (window.__kronCursorInjected) return;
+        if (window.__kronCursorVersion === ${version}) return;
+        window.__destroyKronCursor?.();
+        window.__showKronCursor?.(false);
+        document.getElementById('__kron-cursor-ring')?.remove();
+        window.__kronCursorVersion = ${version};
         window.__kronCursorInjected = true;
         const host = document.createElement('div');
         host.id = '__kron-cursor-ring';
         host.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;';
         document.documentElement.appendChild(host);
-        const cursor = (${mountAgentCursor.toString()})(host, ${drawAgentCursor.toString()}, ${advanceAgentCursor.toString()}, undefined, ${sampleAgentParticle.toString()});
+        const cursor = (${mountAgentCursor.toString()})(host, ${drawAgentCursor.toString()}, ${advanceAgentCursor.toString()}, undefined, ${sampleAgentParticle.toString()}, false, ${source}, ${JSON.stringify(AgentCursorReferenceFont)});
         let enabled = false;
         window.__showKronCursor = show => { enabled = !!show; if (!enabled) cursor.clear(); };
-        window.__updateKronCursor = (point, label, click, reducedMotion) => { if (enabled) cursor.update(point, label, click, reducedMotion); };
+        window.__updateKronCursor = (point, label, click, reducedMotion, action) => { if (enabled) cursor.update(point, label, click, reducedMotion, { action, dragging: action === 'drag' }); };
+        window.__destroyKronCursor = () => { cursor.destroy(); host.remove(); window.__kronCursorVersion = 0; };
     })()`;
 }

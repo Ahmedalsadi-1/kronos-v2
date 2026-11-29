@@ -122,7 +122,7 @@ export async function runIndependentComputerWorkflow(
         return {
             result: "",
             blocked:
-                "Computer engine needs a configured direct OpenAI or Anthropic AI preset. Hermes and KronosCode agent routing is not used by this accessibility-only engine.",
+                "Computer engine needs a configured direct OpenAI or Anthropic AI preset. KronOS Agent and KronosCode agent routing is not used by this accessibility-only engine.",
         };
     const descriptor = await startKronTermToolServer(
         () => ({ workspaceId: run.target.workspaceId, tabId: run.target.tabId, workflowRunId: run.id }),

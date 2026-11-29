@@ -53,6 +53,15 @@ interface ModelOptionsRequest {
   sessionId?: null | string
 }
 
+export function isModelSelectable(provider: ModelOptionProvider, model: string): boolean {
+  return (
+    provider.authenticated !== false &&
+    !!model.trim() &&
+    (provider.models ?? []).includes(model) &&
+    !(provider.unavailable_models ?? []).includes(model)
+  )
+}
+
 export function modelOptionsQueryKey(profile: null | string | undefined, sessionId?: null | string) {
   const profileKey = (profile ?? '').trim() || 'default'
 

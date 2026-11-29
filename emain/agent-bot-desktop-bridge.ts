@@ -11,9 +11,11 @@ import { revokeKronTermToolCaller, startKronTermToolServer } from "./kronterm-to
 const Registry = new BotWorkspaceRegistry({
     list: async () =>
         Promise.all(
-            (await WorkspaceService.ListWorkspaces()).map((entry) => WorkspaceService.GetWorkspace(entry.workspaceid))
+            ((await WorkspaceService.ListWorkspaces()) ?? []).map((entry) =>
+                WorkspaceService.GetWorkspace(entry.workspaceid)
+            )
         ),
-    create: (name) => WorkspaceService.CreateWorkspace(name, "", "#658369", false),
+    create: (name) => WorkspaceService.CreateWorkspace(name, "robot", "#658369", false),
     get: (id) => WorkspaceService.GetWorkspace(id),
     tab: (id) => WorkspaceService.CreateTab(id, "Desktop", true),
     metadata: (oref, meta) => RpcApi.SetMetaCommand(ElectronWshClient, { oref, meta: meta as MetaType }),

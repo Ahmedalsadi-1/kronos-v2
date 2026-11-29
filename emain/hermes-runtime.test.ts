@@ -31,6 +31,7 @@ import {
     makeKronTermToolEnvironment,
     parseHermesReadyPort,
     prepareHermesBundledPlugins,
+    resolveHermesBinary,
     resolveKronTermSharedSkillDirs,
 } from "./hermes-runtime";
 import { KronosCodeRuntime } from "./kronoscode-runtime";
@@ -137,7 +138,7 @@ describe("Hermes API routing", () => {
         "rejects a request that could escape the managed backend: %s",
         (requestPath) => {
             expect(() => makeHermesApiUrl("http://127.0.0.1:62554", requestPath)).toThrow(
-                "Hermes API paths must be absolute backend paths."
+                "KronOS Agent API paths must be absolute backend paths."
             );
         }
     );
@@ -203,7 +204,7 @@ describe("Hermes KronOS runtime environment", () => {
         expect(env.HERMES_KRONTERM_NATIVE_TOOL_URL).toBe("http://127.0.0.1:9119/native");
         expect(env.KRONTERM_NATIVE_TOOL_TOKEN).toBe("tool-server-token");
         expect(env).not.toHaveProperty("HERMES_KRONTERM_TOOL_BRIDGE_COMMAND");
-        expect(env.HERMES_TUI_TOOLSETS).toBe("kronterm,delegation,terminal,file");
+        expect(env.HERMES_TUI_TOOLSETS).toBe("kronterm,delegation,terminal,file,todo");
         expect(env.KRONTERM_SURFACE_CAPABILITY_FILE).toBe("/tmp/kronos-capability.json");
     });
 
@@ -639,3 +640,26 @@ describe("Hermes surface capability connection deadline", () => {
         }
     });
 });
+
+test.skipIf(process.platform === "win32")(
+    "skips a runtime launcher whose shebang interpreter was removed",
+    async () => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "kronos-bot-runtime-"));
+        const broken = path.join(root, "prepared-hermes");
+        const fallback = path.join(root, "working-hermes");
+        fs.writeFileSync(broken, `#!${path.join(root, "missing-python")}\n`);
+        fs.writeFileSync(fallback, "#!/bin/sh\nexit 0\n");
+        fs.chmodSync(broken, 0o755);
+        fs.chmodSync(fallback, 0o755);
+        const home = vi.spyOn(os, "homedir").mockReturnValue(root);
+        vi.stubEnv("KRONTERM_HERMES_BIN", broken);
+        vi.stubEnv("HERMES_BIN", fallback);
+        try {
+            expect(await resolveHermesBinary()).toBe(fallback);
+        } finally {
+            home.mockRestore();
+            vi.unstubAllEnvs();
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    }
+);

@@ -8,6 +8,16 @@ export function patchNativeComposition(editor, sources) {
     const file = path.join(editor, "src", name);
     fs.writeFileSync(file, modify(fs.readFileSync(file, "utf8")));
   };
+  patch("app/stores/ui.store.ts", (value) => {
+    if (value.includes("routeNativeManagementModal")) return value;
+    value = `import { routeNativeManagementModal } from '@/kronterm-native-management.mjs';\n` + value;
+    return value.replace("const openModal = (name: ModalKey) => {", "const openModal = (name: ModalKey) => {\n\t\tif (routeNativeManagementModal(String(name), modalsById.value[name])) return;");
+  });
+  patch("features/credentials/components/NodeCredentials.vue", (value) => {
+    if (value.includes("nativeCredentialNodeName")) return value;
+    value = value.replace("\tuiStore.openNewCredential(", "\tconst nativeCredentialNodeName = props.node.name;\n\tconst nativeCredentialWorkflowId = telemetryWorkflowId.value;\n\tuiStore.openNewCredential(");
+    return value.replace("\t\t\tcloseOnSave: true,", `\t\t\tcloseOnSave: true,\n\t\t\tonCredentialCreated: (window as any).__KRONTERM_WORKFLOW_HOST__?.openManagementSurface ? async (credential: { id: string }) => {\n\t\t\t\tif (props.node.name !== nativeCredentialNodeName || telemetryWorkflowId.value !== nativeCredentialWorkflowId) return;\n\t\t\t\tconst scope = getCredentialFetchScope();\n\t\t\t\tif (scope) await credentialsStore.fetchUsableCredentials(scope);\n\t\t\t\tonCredentialSelected(credentialType, credential.id, showAuthOptions, true);\n\t\t\t} : undefined,`);
+  });
   patch("app/App.vue", (value) => {
     if (!value.includes("const nativeWorkflowHost ="))
       value = value.replace(
@@ -633,6 +643,14 @@ const { setup: setupPostMessages`
         "const nativeExpanded = ref(false);",
         "const nativeExpanded = ref(false);\nwatch(nativeExpanded, expanded => nativeWorkflowHost?.onDetailExpanded?.(expanded));"
       );
+    value = value.replace(
+      "{{ nativeExpanded ? '↙' : '↗' }}",
+      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-if="!nativeExpanded" d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><path v-else d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/></svg>`
+    );
+    value = value.replace(
+      "const firstFocusableElement = getTabbableCandidates(mainPanel)[0];",
+      "const firstFocusableElement = getTabbableCandidates(mainPanel).find(node => !nativeWorkflowHost || !node.closest('[data-test-id=\"panel-drag-button\"]'));"
+    );
     value = value.replace('aria-modal="true"', `:aria-modal="nativeWorkflowHost ? 'false' : 'true'"`);
     return value;
   });

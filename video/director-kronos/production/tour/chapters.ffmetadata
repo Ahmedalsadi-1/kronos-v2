@@ -1,0 +1,47 @@
+;FFMETADATA1
+title=KronOS — Feature overview
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=36000
+title=01 · The workspace
+[CHAPTER]
+TIMEBASE=1/1000
+START=36000
+END=52000
+title=02 · Build and inspect
+[CHAPTER]
+TIMEBASE=1/1000
+START=52000
+END=90500
+title=03 · Ask and inspect
+[CHAPTER]
+TIMEBASE=1/1000
+START=90500
+END=136500
+title=04 · Creative work
+[CHAPTER]
+TIMEBASE=1/1000
+START=136500
+END=165500
+title=05 · Workflows and computers
+[CHAPTER]
+TIMEBASE=1/1000
+START=165500
+END=248500
+title=06 · Organize your work
+[CHAPTER]
+TIMEBASE=1/1000
+START=248500
+END=276500
+title=07 · Extend the environment
+[CHAPTER]
+TIMEBASE=1/1000
+START=276500
+END=302500
+title=08 · Labs and optional tools
+[CHAPTER]
+TIMEBASE=1/1000
+START=302500
+END=310500
+title=09 · Keep the work together

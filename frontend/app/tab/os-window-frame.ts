@@ -2,12 +2,14 @@ import { normalizeChatAppearance } from "./os-chat-appearance-model";
 // Copyright 2026, Command Line Inc.
 // SPDX-License-Identifier: Apache-2.0
 
+import { bindInterfacePreferences } from "@hermes/store/interface-appearance";
 import { useLayoutEffect } from "react";
 import { windowFramePath } from "./os-window-frame-model";
 import { useWindowFrame } from "./os-window-frame-settings";
 import frameStyles from "./os-window-frame.css?inline";
 
 export function useEditorWindowFrame(editorDocument: Document) {
+    useLayoutEffect(() => bindInterfacePreferences(editorDocument), [editorDocument]);
     const frame = useWindowFrame();
     const chat = frame.chat ?? normalizeChatAppearance();
     const chatSignature = JSON.stringify(chat);
@@ -53,13 +55,36 @@ export function useEditorWindowFrame(editorDocument: Document) {
             if (titlebar?.parentElement && svg.parentElement !== titlebar.parentElement)
                 titlebar.parentElement.append(svg);
             const zoom = editorDocument.querySelector(".zoom-controls");
+            const canvasTabs = editorDocument.querySelector<HTMLElement>(".sidebar-tab-switcher");
+            if (!root.hasAttribute("data-kronos-full-chat") && canvasTabs) {
+                const offset = `${canvasTabs.parentElement.getBoundingClientRect().top}px`;
+                if (root.style.getPropertyValue("--kronos-canvas-tabs-offset") !== offset)
+                    root.style.setProperty("--kronos-canvas-tabs-offset", offset);
+            }
+            const logoButton = editorDocument.querySelector<HTMLElement>("[data-kronos-sidebar-toggle] button");
+            if (!root.hasAttribute("data-kronos-full-chat") && canvasTabs && logoButton) {
+                const parent = canvasTabs.parentElement.getBoundingClientRect();
+                const end = logoButton.getBoundingClientRect().right;
+                const start = `${Math.max(0, end - (parent.left || 0) + 12)}px`;
+                if (root.style.getPropertyValue("--kronos-canvas-tools-start") !== start)
+                    root.style.setProperty("--kronos-canvas-tools-start", start);
+            }
             for (const element of observed) {
                 if (!element.isConnected) {
                     resize.unobserve(element);
                     observed.delete(element);
                 }
             }
-            for (const element of [root, left, right, zoom, editorDocument.querySelector("[data-chat-fullscreen]")]) {
+            for (const element of [
+                root,
+                left,
+                right,
+                zoom,
+                canvasTabs,
+                canvasTabs?.parentElement,
+                logoButton,
+                editorDocument.querySelector("[data-chat-fullscreen]"),
+            ]) {
                 if (element && !observed.has(element)) {
                     resize.observe(element);
                     observed.add(element);
@@ -69,7 +94,8 @@ export function useEditorWindowFrame(editorDocument: Document) {
             const inset = canvas ? frame.inset : chat.inset;
             const width = root.clientWidth;
             const height = root.clientHeight;
-            const l = left?.getBoundingClientRect().right ?? 0;
+            const tabsRight = canvasTabs?.getClientRects().length ? canvasTabs.getBoundingClientRect().right : 0;
+            const l = Math.max(left?.getBoundingClientRect().right ?? 0, canvas ? tabsRight : 0);
             const r = right?.getBoundingClientRect().left ?? width;
             const chatPanel = editorDocument.querySelector<HTMLElement>("[data-chat-fullscreen]");
             const sidebar =
@@ -90,7 +116,7 @@ export function useEditorWindowFrame(editorDocument: Document) {
                 canvas ? l + 18 : 0,
                 canvas ? r - 18 : 0,
                 z,
-                sidebar + inset,
+                sidebar + inset + (canvas ? 6 : 0),
                 split,
                 canvas ? undefined : chat.topheight,
                 canvas ? undefined : chat.radius
@@ -101,7 +127,7 @@ export function useEditorWindowFrame(editorDocument: Document) {
             if (!pending) pending = view.requestAnimationFrame(measure);
         }
         const geometrySelector =
-            "[data-titlebar-left], [data-titlebar-right], [data-chat-fullscreen], [data-kronos-pen-navigation], .zoom-controls";
+            "[data-titlebar-left], [data-titlebar-right], [data-kronos-sidebar-toggle], [data-chat-fullscreen], [data-kronos-pen-navigation], .sidebar-tab-switcher, .zoom-controls";
         const mutations = new MutationObserver((records) => {
             if (!root.hasAttribute("data-kronos-full-chat")) {
                 schedule();
@@ -140,17 +166,24 @@ export function useEditorWindowFrame(editorDocument: Document) {
                 "style",
             ],
         });
+        const finishSidebarSlide = (event: TransitionEvent) => {
+            if (event.propertyName === "left") schedule();
+        };
         view.addEventListener("resize", schedule);
+        view.addEventListener("transitionend", finishSidebarSlide);
         measure();
         return () => {
             view.cancelAnimationFrame(pending);
             view.removeEventListener("resize", schedule);
+            view.removeEventListener("transitionend", finishSidebarSlide);
             mutations.disconnect();
             resize.disconnect();
             svg.remove();
             style.remove();
             root.removeAttribute("data-kronos-frame");
             root.removeAttribute("data-kronos-chat-frame");
+            root.style.removeProperty("--kronos-canvas-tabs-offset");
+            root.style.removeProperty("--kronos-canvas-tools-start");
             for (const [name] of variables) root.style.removeProperty(name);
         };
     }, [

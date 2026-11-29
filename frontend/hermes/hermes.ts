@@ -1,3 +1,4 @@
+import { productLogText } from '@hermes/shared/product-branding'
 import { JsonRpcGatewayClient } from '@hermes/shared'
 
 import type { HermesConnection } from '@hermes/global'
@@ -949,7 +950,7 @@ export function getLogs(params: {
   return window.hermesDesktop.api<LogsResponse>({
     ...profileScoped(),
     path: suffix ? `/api/logs?${suffix}` : '/api/logs'
-  })
+  }).then(result => ({ ...result, lines: result.lines.map(productLogText) }))
 }
 
 export function getHermesConfig(profile?: string): Promise<HermesConfig> {

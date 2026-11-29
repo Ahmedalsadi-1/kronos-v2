@@ -1,4 +1,11 @@
-# KronTerm for iPhone
+# KronOS for iPhone
+
+The current approved app implementation and setup instructions are in [KronOS mobile](KRONOS-MOBILE.md).
+It uses the charcoal chat, sessions drawer, and spatial canvas, with current Hermes chat and a scoped desktop workspace
+bridge. The earlier Labs runtime/design notes below describe the previous mobile slice and remain for compatibility
+reference; the linked implementation guide is authoritative for the current interface and build validation.
+
+## Earlier Labs runtime notes
 
 **Status:** KronTerm Labs. This client is implemented for development and product validation, but it is not part of the
 macOS private-beta distribution or a general App Store release.

@@ -18,7 +18,7 @@ export type Capability = {
 };
 
 export function makeSkillsBridge(api: SkillsApi) {
-    if (!api?.hermesApi) throw new Error("Open Skills in the KronOS desktop app to connect to Hermes.");
+    if (!api?.hermesApi) throw new Error("Open Skills in the KronOS desktop app to connect to KronOS Agent.");
     const request = <T>(path: string, profile?: string, method?: string, body?: unknown) =>
         api.hermesApi<T>({ path, profile, method, body });
     return {

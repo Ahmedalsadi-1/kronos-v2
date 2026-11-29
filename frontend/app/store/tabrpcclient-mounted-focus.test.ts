@@ -2,10 +2,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { TabClient } from "./tabrpcclient";
 
-const surface = vi.hoisted(() => ({ control: vi.fn(async () => ({ success: true, message: "Applied" })) }));
+const surface = vi.hoisted(() => ({ provider: undefined as any, control: vi.fn(async () => ({ success: true, message: "Applied" })) }));
 vi.mock("@/app/tab/workspace-surface-runtime", () => ({
     controlWorkspaceSurface: surface.control,
-    getWorkspaceSurfaceModeProvider: () => undefined,
+    getWorkspaceSurfaceModeProvider: () => surface.provider,
 }));
 vi.mock("@/app/store/global", async (importOriginal) => {
     const original = await importOriginal<typeof import("@/app/store/global")>();
@@ -18,7 +18,7 @@ vi.mock("@/app/workspace/kronterm-hud-controller", () => ({
     kronTermHudController: { getSnapshot: () => ({ active: false }) },
 }));
 
-beforeEach(() => document.body.replaceChildren());
+beforeEach(() => { surface.provider = undefined; document.body.replaceChildren(); });
 
 it.each(["os.view.set", "spatial.showOverview", "os.window.overview"])(
     "routes %s in OS mode and gives a recoverable prerequisite in other presentations",
@@ -31,7 +31,7 @@ it.each(["os.view.set", "spatial.showOverview", "os.window.overview"])(
         surface.control.mockClear();
         const result = await TabClient.prototype.handle_workspacesurfacecontrol.call(client, null, input);
         expect(JSON.parse(result).success).toBe(true);
-        expect(surface.control).toHaveBeenCalledWith(expect.anything(), expect.objectContaining(input));
+        expect(surface.control).toHaveBeenCalledWith(expect.anything(), expect.objectContaining(input), false);
         surface.control.mockClear();
         for (const presentation of ["widgets", "tabs", "canvas"]) {
             client.getWorkspacePresentation = () => presentation;
@@ -188,4 +188,35 @@ it("requests browser sign-in before sending an agent any page elements", async (
     } finally {
         delete window["api"];
     }
+});
+
+
+it("workspace snapshots merge live Pen notes and retain explicit coverage", async () => {
+  surface.provider = {
+    readObjects: async () => ({
+      objects: [{ id: "pen-note", source: "pen", text: "live" }],
+      coverage: { penNotes: "complete" },
+    }),
+  };
+  const client = { makeWorkspaceSurfaceSnapshot: () => ({ canvasobjects: [{ id: "native-note" }] }) };
+  const result = JSON.parse(await TabClient.prototype.handle_workspacesurfacesnapshot.call(client));
+  expect(result.canvasobjects.map((object) => object.id)).toEqual(["native-note", "pen-note"]);
+  expect(result.canvascoverage.penNotes).toBe("complete");
+  surface.provider.readObjects = async () => {
+    throw new Error("Pen disconnected");
+  };
+  const failed = JSON.parse(await TabClient.prototype.handle_workspacesurfacesnapshot.call(client));
+  expect(failed.canvascoverage).toEqual({ penNotes: "unavailable", error: "Pen disconnected" });
+});
+
+it("confirmed surface rejection remains a result rather than a transport exception", async () => {
+  surface.control.mockResolvedValueOnce({ success: false, message: "OS canvas object not found." });
+  const client = { getWorkspacePresentation: () => "os", makeWorkspaceSurfaceSnapshot: () => ({}) };
+  const result = JSON.parse(
+    await TabClient.prototype.handle_workspacesurfacecontrol.call(client, null, {
+      action: "delete_object",
+      objectid: "missing",
+    })
+  );
+  expect(result).toMatchObject({ success: false, message: "OS canvas object not found." });
 });

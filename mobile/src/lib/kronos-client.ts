@@ -1,4 +1,5 @@
 import type {
+    AgentAttachment,
     BrowserFrame,
     BrowserRuntimeState,
     BrowserSnapshot,
@@ -17,6 +18,7 @@ import type {
     SessionStatusEnvelope,
     TerminalStreamEvent,
 } from "../types";
+import { HermesMobile } from "./hermes-mobile";
 import { JsonRpcGatewayClient, type GatewayConnectionState } from "./json-rpc-gateway";
 
 const AbsoluteUrlPattern = /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//;
@@ -112,6 +114,7 @@ export const messageText = (parts: KronosMessagePart[]): string =>
 
 export class KronosHostClient {
     readonly host: HostProfile;
+    private hermes: HermesMobile | null = null;
     private gateway: JsonRpcGatewayClient | null = null;
     private gatewayPromise: Promise<JsonRpcGatewayClient> | null = null;
     private gatewayPromiseDirectory = "";
@@ -135,6 +138,7 @@ export class KronosHostClient {
     }
 
     close(): void {
+        this.hermes?.close();
         this.gatewayGeneration += 1;
         this.gateway?.close();
         this.gateway = null;
@@ -154,10 +158,24 @@ export class KronosHostClient {
     }
 
     async health(): Promise<HealthPayload> {
-        return this.requestAbsolute<HealthPayload>(`${this.rootUrl}/health`, { timeoutMs: 8_000 });
+        const health = await this.requestAbsolute<HealthPayload>(`${this.rootUrl}/health`, { timeoutMs: 8_000 });
+        if (health.engine === "Hermes" && !this.hermes) {
+            this.hermes = new HermesMobile((path, options) => this.request(path, options), this.rootUrl);
+            this.hermes.onEvent((event) => {
+                for (const handler of this.eventHandlers) handler(event);
+            });
+            this.hermes.onState((state) => {
+                for (const handler of this.gatewayStateHandlers) handler(state);
+            });
+        }
+        return health;
     }
 
-    async connectGateway(directory = ""): Promise<JsonRpcGatewayClient> {
+    async connectGateway(directory = ""): Promise<Pick<JsonRpcGatewayClient, "request">> {
+        if (this.hermes) {
+            await this.hermes.connect();
+            return { request: (method, params, timeout) => this.hermes!.requestGateway(method, params, timeout) };
+        }
         if (this.gateway?.connectionState === "open" && this.gatewayDirectory === directory) {
             return this.gateway;
         }
@@ -237,6 +255,7 @@ export class KronosHostClient {
     }
 
     async listSessions(): Promise<KronosSession[]> {
+        if (this.hermes) return this.hermes.sessions();
         const payload = await this.request<unknown>("/session", { timeoutMs: 15_000 });
         const sessions = unwrapArray<KronosSession>(payload, "sessions");
         if (!sessions?.every((session) => typeof session?.id === "string" && session.id)) {
@@ -245,7 +264,8 @@ export class KronosHostClient {
         return sessions;
     }
 
-    async createSession(title = "KronTerm iPhone"): Promise<KronosSession> {
+    async createSession(title = "New conversation"): Promise<KronosSession> {
+        if (this.hermes) return this.hermes.create(title);
         try {
             const gateway = await this.connectGateway();
             return await gateway.request<KronosSession>("session.create", { title });
@@ -266,6 +286,7 @@ export class KronosHostClient {
     }
 
     async listMessages(sessionId: string): Promise<KronosMessage[]> {
+        if (this.hermes) return this.hermes.messages(sessionId);
         const payload = await this.request<unknown>(`/session/${encodeURIComponent(sessionId)}/message`, {
             timeoutMs: 20_000,
         });
@@ -274,7 +295,24 @@ export class KronosHostClient {
         );
     }
 
-    async sendMessage(sessionId: string, text: string, directory = ""): Promise<string> {
+    getInteraction(sessionId: string) {
+        return this.hermes?.interaction(sessionId);
+    }
+    async respondToInteraction(sessionId: string, answer: string): Promise<void> {
+        if (!this.hermes) throw new Error("Interactive requests require the KronOS Agent runtime");
+        await this.hermes.respond(sessionId, answer);
+    }
+
+    async sendMessage(
+        sessionId: string,
+        text: string,
+        directory = "",
+        attachments: AgentAttachment[] = []
+    ): Promise<string> {
+        if (this.hermes) return this.hermes.send(sessionId, text, attachments);
+        text += attachments
+            .map((file) => `\n\nAttached file: ${file.name}\n${file.text ?? file.dataUrl ?? ""}`)
+            .join("");
         const messageID = `iphone_${Date.now().toString(16)}_${crypto.randomUUID().slice(0, 8)}`;
         const prompt = {
             session_id: sessionId,
@@ -302,6 +340,7 @@ export class KronosHostClient {
     }
 
     async abortSession(sessionId: string, directory = ""): Promise<boolean> {
+        if (this.hermes) return this.hermes.stop(sessionId);
         try {
             const gateway = await this.connectGateway(directory);
             return await gateway.request<boolean>("session.abort", { session_id: sessionId });
@@ -315,6 +354,7 @@ export class KronosHostClient {
     }
 
     async getSessionStatuses(): Promise<Record<string, SessionStatusEnvelope>> {
+        if (this.hermes) return this.hermes.statuses();
         const payload = await this.request<unknown>("/session/status", { timeoutMs: 10_000 });
         if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
             return {};
@@ -516,6 +556,13 @@ export class KronosHostClient {
         return response.events ?? [];
     }
 
+    agentApi<T>(path: string, options: RequestOptions = {}): Promise<T> {
+        if (!path.startsWith("/") || path.startsWith("//") || path.split("?")[0].split("/").includes("..")) {
+            return Promise.reject(new Error("Invalid agent API path"));
+        }
+        return this.request<T>(path, options);
+    }
+
     private request<T>(path: string, options: RequestOptions = {}): Promise<T> {
         return this.requestAbsolute<T>(`${this.apiUrl}${path}`, options);
     }
@@ -560,11 +607,22 @@ export class KronosHostClient {
     }
 
     static async pair(baseUrl: string, code: string): Promise<PairingResult> {
+        return this.exchangePairing(baseUrl, "/v1/pair", { code: code.replace(/\D/g, "") });
+    }
+    static async pairQr(baseUrl: string, ticket: string): Promise<PairingResult> {
+        if (!/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw new Error("Invalid QR pairing ticket");
+        return this.exchangePairing(baseUrl, "/v1/pair/qr", { ticket });
+    }
+    private static async exchangePairing(
+        baseUrl: string,
+        path: string,
+        input: Record<string, string>
+    ): Promise<PairingResult> {
         const normalized = normalizeHostUrl(baseUrl);
-        const response = await fetch(`${normalized}/v1/pair`, {
+        const response = await fetch(`${normalized}${path}`, {
             method: "POST",
             headers: { Accept: "application/json", "Content-Type": "application/json" },
-            body: JSON.stringify({ code: code.replace(/\D/g, "") }),
+            body: JSON.stringify(input),
             signal: AbortSignal.timeout(12_000),
         });
         const payload = (await response.json().catch(() => null)) as {

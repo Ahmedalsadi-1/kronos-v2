@@ -4,6 +4,7 @@
 import { type WebContents } from "electron";
 import * as child_process from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -35,14 +36,24 @@ function findServer(language: string): { command: string; args: string[] } | nul
         rust: { command: "rust-analyzer", args: [] },
         cpp: { command: "clangd", args: [] },
     };
-    return servers[language] ?? null;
+    const server = servers[language];
+    if (!server) return null;
+    const managed = path.join(
+        os.homedir(),
+        ".kronterm",
+        "runtimes",
+        "lsp",
+        "bin",
+        server.command + (process.platform === "win32" ? ".exe" : "")
+    );
+    return fs.existsSync(managed) ? { ...server, command: managed } : server;
 }
 
 const LspMaxFileBytes = 1024 * 1024;
 const LspMaxResults = 200;
 const LspMaxStringLength = 16 * 1024;
-const LspRequestTimeoutMs = 10_000;
-const LspDiagnosticsTimeoutMs = 4_000;
+const LspRequestTimeoutMs = 30_000;
+const LspDiagnosticsTimeoutMs = 30_000;
 const LspQueries = new Set(["diagnostics", "symbols", "hover", "definition", "references"]);
 
 type LspRpcMessage = {

@@ -5,16 +5,23 @@ import { RpcApi } from "@/app/store/wshclientapi";
 import { TabRpcClient } from "@/app/store/wshrpcutil";
 import { useCoucouWorkbenchAppearance } from "@/app/workspace/coucou-workbench-appearance";
 import { createBlock, getApi, WOS } from "@/store/global";
+import { isBlenderCanvasSurface } from "@/util/blender-surface";
 import { getModelPreviewFormat } from "@/util/model-preview";
 import { atom, useAtom, useAtomValue, type Atom, type PrimitiveAtom } from "jotai";
 import { useEffect, useRef } from "react";
+import { BlenderSceneEditor } from "./blender-scene-editor";
+import { BlenderCatalogBrowser } from "./blender-catalog";
+import { BlenderEditor } from "./blender-editor";
+import { BlenderWorkspace } from "./blender-workspace";
+import { ProceduralBlend } from "./procedural-blend";
 import { findBlenderApp, validateBlendPath } from "./blenderproject-utils";
 
 export class BlenderProjectModel implements ViewModel {
     viewType = "blenderproject";
-    viewName = atom("Blender Project");
+    viewName: Atom<string>;
     viewIcon = atom("cube");
     noPadding = atom(true);
+    noHeader: Atom<boolean>;
     viewComponent = BlenderProject;
     blockId: string;
     app = atom(null) as PrimitiveAtom<InstalledAppInfo>;
@@ -28,6 +35,8 @@ export class BlenderProjectModel implements ViewModel {
     constructor({ blockId }: ViewModelInitType) {
         this.blockId = blockId;
         this.blockAtom = WOS.getWaveObjectAtom<Block>(`block:${blockId}`);
+        this.viewName = atom((get) => String(get(this.blockAtom)?.meta?.["blender:title"] ?? "Blend").replace(/^Blender(?= ·| Project$| scene$|$)/, "Blend"));
+        this.noHeader = atom((get) => isBlenderCanvasSurface(get(this.blockAtom)?.meta));
         this.savedScene = atom((get) => String(get(this.blockAtom)?.meta?.["blender:scene"] ?? ""));
     }
     async discover() {
@@ -103,21 +112,51 @@ export function BlenderProject({ model }: ViewComponentProps<BlenderProjectModel
     const error = useAtomValue(model.error);
     const notice = useAtomValue(model.notice);
     const scene = useAtomValue(model.savedScene);
+    const block = useAtomValue(model.blockAtom);
+    const windowId = String(block?.meta?.["blender:windowid"] ?? "");
+    const areaId = String(block?.meta?.["blender:areaid"] ?? "");
+    const regionId = String(block?.meta?.["blender:regionid"] ?? "");
+    const surface = !!block?.meta?.["blender:surface"];
+    const catalogKind = block?.meta?.["blender:catalogkind"];
     const exportFileInput = useRef<HTMLInputElement>(null);
+    const procedural = block?.meta?.["scene3d:procedural"] === true;
     useEffect(() => {
         setDraft(globalStore.get(model.savedScene));
-        void model.discover();
-    }, [model, setDraft]);
+        if (!procedural && !windowId && !isBlenderCanvasSurface(block?.meta)) void model.discover();
+    }, [model, setDraft, windowId]);
     const button = "cursor-pointer rounded border border-[var(--coucou-border)] px-3 py-2 disabled:opacity-40";
+    if (procedural) return <ProceduralBlend blockId={model.blockId} path={String(block.meta["scene3d:path"] ?? "")} />;
+    if (isBlenderCanvasSurface(block?.meta))
+        return (
+            <BlenderSceneEditor
+                scenePath={scene}
+                assetName={String(block.meta["blender:object"] || "")}
+                assetId={String(block.meta["blender:objectid"] || "")}
+                assetSession={String(block.meta["blender:sessionid"] || "")}
+            />
+        );
+    if (windowId && catalogKind)
+        return <BlenderCatalogBrowser windowId={windowId} areaId={areaId} kind={catalogKind as any} />;
+    if (windowId && (areaId || surface))
+        return (
+            <BlenderEditor
+                windowId={windowId}
+                areaId={areaId}
+                regionId={regionId}
+                descriptor={block?.meta?.["blender:section"] as Record<string, unknown>}
+                sectionId={String(block?.meta?.["blender:sectionid"] || model.blockId)}
+            />
+        );
     return (
         <section
             style={appearance}
             className="h-full overflow-auto bg-[var(--coucou-surface)] p-5 text-[var(--coucou-label)]"
         >
-            <h2 className="text-lg font-semibold">Blender Project</h2>
+            <h2 className="text-lg font-semibold">Blend</h2>
             <p className="mt-2 text-sm text-[var(--coucou-secondary)]">
                 Keep a local scene attached to your workspace. Edit materials, lighting and geometry in Blender.
             </p>
+            <BlenderWorkspace scene={scene} />
             <div className="my-4 flex flex-wrap items-center gap-3">
                 <span>
                     {loading

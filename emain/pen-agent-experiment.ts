@@ -9,9 +9,12 @@ import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { streamPenCodex } from "./pen-codex";
 import { streamPenOpenCode } from "./pen-opencode";
+import { makePenNativeToolClient } from "./pen-native-tool-client";
 import { makePenProcessTools } from "./pen-process-tools";
 import { resolveHermesBinary } from "./hermes-runtime";
 import { revokeKronTermToolCaller, startKronTermToolServer } from "./kronterm-tool-server";
+import { SurfaceOperatingProtocol } from "../mcp-kron-term/src/surface-operating-protocol";
+import { managedAgentEnvironment } from "./managed-agent-environment";
 
 const Ollama = "http://127.0.0.1:11434";
 const Model = "qwen2.5:1.5b";
@@ -24,7 +27,7 @@ function penProject(agent: "pi" | "opencode" | "codex") {
 const WorkspaceMarker = "WORKSPACE_REQUIRED";
 const WorkspaceAction = /\b(?:open|close|edit|update|write|read|run|find|show|check|fix|build|launch|delete|move|inspect|list|create|rename|restart|switch|continue)\b.{0,80}\b(?:workspace|widget|project|repo|file|folder|canvas|pen|terminal|tab|browser|server|build|code|app|task)\b/i;
 const VoicePrompt = `You are KronOS in a live voice conversation. Answer ordinary questions directly in one or two short, natural sentences. If the request needs action, project files, current workspace state, a continuation of workspace work, or external lookup, reply with exactly ${WorkspaceMarker}. When uncertain about whether the user is referring to a workspace task, reply with the marker. Never claim you performed an action.`;
-const PiPrompt = "You are KronOS in Pen. Answer concisely. For questions about the current KronOS workspace, call workspace_snapshot before answering. Use widget_snapshot with the exact block ID when you need widget detail. Find additional KronOS tools with tool_search, then invoke them with call_kronos_tool and the exact schema. Use tools to carry out authorized tasks and verify the outcome.";
+const PiPrompt = "You are KronOS in Pen. Answer concisely. For questions about the current KronOS workspace, call workspace_snapshot before answering. Use widget_snapshot with the exact block ID when you need widget detail. Find additional KronOS tools with tool_search, then invoke them with call_kronos_tool and the exact schema. Use tools to carry out authorized tasks and verify the outcome. For Mail, Calendar, Tasks, Projects, Documents, Library, CRM, databases, spreadsheets, forms, booking, routines, Review, calls, sharing or passwords, discover workbench_ tools and read kronos-workspace-apps using shared_skill_list and shared_skill_read. Call the canvas widget and tool Blend. For Blend (Blender) tasks, discover blender_ tools and read kronos-blender; control only the existing canvas project, never launch or focus standalone Blender. These shared skills are available through tools even though automatic local skill loading is disabled. Google access requires the user OAuth grant; never use session cookies or expose tokens.";
 
 type PenMessage = { role: "user" | "assistant"; content: string };
 type PenRunOptions = {
@@ -115,8 +118,8 @@ async function resolvePenModel(selection: PenRunOptions["selection"], signal: Ab
     const python = join(dirname(binary), process.platform === "win32" ? "python.exe" : "python");
     const result = await promisify(execFile)(
         python, ["-c", ResolveHermesProvider, selection?.provider ?? "", selection?.model ?? ""],
-        { signal, timeout: 12000, maxBuffer: 64_000, env: { ...process.env, HERMES_DISABLE_LAZY_INSTALLS: "1" } }
-    ).catch(() => { throw new Error("Could not resolve the active Hermes model provider."); });
+        { signal, timeout: 12000, maxBuffer: 64_000, env: { ...managedAgentEnvironment(), HERMES_DISABLE_LAZY_INSTALLS: "1" } }
+    ).catch(() => { throw new Error("Could not resolve the active KronOS Agent model provider."); });
     const profile = JSON.parse(result.stdout.trim().split(/\r?\n/).at(-1)) as {
         provider: string; mode: string; url: string; key: string; model: string; reasoning?: string;
     };
@@ -127,7 +130,7 @@ async function resolvePenModel(selection: PenRunOptions["selection"], signal: Ab
         anthropic_messages: "anthropic-messages",
     }[profile.mode];
     if (!api || !profile.model || !profile.url || !profile.provider)
-        throw new Error("The selected Pen harness does not support the active Hermes provider protocol.");
+        throw new Error("The selected Pen harness does not support the active KronOS Agent provider protocol.");
     const requestedEffort = selection?.reasoning || profile.reasoning || "medium";
     const reasoning = ["off", "minimal", "low", "medium", "high", "xhigh"].includes(requestedEffort)
         ? requestedEffort : "medium";
@@ -158,21 +161,10 @@ async function streamPi({ messages, signal, tabId, caller, onDelta, onTool, sele
         signal.throwIfAborted();
         type ManifestTool = { name: string; title?: string; description?: string; inputSchema: Record<string, unknown> };
         type ToolContent = { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
-        const nativeRequest = async (payload: Record<string, unknown>) => {
-            const response = await fetch(bridge.nativeUrl, {
-                method: "POST", signal,
-                headers: { Authorization: `Bearer ${bridge.token}`, "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
-            const result = await response.json();
-            if (result.error || !response.ok) throw new Error(result.error || `KronOS tool returned HTTP ${response.status}.`);
-            return result;
-        };
+        const nativeRequest = makePenNativeToolClient(bridge, signal);
         const { tools } = delegatedCwd ? { tools: [] as ManifestTool[] } :
             await nativeRequest({ method: "list" }) as { tools: ManifestTool[] };
-        const catalog = new Map(tools.map((tool) => [tool.name, tool]));
         const executeNative = async (name: string, args: Record<string, unknown>) => {
-            if (!catalog.has(name)) throw new Error(`${name} is unavailable in this workspace.`);
             const result = await nativeRequest({ method: "call", name, arguments: args });
             const content = (result.content ?? []) as ToolContent[];
             if (result.isError) {
@@ -183,7 +175,7 @@ async function streamPi({ messages, signal, tabId, caller, onDelta, onTool, sele
                 { ...item, text: item.text.slice(0, 24000) } : item) :
                 [{ type: "text", text: JSON.stringify(result).slice(0, 24000) }] };
         };
-        const directNames = new Set(["tool_search", "workspace_snapshot", "widget_snapshot", "workspace_focus_widget",
+        const directNames = new Set(["shared_skill_list", "shared_skill_read", "tool_search", "workspace_snapshot", "widget_snapshot", "workspace_focus_widget",
             "workspace_open_file", "workspace_screenshot", "workspace_design_editor_state", "workspace_design_read_skill",
             "workspace_design_execute", "workspace_design_save", "widget_click", "widget_type", "widget_press",
             "kronterm_browser_navigate", "file_read", "terminal_open"]);
@@ -214,7 +206,7 @@ async function streamPi({ messages, signal, tabId, caller, onDelta, onTool, sele
         const settingsManager = pi.SettingsManager.inMemory({ retry: { enabled: false } });
         const resourceLoader = new pi.DefaultResourceLoader({
             cwd, agentDir, settingsManager,
-            systemPrompt: (delegatedCwd ? "You are Pi, a coding delegate for Hermes. Work in the assigned project. Verify your changes and report the result." : PiPrompt) + " For coding tasks, prefer native Pi read, edit, write and bash. Use process_manage for background jobs when available.", noExtensions: true, noSkills: true,
+            systemPrompt: (delegatedCwd ? "You are Pi, a coding delegate for KronOS Agent. Work in the assigned project. Verify your changes and report the result." : PiPrompt + "\n" + SurfaceOperatingProtocol) + " For coding tasks, prefer native Pi read, edit, write and bash. Use process_manage for background jobs when available.", noExtensions: true, noSkills: true,
             noContextFiles: true, noPromptTemplates: true, noThemes: true,
         });
         await resourceLoader.reload();
@@ -290,7 +282,7 @@ export async function runPenAgent(options: PenRunOptions) {
         if (gatewayUrl && gatewayKey && profile.mode === "codex_responses") {
             const endpoint = new URL(gatewayUrl);
             if (endpoint.protocol !== "http:" || endpoint.hostname !== "127.0.0.1") {
-                throw new Error("The local Hermes Responses gateway must use a loopback URL.");
+                throw new Error("The local KronOS Agent Responses gateway must use a loopback URL.");
             }
             return streamPenCodex(await realpath(penProject("codex")), prompt, {
                 signal: options.signal, model: profile.model, baseUrl: endpoint.href,
@@ -298,7 +290,7 @@ export async function runPenAgent(options: PenRunOptions) {
             }, options.onDelta, options.onTool);
         }
         if (profile.provider !== "openrouter" && profile.mode !== "openai_responses" && profile.mode !== "codex_responses") {
-            throw new Error("Codex CLI requires a Hermes model served over the Codex subscription, OpenAI Responses, or OpenRouter.");
+            throw new Error("Codex CLI requires a KronOS Agent model served over the Codex subscription, OpenAI Responses, or OpenRouter.");
         }
         return streamPenCodex(await realpath(penProject("codex")), prompt, {
             signal: options.signal, model: profile.model, baseUrl: profile.mode === "codex_responses" ? undefined : profile.url,
@@ -306,7 +298,7 @@ export async function runPenAgent(options: PenRunOptions) {
         }, options.onDelta, options.onTool);
     }
     if (profile.provider !== "openrouter" && profile.mode !== "chat_completions" && profile.mode !== "codex_responses") {
-        throw new Error("OpenCode requires a Codex subscription, OpenRouter, or OpenAI-compatible chat model from Hermes.");
+        throw new Error("OpenCode requires a Codex subscription, OpenRouter, or OpenAI-compatible chat model from KronOS Agent.");
     }
     return streamPenOpenCode(penProject("opencode"), prompt, {
         model: profile.model, provider: profile.provider, baseUrl: profile.url, apiKey: profile.key,

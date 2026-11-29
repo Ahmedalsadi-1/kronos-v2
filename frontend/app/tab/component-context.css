@@ -1,0 +1,13 @@
+.component-reference-theme .ui-chat-composer__model-name { font-size: 92%; }
+.component-reference-theme .component-context-trigger { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 26px; padding: 0; flex-shrink: 0; border: 0; border-radius: 5px; color: var(--ui-cc-placeholder, #aaa); background: transparent; cursor: pointer; pointer-events: auto; }
+.component-context-trigger:hover, .component-context-trigger[aria-expanded="true"] { background: #ffffff0a; color: #ddd; }
+.component-context-trigger:focus-visible { outline: 2px solid #a994dc; outline-offset: 2px; }
+.component-context-popup { position: fixed; z-index: 12000; width: min(370px, calc(100vw - 16px)); padding: 8px; border: 1px solid #3b3b40; border-radius: 16px; background: #242427; color: #ddd; box-shadow: 0 12px 36px #0005; pointer-events: auto; font: 12px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; }
+.component-context-popup .ui-cpx { width: 100%; }
+.component-context-empty { padding: 12px; }
+.component-context-empty p, .component-context-note { color: #9999a3; }
+.component-context-note { margin: 8px 10px; font-size: 10px; }
+.component-context-error { padding: 8px; color: #edb5bd; overflow-wrap: anywhere; }
+.component-context-error button { cursor: pointer; margin-left: 8px; border: 0; background: transparent; color: inherit; text-decoration: underline; }
+
+.component-context-popup [data-context-unknown] :is(.ui-cpx__pct, .ui-cpx__meta, .ui-cpx__mark-line) { display: none; }

@@ -243,6 +243,7 @@ declare global {
     type PenAgentToolUpdate = { id: string; name: string; done: boolean; input?: unknown; failed?: boolean; output?: string };
 
     type ElectronApi = {
+        claimNotificationCue: (key: string) => Promise<boolean>; // claim-notification-cue
         googleWorkspace: <C extends import("./google-workspace").GoogleWorkspaceCommand>(command: C) => Promise<import("./google-workspace").GoogleWorkspaceResult<C>>; // google-workspace
         onGoogleWorkspaceChanged: (callback: (status: import("./google-workspace").GoogleWorkspaceStatus) => void) => () => void; // google-workspace-changed
         projectRoomCommand: (command: import("./project-room").ProjectRoomCommand) => Promise<import("./project-room").ProjectRoomState>; // project-room-command
@@ -276,6 +277,7 @@ declare global {
         getZoomFactor: () => number; // get-zoom-factor
         setHudWindowMode: (active: boolean, sessionId?: string, options?: { keepWorkspaceVisible?: boolean }) => void; // set-hud-window-mode
         setWindowIgnoreMouse: (ignore: boolean) => void; // set-window-ignore-mouse
+        fullComputerWindow: (input?: { enabled?: boolean; compact?: boolean; reducedMotion?: boolean }) => Promise<{ enabled: boolean; compact: boolean }>; // full-computer-window
         openNativeHudIsland: (input: {
             blockId: string;
             title?: string;
@@ -444,6 +446,7 @@ declare global {
         selectFiles: () => Promise<string[]>; // select-files
         getPathForFile: (file: File) => string;
         selectWallpaper: () => Promise<string | null>; // select-wallpaper
+        componentNativeApps: (input: {operation:"inventory"|"get"|"set"|"bind";conversationId?:string;sessionId?:string;apps?:string[]}) => Promise<{apps:{id:string;name:string;bundleId:string;iconDataUrl?:string}[]}>;
         searchSystemItems: (query: string) => Promise<SystemSearchItem[]>; // search-system-items
         getNativeAppIcons: (appPaths: string[]) => Promise<Record<string, string>>; // get-native-app-icons
         getHostPermissionStatus: () => Promise<HostPermissionStatus>; // get-host-permission-status
@@ -451,6 +454,9 @@ declare global {
             permission: "screen-capture" | "accessibility" | "microphone"
         ) => Promise<HostPermissionStatus>; // request-host-permission
         appStreamInput: (input: AppStreamInput) => Promise<void>;
+        blenderWorkspace: (input: import("./blender").BlenderWorkspaceRequest) => Promise<unknown>;
+        tripoSettings: (input: { operation: "status" | "save" | "remove"; key?: string }) => Promise<{ configured: boolean; saved: boolean; environment: boolean; encryptionAvailable: boolean }>;
+        scene3dWorkspace: (input: import("./scene3d").Scene3dRequest) => Promise<unknown>;
         prepareNativeSurfaceCapture: (input: {
             appId: string;
             appName: string;

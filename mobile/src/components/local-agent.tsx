@@ -1,13 +1,17 @@
 import { KeychainAccess, SecureStorage } from "@aparajita/capacitor-secure-storage";
 import { Capacitor } from "@capacitor/core";
-import { ArrowUp, LayoutGrid, Plus, Server, Settings2, Square } from "lucide-react";
+import { LayoutGrid, Server, Settings2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { runLocalAgentTurn, type LocalAgentMessage, type LocalModelConfig } from "../lib/local-agent-adapter";
 import { registerLocalAgentControl } from "../lib/local-agent-control";
 import type { Surface } from "../types";
 import { AgentAvatar } from "./agent-avatar";
-import { ComposerWidgetDock } from "./composer-widget-dock";
+import { KronosChatMessage } from "./kronos-chat-message";
+import { KronosChatStart } from "./kronos-chat-start";
+import { KronosComposer, type ContextFile } from "./kronos-composer";
+import { KronosTaskPreview } from "./kronos-task-preview";
 import { MobileSettings } from "./mobile-settings";
+import { useConversationView } from "./use-conversation-view";
 
 const ConfigKey = "kronterm.mobile.model.v1";
 export function LocalAgent({
@@ -36,6 +40,25 @@ export function LocalAgent({
     const [activity, setActivity] = useState("");
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [widgetsOpen, setWidgetsOpen] = useState(false);
+    const turnGeneration = useRef(0);
+    const conversation = useConversationView(open, `local:${turnGeneration.current}`, messages);
+    useEffect(() => {
+        const settings = () => setSettingsOpen(true);
+        const reset = () => {
+            turnGeneration.current += 1;
+            abort.current?.abort();
+            setMessages([]);
+            setDraft("");
+            setError("");
+            setActivity("");
+        };
+        document.addEventListener("kronos:model-settings", settings);
+        document.addEventListener("kronos:new-local-chat", reset);
+        return () => {
+            document.removeEventListener("kronos:model-settings", settings);
+            document.removeEventListener("kronos:new-local-chat", reset);
+        };
+    }, []);
     const abort = useRef<AbortController | undefined>(undefined);
     const alive = useRef(true);
     useEffect(() => {
@@ -63,7 +86,7 @@ export function LocalAgent({
             abort.current?.abort();
         };
     }, []);
-    const send = async (override?: string) => {
+    const send = async (override?: string, files: ContextFile[] = []) => {
         const input = override ?? draft;
         if (abort.current || !input.trim()) return;
         if (!config.endpoint || !config.model || !config.apiKey) {
@@ -73,29 +96,32 @@ export function LocalAgent({
             return;
         }
         const controller = new AbortController();
+        const generation = turnGeneration.current;
+        const isCurrent = () => alive.current && generation === turnGeneration.current;
         let finish!: () => void;
         const finished = new Promise<void>((resolve) => {
             finish = resolve;
         });
         const unregister = registerLocalAgentControl(controller, finished);
         abort.current = controller;
-        const history: LocalAgentMessage[] = [...messages, { role: "user", content: input }];
+        const history: LocalAgentMessage[] = [...messages, { role: "user", content: input, attachments: files }];
         setMessages(history);
         setDraft("");
         setError("");
         setActivity("Calling model…");
         try {
             const text = await runLocalAgentTurn(config, history, controller.signal, (name) => {
-                if (alive.current) setActivity(`Running ${name} on this device…`);
+                if (isCurrent()) setActivity(`Running ${name} on this device…`);
             });
-            if (alive.current) setMessages([...history, { role: "assistant", content: text }]);
+            if (isCurrent()) setMessages([...history, { role: "assistant", content: text }]);
+            return true;
         } catch (reason) {
-            if (alive.current) setError(reason instanceof Error ? reason.message : String(reason));
+            if (isCurrent()) setError(reason instanceof Error ? reason.message : String(reason));
         } finally {
             unregister();
             finish();
             abort.current = undefined;
-            if (alive.current) setActivity("");
+            if (isCurrent()) setActivity("");
         }
     };
     const lastResume = useRef<string | undefined>(undefined);
@@ -130,7 +156,7 @@ export function LocalAgent({
                 <div className="agent-chat-shell-identity">
                     <AgentAvatar small />
                     <span>
-                        <strong>KronosCode</strong>
+                        <strong>KronOS Agent</strong>
                         <small>This iPhone · Labs</small>
                     </span>
                 </div>
@@ -161,25 +187,45 @@ export function LocalAgent({
                 />
             )}
             <div className="agent-chat-mobile-body">
-                <div className="agent-chat-transcript" role="log" aria-label="Local agent conversation">
-                    {!messages.length && (
-                        <div className="local-agent-intro">
-                            <AgentAvatar />
-                            <h1>What shall we work on?</h1>
-                            <p>Your workspace runs on this iPhone.</p>
-                            {!config.model && (
-                                <button type="button" onClick={() => setSettingsOpen(true)}>
-                                    Connect a model
-                                </button>
-                            )}
-                        </div>
+                {conversation.searchPanel}
+                <div
+                    className="agent-chat-transcript"
+                    ref={conversation.transcript}
+                    onScroll={conversation.onScroll}
+                    role="log"
+                    aria-label="Local agent conversation"
+                >
+                    {!messages.length && !conversation.query && <KronosChatStart onPrompt={setDraft} />}
+                    {messages
+                        .filter(
+                            (message) =>
+                                !conversation.query ||
+                                message.content.toLowerCase().includes(conversation.query.toLowerCase())
+                        )
+                        .map((message, i) => (
+                            <KronosChatMessage
+                                key={i}
+                                role={message.role}
+                                text={message.content}
+                                onReply={(quote) => setDraft(`> ${quote.replaceAll("\n", "\n> ")}\n\n`)}
+                            />
+                        ))}
+                    {onOpenSurface && messages.length > 0 && !conversation.query && (
+                        <KronosTaskPreview
+                            surfaces={surfaces}
+                            lastUsedId={lastUsedSurfaceId}
+                            agentSurfaceId={
+                                activity.startsWith("Running vm_")
+                                    ? surfaces.find((surface) => surface.localLinux && !surface.localWidget)?.id
+                                    : undefined
+                            }
+                            onOpen={onOpenSurface}
+                        />
                     )}
-                    {messages.map((message, i) => (
-                        <div className={`local-agent-message ${message.role}`} key={i}>
-                            {message.role === "assistant" && <AgentAvatar small />}
-                            <p>{message.content}</p>
-                        </div>
-                    ))}
+                    {conversation.query &&
+                        !messages.some((message) =>
+                            message.content.toLowerCase().includes(conversation.query.toLowerCase())
+                        ) && <p role="status">No matching loaded messages.</p>}
                     {activity && <p role="status">{activity}</p>}
                     {error && (
                         <p role="alert" className="local-error">
@@ -187,18 +233,7 @@ export function LocalAgent({
                         </p>
                     )}
                 </div>
-                {onOpenSurface && (
-                    <ComposerWidgetDock
-                        surfaces={surfaces}
-                        lastUsedId={lastUsedSurfaceId}
-                        agentSurfaceId={
-                            activity.startsWith("Running vm_")
-                                ? surfaces.find((surface) => surface.localLinux && !surface.localWidget)?.id
-                                : undefined
-                        }
-                        onOpen={onOpenSurface}
-                    />
-                )}
+                {conversation.jumpButton}
                 {widgetsOpen && (
                     <div className="composer-widget-menu" role="group" aria-label="Open local widget">
                         {(["browser", "terminal", "desktop"] as const).map((widget) => (
@@ -215,39 +250,18 @@ export function LocalAgent({
                         ))}
                     </div>
                 )}
-                <form
-                    className="agent-chat-composer"
-                    onSubmit={(event) => {
+                <KronosComposer
+                    draft={draft}
+                    onDraft={setDraft}
+                    onSubmit={(event, files) => {
                         event.preventDefault();
-                        void send();
+                        return send(undefined, files);
                     }}
-                >
-                    <textarea
-                        aria-label="Local agent message"
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        disabled={!!activity}
-                        placeholder="Message KronosCode"
-                    />
-                    <div className="composer-bottom-actions">
-                        <button type="button" aria-label="Open widget" onClick={() => setWidgetsOpen(!widgetsOpen)}>
-                            <Plus />
-                        </button>
-                        <span />
-                        <button
-                            type="submit"
-                            aria-label="Send local agent message"
-                            disabled={!!activity || !draft.trim()}
-                        >
-                            <ArrowUp />
-                        </button>
-                        {activity && (
-                            <button type="button" aria-label="Stop local agent" onClick={() => abort.current?.abort()}>
-                                <Square />
-                            </button>
-                        )}
-                    </div>
-                </form>
+                    busy={!!activity}
+                    onStop={() => abort.current?.abort()}
+                    onWorkspace={onWorkspace}
+                    onSettings={() => setSettingsOpen(true)}
+                />
             </div>
         </section>
     );

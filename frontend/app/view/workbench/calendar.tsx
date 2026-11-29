@@ -1,8 +1,9 @@
 // React adaptation of Macro WorkspaceCalendar.tsx and original grid CSS; see calendar-provenance.md.
 
+import { SystemCenterOpenEvent } from "@/app/workspace/command-center-events";
 import type { GoogleCalendar, GoogleCalendarEvent, GoogleWorkspaceStatus } from "@/types/google-workspace";
-import { ChevronLeft, ChevronRight, Download, Plus, RefreshCw, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Download, Plus, RefreshCw, Settings2, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { readGoogleCalendarEvents } from "./calendar-google";
 import {
     calendarDay,
@@ -17,6 +18,8 @@ import {
     type CalendarEntry,
     type CalendarValues,
 } from "./calendar-model";
+import { CalendarNextMeeting } from "./calendar-next-meeting";
+import { useCalendarDisplayPreferences, useCalendarPreferences } from "./calendar-preferences";
 import styles from "./calendar.css?inline";
 import { GoogleConnection, googleWorkspace } from "./google-workspace";
 import { useWorkbenchRecordState } from "./workbench-record-state";
@@ -29,8 +32,13 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
     const [account, setAccount] = useState<GoogleWorkspaceStatus>({ configured: false, connected: false });
     const [calendars, setCalendars] = useState<GoogleCalendar[]>([]);
     const [remote, setRemote] = useState<GoogleCalendarEvent[]>([]);
+    const preferences = useCalendarPreferences(account.email);
+    const localPreferences = useCalendarPreferences();
+    const displayPreferences = useCalendarDisplayPreferences();
     const [day, setDay] = useState(calendarDay());
-    const [mode, setMode] = useState<"Week" | "Day" | "Agenda">(compact ? "Agenda" : "Week");
+    const [mode, setMode] = useState<"Week" | "Day" | "Agenda">(
+        compact ? "Agenda" : displayPreferences.value.defaultView
+    );
     const [selected, setSelected] = useState<string>(recordId);
     const [creating, setCreating] = useState(false);
     const [values, setValues] = useState<CalendarValues>(calendarValues());
@@ -42,9 +50,17 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
         busyRef = useRef(false);
     const createRequestId = useRef<string>(undefined);
     const scroll = useRef<HTMLDivElement>(null);
+    const pendingMeeting = useRef<{ source: string; id: string }>(undefined);
     const dates = mode === "Day" ? [day] : calendarWeek(day);
     const events: GoogleCalendarEvent[] = source === "local" ? local.records : remote;
     const event = events.find((item) => item.id === selected);
+    const preference = source === "local" ? localPreferences.get("local") : preferences.get(source, calendars);
+    const eventColor = {
+        "--calendar-event-color": preference.color === "theme" ? "var(--wb-accent)" : preference.color,
+    } as CSSProperties;
+    useEffect(() => {
+        setMode(compact ? "Agenda" : displayPreferences.value.defaultView);
+    }, [compact, displayPreferences.value.defaultView]);
     useWorkbenchRecordState(
         selected,
         creating || busy || Boolean(event && JSON.stringify(values) !== JSON.stringify(calendarValues(event)))
@@ -105,10 +121,31 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
     }, [source, day, mode, account.email, scope]);
     useEffect(() => {
         if (recordId) {
-            setSelected(recordId);
+            if (recordId.startsWith("gcal:")) {
+                try {
+                    const [, calendarId, eventId, targetDay] = recordId.split(":");
+                    pendingMeeting.current = {
+                        source: decodeURIComponent(calendarId),
+                        id: decodeURIComponent(eventId),
+                    };
+                    setSource(pendingMeeting.current.source);
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(targetDay || "")) setDay(targetDay);
+                } catch {
+                    setError("This calendar reference is invalid.");
+                }
+            } else setSelected(recordId);
             setCreating(false);
         }
     }, [recordId, scope]);
+    useEffect(() => {
+        const pending = pendingMeeting.current;
+        if (!pending || pending.source !== source) return;
+        const meeting = events.find((item) => item.id === pending.id);
+        if (meeting) {
+            pendingMeeting.current = undefined;
+            open(meeting);
+        }
+    }, [source, remote, local.records]);
     useEffect(() => {
         if (event) setValues(calendarValues(event));
     }, [event?.id, event?.start, event?.end, event?.summary]);
@@ -192,7 +229,7 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
         }
     };
     const visible = events
-        .filter((item) => dates.some((date) => eventOnCalendarDay(item, date)))
+        .filter((item) => preference.visible && dates.some((date) => eventOnCalendarDay(item, date)))
         .sort((left, right) => left.start.localeCompare(right.start));
     return (
         <section className="kw-calendar" data-compact={compact || undefined} aria-label="Calendar workspace">
@@ -202,7 +239,36 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
                     {new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" })}
                 </strong>
                 <GoogleConnection compact onChange={setAccount} />
+                <button
+                    type="button"
+                    aria-label="Calendar settings"
+                    onClick={() =>
+                        window.dispatchEvent(
+                            new CustomEvent(SystemCenterOpenEvent, {
+                                detail: { center: "control", section: "calendar" },
+                            })
+                        )
+                    }
+                >
+                    <Settings2 size={15} />
+                </button>
             </header>
+            {displayPreferences.value.showCountdown && (
+                <CalendarNextMeeting
+                    account={account}
+                    localEvents={local.records}
+                    onOpen={(meeting) => {
+                        const target = meeting.calendarId || "local";
+                        const meetingDay = calendarDay(new Date(meeting.start));
+                        if (target === source && meetingDay === day) open(meeting);
+                        else {
+                            pendingMeeting.current = { source: target, id: meeting.id };
+                            setDay(meetingDay);
+                            setSource(target);
+                        }
+                    }}
+                />
+            )}
             <div className="kw-calendar-toolbar">
                 <select
                     aria-label="Calendar source"
@@ -210,13 +276,24 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
                     disabled={busy}
                     onChange={(e) => setSource(e.target.value)}
                 >
-                    <option value="local">Local calendar</option>
-                    {account.connected && <option value="primary">Google · Primary</option>}
+                    <option value="local">
+                        Local calendar{localPreferences.get("local").visible ? "" : " · hidden"}
+                    </option>
+                    {account.connected && (!calendars.some((item) => item.primary) || source === "primary") && (
+                        <option value="primary" disabled={!preferences.get("primary", calendars).visible}>
+                            Google · Primary{preferences.get("primary", calendars).visible ? "" : " · hidden"}
+                        </option>
+                    )}
                     {calendars
                         .filter((item) => item.id !== "primary")
                         .map((item) => (
-                            <option key={item.id} value={item.id}>
+                            <option
+                                key={item.id}
+                                value={item.id}
+                                disabled={!preferences.get(item.id, calendars).visible}
+                            >
                                 Google · {item.summary}
+                                {preferences.get(item.id, calendars).visible ? "" : " · hidden"}
                             </option>
                         ))}
                 </select>
@@ -259,17 +336,22 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
                     <button
                         type="button"
                         aria-label="Refresh calendar"
-                        disabled={loading || busy}
+                        disabled={loading || busy || !preference.visible}
                         onClick={() => void refresh()}
                     >
                         <RefreshCw size={14} />
                     </button>
                 )}
-                <button type="button" disabled={busy || readOnly} onClick={create}>
+                <button type="button" disabled={busy || readOnly || !preference.visible} onClick={create}>
                     <Plus size={14} />
                     New event
                 </button>
             </div>
+            {!preference.visible && (
+                <p className="kw-calendar-hidden-notice">
+                    This calendar is hidden. Show it in Calendar settings to display its events.
+                </p>
+            )}
             {(error || local.error) && (
                 <p className="kw-calendar-error" role="alert">
                     {error || local.error}
@@ -282,7 +364,7 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
                         <div className="kw-calendar-agenda">
                             {visible.length ? (
                                 visible.map((item) => (
-                                    <button type="button" key={item.id} onClick={() => open(item)}>
+                                    <button type="button" key={item.id} style={eventColor} onClick={() => open(item)}>
                                         <time>{item.allDay ? item.start : new Date(item.start).toLocaleString()}</time>
                                         <strong>{item.summary}</strong>
                                         <span>{item.location}</span>
@@ -318,6 +400,7 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
                                                     type="button"
                                                     key={item.id}
                                                     className="kw-calendar-allday"
+                                                    style={eventColor}
                                                     onClick={() => open(item)}
                                                 >
                                                     {item.summary}
@@ -344,7 +427,7 @@ export function CalendarSection({ scope, compact, recordId }: WorkbenchSectionPr
                                                     type="button"
                                                     key={item.id}
                                                     className="kw-calendar-event"
-                                                    style={calendarGridPosition(item, date)}
+                                                    style={{ ...calendarGridPosition(item, date), ...eventColor }}
                                                     data-personal={source === "local"}
                                                     onClick={() => open(item)}
                                                 >

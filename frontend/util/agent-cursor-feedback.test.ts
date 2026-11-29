@@ -13,6 +13,7 @@ function context() {
         canvas: { width: 800, height: 600 },
         fillStyle: "",
         createRadialGradient: () => ({ addColorStop: vi.fn() }),
+        createLinearGradient: () => ({ addColorStop: vi.fn() }),
         fillRect: vi.fn(),
         scale: vi.fn(),
         getTransform: () => ({ a: 1 }),
@@ -62,7 +63,7 @@ describe("combined agent cursor", () => {
         vi.stubGlobal("cancelAnimationFrame", vi.fn());
         const host = document.createElement("div");
         Object.defineProperties(host, { clientWidth: { value: 100 }, clientHeight: { value: 100 } });
-        const cursor = mountAgentCursor(host, vi.fn());
+        const cursor = mountAgentCursor(host, vi.fn(), undefined, undefined, undefined, true);
         cursor.update({ x: 40, y: 40 });
         expect(ctx.rect.mock.calls.length).toBeGreaterThan(1800);
         expect(ctx.fillStyle).toBe("#ffffff");
@@ -88,10 +89,17 @@ describe("combined agent cursor", () => {
             return 1;
         });
         vi.stubGlobal("cancelAnimationFrame", vi.fn());
-        const cursor = mountAgentCursor(document.createElement("div"), vi.fn(), (_point, target) => ({
-            point: target,
-            velocity: { x: 0, y: 0 },
-        }));
+        const cursor = mountAgentCursor(
+            document.createElement("div"),
+            vi.fn(),
+            (_point, target) => ({
+                point: target,
+                velocity: { x: 0, y: 0 },
+            }),
+            undefined,
+            undefined,
+            true
+        );
         cursor.update({ x: 80, y: 100 }, "Click", true);
         const firstRadius = ctx.moveTo.mock.calls[0][0];
         ctx.translate.mockClear();
@@ -114,7 +122,7 @@ describe("combined agent cursor", () => {
         expect(width).toBeGreaterThan(0);
     });
 
-    it("draws the soft fog, compressed pointer and compact action label together", () => {
+    it("draws click compression and the compact gradient-edged action label", () => {
         const ctx = context();
         drawAgentCursor(ctx as any, { x: 100, y: 100 }, 100, "Click Save");
         expect(ctx.fillRect).toHaveBeenCalled();
@@ -170,7 +178,8 @@ describe("combined agent cursor", () => {
         expect(first.velocity.x).toBeGreaterThan(0);
         const next = advanceAgentCursor(first.point, { x: 400, y: 100 }, first.velocity, 0.001);
         expect(next.point.x).toBeGreaterThan(first.point.x);
-        expect(Math.abs(next.velocity.x - first.velocity.x)).toBeLessThan(30);
+        expect(next.point.x).toBeLessThan(400);
+        expect(Math.abs(300 - first.point.x)).toBeLessThan(15);
         const one = advanceAgentCursor({ x: 0, y: 0 }, { x: 300, y: 100 }, { x: 0, y: 0 }, 0.2);
         const two = advanceAgentCursor(first.point, { x: 300, y: 100 }, first.velocity, 0.1);
         expect(two.point.x).toBeCloseTo(one.point.x, 8);
@@ -185,7 +194,7 @@ describe("combined agent cursor", () => {
             "requestAnimationFrame",
             vi.fn(() => 1)
         );
-        const cursor = mountAgentCursor(host);
+        const cursor = mountAgentCursor(host, undefined, undefined, undefined, undefined, true);
         cursor.update({ x: 0, y: 0 });
         const aura = host.querySelector<HTMLElement>(".kron-agent-content-aura");
         expect(aura.hidden).toBe(false);

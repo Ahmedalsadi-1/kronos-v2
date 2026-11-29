@@ -305,6 +305,15 @@ const BlockFrame_Default_Component = (props: BlockFrameProps) => {
                 <AgentBlockAura
                     blockId={nodeModel.blockId}
                     enabled={agentSettings.aura}
+                    cursor={[
+                        "codeeditor",
+                        "preview",
+                        "document",
+                        "documentstudio",
+                        "spec",
+                        "design",
+                        "kronoscanvas",
+                    ].includes(metaView)}
                     active={agentActivity != null}
                 />
             )}

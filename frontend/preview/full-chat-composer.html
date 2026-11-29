@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KronOS · Full chat composer preview</title>
+    <style>
+      html,
+      body,
+      #root {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #1e1e1e;
+        color: #ddd;
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      iframe {
+        border: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #preview-status {
+        position: fixed;
+        top: 9px;
+        left: 16px;
+        z-index: 1000;
+        font-size: 11px;
+        color: #aaa;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/full-chat-composer-bootstrap.ts"></script>
+  </body>
+</html>

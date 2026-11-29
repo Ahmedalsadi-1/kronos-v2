@@ -18,7 +18,7 @@ export function SharedButtonsPreview() {
     return (
         <main className="min-h-screen bg-background text-foreground p-6 pt-20">
             <h1 className="text-xl mb-2">Shared buttons</h1>
-            <p className="mb-8 text-muted-foreground">Hermes sizing and variants across KronOS. Actions: {count}</p>
+            <p className="mb-8 text-muted-foreground">KronOS Agent sizing and variants across KronOS. Actions: {count}</p>
             <div className="flex flex-col gap-8">
                 {Buttons.map(([label, Button]) => (
                     <section key={label}>

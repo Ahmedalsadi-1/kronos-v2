@@ -42,7 +42,7 @@ export function registerWorkflowSession(origin: string, token: string): void {
 }
 export function workflowAccount(origin: string): Promise<string> {
     origin = new URL(origin).origin;
-    if (!Capabilities.has(origin)) return Promise.reject(new Error("Start the workflow canvas in Hermes first."));
+    if (!Capabilities.has(origin)) return Promise.reject(new Error("Start the workflow canvas in KronOS Agent first."));
     if (Sessions.has(origin)) return Promise.resolve(Sessions.get(origin));
     if (Pending.has(origin)) return Pending.get(origin);
     const generation = Generations.get(origin) ?? 0;
@@ -65,8 +65,8 @@ async function connectAccount(origin: string, generation: number): Promise<strin
     if (!response.ok) {
         const message =
             response.status === 403
-                ? "The existing workflow owner requires MFA. Complete its MFA recovery before connecting through Hermes."
-                : `Hermes workflow session could not connect (${response.status}). Restart the workflow runtime.`;
+                ? "The existing workflow owner requires MFA. Complete its MFA recovery before connecting through KronOS Agent."
+                : `KronOS Agent workflow session could not connect (${response.status}). Restart the workflow runtime.`;
         throw Object.assign(new Error(message), { status: response.status });
     }
     if ((Generations.get(origin) ?? 0) !== generation) throw new Error("Workflow account connection was cancelled.");

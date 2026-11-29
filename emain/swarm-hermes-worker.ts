@@ -65,7 +65,7 @@ export async function runSwarmHermesWorker(input: {
             );
             sessionId = created.session_id;
             if (typeof sessionId !== "string" || !sessionId)
-                throw new Error("Hermes did not return a worker identity.");
+                throw new Error("KronOS Agent did not return a worker identity.");
             grant = registerSwarmWorker([sessionId, created.stored_session_id].filter(Boolean), input.context);
             const { waitForSwarmGuard } = await import("./kronterm-tool-server");
             await waitForSwarmGuard(signal);

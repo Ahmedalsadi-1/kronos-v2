@@ -1,0 +1,144 @@
+/* Copyright 2026, KronOS. */
+.component-lab-selector {
+    position: fixed;
+    right: 12px;
+    top: 72px;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid #3c3c40;
+    background: #1c1c1f;
+    color: #ddd;
+    border-radius: 9px;
+    font: 11px system-ui;
+}
+.component-lab-selector select {
+    background: #29292c;
+    color: #eee;
+    border: 0;
+    border-radius: 5px;
+    padding: 5px;
+    cursor: pointer;
+}
+.component-gates {
+    margin: 0 0 10px;
+    border: 1px solid #37373a;
+    border-radius: 14px;
+    background: #212123;
+    color: #e7e7e9;
+    padding: 15px;
+    font: 13px/1.5 system-ui;
+    max-height: 38vh;
+    overflow: auto;
+    pointer-events: auto;
+    animation: component-gate-enter 0.18s ease-out;
+}
+.component-gates[hidden] {
+    display: none;
+}
+.component-gates header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #353538;
+    padding-bottom: 11px;
+    margin-bottom: 12px;
+}
+.component-gates header > span:last-child {
+    margin-left: auto;
+    font-size: 11px;
+    color: #aaa;
+}
+.component-gate-dot {
+    height: 7px;
+    width: 7px;
+    border-radius: 50%;
+    background: #d3a766;
+}
+.component-gate-agent {
+    font-weight: 600;
+    font-size: 12px;
+}
+.component-gate-agent span {
+    font-weight: 400;
+    color: #a2a2aa;
+}
+.component-gates p {
+    margin: 9px 0;
+    white-space: pre-wrap;
+}
+.component-gates pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #171719;
+    border: 1px solid #333338;
+    padding: 12px;
+    border-radius: 8px;
+    font: 12px/1.6 ui-monospace;
+    max-height: 180px;
+    overflow: auto;
+}
+.component-gates button {
+    cursor: pointer;
+    font: 12px system-ui;
+    border: 1px solid #414147;
+    border-radius: 7px;
+    background: #2a2a2f;
+    color: #ddd;
+    padding: 7px 10px;
+    transition: background 0.15s;
+}
+.component-gates button:hover {
+    background: #38383f;
+}
+.component-gates button:focus-visible,
+.component-lab-selector select:focus-visible {
+    outline: 2px solid #b5b5c5;
+    outline-offset: 2px;
+}
+.component-gates button:disabled {
+    opacity: 0.45;
+}
+.component-gates button[data-primary] {
+    background: #e7e7eb;
+    color: #202024;
+    border-color: #e7e7eb;
+}
+.component-gates footer {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+.component-gate-error {
+    color: #f0a6a6;
+}
+.component-gate-confirm button {
+    margin-right: 7px;
+}
+[data-component-lab-view="approval"] [data-kronos-pen-island-bar],
+[data-component-lab-view="approval"] .os-chat-opening-context {
+    display: none !important;
+}
+@keyframes component-gate-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .component-gates {
+        animation: none;
+    }
+}
+
+[data-component-lab-view="cursors"] [data-kronos-pen-island-bar],
+[data-component-lab-view="cursors"] .os-chat-opening-context { display: none !important; }
+
+.component-lab-selector { display: none !important; }

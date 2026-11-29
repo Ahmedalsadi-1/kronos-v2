@@ -117,72 +117,111 @@ require their configured local runtimes; the iPhone work remains Labs.
 
 ### Chat beside your work
 
-Start from a project, choose a folder or computer, and keep the agent composer within reach of your tools.
+The home screen brings the project prompt, agent composer, and workspace entry points into one view. Choose this
+computer or a working folder, open a bot conversation, or select a configured app connection beneath the composer.
+The shortcut grid opens surfaces such as Blend, Terminal, Changes, Files, Tasks, device emulators, and the Sandbox VM.
+Local server links and recently visited pages below the grid provide a way back to work already in progress.
 
-![KronOS home screen with project selection and app shortcuts](./assets/readme/homescreen.png)
+![KronOS home screen with the agent composer, app shortcuts, local servers and recently visited pages](./assets/readme/homescreen.png)
 
 ### Connect apps and tools
 
-Choose installed Mac apps and configured connectors from the composer. Provider access depends on the selected account
-and its granted permissions.
+The composer’s app picker brings installed Mac applications and service connectors into the same menu. In this
+capture, the searchable Mac app list appears above connector entries for Gmail, Slack, and ClickUp, with an option to
+add another connector. This is where you choose the application or service context for the conversation; access to a
+service depends on its account connection and granted permissions.
 
-![Installed Mac apps and Gmail, Slack and ClickUp connector entries](./assets/readme/connectors-and-apps.png)
+![Composer app picker with a searchable Mac application list, service connectors and an Add connector action](./assets/readme/connectors-and-apps.png)
 
 ### Expand the browser and keep chat close
 
-The embedded browser can fill the workspace while the chat island stays available over the page.
+The embedded browser fills the workspace while the floating chat island keeps KronOS Agent within reach of the page.
+Browser navigation, the address bar, annotation, and page controls remain visible above the content, while workspace
+tabs keep other surfaces accessible. The composer overlays the lower part of the page, so you can continue the
+conversation without giving up the expanded browser view.
 
-![Expanded browser with the KronOS Agent chat island](./assets/readme/browser-chat-island.png)
+![Expanded embedded browser with navigation and annotation controls, workspace tabs and a floating agent composer](./assets/readme/browser-chat-island.png)
 
 ### Arrange live surfaces on the canvas
 
-Keep live surfaces in a spatial workspace with the chat composer open. The native layer tree and inspector provide
-another way to find and adjust scene content.
+The canvas places live surfaces in a spatial workspace with room to arrange them around the task. This capture shows
+a browser surface near the top, a Blend scene at the lower right, and the floating chat composer below. The left tool
+rail provides canvas tools, while the bottom-right controls keep workspace zoom and folder access close at hand.
 
-![Spatial canvas with browser and Blend surfaces and the chat composer](./assets/readme/canvas.png)
+![Spatial canvas with browser and Blend surfaces, a floating agent composer, canvas tools and zoom controls](./assets/readme/canvas.png)
 
-![Blend asset and native scene controls on the spatial canvas](./assets/readme/blend-canvas.png)
+The second canvas view opens the side panel for slides, the scene hierarchy, and object properties. A selected cube’s
+position, rotation, and scale appear alongside the Blend operator list, while the live scene remains on the canvas.
+The panel also exposes presentation and PDF export actions, showing how scene inspection and presentation controls
+can share the same workspace.
+
+![Canvas with slides, scene hierarchy, cube transform controls, Blend operators and presentation actions in the side panel](./assets/readme/blend-canvas.png)
 
 ### Inspect a 3D scene
 
-The Blend surface places a scene viewport, object hierarchy, and transform and lighting controls inside the workspace.
-This capture shows a simple cube scene in the development integration.
+Blend brings a scene viewport and its editing controls into the workspace beside the agent conversation. The selected
+cube fills the viewport; the scene tree lists its model, camera, and light, and the inspector exposes position,
+rotation, and scale. Viewport tools and the searchable operator list provide additional editing entry points. This
+capture shows a simple cube scene in the development integration, which requires its configured local Blender runtime.
 
-![Blend scene viewport with a cube, scene tree, and light properties](./assets/readme/blend.png)
+![Blend viewport with a selected cube, scene tree, transform inspector, viewport tools and searchable operators](./assets/readme/blend.png)
 
 ### Inspect animation in Blend
 
-The development integration exposes its animation workspace, split view and camera timeline beside the native scene
-controls. It requires the configured local Blender runtime.
+The animation workspace adds a camera track and time ruler beneath two scene views. Split view keeps the larger
+preview and the selected object visible together, while the scene hierarchy and transform inspector remain available
+on the right. Playback, timeline zoom, and annotation controls sit around the working area, with the agent composer
+alongside the scene. This development integration requires the configured local Blender runtime.
 
-![Blend animation workspace with split scene views and camera timeline](./assets/readme/blend-animation.png)
+![Blend animation workspace with split scene views, a camera track, playback controls and the scene inspector](./assets/readme/blend-animation.png)
 
 ### Inspect mobile devices beside the agent
 
-Android emulator and iPhone Simulator views can sit beside the conversation. These are developer device-control
-surfaces; the screenshot does not establish availability of a released mobile client.
+The side-by-side device layout places an Android emulator and iPhone Simulator next to the agent conversation. Each
+device has its own header and controls, and both home screens are visible at once for comparing their current state.
+These are developer device-control surfaces that require their local runtimes; the iPhone work remains Labs and does
+not imply that a released mobile client is available.
 
-![Android emulator and iPhone Simulator displayed beside KronOS Agent](./assets/readme/devices.png)
+![Android emulator and iPhone Simulator home screens displayed side by side with their controls and the agent conversation](./assets/readme/devices.png)
 
-![iPhone Simulator displayed beside the agent conversation](./assets/readme/iphone-simulator.png)
+The dedicated iPhone layout gives the simulator more space while retaining a full conversation pane on the left.
+The device header identifies the selected iPhone and iOS version, with device actions above the screen and a live
+status indicator below it. The composer stays available beneath the conversation, keeping the device view and its
+related instructions together. This is also a Labs developer surface.
+
+![Dedicated iPhone Simulator view with device identity, screen controls and live status beside the agent conversation](./assets/readme/iphone-simulator.png)
 
 ### Work with a bot team
 
-Bot mode brings configured bot conversations into the workspace. The bot studio provides team membership, tools and
-instructions; it uses the existing agent runtime rather than a separate human messaging service.
+Bot mode brings conversations with configured agents into a shared workspace. The left sidebar lists conversations,
+while participant tabs across the top provide views for everyone, the user, and individual bots. The captured exchange
+shows one bot handing a calculation to another and the second returning a verification, with sender and recipient
+labels making the handoff visible. The composer remains at the bottom for continuing the conversation.
 
-![KronOS bot mode with a recorded bot handoff conversation](./assets/readme/bot-mode.png)
+![Bot conversation workspace with a conversation sidebar, participant tabs and a recorded handoff between two bots](./assets/readme/bot-mode.png)
 
-![Bot creation studio with team members, tools and instructions](./assets/readme/bot-studio.png)
+The bot studio provides a focused place to assemble and configure a bot team. The member list includes edit actions,
+an Add member control, and a group-chat entry point; separate Tools and Instructions sections provide configuration
+entry points for the team. The footer shows the member count and an Open group chat action. These bots use the
+existing agent runtime.
+
+![Bot studio with team members, edit actions, Add member, Tools, Instructions and an Open group chat button](./assets/readme/bot-studio.png)
 
 ### Configure the workspace
 
-Settings brings chat preferences, workspace options and integrations into the existing settings surface. Connections
-shows the active Google connection and other connector entries.
+Settings opens over the current workspace, keeping the conversation visible behind it. The navigation groups general
+preferences, browser options, and workspace surfaces, while the displayed Chat page exposes preview size, personality,
+timezone, reasoning-block visibility, and image-attachment preferences. This view shows the existing settings surface
+used to adjust how the agent and workspace behave.
 
-![KronOS Settings with chat and workspace preferences](./assets/readme/settings.png)
+![Settings overlay with grouped navigation and chat controls for previews, personality, timezone, reasoning blocks and attachments](./assets/readme/settings.png)
 
-![Connections settings showing Gmail and Google Calendar connection state](./assets/readme/connections.png)
+Connections provides a searchable integration catalog alongside account connection details. This capture shows Gmail
+and Google Calendar as connected, with other catalog entries such as Slack, Notion, GitHub, Linear, and Figma below.
+The selected Gmail panel explains its supported mail actions and identifies the connected account. Catalog entries
+and connected services are shown separately, so appearing in the list does not by itself mean a service is authorized.
+
+![Connections catalog with connected Gmail and Calendar entries, available services and the selected Gmail account details](./assets/readme/connections.png)
 
 ### Watch the flow
 

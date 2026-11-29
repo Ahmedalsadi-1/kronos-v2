@@ -53,16 +53,16 @@ export type PageConfig = {
 };
 
 export const productAssets = {
-    hero: "/assets/product/kronterm-homepage.webp",
-    devElectron: "/assets/product/kronterm-dev-electron.webp",
-    sidepanel: "/assets/product/kronterm-sidepanel.webp",
+    hero: "/assets/ui/homescreen.png",
+    devElectron: "/assets/ui/browser-chat-island.png",
+    sidepanel: "/assets/ui/connectors-and-apps.png",
     sandbox: "/assets/product/kronterm-sandbox.webp",
     pet: "/assets/product/kronterm-pet-logo.webp",
-    agent: "/assets/kronoscode/kronoscode-agent.webp",
+    agent: "/assets/ui/bot-mode.png",
     diff: "/assets/kronoscode/file-diff.webp",
-    apps: "/assets/kronoscode/streamable-apps.webp",
+    apps: "/assets/ui/connectors-and-apps.png",
     explorer: "/assets/kronoscode/file-explorer.webp",
-    settings: "/assets/kronoscode/tui-settings.webp",
+    settings: "/assets/ui/settings.png",
     canvasVideo: "/assets/video/canvas-display.mp4",
     sandboxVideo: "/assets/video/sandbox-demo.mp4",
     browserVideo: "/assets/video/browser-widget.mp4",
@@ -121,7 +121,7 @@ export const pillars: Feature[] = [
     },
     {
         title: "Kronos runtime defaults",
-        text: "Private beta routes execution through KronosCode and Hermes so model, tool, and approval state stay inspectable.",
+        text: "Private beta routes execution through KronosCode and KronOS Agent so model, tool, and approval state stay inspectable.",
         icon: Cpu
     },
     {

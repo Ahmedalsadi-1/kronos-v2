@@ -164,7 +164,7 @@ const capabilities: Capability[] = [
         title: "A home for the compatibility details.",
         summary: "Older ACP integration paths remain for compatibility. KronOS Agent is the current agent experience.",
         description:
-            "ACP paths are retained as legacy compatibility code. For current chat and workspace-aware agent work, use KronOS Agent, backed by the managed Hermes runtime. Availability of older integrations depends on the build.",
+            "ACP paths are retained as legacy compatibility code. For current chat and workspace-aware agent work, use KronOS Agent, backed by the managed agent runtime. Availability of older integrations depends on the build.",
         icon: Bot,
         media: {
             alt: "ACP agent management inside KronOS",
@@ -545,9 +545,9 @@ const chapterReference: Record<string, { eyebrow: string; title: string; intro: 
     kronoscode: {
         eyebrow: "Execution anatomy",
         title: "Your agent belongs beside the work.",
-        intro: "KronOS Agent uses the managed Hermes runtime to keep tool calls, approvals, and results visible alongside the workspace.",
+        intro: "KronOS Agent uses the managed agent runtime to keep tool calls, approvals, and results visible alongside the workspace.",
         items: [
-            { label: "Runtime", value: "KronOS Agent is backed by the managed Hermes runtime." },
+            { label: "Runtime", value: "KronOS Agent is backed by the managed agent runtime." },
             { label: "Screen", value: "Capture any block or the macOS desktop, read pixels, and track the cursor." },
             { label: "Accessibility", value: "Read native application structure, values, controls, and scroll areas." },
             {
@@ -798,7 +798,7 @@ const documentationSections: DocumentationSection[] = [
         id: "kronoscode",
         eyebrow: "04 / Agent engine",
         title: "KronOS Agent",
-        summary: "Work with KronOS Agent through the managed Hermes runtime, in full chat or beside your Canvas.",
+        summary: "Work with KronOS Agent through the managed agent runtime, in full chat or beside your Canvas.",
         points: [
             "Keep the conversation, workspace tools, and task result in view.",
             "Review commands, diffs, screenshots, and tool results as the session progresses.",
@@ -1185,7 +1185,7 @@ function ReferenceManual() {
                         <span>Current agent surface</span>
                         <h3>KronOS Agent</h3>
                         <p>
-                            Managed Hermes runtime, full chat or Canvas, and workspace context through /files,
+                            managed agent runtime, full chat or Canvas, and workspace context through /files,
                             /terminal, and /preview.
                         </p>
                         <Link className="notebook-link" to="/capabilities/kronoscode">
@@ -1569,7 +1569,7 @@ function PricingPage() {
                 </div>
                 <div>
                     <p>
-                        KronOS Agent uses the managed Hermes runtime. Connect a supported cloud provider with your own
+                        KronOS Agent uses the managed agent runtime. Connect a supported cloud provider with your own
                         key, or use a compatible local model.
                     </p>
                 </div>

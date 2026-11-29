@@ -66,7 +66,7 @@ const Questions = [
     ],
     [
         "How does KronOS Agent fit into the workspace?",
-        "KronOS Agent is the built-in chat and agent surface, backed by the managed Hermes runtime. Work in full chat or alongside your canvas, and use /files, /terminal, and /preview to bring workspace context into the conversation.",
+        "KronOS Agent is the built-in chat and agent surface, backed by the managed agent runtime. Work in full chat or alongside your canvas, and use /files, /terminal, and /preview to bring workspace context into the conversation.",
     ],
     [
         "Can I keep using my terminal and remote sessions?",
